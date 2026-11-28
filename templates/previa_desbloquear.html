@@ -200,9 +200,9 @@ main.v2-wrap{background:#0C0F16!important}
    de los lados finos»): la columna de la pagina de pago llena el ancho util
    del telefono con margenes laterales finos; el tope de 720px solo aplica
    en pantallas grandes. */
-main.v2-wrap{max-width:none!important}
+main.v2-wrap{max-width:none!important;padding-left:0!important;padding-right:0!important}
 .upl-wrap{max-width:1060px!important;width:100%!important;padding-left:16px!important;padding-right:16px!important}
-.upl-sticky-in{max-width:1060px!important;width:100%!important}
+.upl-sticky-in{max-width:1060px!important;width:100%!important;padding-left:16px!important;padding-right:16px!important}
 .upl-sub{max-width:none!important}
 .dn-strip-top{display:none!important}
 .dn-top{display:none!important}
@@ -605,7 +605,11 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
         {% if anonimo %}
         <p>$1 when you join, for your first week — charged to your card through Stripe. Then $15.99/week, billed weekly until you cancel.</p>
         {% else %}
+        {% if entrada_1 %}
+        <p>$1 today for your first week, charged to your card through Stripe. Then $15.99/week, billed weekly until you cancel — what you see is the whole price.</p>
+        {% else %}
         <p>$15.99/week starts today, billed weekly by Stripe until you cancel — what you see is the whole price.</p>
+        {% endif %}
         {% endif %}
         
       </details>
