@@ -221,6 +221,9 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 .upl-inc li{display:flex;gap:9px;padding:6px 0;font-size:14.18px;line-height:1.5;color:#f2f5fb}
 .upl-inc .ck{color:#1AE099;font-weight:900}
 .upl-legal{margin-bottom:64px}
+.upl-legal a{color:#1AE099;text-decoration:none;font-weight:700}
+.upl-next{margin:14px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:13px 14px;font-size:13.12px;line-height:1.55;color:#9AA1AE;text-align:left}
+.upl-next b{color:#fff}
 </style>
 
 <div class="upl-wrap">
@@ -290,6 +293,15 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     {% if past_due %}
     <div class="upl-duenote">⚠ Your Platinum is paused — a card payment failed. <a href="{{ url_for('cuenta') }}">Update your card in your account</a> to restore access, or start fresh below.</div>
     {% endif %}
+    {% if not anonimo and board.teasers %}
+    <div class="upl-board">
+      <h3>ON THE BOARD RIGHT NOW</h3>
+      {% for t in board.teasers[:2] %}
+      <a class="upl-teaser" href="{{ url_for('official_tracker') }}"><span><span class="t">{{ t.texto }}</span><div class="s">{{ t.sub }}</div></span><span class="arr">›</span></a>
+      {% endfor %}
+      <p class="upl-recon">Every claim reconciles to the public graded ledger.</p>
+    </div>
+    {% endif %}
     {% if anonimo %}
     <p class="upl-under" style="margin-top:12px;">Your first week is $1, charged when you join — then $15.99/week. Cancel anytime.</p>
     {% endif %}
@@ -313,6 +325,8 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     <a class="upl-cta" href="{% if entrada_1 %}{{ url_for('desbloquear_platinum') }}{% else %}{{ stripe_url }}{% endif %}" target="_blank" rel="noopener">Start Platinum - {% if entrada_1 %}$1 first week{% else %}$15.99/week{% endif %} →</a>
     {% endif %}
     {% if not anonimo %}
+    <p class="upl-under">✓ {% if entrada_1 %}$1 first week, then $15.99/week{% else %}$15.99/week{% endif %} · cancel anytime, no hassle</p>
+    <div class="upl-next"><b>What happens next:</b> the moment your payment clears, Platinum turns on automatically — every play, board and tool unlocks right here in your Dashboard, and every official play is posted before game time. No setup, no waiting, no calls.</div>
     <p class="upl-trust">🔒 256-bit SSL · Stripe secured · Cancel anytime</p>
     {% endif %}
     {% if anonimo %}
@@ -511,23 +525,11 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   </script>
   {% endif %}
 
-  {% if not anonimo %}
-  {% if board.teasers %}
-  <div class="upl-board upl-board-out">
-    <h3>ON THE BOARD RIGHT NOW</h3>
-    {% for t in board.teasers[:2] %}
-    <a class="upl-teaser" href="{{ url_for('official_tracker') }}"><span><span class="t">{{ t.texto }}</span><div class="s">{{ t.sub }}</div></span><span class="arr">›</span></a>
-    {% endfor %}
-    <p class="upl-recon">Every claim reconciles to the public graded ledger.</p>
-  </div>
-  {% endif %}
-  <p class="upl-legal">{% if entrada_1 %}First week $1, then $15.99/week billed weekly until cancelled.{% else %}Recurring $15.99/week billed weekly until cancelled.{% endif %} Cancel anytime from your account.</p>
-  {% endif %}
 
-  {% if anonimo %}
+  {# Secciones completas debajo del formulario: visibles pa' TODOS (2026-11-28, orden de Alex — el miembro con sesión no las veía porque vivían solo en la variante anónima) #}
   {% if board.tickets %}
   <div class="upl-sec">
-    <h2>Recent winning tickets</h2>
+    <h2><span style="color:#1AE099">●</span> Recent winning tickets</h2>
     <p class="lead">Pulled straight from the graded board. Every result, win or loss, is posted.</p>
     <div class="upl-tix">
       {% for tk in board.tickets %}
@@ -554,6 +556,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
       <li><span class="ck">✓</span>Line Moves board — see the price move before the crowd does</li>
       <li><span class="ck">✓</span>Sharp Money board — follow the verified sharp flow</li>
       <li><span class="ck">✓</span>Private Telegram channel for Platinum members</li>
+      <li><span class="ck">✓</span>Play alerts — a push the moment the card posts, and when every result lands</li>
       <li><span class="ck">✓</span>Official Tracker — the full public record, every play graded</li>
       <li><span class="ck">✓</span>The Masterclass — the 30-lesson course for paying members</li>
       <li><span class="ck">✓</span>Bet Tracker, auto-graded — and every result posted, win or loss</li>
@@ -606,11 +609,20 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
         {% endif %}
         
       </details>
+      <details>
+        <summary>Can I pay with Apple Pay?</summary>
+        <p>Yes — if Apple Pay is set up on your device, it appears right in the payment form. You can also pay by card: Visa, Mastercard, American Express and Discover.</p>
+      </details>
     </div>
   </div>
 
+  {% if anonimo %}
   <p class="upl-legal">$1 for your first week, then $15.99/week billed weekly until cancelled. Recurring weekly subscription — cancel anytime from your account, no contracts. All prices in USD.</p>
+  {% else %}
+  <p class="upl-legal">{% if entrada_1 %}First week $1, then $15.99/week billed weekly until cancelled.{% else %}Recurring $15.99/week billed weekly until cancelled.{% endif %} Cancel anytime from your account, no contracts. All prices in USD.</p>
   {% endif %}
+  <p class="upl-legal">21+ only. Gambling problem? Free, confidential help: 1-800-GAMBLER.</p>
+  <p class="upl-legal"><a href="{{ url_for('terms_page') }}">Terms of Use</a> · <a href="{{ url_for('terms_page') }}">Disclaimer</a> · <a href="{{ url_for('contact_page') }}">Contact</a> · © 2026 The Sharp Team</p>
 
   {% if anonimo %}
   <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t"><b>$1 first week</b> · then $15.99/week</span><a class="upl-sticky-btn" href="{{ url_for('register') }}">Get started →</a></div></div>
