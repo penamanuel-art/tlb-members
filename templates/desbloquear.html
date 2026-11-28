@@ -459,7 +459,13 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
           // thesharpteam.bet y www.thesharpteam.bet están registrados en
           // Stripe con apple_pay ACTIVE (verificado vía API). Google Pay
           // sigue apagado: la foto de referencia solo trae Card/Apple Pay.
-          wallets:{applePay:"auto",googlePay:"never"},
+          // Link APAGADO (2026-11-28, orden de Alex: «el formulario más
+          // corto como el de ellos»): sin link:"never", Stripe monta
+          // sobre la tarjeta su sección «Save my information for faster
+          // checkout» pidiendo email y teléfono — eso alargaba el
+          // formulario. Con esto el form queda solo con los campos de
+          // la tarjeta, como el de la referencia.
+          wallets:{applePay:"auto",googlePay:"never",link:"never"},
           fields:{billingDetails:{name:"never",email:"never",phone:"never",
             address:{country:"auto",postalCode:"auto",line1:"never",line2:"never",city:"never",state:"never"}}}
         });
