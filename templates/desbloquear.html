@@ -163,7 +163,12 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
 .upl-faq details{background:linear-gradient(180deg,#0C0F16,#0C0F16);border:1px solid #2A2E3A55;border-radius:11px;padding:11px 13px;margin:0 0 8px}
 .upl-faq summary{font-size:13.65px;font-weight:800;color:#fff;cursor:pointer;list-style:none}
 .upl-faq p{margin:8px 0 0;font-size:13.12px;line-height:1.6;color:#9AA1AE}
-.upl-legal{margin:18px 0 0;text-align:center;font-size:11.03px;line-height:1.6;color:#9AA1AE}
+/* PIE DE PÁGINA (2026-11-28, orden de Alex: «el pie de página ponla bien bonita», con el estilo del Dashboard): bloque de cierre estructurado con el trato del pie del Dashboard (.dn-foot) — filete superior #2A2E3A, 34px de aire arriba como .dn-foot, líneas cada 12px como .dn-f-legal, texto suave #9AA1AE con la marca en #f2f5fb y los enlaces en menta en su propia fila con huecos parejos (como .dn-f-socials). Sustituye los párrafos sueltos .upl-legal. El margen inferior de 64px se conserva: es el despeje sobre la barra fija. */
+.upl-foot{margin:34px 0 64px;border-top:1px solid #2A2E3A;padding:22px 6px 0;text-align:center;color:#9AA1AE}
+.upl-foot p{margin:0 0 12px;font-size:12.6px;line-height:1.65}
+.upl-foot b{color:#f2f5fb}
+.upl-f-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin:16px 0 14px;font-size:13.12px}
+.upl-f-links a{color:#1AE099;text-decoration:none;font-weight:700}
 .upl-tile .ck{display:block;font-size:19.95px;color:#1AE099;font-weight:900}
 .upl-how{list-style:none;margin:12px 0 0;padding:0;counter-reset:how}
 .upl-how li{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #2A2E3A33;font-size:13.65px;line-height:1.55;color:#f2f5fb}
@@ -220,8 +225,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 .upl-inc{list-style:none;margin:14px 0 0;padding:12px 2px 0;border-top:1px solid #2A2E3A}
 .upl-inc li{display:flex;gap:9px;padding:6px 0;font-size:14.18px;line-height:1.5;color:#f2f5fb}
 .upl-inc .ck{color:#1AE099;font-weight:900}
-.upl-legal{margin-bottom:64px}
-.upl-legal a{color:#1AE099;text-decoration:none;font-weight:700}
+/* (El pie viejo .upl-legal quedó sustituido por .upl-foot: ver la regla junto a .upl-faq.) */
 .upl-next{margin:14px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:13px 14px;font-size:13.12px;line-height:1.55;color:#9AA1AE;text-align:left}
 .upl-next b{color:#fff}
 </style>
@@ -626,13 +630,16 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     </div>
   </div>
 
-  {% if anonimo %}
-  <p class="upl-legal">$1 for your first week, then $15.99/week billed weekly until cancelled. Recurring weekly subscription — cancel anytime from your account, no contracts. All prices in USD.</p>
-  {% else %}
-  <p class="upl-legal">{% if entrada_1 %}First week $1, then $15.99/week billed weekly until cancelled.{% else %}Recurring $15.99/week billed weekly until cancelled.{% endif %} Cancel anytime from your account, no contracts. All prices in USD.</p>
-  {% endif %}
-  <p class="upl-legal">21+ only. Gambling problem? Free, confidential help: 1-800-GAMBLER.</p>
-  <p class="upl-legal"><a href="{{ url_for('terms_page') }}">Terms of Use</a> · <a href="{{ url_for('terms_page') }}">Disclaimer</a> · <a href="{{ url_for('contact_page') }}">Contact</a> · © 2026 The Sharp Team</p>
+  <footer class="upl-foot">
+    {% if anonimo %}
+    <p>$1 for your first week, then $15.99/week billed weekly until cancelled. Recurring weekly subscription — cancel anytime from your account, no contracts. All prices in USD.</p>
+    {% else %}
+    <p>{% if entrada_1 %}First week $1, then $15.99/week billed weekly until cancelled.{% else %}Recurring $15.99/week billed weekly until cancelled.{% endif %} Cancel anytime from your account, no contracts. All prices in USD.</p>
+    {% endif %}
+    <p>21+ only. Gambling problem? Free, confidential help: <b>1-800-GAMBLER</b>.</p>
+    <div class="upl-f-links"><a href="{{ url_for('terms_page') }}">Terms of Use</a><a href="{{ url_for('terms_page') }}">Disclaimer</a><a href="{{ url_for('contact_page') }}">Contact</a></div>
+    <p><b>The Sharp Team</b> · © 2026 The Sharp Team. All rights reserved.</p>
+  </footer>
 
   {% if anonimo %}
   <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t"><b>$1 first week</b> · then $15.99/week</span><a class="upl-sticky-btn" href="{{ url_for('register') }}">Get started →</a></div></div>
