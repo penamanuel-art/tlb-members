@@ -21317,6 +21317,44 @@ def admin_api_alert_funnel():
     })
 
 
+@app.route("/admin/api/push-subscribers")
+def admin_api_push_subscribers():
+    """Lista de cuentas con suscripciones push activas: nombre, email,
+    nivel y numero de aparatos por cuenta. SOLO LEE.
+    Auth: sesion admin O header X-Admin-Key (helper
+    _admin_api_autorizado, mismo patron que /admin/api/alert-funnel).
+    """
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    db = get_db()
+    rows = db.execute(
+        "SELECT u.id AS uid, u.nombre, u.email, u.platinum_unlocked,"
+        " u.is_admin, COUNT(ps.id) AS aparatos, MIN(ps.created_at) AS desde"
+        " FROM push_subscriptions ps"
+        " JOIN users u ON u.id = ps.member_id"
+        " GROUP BY u.id ORDER BY desde ASC"
+    ).fetchall()
+    subs = []
+    for r in rows:
+        d = dict(r)
+        subs.append({
+            "user_id": d["uid"],
+            "nombre": d["nombre"],
+            "email": d["email"],
+            "platinum": bool(d["platinum_unlocked"]),
+            "is_admin": bool(d["is_admin"]),
+            "aparatos": int(d["aparatos"]),
+            "desde": d["desde"],
+        })
+    total = db.execute(
+        "SELECT COUNT(*) AS n FROM push_subscriptions").fetchone()
+    return jsonify({
+        "subscriptions_total": int(total["n"]),
+        "cuentas": len(subs),
+        "subscribers": subs,
+    })
+
+
 @app.route("/api/alerts-contact", methods=["GET", "POST"])
 @login_required
 def api_alerts_contact():
