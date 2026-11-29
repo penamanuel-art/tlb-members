@@ -21446,7 +21446,7 @@ def api_push_edge():
     # la duplica con su línea "from Sharp Team"). Solo si falta la
     # clave o viene null se usa el default de la marca.
     _t = data.get("title")
-    title = _t if _t is not None else "The Sharp Team"
+    title = _t if _t is not None else ""
     body = data.get("body") or "New +EV edge on the board."
     url = data.get("url") or "/ev-board"
     image = data.get("image") or ""
