@@ -7025,7 +7025,7 @@ def home():
     record_checkin(db, session["user_id"])
     _registrar_visita(current_user())
     try:
-        _notify_login_telegram(current_user())  # 2026-10-05: aviso a Alex por Telegram en cada visita
+        _notify_login_telegram(current_user())  # 2026-10-05: aviso a Alex en cada visita (desde 2026-11-29 solo por push)
     except Exception:
         pass
     auto_grado_tracked(db, current_user())
@@ -8789,14 +8789,16 @@ def _is_bot_ua(ua):
 
 
 def _notify_click_telegram(slug):
-    """Aviso en tiempo real por Telegram cuando tocan un link rastreado.
+    """Aviso en tiempo real SOLO por push a Alex cuando tocan un link
+    rastreado. (El nombre conserva "_telegram" por compatibilidad con
+    el llamador; el envío a Telegram se ELIMINÓ el 2026-11-29 por
+    orden de Alex: solo push, pa' que no le lleguen duplicados.)
 
-    Solo funciona si Render tiene TELEGRAM_BOT_TOKEN. Nunca bloquea:
-    timeout corto y todo error se traga en silencio (el watcher de la VM
-    es el respaldo). No avisa bots/crawlers ni más de 1 vez cada 10 min.
+    Nunca bloquea: la push es fail-safe y todo error se traga en
+    silencio (el watcher de la VM es el respaldo). No avisa bots/
+    crawlers ni más de 1 vez cada 10 min; la marca del cooldown se
+    guarda SOLO si la push salió a al menos un aparato de Alex.
     """
-    if not TELEGRAM_BOT_TOKEN or not CLICK_NOTIFY_CHAT_ID:
-        return False
     try:
         ua = request.headers.get("User-Agent", "") or ""
     except Exception:
@@ -8809,25 +8811,14 @@ def _notify_click_telegram(slug):
         print("[click-notify] cooldown, sin aviso", flush=True)
         return False
     try:
-        payload = json.dumps(
-            {
-                "chat_id": CLICK_NOTIFY_CHAT_ID,
-                "text": "🔗 Alguien tocó tu link de Instagram",
-            }
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=4) as resp:
-            ok = resp.status == 200
-            print(f"[click-notify] telegram direct: status={resp.status}", flush=True)
-            if ok:
-                _last_click_notify[slug] = now
-            return ok
+        enviados = _push_admin_alex("🦈", "🔗 Alguien tocó tu link")
+        print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
+        if enviados > 0:
+            _last_click_notify[slug] = now
+            return True
+        return False
     except Exception as e:
-        print(f"[click-notify] telegram direct FAILED: {type(e).__name__}: {e}", flush=True)
+        print(f"[click-notify] push FAILED: {type(e).__name__}: {e}", flush=True)
         return False
 
 
@@ -8839,7 +8830,10 @@ _LOGIN_NOTIFY_COOLDOWN_SEC = 86400  # 24 h por miembro, en memoria
 
 
 def _notify_login_telegram(user):
-    """Aviso a Alex por Telegram cada vez que un miembro entra al Dashboard.
+    """Aviso a Alex SOLO por push cada vez que un miembro entra al
+    Dashboard. (El nombre conserva "_telegram" por compatibilidad con
+    el llamador; el envío a Telegram se ELIMINÓ el 2026-11-29 por
+    orden de Alex: solo push, pa' que no le lleguen duplicados.)
 
     Pedido por Alex 2026-10-05: notificación en CADA visita al Dashboard
     (no solo al login, porque la sesión queda abierta permanente).
@@ -8848,11 +8842,10 @@ def _notify_login_telegram(user):
     OTROS miembros entran. Se excluyen logins de admin. No avisa
     bots/crawlers. Cooldown de 24 h por miembro (2026-10-26, orden de
     Alex): una sola notificación al día por usuario, aunque recargue
-    o navegue y vuelva al /home.
-    Nunca bloquea la carga: timeout corto y todo error se traga en silencio.
+    o navegue y vuelva al /home; la marca del cooldown se guarda
+    SOLO si la push salió a al menos un aparato de Alex.
+    Nunca bloquea la carga: todo error se traga en silencio.
     """
-    if not TELEGRAM_BOT_TOKEN or not CLICK_NOTIFY_CHAT_ID:
-        return False
     email = (_uget(user, "email") or "").strip().lower()
     # Alex no se notifica a sí mismo (2026-10-10, orden de Alex): solo cuando otros miembros entran.
     if email == ALEX_MEMBER_EMAIL:
@@ -8874,21 +8867,13 @@ def _notify_login_telegram(user):
     nombre = _uget(user, "nombre") or "?"
     text = f"👤 Miembro {nombre} entró al Dashboard"
     try:
-        payload = json.dumps(
-            {"chat_id": CLICK_NOTIFY_CHAT_ID, "text": text}
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
-            data=payload,
-            headers={"Content-Type": "application/json"},
-        )
-        with urllib.request.urlopen(req, timeout=4) as resp:
-            ok = resp.status == 200
-            if ok:
-                _last_login_notify[key] = now
-            return ok
+        enviados = _push_admin_alex("🦈", text)
+        if enviados > 0:
+            _last_login_notify[key] = now
+            return True
+        return False
     except Exception as e:
-        print(f"[login-notify] telegram FAILED: {type(e).__name__}: {e}", flush=True)
+        print(f"[login-notify] push FAILED: {type(e).__name__}: {e}", flush=True)
         return False
 
 
@@ -8912,7 +8897,7 @@ def tracked_link(slug):
         db.commit()
     except Exception:
         pass  # el redirect nunca se bloquea por un fallo del log
-    # Aviso en tiempo real (si hay token en Render; si no, el watcher lo manda).
+    # Aviso en tiempo real por push a Alex (desde 2026-11-29; antes era Telegram).
     try:
         _notify_click_telegram(slug)
     except Exception:
