@@ -14258,6 +14258,39 @@ def _desbloquear_subscription_intent(user, email, customer_id):
                     "UPDATE users SET stripe_customer_id = ? WHERE id = ?",
                     (customer_id, user["id"]))
                 db.commit()
+        if customer_id and not customer_new:
+            # El ID guardado puede estar MUERTO en Stripe: el cliente
+            # se borró en una limpieza y el vínculo quedó en la cuenta
+            # (caso Alex, 2026-11-29 18:45 ET: su ID guardado ya no
+            # existía y Stripe devolvía «No such customer» — el cobro
+            # se caía con 502 ANTES de llegar a la tarjeta). Se
+            # verifica contra Stripe y, si no existe, se crea uno
+            # nuevo y se actualiza la cuenta: el pago sigue. Un error
+            # pasajero de red NO crea duplicados: se propaga y el
+            # endpoint responde 502 como siempre.
+            _muerto = False
+            try:
+                _cu = stripe.Customer.retrieve(customer_id)
+                _muerto = bool(_cu.get("deleted"))
+            except Exception as _ce:
+                if getattr(_ce, "code", "") == "resource_missing":
+                    _muerto = True
+                else:
+                    raise
+            if _muerto:
+                cu = stripe.Customer.create(
+                    email=email,
+                    metadata={"member_id": str(user["id"]),
+                              "member_email": email},
+                )
+                customer_new = True
+                customer_id = cu.get("id") or ""
+                if customer_id:
+                    db.execute(
+                        "UPDATE users SET stripe_customer_id = ? "
+                        "WHERE id = ?",
+                        (customer_id, user["id"]))
+                    db.commit()
         if not customer_id:
             return jsonify({"error": "could not create customer"}), 502
         # $1 SOLO PA' LA PRIMERA VEZ (2026-11-22, orden de Alex):
