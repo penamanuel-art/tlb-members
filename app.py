@@ -14070,6 +14070,141 @@ def _desbloquear_limpiar_intento(user, intento):
     return limpio
 
 
+def _desbloquear_limpiar_cascaron_webhook(db, customer_id, sub_id="",
+                                          sub_metadata=None,
+                                          invoice_id=""):
+    """Limpieza de cascarones de Stripe disparada por WEBHOOK
+    (2026-11-29, orden de Alex: «el cliente nada más se registre en
+    Stripe cuando el pago funcione»).
+
+    La limpieza clásica (_desbloquear_limpiar_intento) solo corría
+    cuando el miembro volvía a la página o reintentaba: quien cerraba
+    la pestaña y no volvía dejaba su cliente cascarón en Stripe pa'
+    siempre (caso Jevon: cliente creado el 2026-11-28 10:28 PM sin
+    pagar, y ahí seguía). Esta función la dispara el webhook en el
+    momento del fallo o de la expiración, sin depender de que el
+    miembro regrese:
+
+      - invoice.payment_failed de la PRIMERA factura de un intento
+        del flujo (la página hace lo mismo vía
+        /api/desbloquear/cancel-attempt cuando alcanza a avisar).
+      - customer.subscription.deleted con status incomplete_expired
+        (Stripe expira sola la suscripción incomplete ~23 h después
+        de un intento abandonado sin ni un cobro intentado).
+
+    Solo actúa sobre suscripciones del flujo de desbloqueo (metadata
+    source = 'desbloquear-payment-element', la MISMA marca que usa el
+    barrido de la limpieza clásica) y SOLO si el cliente NUNCA ha
+    pagado: si existe UNA factura pagada en ese cliente, no se toca
+    NADA (un fallo de renovación de un miembro real jamás pasa por
+    aquí — su dunning sigue intacto en la rama del webhook). La
+    cancelación del intento y el borrado del cliente los hace la
+    limpieza clásica, con su guarda dura (factura pagada o
+    PaymentIntent succeeded/processing → no tocar nada). Devuelve
+    True si se limpió algo."""
+    if not customer_id or not STRIPE_SECRET_KEY:
+        return False
+    try:
+        import stripe
+        stripe.api_key = STRIPE_SECRET_KEY
+    except Exception:
+        return False
+    try:
+        meta = dict(sub_metadata or {})
+        schedule_id = None
+        if sub_id:
+            try:
+                _sub = stripe.Subscription.retrieve(sub_id)
+                meta = dict(_sub.get("metadata") or {}) or meta
+                schedule_id = _sub.get("schedule")
+            except Exception:
+                pass
+        if not sub_id:
+            # Sin sub en el evento (en la API vigente la factura ya no
+            # la trae directa): se busca entre las del cliente la del
+            # flujo cuya última factura sea ESTA.
+            try:
+                _subs = stripe.Subscription.list(
+                    customer=customer_id, status="all", limit=100,
+                    expand=["data.latest_invoice"])
+                for _s in (_subs.get("data") or []):
+                    _m = _s.get("metadata") or {}
+                    if (_m.get("source") or "") != \
+                            "desbloquear-payment-element":
+                        continue
+                    if (_s.get("status") or "") not in (
+                            "incomplete", "active"):
+                        continue
+                    _inv = _s.get("latest_invoice") or {}
+                    _inv_id = _inv.get("id") if isinstance(
+                        _inv, dict) else _inv
+                    if invoice_id and _inv_id != invoice_id:
+                        continue
+                    sub_id = _s.get("id") or ""
+                    meta = dict(_m)
+                    schedule_id = _s.get("schedule")
+                    break
+            except Exception:
+                pass
+        if not sub_id:
+            return False
+        if (meta.get("source") or "") != "desbloquear-payment-element":
+            return False
+        # GUARDA PREVIA: el cliente NUNCA pagó. Una sola factura
+        # pagada (o con monto cobrado) y aquí no se toca nada.
+        try:
+            _invs = stripe.Invoice.list(customer=customer_id, limit=100)
+            for _i in (_invs.get("data") or []):
+                if (_i.get("status") or "") == "paid":
+                    return False
+                if (_i.get("amount_paid") or 0) > 0:
+                    return False
+        except Exception:
+            return False
+        # Miembro dueño del intento: por el member_id de la metadata
+        # de la suscripción (ambas rutas del flujo la estampan); si
+        # no, por el cliente vinculado o por el email de la metadata.
+        user = None
+        _mid = (meta.get("member_id") or "").strip()
+        if _mid:
+            try:
+                user = db.execute(
+                    "SELECT id, email, stripe_customer_id FROM users "
+                    "WHERE id = ?", (int(_mid),)).fetchone()
+            except Exception:
+                user = None
+        if user is None:
+            user = db.execute(
+                "SELECT id, email, stripe_customer_id FROM users "
+                "WHERE stripe_customer_id = ?",
+                (customer_id,)).fetchone()
+        if user is None and (meta.get("member_email") or "").strip():
+            user = db.execute(
+                "SELECT id, email, stripe_customer_id FROM users "
+                "WHERE email = ?",
+                ((meta.get("member_email") or "").strip().lower(),)
+            ).fetchone()
+        if user is None:
+            return False
+        intento = {
+            "member_id": user["id"],
+            "customer_id": customer_id,
+            "customer_new": False,
+            "sub_id": sub_id,
+            "schedule_id": schedule_id,
+        }
+        limpio = _desbloquear_limpiar_intento(user, intento)
+        if limpio:
+            print("[desbloquear-webhook-cleanup] cascaron limpiado: "
+                  "customer=%s sub=%s member=%s"
+                  % (customer_id, sub_id, user["id"]), flush=True)
+        return bool(limpio)
+    except Exception as _e:
+        print("[desbloquear-webhook-cleanup] error: %r" % (_e,),
+              flush=True)
+        return False
+
+
 def _desbloquear_subscription_intent(user, email, customer_id):
     """Payment Element de /desbloquear-platinum (2026-11-11, orden de
     Alex: formulario corto tipo WGT, SOLO tarjeta, sin Apple Pay): crea
@@ -21947,6 +22082,10 @@ def stripe_webhook():
       - customer.subscription.updated -> actualiza estado / detecta cancelación al fin del período
       - customer.subscription.deleted -> desactiva Elite
       - invoice.payment_failed        -> dunning al miembro (email "Fix my card", 1x por factura)
+      - invoice.payment_failed / customer.subscription.deleted (incomplete_expired)
+                                      -> si es el intento de desbloqueo de alguien que
+                                         NUNCA ha pagado, borra su cliente cascarón de
+                                         Stripe (2026-11-29, _desbloquear_limpiar_cascaron_webhook)
 
     Seguridad: verifica la firma con STRIPE_WEBHOOK_SECRET. Deduplica por
     event_id (Stripe reintenta eventos). Nunca devuelve 500: ante cualquier
@@ -22349,7 +22488,29 @@ def stripe_webhook():
                         # manda SOLO el flujo del propio miembro en
                         # /cuenta/cancelar, que es donde nace la petición.
             else:
-                _auditar("", f"{etype} sin miembro vinculado (sub {sub_id[:20] if sub_id else 'n/a'})")
+                # Limpieza del cascarón por webhook (2026-11-29): una
+                # suscripción del flujo de desbloqueo que Stripe
+                # expiró sola (incomplete_expired — intento abandonado
+                # sin ni un cobro intentado) no está vinculada como
+                # suscripción viva de nadie, pero su cliente puede ser
+                # un cascarón de alguien que nunca pagó: se borra
+                # aquí, sin esperar a que el miembro vuelva.
+                _cascaron = False
+                if etype == "customer.subscription.deleted" and \
+                        status == "incomplete_expired":
+                    try:
+                        _cascaron = \
+                            _desbloquear_limpiar_cascaron_webhook(
+                                db, data.get("customer") or "",
+                                sub_id,
+                                sub_metadata=data.get("metadata") or {})
+                    except Exception:
+                        _cascaron = False
+                if _cascaron:
+                    _auditar("", f"{etype} sin miembro vinculado (sub {sub_id[:20] if sub_id else 'n/a'})"
+                             " — cascarón de desbloqueo borrado por webhook (nunca pagó)")
+                else:
+                    _auditar("", f"{etype} sin miembro vinculado (sub {sub_id[:20] if sub_id else 'n/a'})")
         elif etype == "invoice.payment_failed":
             # Cobro fallido: dunning estilo WGT al miembro (una vez por factura,
             # porque Stripe reintenta y manda payment_failed en cada intento).
@@ -22404,6 +22565,34 @@ def stripe_webhook():
                 _auditar(email, f"pago fallido invoice {invoice_id}: "
                                 + ("dunning enviado" if ok
                                    else "dunning NO enviado (fuera de cohorte, sin factura o sin config de email)"))
+            # Limpieza del cascarón por webhook (2026-11-29): si este
+            # fallo es la PRIMERA factura de un intento de desbloqueo
+            # de alguien que nunca ha pagado, el intento se deshace y
+            # el cliente se borra AQUÍ, sin esperar a que el miembro
+            # vuelva a la página (ver
+            # _desbloquear_limpiar_cascaron_webhook). Un fallo de
+            # renovación de un miembro que ya pagó no toca nada: la
+            # guarda de «nunca pagó» lo deja fuera y su dunning de
+            # arriba queda intacto.
+            try:
+                _sub_failed = data.get("subscription") or ""
+                if not _sub_failed:
+                    _parent = data.get("parent") or {}
+                    _sub_failed = ((_parent.get(
+                        "subscription_details") or {}).get(
+                            "subscription") or "")
+                if _desbloquear_limpiar_cascaron_webhook(
+                        db, data.get("customer") or "",
+                        _sub_failed, invoice_id=invoice_id):
+                    _prev = db.execute(
+                        "SELECT detalle FROM stripe_events WHERE "
+                        "event_id = ?", (eid,)).fetchone()
+                    _auditar(email, ((_prev["detalle"] or "") if _prev
+                                     else "")
+                             + " | cascarón de desbloqueo borrado "
+                               "por webhook (nunca pagó)")
+            except Exception:
+                pass
         else:
             _auditar("", f"evento no procesado: {etype}")
     except Exception as exc:  # nunca 500: Stripe reintentaría sin parar
