@@ -53,8 +53,13 @@ body.v2 { padding-top: 77px; }
 
   <form method="POST" action="{{ url_for('admin_crear_push') }}" id="cpForm">
     <div class="cp-card">
-      <label class="cp-label" for="cpMensaje">Mensaje</label>
-      <textarea class="cp-in" id="cpMensaje" name="mensaje" rows="3" maxlength="240" placeholder="Ej.: FREE Rangers -140 · GOLD Montréal +110 · In your Admin" required>{{ form.mensaje }}</textarea>
+      <label class="cp-label" for="cpTitulo">Título — el mensaje principal</label>
+      <input class="cp-in" id="cpTitulo" name="titulo" maxlength="80" placeholder="Ej.: Today's free pick is live" value="{{ form.titulo }}">
+      <p class="cp-count"><span id="cntTitulo">0</span>/80</p>
+      <p class="cp-note">El título es lo que se lee grande en el teléfono. Si lo dejas vacío, el mensaje sube como título.</p>
+
+      <label class="cp-label" for="cpMensaje">Mensaje (segunda línea)</label>
+      <textarea class="cp-in" id="cpMensaje" name="mensaje" rows="3" maxlength="240" placeholder="Ej.: Tap to open your Dashboard.">{{ form.mensaje }}</textarea>
       <p class="cp-count"><span id="cntMensaje">0</span>/240</p>
 
       <span class="cp-label">Audiencia</span>
@@ -75,13 +80,14 @@ body.v2 { padding-top: 77px; }
         <div class="pv-notif">
           <img src="{{ url_for('static', filename='img/sharp-team-logo.png') }}" alt="">
           <div class="pv-body">
-            <div class="pv-from">from The Sharp</div>
+            <div class="pv-from">from The Sharp Team</div>
+            <div id="pvTitulo" style="font-weight:700;color:#fff;font-size:14.5px;line-height:1.3;"></div>
             <div class="pv-text" id="pvMensaje">El mensaje se ve aquí, tal como le llega al teléfono.</div>
           </div>
           <span class="pv-when">now</span>
         </div>
       </div>
-      <p class="cp-note" style="margin-top:12px;">⚖️ <strong>Ley de la casa:</strong> no escribas la marca en el mensaje — el teléfono ya la pone una sola vez («from The Sharp»).</p>
+      <p class="cp-note" style="margin-top:12px;">⚖️ <strong>Ley de la casa:</strong> no escribas la marca en el título — el teléfono ya la pone una sola vez («from The Sharp Team»).</p>
     </div>
 
     <button class="cp-btn" type="submit" id="cpSend">📲 Enviar push</button>
@@ -92,12 +98,18 @@ body.v2 { padding-top: 77px; }
 (function() {
   var m = document.getElementById('cpMensaje'),
       cm = document.getElementById('cntMensaje'),
-      pm = document.getElementById('pvMensaje');
+      pm = document.getElementById('pvMensaje'),
+      t = document.getElementById('cpTitulo'),
+      ct = document.getElementById('cntTitulo'),
+      pt = document.getElementById('pvTitulo');
   function upd() {
     cm.textContent = m.value.length;
-    pm.textContent = m.value.trim() || 'El mensaje se ve aquí, tal como le llega al teléfono.';
+    ct.textContent = t.value.length;
+    pt.textContent = t.value.trim() || m.value.trim();
+    pm.textContent = t.value.trim() ? (m.value.trim() || 'Tap to open your Dashboard.') : 'Tap to open your Dashboard.';
   }
   m.addEventListener('input', upd);
+  t.addEventListener('input', upd);
   upd();
   var form = document.getElementById('cpForm'), btn = document.getElementById('cpSend');
   form.addEventListener('submit', function() {
