@@ -17983,13 +17983,13 @@ def admin_control_push():
     """Push manual a todos los miembros suscritos (respeta notif_plays)."""
     titulo = (request.form.get("titulo") or "").strip()[:80]
     mensaje = (request.form.get("mensaje") or "").strip()[:240]
-    if not titulo or not mensaje:
-        flash("Push: falta el título o el mensaje.", "error")
+    if not mensaje:
+        flash("Push: falta el mensaje.", "error")
         return redirect(url_for("admin_dashboard"))
     if not HAVE_WEBPUSH or not VAPID_PRIVATE_KEY:
         flash("El push no está configurado en el servidor.", "error")
         return redirect(url_for("admin_dashboard"))
-    payload = json.dumps({"title": titulo, "body": mensaje, "url": "/home", "image": ""})
+    payload = json.dumps({"title": "", "body": mensaje, "url": "/home", "image": ""})
     db = get_db()
     subs = db.execute(
         "SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth FROM push_subscriptions ps"
@@ -18044,13 +18044,13 @@ def admin_crear_push():
             url = "/home"
         form = {"titulo": titulo, "mensaje": mensaje,
                 "audiencia": audiencia, "url": url}
-        if not titulo or not mensaje:
-            resultado = {"ok": False, "error": "Falta el título o el mensaje."}
+        if not mensaje:
+            resultado = {"ok": False, "error": "Falta el mensaje."}
         elif not HAVE_WEBPUSH or not VAPID_PRIVATE_KEY:
             resultado = {"ok": False,
                          "error": "El push no está configurado en el servidor."}
         else:
-            payload = json.dumps({"title": titulo, "body": mensaje,
+            payload = json.dumps({"title": "", "body": mensaje,
                                   "url": url, "image": ""})
             db = get_db()
             sql = ("SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth"
