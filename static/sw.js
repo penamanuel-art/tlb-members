@@ -10,8 +10,8 @@ self.addEventListener("push", (event) => {
     /* plain-text payload fallback */
     data = { body: event.data ? event.data.text() : "" };
   }
-  const title = (data.title === undefined || data.title === null)
-    ? "" : data.title;
+  const title = (data.title === undefined || data.title === null || data.title === "")
+    ? "\u{1F988}" : data.title;
   const options = {
     body: data.body || "New +EV edge on the board.",
     icon: "/static/img/apple-touch-icon.png",
