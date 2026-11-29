@@ -53,6 +53,10 @@ body.v2 { padding-top: 77px; }
 
   <form method="POST" action="{{ url_for('admin_crear_push') }}" id="cpForm">
     <div class="cp-card">
+      <label class="cp-label" for="cpTitulo">Título</label>
+      <input class="cp-in" id="cpTitulo" name="titulo" maxlength="80" placeholder="Ej.: Today's card is ready" value="{{ form.titulo }}" required>
+      <p class="cp-count"><span id="cntTitulo">0</span>/80</p>
+
       <label class="cp-label" for="cpMensaje">Mensaje</label>
       <textarea class="cp-in" id="cpMensaje" name="mensaje" rows="3" maxlength="240" placeholder="Ej.: FREE Rangers -140 · GOLD Montréal +110 · In your Admin" required>{{ form.mensaje }}</textarea>
       <p class="cp-count"><span id="cntMensaje">0</span>/240</p>
@@ -75,13 +79,14 @@ body.v2 { padding-top: 77px; }
         <div class="pv-notif">
           <img src="{{ url_for('static', filename='img/sharp-team-logo.png') }}" alt="">
           <div class="pv-body">
+            <div class="pv-title" id="pvTitulo">Título del push</div>
             <div class="pv-from">from The Sharp</div>
             <div class="pv-text" id="pvMensaje">El mensaje se ve aquí, tal como le llega al teléfono.</div>
           </div>
           <span class="pv-when">now</span>
         </div>
       </div>
-      <p class="cp-note" style="margin-top:12px;">⚖️ <strong>Ley de la casa:</strong> no escribas la marca en el mensaje — el teléfono ya la pone una sola vez («from The Sharp»).</p>
+      <p class="cp-note" style="margin-top:12px;">⚖️ <strong>Ley de la casa:</strong> no escribas la marca en el título ni en el mensaje — el teléfono ya la pone una sola vez («from The Sharp»).</p>
     </div>
 
     <button class="cp-btn" type="submit" id="cpSend">📲 Enviar push</button>
@@ -90,13 +95,19 @@ body.v2 { padding-top: 77px; }
 
 <script>
 (function() {
-  var m = document.getElementById('cpMensaje'),
+  var t = document.getElementById('cpTitulo'),
+      m = document.getElementById('cpMensaje'),
+      ct = document.getElementById('cntTitulo'),
       cm = document.getElementById('cntMensaje'),
+      pt = document.getElementById('pvTitulo'),
       pm = document.getElementById('pvMensaje');
   function upd() {
+    ct.textContent = t.value.length;
     cm.textContent = m.value.length;
+    pt.textContent = t.value.trim() || 'Título del push';
     pm.textContent = m.value.trim() || 'El mensaje se ve aquí, tal como le llega al teléfono.';
   }
+  t.addEventListener('input', upd);
   m.addEventListener('input', upd);
   upd();
   var form = document.getElementById('cpForm'), btn = document.getElementById('cpSend');
