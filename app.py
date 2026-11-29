@@ -17989,7 +17989,7 @@ def admin_control_push():
     if not HAVE_WEBPUSH or not VAPID_PRIVATE_KEY:
         flash("El push no está configurado en el servidor.", "error")
         return redirect(url_for("admin_dashboard"))
-    payload = json.dumps({"title": titulo or mensaje, "body": mensaje if titulo else "Tap to open your Dashboard.", "url": "/home", "image": ""})
+    payload = json.dumps({"title": titulo or "\U0001F988", "body": mensaje or "Tap to open your Dashboard.", "url": "/home", "image": ""})
     db = get_db()
     subs = db.execute(
         "SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth FROM push_subscriptions ps"
@@ -18050,8 +18050,8 @@ def admin_crear_push():
             resultado = {"ok": False,
                          "error": "El push no está configurado en el servidor."}
         else:
-            payload = json.dumps({"title": titulo or mensaje,
-                                  "body": mensaje if titulo else "Tap to open your Dashboard.",
+            payload = json.dumps({"title": titulo or "\U0001F988",
+                                  "body": mensaje or "Tap to open your Dashboard.",
                                   "url": url, "image": ""})
             db = get_db()
             sql = ("SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth"
