@@ -9329,6 +9329,57 @@ def previa_tracker():
     )
 
 
+@app.route("/previa-alerts")
+@login_required
+def previa_alerts():
+    """Prueba (solo Alex): el interior de Alerts en la forma de la
+    referencia — kicker, status, stat strip y panel «Your account's
+    alerts» — alimentado SOLO con nuestro sistema real de Price
+    Alerts: la misma tabla y el mismo helper de /alertas
+    (_mis_price_alerts), los tipos de _PA_CONDICIONES, los limites
+    PA_LIMIT_FREE / PA_LIMIT_PLATINUM y el chequeo real cada 15 min
+    del cron price-alerts-check (un solo push al disparar; toda
+    alerta muere al empezar el partido). Solo lectura: crear sigue
+    en la pantalla Odds y detenerlas en /alertas."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    db = get_db()
+    pa_active, pa_recent = _mis_price_alerts(db, session["user_id"])
+    pa_limit = (PA_LIMIT_PLATINUM if platinum_unlocked_for(user)
+                else PA_LIMIT_FREE)
+    # _mis_price_alerts no trae la fecha de creacion: se adjunta en ET.
+    creada = {}
+    try:
+        _rows = db.execute(
+            "SELECT id, creado_en FROM price_alerts WHERE user_id = ?",
+            (session["user_id"],)).fetchall()
+        for _r in _rows:
+            _txt = ""
+            try:
+                _dt = datetime.fromisoformat(
+                    str(_r["creado_en"]).replace("Z", "+00:00"))
+                if _dt.tzinfo is None:
+                    _dt = _dt.replace(tzinfo=timezone.utc)
+                _et = _dt.astimezone(TZ)
+                _txt = "%s %d · %d:%02d %s" % (
+                    _et.strftime("%b"), _et.day, (_et.hour % 12) or 12,
+                    _et.minute, "AM" if _et.hour < 12 else "PM")
+            except (TypeError, ValueError):
+                _txt = str(_r["creado_en"] or "")[:10]
+            creada[_r["id"]] = _txt
+    except Exception:
+        creada = {}
+    for _a in pa_active:
+        _a["creada_txt"] = creada.get(_a["id"], "")
+    return render_template(
+        "previa_alerts.html",
+        pa_active=pa_active, pa_recent=pa_recent,
+        pa_count=len(pa_active), pa_limit=pa_limit,
+        pa_types=[_PA_COND_TXT[c] for c in _PA_CONDICIONES],
+    )
+
+
 @app.route("/previa-odds")
 @login_required
 def previa_odds():
