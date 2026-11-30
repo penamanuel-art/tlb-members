@@ -7,7 +7,7 @@
 <link rel="icon" href="{{ url_for('static', filename='img/sharp-team-logo.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#090912">
+<meta name="theme-color" content="#05070D">
 <!-- Meta Pixel Code (2026-10-14: el anuncio mide visitas y registros) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -26,10 +26,12 @@ fbq('track', 'PageView');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0C0F16; --panel:#1D2029; --panel2:#0C0F16; --surf2:#1D2029;
-    --line:#2A2E3A;
-    --acc:#1AE099; --accbg:rgba(26,224,153,.10); --accline:rgba(26,224,153,.38);
+:root{
+  --bg:#05070D; --panel:#0A1220; --panel2:#070B14; --surf2:#0C1425;
+  --line:rgba(96,165,250,.30);
+  --surface:#0A1220; --surface2:#0C1425; --border:rgba(96,165,250,.30); --accent:#60A5FA;
+  --mut:#A3B0C6; --faint:#75829A;
+}
     --gold:#FBBF24; --goldbg:rgba(251,191,36,.12); --goldline:rgba(251,191,36,.42);
     --win:#34D399; --neg:#F87171;
     --txt:#f2f5fb; --mut:#9AA1AE; --faint:#9AA1AE;
@@ -820,44 +822,44 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    sustituido por la tarjeta limpia aprobada en la previa, el loop de
    jugadas con la agrupación corregida (Sharp Edge fuera del grupo
    Platinum) y el tema azul aplicado por overrides. El home en vivo
-   NO se toca. Suavizado: bordes #1A1A26 (casi pegados a la
+   NO se toca. Suavizado: bordes rgba(96,165,250,.30) (casi pegados a la
    superficie), sombras suaves y difusas bajo las tarjetas, esquinas
    +4px (board 28px, tarjetas de sección +4), gradiente de fondo en
    tres pasos sin corte, caja de estado con el verde más tenue y
    títulos de sección propios (.pdl-*) en 700. ===== */
 :root{
-  --bg:#05050C; --panel:#10101A; --panel2:#090912; --surf2:#17171F;
-  --line:#1A1A26;
-  --surface:#10101A; --surface2:#17171F; --border:#1A1A26; --accent:#1AE099;
+  --bg:#05070D; --panel:#0A1220; --panel2:#070B14; --surf2:#0C1425;
+  --line:rgba(96,165,250,.30);
+  --surface:#0A1220; --surface2:#0C1425; --border:rgba(96,165,250,.30); --accent:#60A5FA;
 }
-body{background:linear-gradient(180deg,#090912 0%,#07070F 46%,#05050C 100%)!important}
-.pdl-board{background:linear-gradient(180deg,#10101A,#0B0B13);border:1px solid #1A1A26;border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+body{background:#05070D!important}
+.pdl-board{background:linear-gradient(180deg,#0A1220,#070B14);border:1px solid rgba(96,165,250,.30);border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
 .pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
 .pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
-.pdl-title span{color:#1AE099}
-.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #1A1A26;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:#0E0E16}
+.pdl-title span{color:#60A5FA}
+.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid rgba(96,165,250,.30);border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:#0C1425}
 .pdl-watch-ic{display:flex;flex:none}
-.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
-.pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#10CC87;display:flex;align-items:center;justify-content:center}
-.pdl-check.off{background:#17171F;border:1px solid #1A1A26}
+.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(96,165,250,.38);background:rgba(96,165,250,.07);border-radius:20px;padding:16px}
+.pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#60A5FA;display:flex;align-items:center;justify-content:center}
+.pdl-check.off{background:#0C1425;border:1px solid rgba(96,165,250,.30)}
 .pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
 .pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
 .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
 .pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:25px;font-weight:700;margin:0;color:#F2F5FB;white-space:nowrap}
-.pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#10101A;border:1px solid #1A1A26;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
+.pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#0A1220;border:1px solid rgba(96,165,250,.30);border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
 .pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
 .pdl-count{color:#9AA1AE;font-size:15px}
-.pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.32);background:rgba(26,224,153,.07);border-radius:999px;padding:5px 11px;font-size:15px;color:#1AE099;white-space:nowrap;font-weight:700;letter-spacing:.05em}
-.pdl-empty{background:linear-gradient(180deg,#10101A,#07070F);border:1px solid #1A1A26;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(96,165,250,.38);background:rgba(96,165,250,.08);border-radius:999px;padding:5px 11px;font-size:15px;color:#60A5FA;white-space:nowrap;font-weight:700;letter-spacing:.05em}
+.pdl-empty{background:linear-gradient(180deg,#0A1220,#05070D);border:1px solid rgba(96,165,250,.30);border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
 /* Cromo del sitio SOLO en esta previa (el CSS propio del documento):
    encabezado fijo, barra inferior y tira de récord en la familia. */
-.dn-top{background:rgba(7,7,13,.92)!important;border-bottom:1px solid #1A1A26!important}
-body .dn-tabs{background:#07070F!important;border-top:1px solid #1A1A26!important}
-.dn-strip{background:#07070F!important;border-top-color:#1A1A26!important;border-bottom-color:#1A1A26!important}
-.dn-menubtn{border-color:#1A1A26}
+.dn-top{background:rgba(5,7,13,.94)!important;border-bottom:1px solid rgba(96,165,250,.30)!important}
+body .dn-tabs{background:#05070D!important;border-top:1px solid rgba(96,165,250,.30)!important}
+.dn-strip{background:#05070D!important;border-top-color:rgba(96,165,250,.30)!important;border-bottom-color:rgba(96,165,250,.30)!important}
+.dn-menubtn{border-color:rgba(96,165,250,.30)}
 </style>
 </head>
 <body>
@@ -2466,55 +2468,55 @@ function dnHotClose(){
 </script>
 
 <style>
-/* ===== TEMA «AQUEL AZUL» APAGADO (Alex: «se ve muy escandaloso ese azul» → casi negro, el azul apenas insinuado) — SUAVIZADO — SOLO ESTA PREVIA (bloque final:
+/* ===== TEMA «AZUL OSCURO DE OCTUBRE» (el que Alex eligió en octubre y aprobó el 2026-11-22 en /previa-azul-oscuro; confirmado OTRA VEZ el 2026-11-29 ~23:57: «Ese azul oscuro de octubre, ese es el que va», con el diseño creado hoy) — SUAVIZADO — SOLO ESTA PREVIA (bloque final:
    gana a las capas del documento y a los estilos en línea de las
-   secciones). Superficies #10101A / paso claro #17171F / fondo
-   #090912; bordes #1A1A26 casi pegados a la superficie y, donde la
+   secciones). Superficies #0A1220 / paso claro #0C1425 / fondo
+   #070B14; bordes rgba(96,165,250,.30) casi pegados a la superficie y, donde la
    tarjeta flota, sombra suave y difusa en vez de borde duro;
    esquinas de sección +4px. Los acentos verde #10CC87 y menta
    #1AE099 NO se tocan. Las tarjetas de jugada .v5m conservan su
    radio aprobado de 23px. ===== */
-.dn-notif,.dn-yest-bar,.dn-yest-play,.dn-qa-list,.dn-leagues,.dn-chart,.dn-tiers,.dn-track,.dn-tb,.dn-sheet-sum{border-color:#1A1A26;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-notif,.dn-yest-bar,.dn-yest-play,.dn-qa-list,.dn-leagues,.dn-chart,.dn-tiers,.dn-track,.dn-tb,.dn-sheet-sum{border-color:rgba(96,165,250,.30);box-shadow:0 16px 38px rgba(2,3,14,.40)}
 .dn-notif{border-radius:18px}
 .dn-yest-bar,.dn-yest-play{border-radius:18px}
-.dn-yest-thumb{background:#090912;border-color:#1A1A26}
-.dn-hot-card{background:#10101A;border-color:#1A1A26;box-shadow:0 16px 38px rgba(2,3,14,.40);border-radius:18px}
-.dn-hot-ledger{background:#10101A;border-color:#1A1A26}
-.dn-qa-list{background:#10101A;border-radius:20px}
-.dn-qa-row{border-bottom-color:#1A1A26}
-.dn-qa-ic{background:#17171F}
+.dn-yest-thumb{background:#070B14;border-color:rgba(96,165,250,.30)}
+.dn-hot-card{background:#0A1220;border-color:rgba(96,165,250,.30);box-shadow:0 16px 38px rgba(2,3,14,.40);border-radius:18px}
+.dn-hot-ledger{background:#0A1220;border-color:rgba(96,165,250,.30)}
+.dn-qa-list{background:#0A1220;border-radius:20px}
+.dn-qa-row{border-bottom-color:rgba(96,165,250,.30)}
+.dn-qa-ic{background:#0C1425}
 .dn-leagues,.dn-chart,.dn-tiers{border-radius:18px}
 .dn-track{border-radius:18px}
-.dn-tool{background:#10101A;border-color:#1A1A26;border-radius:18px;box-shadow:0 12px 30px rgba(2,3,14,.35)}
-.dn-prow{background:#10101A;border-color:#1A1A26;border-radius:20px}
-.dn-pthumb{background:#090912;border-color:#1A1A26}
-.dn-sheet-sum{background:linear-gradient(180deg,#10101A,#0D0D15);border-color:rgba(26,224,153,.32);border-radius:20px}
-.dn-sheet-input{background:#090912;border-color:#1A1A26}
+.dn-tool{background:#0A1220;border-color:rgba(96,165,250,.30);border-radius:18px;box-shadow:0 12px 30px rgba(2,3,14,.35)}
+.dn-prow{background:#0A1220;border-color:rgba(96,165,250,.30);border-radius:20px}
+.dn-pthumb{background:#070B14;border-color:rgba(96,165,250,.30)}
+.dn-sheet-sum{background:linear-gradient(180deg,#0A1220,#0C1425);border-color:rgba(96,165,250,.32);border-radius:20px}
+.dn-sheet-input{background:#070B14;border-color:rgba(96,165,250,.30)}
 .dn-tb{border-radius:20px}
-.dn-menu-card{background:#10101A;border-left-color:#1A1A26}
-.dn-bubble{background:#090912;box-shadow:0 16px 38px rgba(2,3,14,.45)}
-.dnaf{background:linear-gradient(180deg,#10101A,#0D0D15);box-shadow:0 22px 55px rgba(2,3,14,.55)}
-#tourCard{background:#10101A;border-color:#1A1A26;box-shadow:0 22px 50px rgba(2,3,14,.55)}
-.tst-unlock-card{background:#10101A;border-color:#1A1A26}
+.dn-menu-card{background:#0A1220;border-left-color:rgba(96,165,250,.30)}
+.dn-bubble{background:#070B14;box-shadow:0 16px 38px rgba(2,3,14,.45)}
+.dnaf{background:linear-gradient(180deg,#0A1220,#0C1425);box-shadow:0 22px 55px rgba(2,3,14,.55)}
+#tourCard{background:#0A1220;border-color:rgba(96,165,250,.30);box-shadow:0 22px 50px rgba(2,3,14,.55)}
+.tst-unlock-card{background:#0A1220;border-color:rgba(96,165,250,.30)}
 /* Sección Your channels (su <style> en línea trae la paleta vieja):
    tarjeta a 26px y superficies de la familia. */
-.dn-chan-card{background:#10101A!important;border-color:#1A1A26!important;border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
-.dn-chan-ico{background:#17171F!important}
-.dn-chan-btn,.dn-chan-wide{background:#17171F!important;border-color:#1A1A26!important}
+.dn-chan-card{background:#0A1220!important;border-color:rgba(96,165,250,.30)!important;border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-chan-ico{background:#0C1425!important}
+.dn-chan-btn,.dn-chan-wide{background:#0C1425!important;border-color:rgba(96,165,250,.30)!important}
 /* Tarjetas de jugada: la capa body .v5m del documento y los estilos
    del parcial quedan en la familia azul; radio 23px intacto. */
-body .v5m{background:#10101A!important;border-color:#1A1A26!important;border-top:3px solid #10CC87!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
-body .v5m-btn,body .v5c-btn,body .v5big-track,body .v5pill{background:#17171F!important;border-color:#1A1A26!important}
-body .v5m-place{background:#10CC87!important;color:#06281B!important;border-color:#10CC87!important}
-body .v5m-tracked,body .v5big-tracked,body .v5c-tracked{background:#17171F!important;border-color:#1A1A26!important}
-body .v5pop-in{background:#10101A!important;border-color:#1A1A26!important}
-body .v5sheet-in,body .v5shead,body .v5actions,body .v5timg{background:#090912!important}
-body .tst-strip,body .tst-strip-btn{background:#10101A!important;border-color:#1A1A26!important}
-body .tst-sheet{background:#090912!important}
-body .tst-sheet-field{background:#10101A!important;border-color:#1A1A26!important}
-body .tstc-bubble{background:#10101A!important}
-body .tstc-bubble:after{border-top-color:#10101A!important}
-body .tstc-bubble.below:after{border-bottom-color:#10101A!important}
+body .v5m{background:#0A1220!important;border-color:rgba(96,165,250,.30)!important;border-top:3px solid #60A5FA!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+body .v5m-btn,body .v5c-btn,body .v5big-track,body .v5pill{background:#0C1425!important;border-color:rgba(96,165,250,.30)!important}
+body .v5m-place{background:#60A5FA!important;color:#F2F5FB!important;border-color:#60A5FA!important}
+body .v5m-tracked,body .v5big-tracked,body .v5c-tracked{background:#0C1425!important;border-color:rgba(96,165,250,.30)!important}
+body .v5pop-in{background:#0A1220!important;border-color:rgba(96,165,250,.30)!important}
+body .v5sheet-in,body .v5shead,body .v5actions,body .v5timg{background:#070B14!important}
+body .tst-strip,body .tst-strip-btn{background:#0A1220!important;border-color:rgba(96,165,250,.30)!important}
+body .tst-sheet{background:#070B14!important}
+body .tst-sheet-field{background:#0A1220!important;border-color:rgba(96,165,250,.30)!important}
+body .tstc-bubble{background:#0A1220!important}
+body .tstc-bubble:after{border-top-color:#0A1220!important}
+body .tstc-bubble.below:after{border-bottom-color:#0A1220!important}
 </style>
 </body>
 </html>
