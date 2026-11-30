@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Game Center — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.gd-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.gd-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.gd-chips{display:flex;gap:7px;overflow-x:auto;padding:11px 0 2px;scrollbar-width:none}
+.gd-chips::-webkit-scrollbar{display:none}
+.gd-chip{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.gd-chip.on{background:#10CC87;color:#06281B;border-color:#10CC87}
+.gd-head{background:#1D2029;border:1px solid #2A2E3A;border-top:3px solid #10CC87;border-radius:18px;padding:14px 11px;margin:12px 0 0}
+.gd-game{font-size:19px;color:#fff;font-weight:800;line-height:1.3}
+.gd-when{font-size:11.5px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:3px}
+.gd-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.gd-pill{font-size:11px;letter-spacing:1px;font-weight:800;color:#9AA1AE;border:1px solid #2A2E3A;border-radius:999px;padding:5px 10px}
+.gd-pill b{color:#1AE099}
+.gd-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:12px 0 0}
+.gd-stitle{font-size:16.5px;font-weight:700;color:#fff;margin:0 0 8px;line-height:1.25}
+.gd-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(42,46,58,.55);font-size:14px}
+.gd-row:last-child{border-bottom:none;padding-bottom:2px}
+.gd-row .t{color:#fff;font-weight:700;min-width:0}
+.gd-row .v{color:#C7CDD6;text-align:right;flex:0 0 auto}
+.gd-row .v b{color:#fff;font-weight:800}
+.gd-row .v .mv{color:#1AE099;font-weight:800}
+.gd-none{font-size:13.5px;color:#9AA1AE;line-height:1.6;margin:0}
+.gd-prop{padding:8px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.gd-prop:last-child{border-bottom:none;padding-bottom:2px}
+.gd-prop .p{font-size:14px;color:#fff;font-weight:700}
+.gd-prop .d{font-size:12.5px;color:#9AA1AE;margin-top:1px}
+.gd-prop .d b{color:#1AE099;font-weight:800}
+.gd-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
+</style>
+<div class="gd-wrap">
+  <p class="gd-kick">MARKET DATA · GAME CENTER</p>
+
+  {% if chips %}
+  <div class="gd-chips">
+    {% for c in chips %}
+    <a class="gd-chip{% if c.id|string == active_id %} on{% endif %}" href="{{ url_for('game_detail', g=c.id) }}">{{ c.game }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% if detail %}
+  <div class="gd-head">
+    <div class="gd-game">{{ detail.game }}</div>
+    <div class="gd-when">{{ detail.sport }}{% if detail.kickoff %} · {{ detail.kickoff }}{% endif %}{% if detail.books %} · {{ detail.books }} books{% endif %}</div>
+    <div class="gd-pills">
+      <span class="gd-pill">PRICES <b>below</b></span>
+      <span class="gd-pill">MONEY <b>{% if detail.money %}posted{% else %}—{% endif %}</b></span>
+      <span class="gd-pill">MOVES <b>{% if detail.signal %}signal{% else %}tracked{% endif %}</b></span>
+      <span class="gd-pill">PROPS <b>{{ detail.props|length }}</b></span>
+    </div>
+  </div>
+
+  <div class="gd-sec">
+    <h2 class="gd-stitle">Prices — moneyline</h2>
+    {% for p in detail.prices %}
+    <div class="gd-row">
+      <span class="t">{{ p.team }}</span>
+      <span class="v">First seen <b>{{ p.first_fmt }}</b> · Now <b>{{ p.now_fmt }}</b>{% if p.moved %} <span class="mv">moved</span>{% endif %}</span>
+    </div>
+    {% endfor %}
+    <p class="gd-none" style="margin-top:8px">The book-by-book table joins this section when the price feed is on — every book quoting the game, side by side. It is not reconstructed from a consensus snapshot.</p>
+  </div>
+
+  <div class="gd-sec">
+    <h2 class="gd-stitle">Money</h2>
+    {% if detail.money %}
+    <p class="gd-none" style="color:#C7CDD6">This game is a posted play — its splits live on the play's own card in the Dashboard and on the Betting Splits board, read from the same feed.</p>
+    {% else %}
+    <p class="gd-none">No posted play on this game, so there is no split to show. Splits are published per play, never estimated for games we did not post.</p>
+    {% endif %}
+  </div>
+
+  <div class="gd-sec">
+    <h2 class="gd-stitle">Moves</h2>
+    {% if detail.signal %}
+    <p class="gd-none" style="color:#C7CDD6">Signal on this game: {{ detail.signal }}</p>
+    {% else %}
+    <p class="gd-none">No steam or signal move on this game yet. First-seen vs current prices are in the Prices section above; the full board of moves lives on Line Movement.</p>
+    {% endif %}
+  </div>
+
+  <div class="gd-sec">
+    <h2 class="gd-stitle">Props</h2>
+    {% if detail.props %}
+    {% for p in detail.props %}
+    <div class="gd-prop">
+      <div class="p">{{ p.player }} — {{ p.prop_label }}</div>
+      <div class="d">Best <b>{{ p.price_fmt }}</b>{% if p.book %} · {{ p.book }}{% endif %}{% if p.ev_pct is not none %} · Edge <b>{{ p.ev_pct }}%</b>{% endif %}</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="gd-none">No props for this game on the current props board.</p>
+    {% endif %}
+  </div>
+
+  <div class="gd-sec">
+    <h2 class="gd-stitle">Context</h2>
+    <div class="gd-row"><span class="t">League</span><span class="v">{{ detail.sport }}</span></div>
+    <div class="gd-row"><span class="t">Start</span><span class="v">{{ detail.kickoff or '—' }}</span></div>
+    <div class="gd-row"><span class="t">Books quoting</span><span class="v">{{ detail.books if detail.books is not none else '—' }}</span></div>
+  </div>
+  {% else %}
+  <div class="gd-sec"><p class="gd-none">No games on the board right now — the detail page fills the moment the board does.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
