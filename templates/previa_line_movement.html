@@ -30,7 +30,7 @@
   <p class="lm-kick">MARKET DATA · LINE MOVEMENT</p>
   <span class="lm-status"><i></i>{% if n_moves %}{{ n_moves }} moves detected · board of {{ upd_label }}{% else %}No moves on the current board{% endif %}</span>
   <h1 class="lm-h1">Line Movement: <span>what moved, and toward who</span></h1>
-  <p class="lm-sub">Every moneyline on the board is stamped the first time it is seen and compared with the price now. When a price shortens, money is moving toward that side; when it drifts, the money went the other way. {{ n_moves }} detected moves across {{ n_games }} games on the current board, biggest first.</p>
+  <p class="lm-sub">Every moneyline on the board is stamped the first time it is seen and compared with the price now. When a price shortens, money is moving toward that side; when it drifts, the money went the other way. {{ n_moves }} detected moves across {{ n_games }} games on the current board{% if n_moves %}, biggest first{% endif %}.</p>
 
   {% if moves %}
   {% for m in moves %}
