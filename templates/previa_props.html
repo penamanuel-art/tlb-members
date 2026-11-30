@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Player Props — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pp2-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pp2-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pp2-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pp2-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pp2-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pp2-h1 span{color:#1AE099}
+.pp2-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pp2-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}
+.pp2-pill{border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pp2-pill.on{border-color:rgba(26,224,153,.6);color:#1AE099;background:rgba(16,204,135,.07)}
+.pp2-pill b{color:#fff;font-weight:800}
+.pp2-search{width:100%;box-sizing:border-box;margin:10px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:11px 12px;font-size:14px;color:#EDF0F5;font-family:inherit}
+.pp2-search::placeholder{color:#9AA1AE}
+.pp2-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.pp2-name{font-size:15.5px;color:#fff;font-weight:700;line-height:1.3}
+.pp2-desc{font-size:12.5px;color:#9AA1AE;line-height:1.5;margin-top:2px}
+.pp2-nums{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px}
+.pp2-num .nv{font-size:15px;color:#fff;font-weight:800;line-height:1.1}
+.pp2-num .nv.gn{color:#1AE099}
+.pp2-num .nl{font-size:9px;letter-spacing:1.1px;color:#9AA1AE;font-weight:800;margin-top:2px}
+.pp2-books{margin-top:9px;border-top:1px solid rgba(42,46,58,.55);padding-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.pp2-chip{font-size:11.5px;color:#C7CDD6;border:1px solid #2A2E3A;border-radius:999px;padding:5px 9px}
+.pp2-chip.best{color:#1AE099;border-color:rgba(26,224,153,.5)}
+.pp2-chip small{color:#9AA1AE}
+.pp2-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pp2-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.pp2-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.pp2-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pp2-def:last-child{border-bottom:none;padding-bottom:2px}
+.pp2-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pp2-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.pp2-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.pp2-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
+</style>
+<div class="pp2-wrap">
+  <p class="pp2-kick">RESEARCH · PLAYER PROPS</p>
+  <span class="pp2-status"><i></i>{% if n_props %}{% if fresh %}Live · {% else %}Last good data · {% endif %}{{ n_props }} lines · {{ n_games }} games{% if upd_label %} · {{ upd_label }}{% endif %}{% else %}Board quiet — no prop lines right now{% endif %}</span>
+  <h1 class="pp2-h1">Player props: every prop, <span>best price + edge</span></h1>
+  <p class="pp2-sub">Every prop line on the board, priced at every book, ranked against the true no-vig line. A prop only makes this page when a book's price beats that true line — the rest is noise.</p>
+
+  {% if props %}
+  <div class="pp2-pills" id="ppSports">
+    <button type="button" class="pp2-pill on" data-sp="">All sports</button>
+    {% for sp, n in sports %}
+    <button type="button" class="pp2-pill" data-sp="{{ sp }}">{{ sp }} <b>{{ n }}</b></button>
+    {% endfor %}
+  </div>
+  <div class="pp2-pills" id="ppEdges" style="margin-top:8px">
+    <button type="button" class="pp2-pill on" data-ev="0">All edges</button>
+    <button type="button" class="pp2-pill" data-ev="2">Edge 2%+</button>
+    <button type="button" class="pp2-pill" data-ev="4">Edge 4%+</button>
+  </div>
+  <input class="pp2-search" id="ppSearch" type="text" placeholder="Search a player">
+
+  <div id="ppList">
+  {% for p in props %}
+  <div class="pp2-card" data-sport="{{ (p.sport or '')|upper }}" data-ev="{{ p.ev_pct or 0 }}" data-player="{{ (p.player or '')|lower }}">
+    <div class="pp2-name">{{ p.player }}</div>
+    <div class="pp2-desc">{{ p.prop_label }}{% if p.game %} · {{ p.game }}{% endif %}{% if p.game_time %} · {{ p.game_time }}{% endif %}</div>
+    <div class="pp2-nums">
+      <div class="pp2-num"><div class="nv">{{ p.price_fmt or '—' }}</div><div class="nl">BEST{% if p.book %} · {{ p.book }}{% endif %}</div></div>
+      <div class="pp2-num"><div class="nv">{{ p.true_line if p.true_line is not none else '—' }}</div><div class="nl">TRUE LINE</div></div>
+      <div class="pp2-num"><div class="nv gn">{% if p.ev_pct is not none %}+{{ p.ev_pct }}%{% else %}—{% endif %}</div><div class="nl">EST. EDGE</div></div>
+      <div class="pp2-num"><div class="nv">{{ p.books_count if p.books_count is not none else '—' }}</div><div class="nl">BOOKS</div></div>
+    </div>
+    {% if p.books %}
+    <div class="pp2-books">
+      {% for b in p.books %}
+      <span class="pp2-chip{% if loop.first %} best{% endif %}">{{ b.book }} <small>{{ b.line }} · {{ b.price }}</small></span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  </div>
+  <div class="pp2-empty" id="ppNoMatch" hidden>No props match those filters — widen the sport, the edge or the name.</div>
+  {% else %}
+  <div class="pp2-empty">Not posted yet — the props board holds no lines right now. When the price feed is on, every prop that beats its true line lands here with the best price and the book holding it. Nothing is carried over from an old slate as if it were live.</div>
+  {% endif %}
+
+  <div class="pp2-sec">
+    <h2 class="pp2-stitle">About this board</h2>
+    <p class="pp2-ssub">The true line is the no-vig consensus across the books quoting the prop — the market's honest number with the margin stripped out. A book priced softer than that line is offering value on paper; whether it is real depends on why the book is soft, and lines move fast. Always check the price at your book before you bet. This board is information, not a pick.</p>
+  </div>
+
+  <div class="pp2-sec">
+    <h2 class="pp2-stitle">Key terms</h2>
+    <div class="pp2-def"><b>TRUE LINE</b><p>The consensus line with the vig removed — the fairest read of what the prop should cost.</p></div>
+    <div class="pp2-def"><b>EDGE</b><p>How far a book's price sits above the true line, in percent. The board only lists props clearing its bar.</p></div>
+    <div class="pp2-def"><b>STALE</b><p>An old snapshot is labeled with its date, never shown as live. Prices from a finished slate are history, not opportunities.</p></div>
+  </div>
+
+  <p class="pp2-note">Proof for review — this page replaces nothing live yet.</p>
+</div>
+<script>
+(function(){
+  var sp = '', ev = 0, q = '';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#ppList .pp2-card'));
+  var noMatch = document.getElementById('ppNoMatch');
+  function apply(){
+    var shown = 0;
+    cards.forEach(function(c){
+      var ok = (!sp || c.getAttribute('data-sport') === sp)
+        && (parseFloat(c.getAttribute('data-ev') || '0') >= ev)
+        && (!q || (c.getAttribute('data-player') || '').indexOf(q) >= 0);
+      c.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    if (noMatch) noMatch.hidden = shown > 0;
+  }
+  function wire(id, attr, fn){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function(e){
+      var b = e.target.closest('[' + attr + ']');
+      if (!b) return;
+      Array.prototype.forEach.call(el.querySelectorAll('.pp2-pill'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      fn(b.getAttribute(attr.replace('data-','data-')) || b.getAttribute(attr));
+      apply();
+    });
+  }
+  wire('ppSports', 'data-sp', function(v){ sp = v || ''; });
+  wire('ppEdges', 'data-ev', function(v){ ev = parseFloat(v || '0'); });
+  var s = document.getElementById('ppSearch');
+  if (s) s.addEventListener('input', function(){ q = s.value.toLowerCase(); apply(); });
+})();
+</script>
+{% endblock %}
