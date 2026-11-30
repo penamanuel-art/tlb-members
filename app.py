@@ -9652,6 +9652,106 @@ def previa_splits_board():
     )
 
 
+
+
+@app.route("/previa-public-report")
+@login_required
+def previa_public_report():
+    """Prueba (solo Alex): el interior del Public Betting Report en la
+    forma de la referencia — kicker, status, H1, intro con la fecha,
+    barra de fecha (hoy, botones visuales) y la matriz 2x2: el lado mas
+    publico y el lado mas sharp, en moneyline y en total, calculados
+    SOLO de nuestros splits reales (load_splits(), el mismo overlay
+    data-board de las jugadas publicadas que usan /previa-sharp y
+    /previa-splits-board; por lado la mejor lectura entre casas,
+    brecha = dinero% − tickets%; Sharp con brecha >= 8). Cuadrante sin
+    candidato real = estado honesto «Not posted yet». Los splits NO
+    traen precios: el reporte no muestra precio alguno."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    games = []
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        play = by_id.get(pid) or {}
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        best = {}
+        order = []
+        for b in books:
+            bn = b.get("name") or ""
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                key = t.get("full")
+                if key not in best:
+                    order.append(key)
+                cur = best.get(key)
+                if cur is None or gap > cur["gap"]:
+                    best[key] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "tickets": tk, "money": mn, "gap": gap}
+        sides = []
+        for key in order:
+            r = best[key]
+            r["sharp"] = r["gap"] >= 8
+            sides.append(r)
+        if not sides:
+            continue
+        hora = play.get("game_time_et") or play.get("hora") or ""
+        games.append({"game": game, "hora": hora,
+                      "liga": (play.get("liga") or "").upper(),
+                      "market_key": market, "sides": sides})
+    tiles = {"pub_ml": None, "pub_tot": None,
+             "sharp_ml": None, "sharp_tot": None}
+    for g in games:
+        mk = g["market_key"]
+        if mk not in ("moneyline", "total"):
+            continue
+        suf = "ml" if mk == "moneyline" else "tot"
+        for s in g["sides"]:
+            c = {"side": s["side"], "game": g["game"], "hora": g["hora"],
+                 "liga": g["liga"], "tickets": s["tickets"],
+                 "money": s["money"], "gap": s["gap"]}
+            pub = tiles["pub_" + suf]
+            if pub is None or c["tickets"] > pub["tickets"]:
+                tiles["pub_" + suf] = c
+            if s.get("sharp"):
+                shp = tiles["sharp_" + suf]
+                if shp is None or c["gap"] > shp["gap"]:
+                    tiles["sharp_" + suf] = c
+    fecha_label = datetime.now(TZ).strftime("%A, %B %-d, %Y")
+    return render_template(
+        "previa_public_report.html",
+        tiles=tiles, games_with=len(games), total_games=len(plays),
+        fecha_label=fecha_label,
+    )
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
