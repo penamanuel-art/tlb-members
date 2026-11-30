@@ -9127,6 +9127,113 @@ def previa_desbloquear():
     )
 
 
+@app.route("/previa-dashboard-limpio")
+def previa_dashboard_limpio():
+    """PRUEBA pa' Alex (2026-11-29, su foto del home de WGT: «Mira qué
+    limpio se ve eso» / «el Dashboard de nosotros se ve demasiado
+    lleno»): el home del miembro en la FORMA de esa foto — UNA tarjeta
+    de board (fecha en caps · saludo con su nombre · «Today's board»
+    en dos tonos · píldora Watch how it works · caja de estado con
+    check verde y los conteos REALES del día por nivel), «Your plays»
+    + Refresh, las tarjetas de hoy con los MISMOS parciales del home
+    en vivo y la sección fija «Your channels». Nada más regado: sin
+    Hot Right Now, sin parrilla de herramientas, sin tarjetas extra.
+    Candado: _admin_o_cuenta_alex; cualquier otro recibe 404. NO toca
+    el home en vivo (diseno_nuevo.html). Los datos salen de los mismos
+    helpers del home: load_data / card_publicada_hoy /
+    personalizar_plays / merge de resultados en vivo + archivo."""
+    from flask import abort
+    if not _admin_o_cuenta_alex(current_user()):
+        abort(404)
+    user = current_user()
+    program, plays = load_data()
+    card_pendiente = not card_publicada_hoy() or not plays
+    if card_pendiente:
+        # Igual que el home: solo el admin ve la card pendiente; la
+        # cuenta de miembro de Alex solo ve jugadas publicadas.
+        pending = load_pending_plays() if is_admin_for(user) else []
+        if pending:
+            plays = pending
+            card_pendiente = False
+        else:
+            plays = []
+    plays = personalizar_plays(plays, user)
+    # Resultado EN la tarjeta, mismo merge que el home (overlay en
+    # vivo primero, el archivo manda cuando la liquidación existe).
+    try:
+        _res_map = {}
+        for _e in load_live_graded():
+            if _e.get("resultado") in ("WON", "LOST") and _e.get("play_id"):
+                _res_map[_e["play_id"]] = _e["resultado"]
+        for _d in load_archive():
+            for _j in _d.get("jugadas", []) or []:
+                if _j.get("resultado") in ("WON", "LOST") and _j.get("id"):
+                    _res_map[_j["id"]] = _j["resultado"]
+        for _p in plays:
+            _r = _res_map.get(_p.get("id"))
+            if _r:
+                _p["resultado"] = "W" if _r == "WON" else "L"
+                try:
+                    _sm = float(_p.get("stake_monto") or 0)
+                    _cu = int(_p.get("cuota") or 0)
+                    _b = (100.0 / abs(_cu)) if _cu < 0 else (
+                        _cu / 100.0 if _cu > 0 else 0.0)
+                    _p["profit"] = (round(_sm * _b, 2) if _r == "WON"
+                                    else round(-_sm, 2))
+                except (TypeError, ValueError):
+                    pass
+    except Exception:
+        pass
+    db = get_db()
+    tracked_ids = {r["play_id"] for r in db.execute(
+        "SELECT play_id FROM tracked_plays WHERE user_id = ?",
+        (session["user_id"],),
+    ).fetchall()}
+    # Conteos REALES del día por nivel, con NUESTROS nombres visibles
+    # (Platinum / Gold / Sharp Edge), en la forma de la foto.
+    _np = sum(1 for p in plays
+              if (p.get("nivel") or "").upper() in ("ELITE", "PLATINUM"))
+    _ng = sum(1 for p in plays if (p.get("nivel") or "").upper() == "GOLD")
+    _nv = sum(1 for p in plays if (p.get("nivel") or "").upper() == "VAULT")
+    _nf = sum(1 for p in plays if (p.get("nivel") or "").upper() == "FREE")
+    _partes = []
+    if _np:
+        _partes.append(f"Platinum: {_np} play" + ("s" if _np != 1 else ""))
+    if _ng:
+        _partes.append(f"Gold: {_ng} play" + ("s" if _ng != 1 else ""))
+    if _nv:
+        _partes.append(f"Sharp Edge: {_nv} play" + ("s" if _nv != 1 else ""))
+    if _nf:
+        _partes.append(f"Free: {_nf} play" + ("s" if _nf != 1 else ""))
+    _wd = datetime.now(TZ).weekday()
+    hora_post = "11:00 AM ET" if _wd >= 5 else "2:00 PM ET"
+    if plays:
+        estado = {"posted": True,
+                  "titulo": "Today's board is posted",
+                  "linea": ". ".join(_partes) + ". On the board right now."}
+    else:
+        estado = {"posted": False,
+                  "titulo": "Today's board is not posted yet",
+                  "linea": (f"Today's card posts at {hora_post} — every "
+                            "play appears here first, with its real ticket.")}
+    try:
+        _nombre = primer_nombre(user["name"]) if user else ""
+    except (KeyError, IndexError, TypeError):
+        _nombre = ""
+    if not _nombre:
+        _nombre = primer_nombre(session.get("nombre", ""))
+    return render_template(
+        "previa_dashboard_limpio.html",
+        plays=plays,
+        tracked_ids=tracked_ids,
+        miembro_platinum=platinum_unlocked_for(user),
+        saludo=saludo_hoy(),
+        fecha=fecha_larga(),
+        dn_nombre=_nombre,
+        estado=estado,
+    )
+
+
 def _datos_previa_admin():
     """Datos REALES de los seis bloques del Admin pa' las previas
     /previa-admin-a|b|c (2026-11-25, Alex pidió TRES diseños pa'
