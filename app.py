@@ -9912,6 +9912,99 @@ def previa_market_report():
         snap=snap,
     )
 
+
+
+@app.route("/previa-best-line")
+@login_required
+def previa_best_line():
+    """Prueba (solo Alex): el interior de Best Line por liga en la forma
+    de la referencia — kicker ODDS · BEST LINE, status, H1, parrafo
+    dinamico, pills de liga con conteo, strip resumen (juegos, casas
+    citando) y por juego el mejor precio de cada mercado con su casa
+    (SPREAD | TOTAL | MONEYLINE) mas el consenso, desde el mismo
+    tablero que alimenta /odds (load_gamecenter). El consenso es la
+    mediana real de las casas que citan ese lado. Sin tablero (la
+    fuente de precios apagada), estado vacio honesto: ningun precio se
+    inventa ni se rellena."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    board = load_gamecenter() or {}
+    games_raw = board.get("games") or []
+
+    def _cell(mk, kind):
+        if not isinstance(mk, dict):
+            return None
+        best = mk.get("best") or {}
+        pt = mk.get("point")
+        sides = {}
+        for side in ("a", "b"):
+            bb = best.get(side) or {}
+            if bb.get("price") is None:
+                continue
+            price = _gc_fmt(bb.get("price"))
+            short = _GC_SHORT.get(bb.get("book", ""), "")
+            if kind == "spread" and pt is not None:
+                p = pt if side == "a" else -pt
+                txt = "%s · %s" % (_gc_pt_signed(p), price)
+            elif kind == "total" and pt is not None:
+                txt = "%s %s · %s" % ("Over" if side == "a" else "Under",
+                                      _gc_pt_signed(pt).lstrip("+"), price)
+            else:
+                txt = price
+            if short:
+                txt += " · " + short
+            sides[side] = txt
+        return sides or None
+
+    def _consensus(mk):
+        if not isinstance(mk, dict):
+            return None
+        books = mk.get("books") or []
+        vals = sorted(bk.get("a_price") for bk in books
+                      if bk.get("a_price") is not None)
+        if len(vals) < 2:
+            return None
+        mid = vals[len(vals) // 2] if len(vals) % 2 else vals[len(vals) // 2 - 1]
+        return _gc_fmt(mid)
+
+    orden = ["NFL", "NCAAF", "NBA", "NHL", "MLB", "CBB", "SOCCER"]
+    games = []
+    counts = {}
+    books_max = 0
+    for g in games_raw:
+        if not isinstance(g, dict):
+            continue
+        m = g.get("markets") or {}
+        lg = (g.get("league") or "").upper()
+        counts[lg] = counts.get(lg, 0) + 1
+        try:
+            books_max = max(books_max, int(g.get("books_count") or 0))
+        except (TypeError, ValueError):
+            pass
+        games.append({
+            "liga": lg,
+            "away_short": _po_short(g.get("away", ""), lg),
+            "home_short": _po_short(g.get("home", ""), lg),
+            "when": ((g.get("date_et", "") + " · " + g.get("time_et", ""))
+                     if g.get("date_et") else (g.get("time_et", "") or "")),
+            "spread": _cell(m.get("spreads"), "spread"),
+            "total": _cell(m.get("totals"), "total"),
+            "ml": _cell(m.get("h2h"), "ml"),
+            "consensus": _consensus(m.get("h2h")),
+            "books": g.get("books_count") or 0,
+        })
+    games.sort(key=lambda x: (orden.index(x["liga"]) if x["liga"] in orden
+                              else 99, x["when"]))
+    leagues = sorted(counts.items(),
+                     key=lambda kv: orden.index(kv[0]) if kv[0] in orden
+                     else 99)
+    return render_template(
+        "previa_best_line.html",
+        games=games, leagues=leagues, books_max=books_max,
+        total_games=len(games),
+    )
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
