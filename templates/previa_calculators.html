@@ -227,7 +227,7 @@
       </div>
       <div>
         <label class="pc-lab" for="pc-h-o">ORIGINAL ODDS</label>
-        <input class="pc-inp" id="pc-h-o" type="text" inputmode="text" value="+150">
+        <input class="pc-inp" id="pc-h-o" type="text" inputmode="text" value="+200">
       </div>
       <div>
         <label class="pc-lab" for="pc-h-ho">HEDGE ODDS (OTHER SIDE)</label>
@@ -464,11 +464,11 @@
     <div class="pc-grid">
       <div>
         <label class="pc-lab" for="pc-v-yours">YOUR ODDS</label>
-        <input class="pc-inp" id="pc-v-yours" type="text" inputmode="text" value="+120">
+        <input class="pc-inp" id="pc-v-yours" type="text" inputmode="text" value="-105">
       </div>
       <div>
         <label class="pc-lab" for="pc-v-close">CLOSING ODDS — SAME SIDE</label>
-        <input class="pc-inp" id="pc-v-close" type="text" inputmode="text" value="+105">
+        <input class="pc-inp" id="pc-v-close" type="text" inputmode="text" value="-120">
         <div class="pc-chips">
           <button type="button" class="pc-chip" onclick="pcSet('pc-v-close','-110')">Closed −110</button>
           <button type="button" class="pc-chip" onclick="pcSet('pc-v-close','-105')">Closed −105</button>
@@ -598,7 +598,7 @@ function pcHedgeGoal(btn){
   var bs=document.querySelectorAll('[data-hgoal]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===btn);
   $('pc-h-ownwrap').style.display=pcHGoal==='own'?'':'none';pcAll()}
 function calcHedge(){
-  var S=pnum('pc-h-s',100), o=pam('pc-h-o',150), ho=pam('pc-h-ho',-130), d1=amToDec(o), d2=amToDec(ho), H, rO, rH;
+  var S=pnum('pc-h-s',100), o=pam('pc-h-o',200), ho=pam('pc-h-ho',-130), d1=amToDec(o), d2=amToDec(ho), H, rO, rH;
   if(pcHGoal==='same'){H=S*d1/d2;rO=S*(d1-1)-H;rH=H*(d2-1)-S;
     setBig('pc-h-big','SAME RESULT EITHER WAY '+smoney(rO));
     setT('pc-h-sec','Bet '+money(H)+' on the other side at '+amFmt(ho)+' and the final result stops mattering.')}
@@ -704,11 +704,11 @@ function calcRR(){
 
 /* ---------- 10 · CLV ---------- */
 function calcCLV(){
-  var yours=pam('pc-v-yours',120), close=pam('pc-v-close',105);
+  var yours=pam('pc-v-yours',-105), close=pam('pc-v-close',-120);
   var impY=amToImp(yours), impC=amToImp(close), basis=impC, fair=false;
   var other=optnum('pc-v-other');
   if(other!==null&&other!==0){var io=amToImp(other);basis=impC/(impC+io)*100;fair=true}
-  var pts=basis-impY, rel=pts/basis*100;
+  var pts=basis-impY, rel=pts/impY*100;
   var diff;
   if((yours>0)===(close>0))diff=amFmt(yours-close);else{var dd=amToDec(yours)-amToDec(close);diff=(dd>=0?'+':'')+dd.toFixed(2)}
   setBig('pc-v-big','CLV IN PROBABILITY POINTS '+(pts>=0?'+':'')+f2(pts)+' pts',pts<0);
@@ -720,7 +720,7 @@ function calcCLV(){
 /* ---------- INIT ---------- */
 function pcAll(){calcConv();calcPay();calcParlay();calcNovig();calcHedge();calcArb();calcMiddle();calcKelly();calcRR();calcCLV()}
 convTable();
-pcParlayAdd('-110');pcParlayAdd('-110');pcParlayAdd('-110');
+pcParlayAdd('-110','52.4');pcParlayAdd('-110','52.4');pcParlayAdd('-110','52.4');
 pcRRAdd('-110');pcRRAdd('-110');pcRRAdd('-110');pcRRAdd('-110');
 document.addEventListener('input',pcAll);
 document.addEventListener('change',pcAll);
