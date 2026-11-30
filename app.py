@@ -10132,6 +10132,13 @@ def previa_parlay():
     user = current_user()
     if not _admin_o_cuenta_alex(user):
         abort(404)
+    _sb = load_sharp_board() or {}
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(_sb.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d")
+    except (ValueError, TypeError):
+        upd_label = ""
     games = []
     for g in load_parlay_games() or []:
         legs = []
@@ -10159,7 +10166,7 @@ def previa_parlay():
             "kickoff": g.get("kickoff") or "", "legs": legs,
         })
     return render_template("previa_parlay.html", games=games,
-                           n_games=len(games))
+                           n_games=len(games), upd_label=upd_label)
 
 @app.route("/previa-rlm")
 @login_required
