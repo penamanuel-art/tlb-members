@@ -9186,6 +9186,18 @@ def _previa_odds_sides(g, mk, es_spread):
     return sides
 
 
+@app.route("/previa-tools")
+@login_required
+def previa_tools():
+    """Prueba (solo Alex): la pagina de Tools en la forma de la referencia
+    — titulo con palabra en verde, parrafo, 3 destacadas, tabs con conteo
+    y tarjetas por grupo — con NUESTRAS herramientas reales."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    return render_template("previa_tools.html")
+
+
 @app.route("/previa-odds")
 @login_required
 def previa_odds():
