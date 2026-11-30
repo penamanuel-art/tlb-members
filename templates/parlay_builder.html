@@ -1,347 +1,157 @@
 {% extends "base.html" %}
-{% block title %}+EV Parlay Builder — The Sharp Team{% endblock %}
+{% block title %}Parlay Builder — The Sharp Team{% endblock %}
 {% block content %}
 <style>
-.pb-wrap{max-width:640px;margin:0 auto;color:#fff}
-.pb-wrap .kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#9AA1AE;margin:6px 0 4px}
-.pb-wrap h2{font-size:26px;font-weight:800;margin:0 0 6px}
-.pb-wrap .muted{color:#9AA1AE;font-size:14px;margin:0 0 18px;line-height:1.5}
-.pb-sport{font-size:12px;font-weight:800;letter-spacing:2px;color:#FBBF24;margin:20px 0 10px}
-.pb-game{background:#0C0F16;border:1px solid #1D2029;border-radius:14px;padding:12px;margin:0 0 10px}
-.pb-game-meta{font-size:12px;color:#9AA1AE;margin-bottom:10px}
-.pb-teams{display:flex;gap:10px}
-.pb-team{flex:1;background:#0C0F16;border:1px solid #2A2E3A;color:#fff;border-radius:10px;padding:10px 8px;cursor:pointer;text-align:center;transition:border-color .15s,background .15s}
-.pb-team:active{transform:scale(.97)}
-.pb-team.added{border-color:#1AE099;background:rgba(26,224,153,.08)}
-.pb-team .nm{display:block;font-size:13px;font-weight:700;line-height:1.25;margin-bottom:4px}
-.pb-team .od{display:block;font-size:16px;font-weight:800;color:#FBBF24}
-.pb-vs{align-self:center;font-size:12px;color:#9AA1AE;font-weight:700}
-/* slip */
-.pb-slip{background:#0C0F16;border:1px solid #FBBF24;border-radius:16px;padding:16px;margin:22px 0 14px}
-.pb-slip.hidden{display:none}
-.pb-slip-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.pb-slip-title{font-weight:800;font-size:16px}
-.pb-clear{background:transparent;border:1px solid #2A2E3A;color:#9AA1AE;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer}
-.pb-leg{display:flex;align-items:center;gap:10px;background:#0C0F16;border:1px solid #1D2029;border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.pb-leg-info{flex:1}
-.pb-leg-team{font-size:14px;font-weight:700}
-.pb-leg-game{font-size:12px;color:#9AA1AE}
-.pb-leg-odds{font-size:15px;font-weight:800;color:#FBBF24}
-.pb-rm{background:transparent;border:1px solid #2A2E3A;color:#f87171;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:700;cursor:pointer}
-.pb-stake-row{display:flex;align-items:center;gap:10px;margin:12px 0}
-.pb-stake-row label{font-weight:800;font-size:15px}
-.pb-stake-row input{flex:1;background:#0C0F16;border:1px solid #2A2E3A;color:#fff;border-radius:10px;padding:12px;font-size:18px;font-weight:700;box-sizing:border-box}
-.pb-stake-row input:focus{outline:none;border-color:#FBBF24}
-.pb-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.pb-stat{background:#0C0F16;border:1px solid #1D2029;border-radius:12px;padding:12px}
-.pb-stat .v{font-size:20px;font-weight:800;color:#34D399}
-.pb-stat .l{font-size:12px;color:#9AA1AE;margin-top:2px}
-.pb-gen{width:100%;background:#FBBF24;color:#0C0F16;font-weight:800;font-size:16px;border:none;border-radius:12px;padding:14px;cursor:pointer;margin-top:4px}
-.pb-gen:disabled{opacity:.35;cursor:default}
-.pb-gen:active:not(:disabled){transform:scale(.98)}
-.pb-err{color:#f87171;font-size:13px;font-weight:700;margin:0 0 10px}
-/* generated slip */
-.pb-ticket{background:linear-gradient(180deg,#231a02 0%,#231a02 100%);border:2px solid #FBBF24;border-radius:16px;padding:20px;margin:18px 0;box-shadow:0 0 16px rgba(251,191,36,.25)}
-.pb-ticket.hidden{display:none}
-.pb-ticket h3{margin:0 0 2px;font-size:20px;font-weight:800;text-align:center}
-.pb-ticket .tsub{text-align:center;color:#9AA1AE;font-size:12px;margin-bottom:14px}
-.pb-ticket-leg{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #2A2E3A;font-size:14px}
-.pb-ticket-leg:last-of-type{border-bottom:none}
-.pb-ticket-leg .t{font-weight:700}
-.pb-ticket-leg .o{font-weight:800;color:#FBBF24;white-space:nowrap}
-.pb-ticket-total{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #FBBF24;font-weight:800;font-size:16px}
-.pb-ticket-total .pay{color:#34D399}
-.pb-copy{width:100%;background:#1D2029;border:1.5px solid #2A2E3A;color:#f2f5fb;font-weight:800;font-size:15px;border-radius:12px;padding:12px;cursor:pointer;margin-top:12px}
-.pb-copy:active{transform:scale(.98)}
-.pb-note{color:#9AA1AE;font-size:12px;text-align:center;line-height:1.6;margin:14px 0 0}
-.pb-team .fr{display:block;font-size:11px;font-weight:600;color:#9AA1AE;margin-top:3px}
-.pb-leg-fair{font-size:11.5px;margin-top:2px;font-weight:600}
-.pb-leg-fair.pos{color:#34D399}
-.pb-leg-fair.neg{color:#f87171}
-.pb-leg-fair.none{color:#9AA1AE;font-weight:400}
-.pb-ev-title{font-size:12px;font-weight:800;letter-spacing:1.5px;color:#FBBF24;margin:16px 0 8px}
-.pb-ev-pill{display:inline-block;font-size:12px;font-weight:800;color:#0C0F16;background:#10CC87;border-radius:99px;padding:4px 12px;margin:0 0 10px}
-.pb-ev-pill.hidden{display:none}
-.pb-ev-note{color:#fbbf24;font-size:12px;margin:8px 0 0;line-height:1.5}
-.pb-ticket-ev{text-align:center;color:#9AA1AE;font-size:12.5px;margin-top:10px;line-height:1.5}
-.pb-empty{color:#9AA1AE;font-size:14px;text-align:center;padding:14px 0}
-.pb-stale{color:#fbbf24;font-size:12px;text-align:center;margin:0 0 12px}
+.pb2-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pb2-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pb2-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pb2-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pb2-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pb2-h1 span{color:#1AE099}
+.pb2-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pb2-slip{background:rgba(16,204,135,.06);border:1px solid rgba(26,224,153,.4);border-radius:18px;padding:14px 11px;margin:12px 0 0}
+.pb2-slip h2{font-size:16px;color:#fff;margin:0 0 8px;font-weight:700}
+.pb2-legs{font-size:13.5px;color:#C7CDD6;line-height:1.6;min-height:22px}
+.pb2-legs .none{color:#9AA1AE}
+.pb2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.pb2-tile{background:#14161D;border:1px solid #2A2E3A;border-radius:12px;padding:10px 11px}
+.pb2-tile .nv{font-size:16.5px;color:#fff;font-weight:800;line-height:1.15}
+.pb2-tile .nv.gn{color:#1AE099}
+.pb2-tile .nl{font-size:9px;letter-spacing:1.1px;color:#9AA1AE;font-weight:800;margin-top:2px}
+.pb2-stake{display:flex;align-items:center;gap:8px;margin-top:11px}
+.pb2-stake label{font-size:12px;letter-spacing:1px;color:#9AA1AE;font-weight:800}
+.pb2-stake input{flex:1;background:#1D2029;border:1px solid #2A2E3A;border-radius:10px;padding:10px 11px;font-size:15px;color:#fff;font-family:inherit}
+.pb2-game{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.pb2-match{font-size:14.5px;color:#fff;font-weight:700;line-height:1.35}
+.pb2-when{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:2px}
+.pb2-legrow{display:flex;align-items:center;gap:10px;padding:9px 0 0;margin-top:9px;border-top:1px solid rgba(42,46,58,.55)}
+.pb2-legrow .who{flex:1;min-width:0}
+.pb2-legrow .team{font-size:14.5px;color:#fff;font-weight:700}
+.pb2-legrow .nums{font-size:12px;color:#9AA1AE;margin-top:1px}
+.pb2-legrow .nums b{color:#1AE099;font-weight:800}
+.pb2-add{flex:0 0 auto;border:1px solid rgba(26,224,153,.55);background:rgba(16,204,135,.07);color:#1AE099;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.pb2-add.on{background:#10CC87;color:#06281B;border-color:#10CC87}
+.pb2-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pb2-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.pb2-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.pb2-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pb2-def:last-child{border-bottom:none;padding-bottom:2px}
+.pb2-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pb2-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.pb2-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.pb2-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
 </style>
+<div class="pb2-wrap">
+  <p class="pb2-kick">RESEARCH · PARLAY BUILDER</p>
+  <span class="pb2-status"><i></i>{% if n_games %}{{ n_games }} games with prices{% if upd_label %} · board of {{ upd_label }}{% endif %}{% else %}Board quiet — no priced games right now{% endif %}</span>
+  <h1 class="pb2-h1">Parlay Builder: build <span>+EV parlays</span></h1>
+  <p class="pb2-sub">Pick legs at their true price, see the edge on the whole ticket before you size it, and keep the stake disciplined. Legs from the same game fight each other — the builder blocks both sides of one game, and correlated legs are on you to avoid.</p>
 
-<div class="pb-wrap">
-  <p class="kicker">PLATINUM TOOL</p>
-  <h2>+EV Parlay Builder</h2>
-  <p class="muted">Tap a team to add it as a moneyline leg. Every leg is graded against the fair line (Pinnacle, vig removed) — add 2 to 10 legs, set your stake, and see the true probability and EV of the whole parlay.</p>
-  {% if not games %}
-  <p class="pb-empty">No games available right now — check back soon.</p>
-  {% else %}
-  <p class="pb-stale">Odds refresh every few minutes and may differ at your book. Always confirm before placing.</p>
-  {% endif %}
+  <div class="pb2-slip">
+    <h2>Your slip</h2>
+    <div class="pb2-legs" id="pbLegs"><span class="none">No legs yet — add legs from the games below and the price builds itself here.</span></div>
+    <div class="pb2-tiles">
+      <div class="pb2-tile"><div class="nv" id="pbPrice">—</div><div class="nl">COMBINED PRICE</div></div>
+      <div class="pb2-tile"><div class="nv gn" id="pbEdge">—</div><div class="nl">ESTIMATED EDGE</div></div>
+      <div class="pb2-tile"><div class="nv" id="pbFair">—</div><div class="nl">ESTIMATED FAIR</div></div>
+      <div class="pb2-tile"><div class="nv" id="pbPay">—</div><div class="nl">PAYOUT ON STAKE</div></div>
+    </div>
+    <div class="pb2-stake">
+      <label for="pbStake">STAKE $</label>
+      <input id="pbStake" type="number" value="20" min="1" step="1">
+    </div>
+  </div>
 
-  <div id="games">
-  {% for sport, glist in games|groupby("sport") %}
-    <div class="pb-sport">{{ sport }}</div>
-    {% for g in glist %}
-    <div class="pb-game" data-game-id="{{ g.id }}">
-      <div class="pb-game-meta">{{ g.game }} · {{ g.kickoff }}</div>
-      <div class="pb-teams">
-        <button type="button" class="pb-team" data-game="{{ g.id }}" data-team="{{ g.away }}" data-odds="{{ g.away_odds }}" data-matchup="{{ g.game }}" data-fair-prob="{{ g.away_fair_prob if g.away_fair_prob is not none else '' }}" data-fair-odds="{{ g.away_fair_odds if g.away_fair_odds is not none else '' }}">
-          <span class="nm">{{ g.away }}</span><span class="od">{{ "%+d"|format(g.away_odds) }}</span>{% if g.away_fair_odds is not none %}<span class="fr">Fair {{ "%+d"|format(g.away_fair_odds) }}</span>{% endif %}
-        </button>
-        <span class="pb-vs">vs</span>
-        <button type="button" class="pb-team" data-game="{{ g.id }}" data-team="{{ g.home }}" data-odds="{{ g.home_odds }}" data-matchup="{{ g.game }}" data-fair-prob="{{ g.home_fair_prob if g.home_fair_prob is not none else '' }}" data-fair-odds="{{ g.home_fair_odds if g.home_fair_odds is not none else '' }}">
-          <span class="nm">{{ g.home }}</span><span class="od">{{ "%+d"|format(g.home_odds) }}</span>{% if g.home_fair_odds is not none %}<span class="fr">Fair {{ "%+d"|format(g.home_fair_odds) }}</span>{% endif %}
-        </button>
+  {% if games %}
+  {% for g in games %}
+  <div class="pb2-game">
+    <div class="pb2-match">{{ g.game }}</div>
+    <div class="pb2-when">{{ g.sport }}{% if g.kickoff %} · {{ g.kickoff }}{% endif %}</div>
+    {% for leg in g.legs %}
+    <div class="pb2-legrow">
+      <div class="who">
+        <div class="team">{{ leg.team }}</div>
+        <div class="nums">Price <b style="color:#fff">{{ leg.price_fmt }}</b>{% if leg.fair_odds %} · Fair {{ leg.fair_odds }}{% endif %}{% if leg.edge is not none %} · Edge <b>{{ '+' if leg.edge > 0 }}{{ leg.edge }}%</b>{% endif %}</div>
       </div>
+      <button type="button" class="pb2-add" data-game="{{ g.id }}" data-team="{{ leg.team }}" data-price="{{ leg.price }}" data-fairprob="{{ leg.fair_prob if leg.fair_prob is not none else '' }}">+ Add</button>
     </div>
     {% endfor %}
+  </div>
   {% endfor %}
+  {% else %}
+  <div class="pb2-empty">Not posted yet — no priced games are on the board right now, so there is nothing to build with. When the price feed is on, every game lands here with both moneylines, their fair prices and their edges. Nothing is priced from an old slate.</div>
+  {% endif %}
+
+  <div class="pb2-sec">
+    <h2 class="pb2-stitle">About this builder</h2>
+    <p class="pb2-ssub">One book at a time: a parlay lives at a single book, so the legs here are priced off one board, never mixed across books you cannot combine. The estimated edge multiplies the legs' fair chances against the combined price — it assumes the legs are independent, which is exactly why same-game legs stay blocked and why a big edge on paper still loses most days. Size it like a long shot, because it is one.</p>
   </div>
 
-  <div id="slip" class="pb-slip hidden">
-    <div class="pb-slip-head">
-      <span class="pb-slip-title">Your parlay <span id="legCount">(0)</span></span>
-      <button id="clearSlip" class="pb-clear" type="button">Clear</button>
-    </div>
-    <div id="legs"></div>
-    <div class="pb-stake-row">
-      <label for="stake">Stake</label>
-      <input id="stake" type="number" min="0" step="any" value="10" inputmode="decimal" aria-label="Stake in dollars">
-    </div>
-    <p id="err" class="pb-err" hidden></p>
-    <div class="pb-nums">
-      <div class="pb-stat"><div class="v" id="resOdds">—</div><div class="l">Combined odds</div></div>
-      <div class="pb-stat"><div class="v" id="resProb">—</div><div class="l">Implied probability</div></div>
-      <div class="pb-stat"><div class="v" id="resPayout">—</div><div class="l">Total payout</div></div>
-      <div class="pb-stat"><div class="v" id="resProfit">—</div><div class="l">Profit</div></div>
-    </div>
-    <div class="pb-ev-title">AGAINST THE FAIR LINE</div>
-    <div><span id="evBadge" class="pb-ev-pill hidden">+EV PARLAY</span></div>
-    <div class="pb-nums" style="margin-top:0">
-      <div class="pb-stat"><div class="v" id="resTrue">—</div><div class="l" id="lblTrue">True probability</div></div>
-      <div class="pb-stat"><div class="v" id="resFair">—</div><div class="l" id="lblFair">Fair combined odds</div></div>
-      <div class="pb-stat"><div class="v" id="resEv">—</div><div class="l" id="lblEv">Parlay EV</div></div>
-    </div>
-    <p id="evNote" class="pb-ev-note" hidden></p>
-    <button id="genBtn" class="pb-gen" type="button" disabled>Generate parlay slip</button>
+  <div class="pb2-sec">
+    <h2 class="pb2-stitle">Key terms</h2>
+    <div class="pb2-def"><b>EXAMPLE</b><p>Three legs at −110 each combine to about +596: a $100 stake returns about $696 in total. It also loses about 7 times in 8 — the price is big because the chance is small.</p></div>
+    <div class="pb2-def"><b>FAIR</b><p>The combined no-vig price of the legs — what the ticket should cost if the market were honest.</p></div>
+    <div class="pb2-def"><b>EDGE</b><p>How far the book's combined price sits above fair, in percent. Positive is good on paper; it is not a prediction.</p></div>
   </div>
-
-  <div id="ticket" class="pb-ticket hidden">
-    <h3>🎯 My Parlay</h3>
-    <p class="tsub">The Sharp Team · generated just now</p>
-    <div id="ticketLegs"></div>
-    <div class="pb-ticket-total"><span id="ticketMeta">—</span><span class="pay" id="ticketPay">—</span></div>
-    <div id="ticketEv" class="pb-ticket-ev"></div>
-    <button id="copyBtn" class="pb-copy" type="button">Copy slip</button>
-  </div>
-
-  <p class="pb-note">For education only. Parlays are high-variance — never risk more than your plan allows.<br>Play responsibly · 21+ · 1-800-GAMBLER</p>
 </div>
-
 <script>
 (function(){
-  var MAX_LEGS = 10, MIN_LEGS = 2;
-  var legs = []; // {game, team, odds, matchup, fairProb (%), fairOdds}
-  var slipEl = document.getElementById('slip');
-  var legsEl = document.getElementById('legs');
-  var errEl = document.getElementById('err');
-  var stakeEl = document.getElementById('stake');
-  var genBtn = document.getElementById('genBtn');
-  var ticketEl = document.getElementById('ticket');
-
-  function fmtOdds(o){
-    o = Math.round(o);
-    return (o > 0 ? '+' : '') + o;
+  var picked = {};  // gameId -> {team, price, fairprob}
+  var legsEl = document.getElementById('pbLegs');
+  var priceEl = document.getElementById('pbPrice');
+  var edgeEl = document.getElementById('pbEdge');
+  var fairEl = document.getElementById('pbFair');
+  var payEl = document.getElementById('pbPay');
+  var stakeEl = document.getElementById('pbStake');
+  function dec(p){ return p > 0 ? 1 + p/100 : 1 + 100/Math.abs(p); }
+  function fmtAm(d){
+    if (d >= 2) return '+' + Math.round((d - 1) * 100);
+    return '' + Math.round(-100 / (d - 1));
   }
-  function toDecimal(odds){
-    odds = parseFloat(String(odds).trim().replace('+',''));
-    if(!isFinite(odds) || odds === 0 || (odds > -100 && odds < 100)) return NaN;
-    return odds > 0 ? 1 + odds/100 : 1 + 100/Math.abs(odds);
-  }
-  function toAmerican(dec){
-    if(!isFinite(dec) || dec <= 1) return NaN;
-    return dec >= 2 ? Math.round((dec - 1) * 100) : Math.round(-100 / (dec - 1));
-  }
-  function money(v){
-    return '$' + Number(v).toFixed(2);
-  }
-  function showErr(msg){
-    errEl.textContent = msg;
-    errEl.hidden = !msg;
-  }
-  function markAdded(){
-    document.querySelectorAll('.pb-team').forEach(function(b){
-      var inSlip = legs.some(function(l){ return l.game === b.dataset.game && l.team === b.dataset.team; });
-      b.classList.toggle('added', inSlip);
-    });
-  }
+  function money(v){ return '$' + v.toFixed(2); }
   function render(){
-    legsEl.innerHTML = '';
-    legs.forEach(function(l, i){
-      var row = document.createElement('div');
-      row.className = 'pb-leg';
-      row.innerHTML =
-        '<div class="pb-leg-info"><div class="pb-leg-team"></div><div class="pb-leg-game"></div></div>' +
-        '<div class="pb-leg-odds">' + fmtOdds(l.odds) + '</div>' +
-        '<button type="button" class="pb-rm" data-i="' + i + '">✕</button>';
-      row.querySelector('.pb-leg-team').textContent = l.team + ' ML';
-      row.querySelector('.pb-leg-game').textContent = l.matchup;
-      var fl = document.createElement('div');
-      if(isFinite(l.fairProb)){
-        var lev = (l.fairProb / 100) * toDecimal(l.odds) - 1;
-        fl.className = 'pb-leg-fair ' + (lev >= 0 ? 'pos' : 'neg');
-        fl.textContent = 'Fair ' + fmtOdds(l.fairOdds) + ' · ' + l.fairProb.toFixed(1) + '% true · EV ' + (lev >= 0 ? '+' : '') + (lev * 100).toFixed(1) + '%';
-      } else {
-        fl.className = 'pb-leg-fair none';
-        fl.textContent = 'No fair line for this game yet';
-      }
-      row.querySelector('.pb-leg-info').appendChild(fl);
-      legsEl.appendChild(row);
+    var keys = Object.keys(picked);
+    document.querySelectorAll('.pb2-add').forEach(function(b){
+      var on = picked[b.getAttribute('data-game')] && picked[b.getAttribute('data-game')].team === b.getAttribute('data-team');
+      b.classList.toggle('on', !!on);
+      b.textContent = on ? 'Added ✓' : '+ Add';
     });
-    legsEl.querySelectorAll('.pb-rm').forEach(function(b){
-      b.addEventListener('click', function(){ legs.splice(parseInt(b.dataset.i,10), 1); render(); });
-    });
-    document.getElementById('legCount').textContent = '(' + legs.length + ')';
-    slipEl.classList.toggle('hidden', legs.length === 0);
-    markAdded();
-    calc();
-  }
-  function calc(){
-    showErr('');
-    var decs = legs.map(function(l){ return toDecimal(l.odds); });
-    var ok = decs.every(function(d){ return isFinite(d); });
-    if(!ok || legs.length === 0){
-      setNums('—','—','—','—');
-      setEv(decs);
-      genBtn.disabled = true;
+    if (!keys.length){
+      legsEl.innerHTML = '<span class="none">No legs yet — add legs from the games below and the price builds itself here.</span>';
+      priceEl.textContent = '—'; edgeEl.textContent = '—'; fairEl.textContent = '—'; payEl.textContent = '—';
       return;
     }
-    var comb = decs.reduce(function(a,b){ return a*b; }, 1);
-    var am = toAmerican(comb);
-    var stake = parseFloat(stakeEl.value);
-    var payout = isFinite(stake) && stake > 0 ? stake * comb : NaN;
-    setNums(fmtOdds(am),
-            (100/comb).toFixed(1) + '%',
-            isFinite(payout) ? money(payout) : '—',
-            isFinite(payout) ? money(payout - stake) : '—');
-    setEv(decs);
-    genBtn.disabled = legs.length < MIN_LEGS;
-    if(legs.length >= 1 && legs.length < MIN_LEGS) showErr('Add at least ' + MIN_LEGS + ' legs to generate your slip.');
-  }
-  function setEv(decs){
-    var badge = document.getElementById('evBadge');
-    var note = document.getElementById('evNote');
-    var evEl = document.getElementById('resEv');
-    var priced = [], missing = 0;
-    legs.forEach(function(l, i){
-      if(isFinite(l.fairProb)){ priced.push(i); } else { missing++; }
+    var names = [], dAll = 1, fairAll = 1, edgeOk = true;
+    keys.forEach(function(k){
+      var L = picked[k];
+      names.push(L.team + ' (' + (L.price > 0 ? '+' + L.price : L.price) + ')');
+      dAll *= dec(L.price);
+      if (L.fairprob) { fairAll *= (100 / L.fairprob); } else { edgeOk = false; }
     });
-    document.getElementById('lblTrue').textContent = 'True probability';
-    document.getElementById('lblFair').textContent = 'Fair combined odds';
-    document.getElementById('lblEv').textContent = 'Parlay EV';
-    if(priced.some(function(i){ return !isFinite(decs[i]); })) priced = [];
-    if(priced.length === 0){
-      document.getElementById('resTrue').textContent = '—';
-      document.getElementById('resFair').textContent = '—';
-      evEl.textContent = '—'; evEl.style.color = '';
-      badge.classList.add('hidden');
-      note.hidden = legs.length === 0;
-      note.textContent = 'No fair line available for these legs yet — EV is never guessed.';
-      return;
-    }
-    var trueProb = 1, combPriced = 1;
-    priced.forEach(function(i){
-      trueProb *= legs[i].fairProb / 100;
-      combPriced *= decs[i];
-    });
-    var ev = trueProb * combPriced - 1;
-    var complete = missing === 0;
-    document.getElementById('resTrue').textContent = (trueProb * 100).toFixed(1) + '%';
-    document.getElementById('resFair').textContent = fmtOdds(toAmerican(1 / trueProb));
-    evEl.textContent = (ev >= 0 ? '+' : '') + (ev * 100).toFixed(1) + '%';
-    evEl.style.color = ev >= 0 ? '#34D399' : '#f87171';
-    badge.classList.toggle('hidden', !(complete && ev > 0));
-    if(complete){
-      note.hidden = true; note.textContent = '';
+    legsEl.textContent = names.join('  ·  ');
+    priceEl.textContent = fmtAm(dAll);
+    var stake = parseFloat(stakeEl.value || '0');
+    payEl.textContent = stake > 0 ? money(stake * dAll) : '—';
+    if (edgeOk){
+      fairEl.textContent = fmtAm(fairAll);
+      var edge = (dAll / fairAll - 1) * 100;
+      edgeEl.textContent = (edge > 0 ? '+' : '') + edge.toFixed(1) + '%';
     } else {
-      document.getElementById('lblTrue').textContent = 'True probability (partial)';
-      document.getElementById('lblFair').textContent = 'Fair combined odds (partial)';
-      document.getElementById('lblEv').textContent = 'Parlay EV (partial)';
-      note.hidden = false;
-      note.textContent = 'Partial — no fair line on ' + missing + ' of ' + legs.length + ' leg(s). These numbers cover the ' + priced.length + ' priced leg(s) only, so this parlay is not graded +EV.';
+      fairEl.textContent = '—'; edgeEl.textContent = '—';
     }
   }
-  function setNums(o, p, pay, prof){
-    document.getElementById('resOdds').textContent = o;
-    document.getElementById('resProb').textContent = p;
-    document.getElementById('resPayout').textContent = pay;
-    document.getElementById('resProfit').textContent = prof;
-  }
-  document.querySelectorAll('.pb-team').forEach(function(b){
+  document.querySelectorAll('.pb2-add').forEach(function(b){
     b.addEventListener('click', function(){
-      var game = b.dataset.game, team = b.dataset.team;
-      if(legs.some(function(l){ return l.game === game && l.team === team; })) return; // already added
-      if(legs.some(function(l){ return l.game === game; })){
-        showErr('One pick per game — remove the other side first.');
-        return;
+      var gid = b.getAttribute('data-game');
+      var team = b.getAttribute('data-team');
+      if (picked[gid] && picked[gid].team === team){ delete picked[gid]; }
+      else {
+        picked[gid] = { team: team, price: parseFloat(b.getAttribute('data-price')), fairprob: parseFloat(b.getAttribute('data-fairprob') || '0') || null };
       }
-      if(legs.length >= MAX_LEGS){ showErr('Maximum ' + MAX_LEGS + ' legs.'); return; }
-      var fp = parseFloat(b.dataset.fairProb), fo = parseFloat(b.dataset.fairOdds);
-      legs.push({ game: game, team: team, odds: parseFloat(b.dataset.odds), matchup: b.dataset.matchup,
-                  fairProb: isFinite(fp) ? fp : NaN, fairOdds: isFinite(fo) ? fo : NaN });
-      ticketEl.classList.add('hidden');
       render();
     });
   });
-  document.getElementById('clearSlip').addEventListener('click', function(){
-    legs = []; ticketEl.classList.add('hidden'); render();
-  });
-  stakeEl.addEventListener('input', calc);
-  genBtn.addEventListener('click', function(){
-    if(legs.length < MIN_LEGS) return;
-    var box = document.getElementById('ticketLegs');
-    box.innerHTML = '';
-    legs.forEach(function(l){
-      var row = document.createElement('div');
-      row.className = 'pb-ticket-leg';
-      var t = document.createElement('span'); t.className = 't'; t.textContent = l.team + ' ML';
-      var o = document.createElement('span'); o.className = 'o'; o.textContent = fmtOdds(l.odds);
-      row.appendChild(t); row.appendChild(o); box.appendChild(row);
-    });
-    document.getElementById('ticketMeta').textContent =
-      legs.length + '-leg parlay · ' + document.getElementById('resOdds').textContent;
-    document.getElementById('ticketPay').textContent =
-      'Stake ' + money(parseFloat(stakeEl.value) || 0) + ' → ' + document.getElementById('resPayout').textContent;
-    var tev = document.getElementById('ticketEv');
-    var miss = legs.filter(function(l){ return !isFinite(l.fairProb); }).length;
-    if(miss === 0){
-      tev.textContent = 'True chance ' + document.getElementById('resTrue').textContent +
-        ' · Fair odds ' + document.getElementById('resFair').textContent +
-        ' · Parlay EV ' + document.getElementById('resEv').textContent;
-    } else {
-      tev.textContent = 'EV not graded — no fair line on ' + miss + ' leg(s)';
-    }
-    ticketEl.classList.remove('hidden');
-    ticketEl.scrollIntoView({behavior:'smooth', block:'center'});
-  });
-  document.getElementById('copyBtn').addEventListener('click', function(){
-    var lines = ['MY PARLAY — The Sharp Team'];
-    legs.forEach(function(l){ lines.push(l.team + ' ML (' + fmtOdds(l.odds) + ')'); });
-    lines.push(document.getElementById('ticketMeta').textContent);
-    lines.push(document.getElementById('ticketPay').textContent);
-    var tevTxt = document.getElementById('ticketEv').textContent;
-    if(tevTxt) lines.push(tevTxt);
-    var txt = lines.join('\n');
-    function done(){ var b = document.getElementById('copyBtn'); b.textContent = 'Copied ✓'; setTimeout(function(){ b.textContent = 'Copy slip'; }, 1500); }
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(done, done);
-    } else {
-      var ta = document.createElement('textarea');
-      ta.value = txt; document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); } catch(e){}
-      document.body.removeChild(ta); done();
-    }
-  });
+  if (stakeEl) stakeEl.addEventListener('input', render);
   render();
 })();
 </script>
