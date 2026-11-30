@@ -7,7 +7,7 @@
 <link rel="icon" href="{{ url_for('static', filename='img/sharp-team-logo.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0D0D1F">
+<meta name="theme-color" content="#090912">
 <!-- Meta Pixel Code (2026-10-14: el anuncio mide visitas y registros) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -820,44 +820,44 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    sustituido por la tarjeta limpia aprobada en la previa, el loop de
    jugadas con la agrupación corregida (Sharp Edge fuera del grupo
    Platinum) y el tema azul aplicado por overrides. El home en vivo
-   NO se toca. Suavizado: bordes #20203C (casi pegados a la
+   NO se toca. Suavizado: bordes #1A1A26 (casi pegados a la
    superficie), sombras suaves y difusas bajo las tarjetas, esquinas
    +4px (board 28px, tarjetas de sección +4), gradiente de fondo en
    tres pasos sin corte, caja de estado con el verde más tenue y
    títulos de sección propios (.pdl-*) en 700. ===== */
 :root{
-  --bg:#08081A; --panel:#171731; --panel2:#0D0D1F; --surf2:#1E1E38;
-  --line:#20203C;
-  --surface:#171731; --surface2:#1E1E38; --border:#20203C; --accent:#1AE099;
+  --bg:#05050C; --panel:#10101A; --panel2:#090912; --surf2:#17171F;
+  --line:#1A1A26;
+  --surface:#10101A; --surface2:#17171F; --border:#1A1A26; --accent:#1AE099;
 }
-body{background:linear-gradient(180deg,#0D0D1F 0%,#0A0A1C 46%,#08081A 100%)!important}
-.pdl-board{background:linear-gradient(180deg,#171731,#100F26);border:1px solid #20203C;border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+body{background:linear-gradient(180deg,#090912 0%,#07070F 46%,#05050C 100%)!important}
+.pdl-board{background:linear-gradient(180deg,#10101A,#0B0B13);border:1px solid #1A1A26;border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
 .pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
 .pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
 .pdl-title span{color:#1AE099}
-.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #20203C;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:#12122A}
+.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #1A1A26;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:#0E0E16}
 .pdl-watch-ic{display:flex;flex:none}
 .pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
 .pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#10CC87;display:flex;align-items:center;justify-content:center}
-.pdl-check.off{background:#1E1E38;border:1px solid #20203C}
+.pdl-check.off{background:#17171F;border:1px solid #1A1A26}
 .pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
 .pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
 .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
 .pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:25px;font-weight:700;margin:0;color:#F2F5FB;white-space:nowrap}
-.pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#171731;border:1px solid #20203C;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
+.pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#10101A;border:1px solid #1A1A26;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
 .pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
 .pdl-count{color:#9AA1AE;font-size:15px}
 .pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.32);background:rgba(26,224,153,.07);border-radius:999px;padding:5px 11px;font-size:15px;color:#1AE099;white-space:nowrap;font-weight:700;letter-spacing:.05em}
-.pdl-empty{background:linear-gradient(180deg,#171731,#0A0A18);border:1px solid #20203C;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-empty{background:linear-gradient(180deg,#10101A,#07070F);border:1px solid #1A1A26;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
 /* Cromo del sitio SOLO en esta previa (el CSS propio del documento):
    encabezado fijo, barra inferior y tira de récord en la familia. */
-.dn-top{background:rgba(10,10,24,.92)!important;border-bottom:1px solid #20203C!important}
-body .dn-tabs{background:#0A0A18!important;border-top:1px solid #20203C!important}
-.dn-strip{background:#0A0A18!important;border-top-color:#20203C!important;border-bottom-color:#20203C!important}
-.dn-menubtn{border-color:#20203C}
+.dn-top{background:rgba(7,7,13,.92)!important;border-bottom:1px solid #1A1A26!important}
+body .dn-tabs{background:#07070F!important;border-top:1px solid #1A1A26!important}
+.dn-strip{background:#07070F!important;border-top-color:#1A1A26!important;border-bottom-color:#1A1A26!important}
+.dn-menubtn{border-color:#1A1A26}
 </style>
 </head>
 <body>
@@ -2466,54 +2466,54 @@ function dnHotClose(){
 </script>
 
 <style>
-/* ===== TEMA «AQUEL AZUL» SUAVIZADO — SOLO ESTA PREVIA (bloque final:
+/* ===== TEMA «AQUEL AZUL» APAGADO (Alex: «se ve muy escandaloso ese azul» → casi negro, el azul apenas insinuado) — SUAVIZADO — SOLO ESTA PREVIA (bloque final:
    gana a las capas del documento y a los estilos en línea de las
-   secciones). Superficies #171731 / paso claro #1E1E38 / fondo
-   #0D0D1F; bordes #20203C casi pegados a la superficie y, donde la
+   secciones). Superficies #10101A / paso claro #17171F / fondo
+   #090912; bordes #1A1A26 casi pegados a la superficie y, donde la
    tarjeta flota, sombra suave y difusa en vez de borde duro;
    esquinas de sección +4px. Los acentos verde #10CC87 y menta
    #1AE099 NO se tocan. Las tarjetas de jugada .v5m conservan su
    radio aprobado de 23px. ===== */
-.dn-notif,.dn-yest-bar,.dn-yest-play,.dn-qa-list,.dn-leagues,.dn-chart,.dn-tiers,.dn-track,.dn-tb,.dn-sheet-sum{border-color:#20203C;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-notif,.dn-yest-bar,.dn-yest-play,.dn-qa-list,.dn-leagues,.dn-chart,.dn-tiers,.dn-track,.dn-tb,.dn-sheet-sum{border-color:#1A1A26;box-shadow:0 16px 38px rgba(2,3,14,.40)}
 .dn-notif{border-radius:18px}
 .dn-yest-bar,.dn-yest-play{border-radius:18px}
-.dn-yest-thumb{background:#0D0D1F;border-color:#20203C}
-.dn-hot-card{background:#171731;border-color:#20203C;box-shadow:0 16px 38px rgba(2,3,14,.40);border-radius:18px}
-.dn-hot-ledger{background:#171731;border-color:#20203C}
-.dn-qa-list{background:#171731;border-radius:20px}
-.dn-qa-row{border-bottom-color:#20203C}
-.dn-qa-ic{background:#1E1E38}
+.dn-yest-thumb{background:#090912;border-color:#1A1A26}
+.dn-hot-card{background:#10101A;border-color:#1A1A26;box-shadow:0 16px 38px rgba(2,3,14,.40);border-radius:18px}
+.dn-hot-ledger{background:#10101A;border-color:#1A1A26}
+.dn-qa-list{background:#10101A;border-radius:20px}
+.dn-qa-row{border-bottom-color:#1A1A26}
+.dn-qa-ic{background:#17171F}
 .dn-leagues,.dn-chart,.dn-tiers{border-radius:18px}
 .dn-track{border-radius:18px}
-.dn-tool{background:#171731;border-color:#20203C;border-radius:18px;box-shadow:0 12px 30px rgba(2,3,14,.35)}
-.dn-prow{background:#171731;border-color:#20203C;border-radius:20px}
-.dn-pthumb{background:#0D0D1F;border-color:#20203C}
-.dn-sheet-sum{background:linear-gradient(180deg,#171731,#12122B);border-color:rgba(26,224,153,.32);border-radius:20px}
-.dn-sheet-input{background:#0D0D1F;border-color:#20203C}
+.dn-tool{background:#10101A;border-color:#1A1A26;border-radius:18px;box-shadow:0 12px 30px rgba(2,3,14,.35)}
+.dn-prow{background:#10101A;border-color:#1A1A26;border-radius:20px}
+.dn-pthumb{background:#090912;border-color:#1A1A26}
+.dn-sheet-sum{background:linear-gradient(180deg,#10101A,#0D0D15);border-color:rgba(26,224,153,.32);border-radius:20px}
+.dn-sheet-input{background:#090912;border-color:#1A1A26}
 .dn-tb{border-radius:20px}
-.dn-menu-card{background:#171731;border-left-color:#20203C}
-.dn-bubble{background:#0D0D1F;box-shadow:0 16px 38px rgba(2,3,14,.45)}
-.dnaf{background:linear-gradient(180deg,#171731,#12122B);box-shadow:0 22px 55px rgba(2,3,14,.55)}
-#tourCard{background:#171731;border-color:#20203C;box-shadow:0 22px 50px rgba(2,3,14,.55)}
-.tst-unlock-card{background:#171731;border-color:#20203C}
+.dn-menu-card{background:#10101A;border-left-color:#1A1A26}
+.dn-bubble{background:#090912;box-shadow:0 16px 38px rgba(2,3,14,.45)}
+.dnaf{background:linear-gradient(180deg,#10101A,#0D0D15);box-shadow:0 22px 55px rgba(2,3,14,.55)}
+#tourCard{background:#10101A;border-color:#1A1A26;box-shadow:0 22px 50px rgba(2,3,14,.55)}
+.tst-unlock-card{background:#10101A;border-color:#1A1A26}
 /* Sección Your channels (su <style> en línea trae la paleta vieja):
    tarjeta a 26px y superficies de la familia. */
-.dn-chan-card{background:#171731!important;border-color:#20203C!important;border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
-.dn-chan-ico{background:#1E1E38!important}
-.dn-chan-btn,.dn-chan-wide{background:#1E1E38!important;border-color:#20203C!important}
+.dn-chan-card{background:#10101A!important;border-color:#1A1A26!important;border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-chan-ico{background:#17171F!important}
+.dn-chan-btn,.dn-chan-wide{background:#17171F!important;border-color:#1A1A26!important}
 /* Tarjetas de jugada: la capa body .v5m del documento y los estilos
    del parcial quedan en la familia azul; radio 23px intacto. */
-body .v5m{background:#171731!important;border-color:#20203C!important;border-top:3px solid #10CC87!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
-body .v5m-btn,body .v5c-btn,body .v5big-track,body .v5pill{background:#1E1E38!important;border-color:#20203C!important}
-body .v5m-tracked,body .v5big-tracked,body .v5c-tracked{background:#1E1E38!important;border-color:#20203C!important}
-body .v5pop-in{background:#171731!important;border-color:#20203C!important}
-body .v5sheet-in,body .v5shead,body .v5actions,body .v5timg{background:#0D0D1F!important}
-body .tst-strip,body .tst-strip-btn{background:#171731!important;border-color:#20203C!important}
-body .tst-sheet{background:#0D0D1F!important}
-body .tst-sheet-field{background:#171731!important;border-color:#20203C!important}
-body .tstc-bubble{background:#171731!important}
-body .tstc-bubble:after{border-top-color:#171731!important}
-body .tstc-bubble.below:after{border-bottom-color:#171731!important}
+body .v5m{background:#10101A!important;border-color:#1A1A26!important;border-top:3px solid #10CC87!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+body .v5m-btn,body .v5c-btn,body .v5big-track,body .v5pill{background:#17171F!important;border-color:#1A1A26!important}
+body .v5m-tracked,body .v5big-tracked,body .v5c-tracked{background:#17171F!important;border-color:#1A1A26!important}
+body .v5pop-in{background:#10101A!important;border-color:#1A1A26!important}
+body .v5sheet-in,body .v5shead,body .v5actions,body .v5timg{background:#090912!important}
+body .tst-strip,body .tst-strip-btn{background:#10101A!important;border-color:#1A1A26!important}
+body .tst-sheet{background:#090912!important}
+body .tst-sheet-field{background:#10101A!important;border-color:#1A1A26!important}
+body .tstc-bubble{background:#10101A!important}
+body .tstc-bubble:after{border-top-color:#10101A!important}
+body .tstc-bubble.below:after{border-bottom-color:#10101A!important}
 </style>
 </body>
 </html>
