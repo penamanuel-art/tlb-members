@@ -963,14 +963,28 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <h1 class="pdl-title">Today's <span>board</span></h1>
     <a class="pdl-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
     <div class="pdl-status">
-      {% if estado.posted %}
+      {% if plays %}
       <span class="pdl-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0C0F16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
       {% else %}
       <span class="pdl-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
       {% endif %}
       <div>
-        <div class="pdl-status-t">{{ estado.titulo }}</div>
-        <p class="pdl-status-p">{{ estado.linea }}</p>
+        {% if plays %}
+        {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+        {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
+        {% set _nv = plays|selectattr('nivel','equalto','VAULT')|list|length %}
+        {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
+        {% set _partes = [] %}
+        {% if _np %}{% set _ = _partes.append('Platinum: ' ~ _np ~ ' play' ~ ('s' if _np != 1 else '')) %}{% endif %}
+        {% if _ng %}{% set _ = _partes.append('Gold: ' ~ _ng ~ ' play' ~ ('s' if _ng != 1 else '')) %}{% endif %}
+        {% if _nv %}{% set _ = _partes.append('Sharp Edge: ' ~ _nv ~ ' play' ~ ('s' if _nv != 1 else '')) %}{% endif %}
+        {% if _nf %}{% set _ = _partes.append('Free: ' ~ _nf ~ ' play' ~ ('s' if _nf != 1 else '')) %}{% endif %}
+        <div class="pdl-status-t">Today's board is posted</div>
+        <p class="pdl-status-p">{{ _partes|join('. ') }}. On the board right now.</p>
+        {% else %}
+        <div class="pdl-status-t">Today's board is not posted yet</div>
+        <p class="pdl-status-p">{{ estado.sub }}</p>
+        {% endif %}
       </div>
     </div>
   </section>
