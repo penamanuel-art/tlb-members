@@ -18075,7 +18075,7 @@ def admin_api_track_rithmm_alex():
                 juego = "%s vs %s" % (j["team_name"], j["opp_name"])
             vals = (uid, j.get("id"), fecha, j.get("nivel"), j.get("pick"),
                     j.get("cuota"), j.get("stake_unidades") or 1.0,
-                    j.get("stake_monto") or 0, j.get("edge"), res,
+                    j.get("stake_monto") or 0, _edge_num(j.get("edge")), res,
                     juego, j.get("liga"), j.get("stake_monto") or 0, now)
             if db.use_pg:
                 cur = db.execute(
