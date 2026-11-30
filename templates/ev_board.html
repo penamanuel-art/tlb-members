@@ -44,8 +44,8 @@
     <div class="ev-game">{{ r.game }}{% if r.liga %} · {{ r.liga }}{% endif %}{% if r.when %} · {{ r.when }}{% endif %}</div>
     <div class="ev-nums">
       <div class="ev-num"><div class="nv">{{ r.price if r.price is not none else '—' }}</div><div class="nl">BEST PRICE</div></div>
-      <div class="ev-num"><div class="nv">{{ r.fair if r.fair is not none else '—' }}</div><div class="nl">EST. FAIR</div></div>
-      <div class="ev-num"><div class="nv gn">{% if r.ev is not none %}+{{ r.ev }}%{% else %}—{% endif %}</div><div class="nl">EST. EDGE</div></div>
+      <div class="ev-num"><div class="nv">{% if show_edge %}{{ r.fair if r.fair is not none else '—' }}{% else %}MEMBERS{% endif %}</div><div class="nl">EST. FAIR</div></div>
+      <div class="ev-num"><div class="nv gn">{% if show_edge %}{% if r.ev is not none %}+{{ r.ev }}%{% else %}—{% endif %}{% else %}MEMBERS{% endif %}</div><div class="nl">EST. EDGE</div></div>
       <div class="ev-num"><div class="nv">{{ r.books if r.books is not none else '—' }}</div><div class="nl">BOOKS</div></div>
     </div>
   </div>
