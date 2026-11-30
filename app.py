@@ -9752,6 +9752,163 @@ def previa_public_report():
         fecha_label=fecha_label,
     )
 
+
+
+@app.route("/previa-market-report")
+@login_required
+def previa_market_report():
+    """Prueba (solo Alex): el interior del Market Report en la forma de
+    la referencia — reporte diario con kicker del dia, status, H1,
+    parrafo fechado, tiles titulares (el lado mas apostado y la brecha
+    mayor, de los splits), seccion de lados publicos y brechas, seccion
+    Exchange buyers y el cierre «About this report» — escrito SOLO con
+    datos nuestros reales: la ultima card liquidada de
+    data/archive.json (load_archive), los splits de las jugadas
+    publicadas (load_splits, la mejor lectura por lado entre casas,
+    brecha = dinero% − tickets%) y el record del programa de
+    performance_snapshot(). Lo que no tiene dato real sale con su
+    estado honesto; no se muestra precio alguno (los splits no traen
+    precios) ni se inventa un movimiento de linea."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    hoy = datetime.now(TZ)
+    fecha_label = hoy.strftime("%A, %B %-d, %Y")
+    # --- La ultima card liquidada (archive) ---
+    ayer = None
+    try:
+        dias = sorted(
+            (d for d in load_archive() if isinstance(d, dict)),
+            key=lambda d: d.get("fecha") or "", reverse=True)
+    except Exception:
+        dias = []
+    for d in dias:
+        js_all = [j for j in (d.get("jugadas", []) or [])
+                  if isinstance(j, dict) and not j.get("bloqueada")]
+        if not js_all:
+            continue
+        if any(j.get("resultado") not in ("WON", "LOST", "PUSH")
+               for j in js_all):
+            continue
+        w = sum(1 for j in js_all if j.get("resultado") == "WON")
+        l = sum(1 for j in js_all if j.get("resultado") == "LOST")
+        neto_u = 0.0
+        ok_u = True
+        for j in js_all:
+            try:
+                p = float(j.get("profit"))
+                sm = float(j.get("stake_monto") or 0)
+                su = float(j.get("stake_unidades") or 0)
+            except (TypeError, ValueError):
+                ok_u = False
+                break
+            if not sm or not su:
+                ok_u = False
+                break
+            neto_u += p * su / sm
+        filas = []
+        for j in js_all:
+            pick = j.get("pick") or j.get("mercado") or ""
+            try:
+                pick = pick_short(pick, j.get("team_name") or "",
+                                  j.get("opp_name") or "") or pick
+            except Exception:
+                pass
+            filas.append({
+                "pick": pick,
+                "nivel": (j.get("nivel") or "").upper(),
+                "liga": (j.get("liga") or "").upper(),
+                "res": j.get("resultado")})
+        try:
+            f_label = datetime.strptime(
+                d.get("fecha") or "", "%Y-%m-%d").strftime("%A, %B %-d")
+        except (ValueError, TypeError):
+            f_label = d.get("fecha") or ""
+        ayer = {"fecha_label": f_label, "w": w, "l": l,
+                "neto_u": round(neto_u, 2) if ok_u else None,
+                "filas": filas}
+        break
+    # --- Splits: lados publicos, brechas y exchange ---
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    lados = []
+    exchange_rows = []
+    most_bet = None
+    biggest_gap = None
+    games_with = 0
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        play = by_id.get(pid) or {}
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        hora = play.get("game_time_et") or play.get("hora") or ""
+        best = {}
+        order = []
+        for b in books:
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                key = t.get("full")
+                if key not in best:
+                    order.append(key)
+                cur = best.get(key)
+                if cur is None or gap > cur["gap"]:
+                    best[key] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "tickets": tk, "money": mn, "gap": gap}
+        if not order:
+            continue
+        games_with += 1
+        for key in order:
+            r = best[key]
+            fila = {"side": r["side"], "game": game, "hora": hora,
+                    "tickets": r["tickets"], "money": r["money"],
+                    "gap": r["gap"]}
+            lados.append(fila)
+            if most_bet is None or r["tickets"] > most_bet["tickets"]:
+                most_bet = fila
+            if biggest_gap is None or r["gap"] > biggest_gap["gap"]:
+                biggest_gap = fila
+        ex = entry.get("exchange") or {}
+        for t in ex.get("teams") or []:
+            if t.get("money") is None:
+                continue
+            exchange_rows.append({
+                "market": game,
+                "side": t.get("name") or t.get("full") or "",
+                "money": t.get("money"), "hora": hora,
+                "trades": ex.get("trades_txt") or "",
+                "dollars": ex.get("dollars_txt") or ""})
+    lados.sort(key=lambda s: -s["tickets"])
+    snap = {}
+    try:
+        snap = performance_snapshot() or {}
+    except Exception:
+        snap = {}
+    return render_template(
+        "previa_market_report.html",
+        fecha_label=fecha_label, ayer=ayer, lados=lados[:8],
+        most_bet=most_bet, biggest_gap=biggest_gap,
+        exchange_rows=exchange_rows, games_with=games_with,
+        snap=snap,
+    )
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
