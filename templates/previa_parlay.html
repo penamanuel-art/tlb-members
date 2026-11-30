@@ -43,7 +43,7 @@
 </style>
 <div class="pb2-wrap">
   <p class="pb2-kick">RESEARCH · PARLAY BUILDER</p>
-  <span class="pb2-status"><i></i>{% if n_games %}{{ n_games }} games with prices{% else %}Board quiet — no priced games right now{% endif %}</span>
+  <span class="pb2-status"><i></i>{% if n_games %}{{ n_games }} games with prices{% if upd_label %} · board of {{ upd_label }}{% endif %}{% else %}Board quiet — no priced games right now{% endif %}</span>
   <h1 class="pb2-h1">Parlay Builder: build <span>+EV parlays</span></h1>
   <p class="pb2-sub">Pick legs at their true price, see the edge on the whole ticket before you size it, and keep the stake disciplined. Legs from the same game fight each other — the builder blocks both sides of one game, and correlated legs are on you to avoid.</p>
 
