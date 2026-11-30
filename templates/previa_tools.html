@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Tools — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pt-wrap{max-width:560px;margin:0 auto;padding:14px 16px 30px;color:#EDF0F5}
+.pt-crumb{font-size:12px;color:#9AA1AE;margin:0 0 8px}
+.pt-crumb b{color:#C7CDD6;font-weight:600}
+.pt-h1{font-size:26px;font-weight:800;line-height:1.2;color:#fff;margin:0 0 9px}
+.pt-h1 span{color:#1AE099}
+.pt-sub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0 0 18px}
+.pt-feat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:0 0 20px}
+.pt-fcard{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:13px 12px;text-decoration:none;display:block}
+.pt-fstat{font-size:21px;font-weight:800;color:#fff;line-height:1.1}
+.pt-flab{font-size:9.5px;letter-spacing:1.2px;color:#1AE099;font-weight:800;margin-top:4px}
+.pt-fname{font-size:12.5px;font-weight:700;color:#C7CDD6;margin-top:7px}
+.pt-sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 11px}
+.pt-sec-t b{font-size:19px;font-weight:800;color:#fff}
+.pt-sec-t span{font-size:12px;color:#9AA1AE}
+.pt-search{width:100%;box-sizing:border-box;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;color:#EDF0F5;font-size:14px;padding:11px 13px;margin:0 0 12px;font-family:inherit}
+.pt-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;margin:0 0 14px;scrollbar-width:none}
+.pt-tabs::-webkit-scrollbar{display:none}
+.pt-tab{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pt-tab.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.pt-group{font-size:11px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:20px 0 10px}
+.pt-card{display:flex;align-items:center;gap:12px;background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:13px 14px;margin:0 0 9px;text-decoration:none}
+.pt-ico{width:42px;height:42px;flex:0 0 auto;border-radius:12px;background:rgba(16,204,135,.10);border:1px solid rgba(26,224,153,.25);display:flex;align-items:center;justify-content:center;font-size:19px}
+.pt-mid{flex:1;min-width:0}
+.pt-name{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pt-badge{font-size:9px;letter-spacing:1px;font-weight:800;color:#0B0E14;background:#E8C766;border-radius:6px;padding:2.5px 6px}
+.pt-desc{font-size:12.5px;color:#9AA1AE;margin-top:2px;line-height:1.45}
+.pt-stat{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#C7CDD6;margin-top:5px}
+.pt-stat i{width:7px;height:7px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pt-chev{color:#5C6470;font-size:20px;flex:0 0 auto}
+.pt-none{display:none;text-align:center;color:#9AA1AE;font-size:13.5px;border:1px dashed #2A2E3A;border-radius:14px;padding:20px;margin-top:6px}
+</style>
+<div class="pt-wrap">
+  <p class="pt-crumb">Home / <b>Tools</b></p>
+  <h1 class="pt-h1">Free Sports Betting Tools &amp; <span>Calculators</span></h1>
+  <p class="pt-sub">Everything you need to bet like a pro — 9 free calculators anyone can use, plus the live boards, trackers and alerts inside your membership.</p>
+
+  <div class="pt-feat">
+    <a class="pt-fcard" href="/odds"><div class="pt-fstat">12</div><div class="pt-flab">BOOKS TRACKED</div><div class="pt-fname">Odds Screen</div></a>
+    <a class="pt-fcard" href="/tracker"><div class="pt-fstat">88-68</div><div class="pt-flab">PROGRAM RECORD</div><div class="pt-fname">Bet Tracker</div></a>
+    <a class="pt-fcard" href="/alertas"><div class="pt-fstat">4</div><div class="pt-flab">PUSH ALERTS</div><div class="pt-fname">Alerts</div></a>
+  </div>
+
+  <div class="pt-sec-t"><b>All tools</b><span>10 tools and 9 calculators</span></div>
+  <input class="pt-search" id="ptSearch" type="text" placeholder="Find a tool" oninput="ptFilter()">
+  <div class="pt-tabs" id="ptTabs">
+    <button type="button" class="pt-tab on" data-g="all" onclick="ptTab(this)">All 19</button>
+    <button type="button" class="pt-tab" data-g="learn" onclick="ptTab(this)">Learn 2</button>
+    <button type="button" class="pt-tab" data-g="research" onclick="ptTab(this)">Research 2</button>
+    <button type="button" class="pt-tab" data-g="market" onclick="ptTab(this)">Market data 3</button>
+    <button type="button" class="pt-tab" data-g="mytools" onclick="ptTab(this)">My tools 3</button>
+    <button type="button" class="pt-tab" data-g="calc" onclick="ptTab(this)">Calculators 9</button>
+  </div>
+
+  <div class="pt-gwrap" data-group="learn">
+    <p class="pt-group">LEARN</p>
+    <a class="pt-card" href="/masterclass" data-name="academy masterclass"><span class="pt-ico">🎓</span><span class="pt-mid"><span class="pt-name">Academy</span><span class="pt-desc" style="display:block">The 30-day Masterclass, one lesson a day.</span><span class="pt-stat"><i></i>30 days · step by step</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/guides/american-odds" data-name="guides betting guides"><span class="pt-ico">📖</span><span class="pt-mid"><span class="pt-name">Guides</span><span class="pt-desc" style="display:block">American odds, moneyline, spread, total and the vig — explained plain.</span><span class="pt-stat"><i></i>7 quick guides</span></span><span class="pt-chev">›</span></a>
+  </div>
+
+  <div class="pt-gwrap" data-group="research">
+    <p class="pt-group">RESEARCH</p>
+    <a class="pt-card" href="/odds" data-name="odds screen line shopping"><span class="pt-ico">📊</span><span class="pt-mid"><span class="pt-name">Odds Screen <span class="pt-badge">PLATINUM</span></span><span class="pt-desc" style="display:block">One bet, every book we track: line shopping side by side, with the fair price.</span><span class="pt-stat"><i></i>Best price highlighted on every market</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/parlay-builder" data-name="parlay builder"><span class="pt-ico">🧩</span><span class="pt-mid"><span class="pt-name">Parlay Builder <span class="pt-badge">PLATINUM</span></span><span class="pt-desc" style="display:block">Parlays built from +EV legs, with the combined price.</span><span class="pt-stat"><i></i>Built from today's best edges</span></span><span class="pt-chev">›</span></a>
+  </div>
+
+  <div class="pt-gwrap" data-group="market">
+    <p class="pt-group">MARKET DATA</p>
+    <a class="pt-card" href="/ev-board" data-name="ev board plus ev"><span class="pt-ico">⚡</span><span class="pt-mid"><span class="pt-name">+EV Board <span class="pt-badge">PLATINUM</span></span><span class="pt-desc" style="display:block">Prices above the fair line, ranked by edge.</span><span class="pt-stat"><i></i>Ranked by edge over fair</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/props" data-name="player props"><span class="pt-ico">🎯</span><span class="pt-mid"><span class="pt-name">Player Props <span class="pt-badge">PLATINUM</span></span><span class="pt-desc" style="display:block">Player markets with the best price and the edge.</span><span class="pt-stat"><i></i>Best price on every prop</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/line-moves" data-name="line movement line moves"><span class="pt-ico">📈</span><span class="pt-mid"><span class="pt-name">Line Movement <span class="pt-badge">PLATINUM</span></span><span class="pt-desc" style="display:block">Opening vs current prices, tracked all day.</span><span class="pt-stat"><i></i>Every move, as it happens</span></span><span class="pt-chev">›</span></a>
+  </div>
+
+  <div class="pt-gwrap" data-group="mytools">
+    <p class="pt-group">MY TOOLS</p>
+    <a class="pt-card" href="/tracker" data-name="bet tracker my bets"><span class="pt-ico">📒</span><span class="pt-mid"><span class="pt-name">Bet Tracker</span><span class="pt-desc" style="display:block">Your bets, your record — profit, ROI and CLV.</span><span class="pt-stat"><i></i>Profit, ROI and CLV</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/alertas" data-name="alerts notifications"><span class="pt-ico">🔔</span><span class="pt-mid"><span class="pt-name">Alerts</span><span class="pt-desc" style="display:block">Plays, results and line moves — you choose what reaches you.</span><span class="pt-stat"><i></i>Push, email and Telegram</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/records" data-name="full record official tracker"><span class="pt-ico">🏆</span><span class="pt-mid"><span class="pt-name">Full Record</span><span class="pt-desc" style="display:block">Every official play the program has posted, graded.</span><span class="pt-stat"><i></i>88-68 all time</span></span><span class="pt-chev">›</span></a>
+  </div>
+
+  <div class="pt-gwrap" data-group="calc">
+    <p class="pt-group">CALCULATORS</p>
+    <a class="pt-card" href="/tools/calculators#converter" data-name="odds converter calculator"><span class="pt-ico">🔄</span><span class="pt-mid"><span class="pt-name">Odds Converter</span><span class="pt-desc" style="display:block">Every format</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#parlay" data-name="parlay calculator"><span class="pt-ico">🎲</span><span class="pt-mid"><span class="pt-name">Parlay</span><span class="pt-desc" style="display:block">Odds and payout</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#hedge" data-name="hedge calculator"><span class="pt-ico">🛡️</span><span class="pt-mid"><span class="pt-name">Hedge</span><span class="pt-desc" style="display:block">Even out a result</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#novig" data-name="no vig fair odds calculator"><span class="pt-ico">⚖️</span><span class="pt-mid"><span class="pt-name">No-Vig Fair Odds</span><span class="pt-desc" style="display:block">Remove the vig</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#kelly" data-name="ev kelly calculator"><span class="pt-ico">📐</span><span class="pt-mid"><span class="pt-name">EV and Kelly</span><span class="pt-desc" style="display:block">Edge and stake</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#arbitrage" data-name="arbitrage calculator"><span class="pt-ico">🔀</span><span class="pt-mid"><span class="pt-name">Arbitrage</span><span class="pt-desc" style="display:block">Stake split</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#middle" data-name="middle calculator"><span class="pt-ico">🎯</span><span class="pt-mid"><span class="pt-name">Middle</span><span class="pt-desc" style="display:block">Payoff by result</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#roundrobin" data-name="round robin calculator"><span class="pt-ico">🔁</span><span class="pt-mid"><span class="pt-name">Round Robin</span><span class="pt-desc" style="display:block">Every combination</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/tools/calculators#clv" data-name="closing line value clv calculator"><span class="pt-ico">📏</span><span class="pt-mid"><span class="pt-name">Closing Line Value</span><span class="pt-desc" style="display:block">Beat the close</span></span><span class="pt-chev">›</span></a>
+  </div>
+
+  <p class="pt-none" id="ptNone">No tools match your search.</p>
+</div>
+<script>
+var PT_G = 'all';
+function ptTab(btn){
+  document.querySelectorAll('.pt-tab').forEach(function(b){ b.classList.remove('on'); });
+  btn.classList.add('on'); PT_G = btn.getAttribute('data-g'); ptFilter();
+}
+function ptFilter(){
+  var q = (document.getElementById('ptSearch').value || '').toLowerCase().trim();
+  var any = false;
+  document.querySelectorAll('.pt-gwrap').forEach(function(w){
+    var g = w.getAttribute('data-group');
+    var showW = (PT_G === 'all' || PT_G === g);
+    var anyC = false;
+    w.querySelectorAll('.pt-card').forEach(function(c){
+      var ok = showW && (!q || (c.getAttribute('data-name') || '').indexOf(q) >= 0);
+      c.style.display = ok ? '' : 'none'; if (ok) anyC = true;
+    });
+    w.style.display = anyC ? '' : 'none'; if (anyC) any = true;
+  });
+  document.getElementById('ptNone').style.display = any ? 'none' : 'block';
+}
+</script>
+{% endblock %}
