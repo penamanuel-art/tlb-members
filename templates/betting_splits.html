@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block title %}Betting Splits — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pb-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pb-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pb-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pb-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pb-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pb-h1 span{color:#1AE099}
+.pb-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pb-ctrl{margin:0 0 10px}
+.pb-clab{font-size:9.5px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800;margin:0 0 6px}
+.pb-pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.pb-pills::-webkit-scrollbar{display:none}
+.pb-pill{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pb-pill.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.pb-pill .n{opacity:.75;font-weight:800}
+.pb-seg{display:inline-flex;border:1px solid #2A2E3A;border-radius:999px;overflow:hidden}
+.pb-seg button{border:none;background:#1D2029;color:#C7CDD6;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pb-seg button.on{background:#10CC87;color:#06281B}
+.pb-search{width:100%;box-sizing:border-box;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;color:#EDF0F5;font-size:14px;padding:11px 13px;font-family:inherit}
+.pb-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
+.pb-tile{background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:11px 12px}
+.pb-tile .v{font-size:19px;font-weight:800;color:#fff;line-height:1.15}
+.pb-tile .v span{color:#1AE099}
+.pb-tile .l{font-size:9.5px;letter-spacing:1.4px;color:#9AA1AE;font-weight:800;margin-top:3px}
+.pb-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pb-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.pb-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pb-def:last-child{border-bottom:none;padding-bottom:2px}
+.pb-def b{flex:0 0 86px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pb-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.pb-sig{border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.04);border-radius:14px;padding:11px 12px;margin:0 0 8px}
+.pb-sig:last-child{margin-bottom:2px}
+.pb-sig .side{font-size:15px;color:#fff;font-weight:700;line-height:1.3}
+.pb-sig .meta{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
+.pb-flags{display:flex;gap:5px;margin:7px 0 8px}
+.pb-flag{display:inline-block;font-size:9.5px;letter-spacing:.8px;font-weight:800;border-radius:6px;padding:2.5px 6px}
+.pb-flag.sh{color:#06281B;background:#1AE099}
+.pb-flag.bg{color:#1AE099;border:1px solid rgba(26,224,153,.45);background:rgba(16,204,135,.07)}
+.pb-nums{display:flex;gap:14px}
+.pb-num .nv{font-size:16px;color:#fff;font-weight:800;line-height:1.1}
+.pb-num .nv.gn{color:#1AE099}
+.pb-num .nl{font-size:9.5px;letter-spacing:1.2px;color:#9AA1AE;font-weight:800;margin-top:2px}
+.pb-game{border-top:1px solid rgba(42,46,58,.55);padding:12px 0 4px}
+.pb-game:first-of-type{border-top:none;padding-top:4px}
+.pb-gname{font-size:14.5px;color:#fff;font-weight:700;line-height:1.3}
+.pb-gmeta{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
+.pb-srow{margin:10px 0 0}
+.pb-sname{font-size:13.5px;color:#EDF0F5;font-weight:700}
+.pb-sname .fl{display:inline-block;font-size:9px;letter-spacing:.8px;font-weight:800;border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:2px}
+.pb-bar{display:flex;align-items:center;gap:6px;margin:3px 0}
+.pb-bar .bl{flex:0 0 44px;font-size:10.5px;color:#9AA1AE;font-weight:700;letter-spacing:.3px}
+.pb-bar .tr{flex:1;height:5px;border-radius:99px;background:#14161D;overflow:hidden}
+.pb-bar .fl2{height:100%;border-radius:99px;background:#5B6472}
+.pb-bar .fl2.mn{background:#1AE099}
+.pb-bar .bv{flex:0 0 34px;font-size:12px;color:#EDF0F5;font-weight:700;text-align:right}
+.pb-read{margin:11px 0 0}
+.pb-read .rl{font-size:9.5px;letter-spacing:1.6px;color:#1AE099;font-weight:800;margin:0 0 3px}
+.pb-read p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.pb-bp{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;padding-top:9px;border-top:1px dashed rgba(42,46,58,.7)}
+.pb-bp .bl2{font-size:9.5px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800}
+.pb-bp .bv2{font-size:13px;color:#9AA1AE}
+.pb-empty{font-size:14px;color:#9AA1AE;line-height:1.6;margin:4px 0 6px}
+.pb-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
+</style>
+<div class="pb-wrap">
+  <p class="pb-kick">MARKET DATA &middot; BETTING SPLITS</p>
+  <div><span class="pb-status"><i></i>{% if games %}Live &middot; splits in for {{ games_with }} game{{ 's' if games_with != 1 }}{% else %}Waiting on today&rsquo;s splits{% endif %}</span></div>
+  <h1 class="pb-h1">Betting Splits <span>Today</span></h1>
+  {% if biggest_public %}
+  <p class="pb-sub">The public is heaviest on <b style="color:#fff">{{ biggest_public.side }}</b> today &mdash; {{ biggest_public.tickets }}% of the tickets in {{ biggest_public.game }}. Here is every split posted on our published card, both sides, tickets against money.</p>
+  {% elif games %}
+  <p class="pb-sub">Every split posted on today&rsquo;s published card &mdash; both sides of each game, tickets against money, with the read that follows from the numbers.</p>
+  {% else %}
+  <p class="pb-sub">This board shows how the public is betting our published plays &mdash; the share of tickets against the share of money on each side. When a real split posts, its game shows up here.</p>
+  {% endif %}
+
+  <div class="pb-ctrl">
+    <p class="pb-clab">SPORT</p>
+    <div class="pb-pills" id="pb-sports">
+      <button type="button" class="pb-pill on" data-sport="">All sports</button>
+      {% for liga, n in sports %}
+      <button type="button" class="pb-pill" data-sport="{{ liga }}">{{ liga }} <span class="n">{{ n }}</span></button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="pb-ctrl">
+    <p class="pb-clab">SEARCH TEAMS</p>
+    <input class="pb-search" id="pb-q" type="text" placeholder="Search teams">
+  </div>
+
+  <div class="pb-ctrl">
+    <p class="pb-clab">MARKET</p>
+    <div class="pb-pills" id="pb-markets">
+      <button type="button" class="pb-pill on" data-market="">All markets</button>
+      <button type="button" class="pb-pill" data-market="moneyline">Moneyline</button>
+      <button type="button" class="pb-pill" data-market="spread">Spread</button>
+      <button type="button" class="pb-pill" data-market="total">Total</button>
+    </div>
+  </div>
+
+  <div class="pb-ctrl">
+    <p class="pb-clab">SOURCE</p>
+    <div class="pb-pills" id="pb-sources">
+      <button type="button" class="pb-pill on" data-source="">All books</button>
+      {% for src in source_names %}
+      <button type="button" class="pb-pill" data-source="{{ src }}">{{ src }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="pb-ctrl">
+    <p class="pb-clab">SORT</p>
+    <div class="pb-seg" id="pb-sort">
+      <button type="button" class="on" data-sort="signal">Strongest signal</button>
+      <button type="button" data-sort="time">Start time</button>
+    </div>
+  </div>
+
+  <div class="pb-ctrl">
+    <p class="pb-clab">DAY</p>
+    <div class="pb-seg" id="pb-days">
+      <button type="button" class="on" data-day="today">Today</button>
+      <button type="button" data-day="tomorrow">Tomorrow</button>
+      <button type="button" data-day="all">All</button>
+    </div>
+  </div>
+
+  <div class="pb-tiles">
+    <div class="pb-tile"><div class="v">{{ games_with }}<span>/{{ total_games }}</span></div><div class="l">GAMES WITH SPLITS</div></div>
+    <div class="pb-tile"><div class="v">{{ sharp_flags }}</div><div class="l">SHARP FLAGS</div></div>
+    <div class="pb-tile"><div class="v">{{ big_flags }}</div><div class="l">BIG MONEY FLAGS</div></div>
+    <div class="pb-tile"><div class="v">{% if biggest_gap is not none %}<span>+{{ biggest_gap }}</span>{% else %}&mdash;{% endif %}</div><div class="l">BIGGEST GAP</div></div>
+  </div>
+
+  <div class="pb-sec">
+    <h2 class="pb-stitle">How to read this</h2>
+    <div class="pb-def"><b>TICKETS &middot; MONEY</b><p>Tickets count the bets; money counts the dollars. When the money share runs ahead of the ticket share on a side, the bigger bets are sitting there &mdash; not just the most bets.</p></div>
+    <div class="pb-def"><b>THE GAP</b><p>Money share minus ticket share on the same side. A gap of 8 or more flags the side Sharp; holding 65% or more of the money with a gap of 5 or more flags it Big money.</p></div>
+    <div class="pb-def"><b>NO SPLIT, NO READ</b><p>A game only appears when a real split is posted for it, and the percentages shown are the strongest reading per side across the books reporting it. Nothing here is estimated.</p></div>
+  </div>
+
+  <div class="pb-sec" id="pb-sigsec">
+    <h2 class="pb-stitle">Top signals now</h2>
+    {% if signals %}
+    <div id="pb-sigs">
+    {% for s in signals %}
+      <div class="pb-sig" data-sport="{{ s.liga }}" data-market="{{ s.market_key }}">
+        <div class="side">{{ s.side }}</div>
+        <div class="meta">{{ s.game }}{% if s.hora %} &middot; {{ s.hora }}{% endif %} &middot; {{ s.market }}</div>
+        <div class="pb-flags">
+          {% if s.sharp %}<span class="pb-flag sh">SHARP</span>{% endif %}
+          {% if s.big %}<span class="pb-flag bg">BIG MONEY</span>{% endif %}
+        </div>
+        <div class="pb-nums">
+          <div class="pb-num"><div class="nv">{{ s.money }}%</div><div class="nl">MONEY</div></div>
+          <div class="pb-num"><div class="nv">{{ s.tickets }}%</div><div class="nl">TICKETS</div></div>
+          <div class="pb-num"><div class="nv gn">+{{ s.gap }}</div><div class="nl">GAP</div></div>
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+    <p class="pb-empty" id="pb-signone" style="display:none">No flagged side matches that filter right now.</p>
+    {% elif games %}
+    <p class="pb-empty">No side is flagged yet &mdash; the splits are in, but money and tickets are moving together so far.</p>
+    {% else %}
+    <p class="pb-empty">Not posted yet &mdash; no flagged sides so far today. The first real signal lands here the moment a split backs it.</p>
+    {% endif %}
+  </div>
+
+  <div class="pb-sec">
+    <h2 class="pb-stitle">Every game, both sides</h2>
+    {% if games %}
+    <div id="pb-games">
+    {% for g in games %}
+      <div class="pb-game" data-sport="{{ g.liga }}" data-market="{{ g.market_key }}" data-sources="{{ g.sources|join('|') }}" data-gap="{{ g.max_gap }}" data-tmin="{{ g.tmin }}" data-text="{{ (g.game ~ ' ' ~ g.liga ~ ' ' ~ g.market)|lower }}">
+        <div class="pb-gname">{{ g.game }}</div>
+        <div class="pb-gmeta">{{ g.liga }}{% if g.liga %} &middot; {% endif %}{{ g.market }}{% if g.hora %} &middot; {{ g.hora }}{% endif %}</div>
+        {% for s in g.sides %}
+        <div class="pb-srow">
+          <div class="pb-sname">{{ s.side }}{% if s.sharp %}<span class="fl" style="color:#06281B;background:#1AE099">SHARP</span>{% elif s.big %}<span class="fl" style="color:#1AE099;border:1px solid rgba(26,224,153,.45)">BIG MONEY</span>{% endif %}</div>
+          <div class="pb-bar"><span class="bl">TICKETS</span><span class="tr"><span class="fl2" style="display:block;width:{{ s.tickets }}%"></span></span><span class="bv">{{ s.tickets }}%</span></div>
+          <div class="pb-bar"><span class="bl">MONEY</span><span class="tr"><span class="fl2 mn" style="display:block;width:{{ s.money }}%"></span></span><span class="bv">{{ s.money }}%</span></div>
+        </div>
+        {% endfor %}
+        <div class="pb-read">
+          <p class="rl">THE READ</p>
+          <p>{{ g.read }}</p>
+        </div>
+        <div class="pb-bp"><span class="bl2">BEST PRICE</span><span class="bv2">&mdash;</span></div>
+      </div>
+    {% endfor %}
+    </div>
+    <p class="pb-empty" id="pb-nomatch" style="display:none">No game matches that filter right now.</p>
+    <p class="pb-empty" id="pb-daynote" style="display:none">Nothing posted for that day &mdash; this board only carries today&rsquo;s published card.</p>
+    {% else %}
+    <p class="pb-empty">Not posted yet &mdash; no splits are in for today&rsquo;s card so far. When the first one posts, every game lands here with both sides.</p>
+    {% endif %}
+  </div>
+
+  <p class="pb-note">Prices are not part of the splits feed, so the best-price column stays blank until a real quote backs it &mdash; nothing on this board is estimated or filled in.</p>
+</div>
+<script>
+var pbState={sport:'',market:'',source:'',sort:'signal',day:'today',q:''};
+function pbVisible(el){
+  if(pbState.day!=='today')return false;
+  if(pbState.sport&&el.getAttribute('data-sport')!==pbState.sport)return false;
+  if(pbState.market&&el.getAttribute('data-market')!==pbState.market)return false;
+  return true;
+}
+function pbApply(){
+  var games=document.querySelectorAll('.pb-game'),any=false;
+  for(var i=0;i<games.length;i++){
+    var el=games[i],show=pbVisible(el);
+    if(show&&pbState.source&&(el.getAttribute('data-sources')||'').split('|').indexOf(pbState.source)<0)show=false;
+    if(show&&pbState.q&&(el.getAttribute('data-text')||'').indexOf(pbState.q)<0)show=false;
+    el.style.display=show?'':'none';
+    if(show)any=true;
+  }
+  var sigs=document.querySelectorAll('.pb-sig'),sany=false;
+  for(var j=0;j<sigs.length;j++){
+    var sg=sigs[j],ss=pbVisible(sg);
+    sg.style.display=ss?'':'none';
+    if(ss)sany=true;
+  }
+  var nm=document.getElementById('pb-nomatch'),dn=document.getElementById('pb-daynote'),sn=document.getElementById('pb-signone');
+  if(nm)nm.style.display=(!any&&pbState.day==='today')?'':'none';
+  if(dn)dn.style.display=(!any&&pbState.day!=='today')?'':'none';
+  if(sn)sn.style.display=!sany?'':'none';
+  pbSort();
+}
+function pbSort(){
+  var box=document.getElementById('pb-games');if(!box)return;
+  var items=Array.prototype.slice.call(box.children);
+  items.sort(function(a,b){
+    if(pbState.sort==='time')return (parseInt(a.getAttribute('data-tmin'))||9999)-(parseInt(b.getAttribute('data-tmin'))||9999);
+    return (parseInt(b.getAttribute('data-gap'))||0)-(parseInt(a.getAttribute('data-gap'))||0);
+  });
+  for(var i=0;i<items.length;i++)box.appendChild(items[i]);
+}
+function pbWire(id,attr,key){
+  var box=document.getElementById(id);if(!box)return;
+  var btns=box.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].onclick=function(){
+    for(var j=0;j<btns.length;j++)btns[j].classList.remove('on');
+    this.classList.add('on');pbState[key]=this.getAttribute(attr);pbApply();
+  };}
+}
+pbWire('pb-sports','data-sport','sport');
+pbWire('pb-markets','data-market','market');
+pbWire('pb-sources','data-source','source');
+pbWire('pb-sort','data-sort','sort');
+pbWire('pb-days','data-day','day');
+var pbQ=document.getElementById('pb-q');
+if(pbQ)pbQ.addEventListener('input',function(){pbState.q=this.value.toLowerCase();pbApply();});
+</script>
+{% endblock %}
