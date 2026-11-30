@@ -9652,6 +9652,133 @@ def previa_splits_board():
     )
 
 
+@app.route("/previa-rlm")
+@login_required
+def previa_rlm():
+    """Prueba (solo Alex): el interior de Reverse Line Movement en la
+    forma de la referencia — kicker, status, H1, articulo que lo
+    explica en palabras propias, controles (deporte / dia), strip de
+    matched y tabla EVENT | LINE MOVED TOWARD | PRICE HISTORY |
+    CURRENT TICKET SPLIT | BEST ELIGIBLE NOW. Una fila SOLO es real
+    si el juego trae, en la misma fuente, el split de tickets Y la
+    linea en dos momentos (apertura y actual) con el movimiento hacia
+    el lado de menos tickets. Hoy los splits (load_splits) traen solo
+    tickets/dinero por casa — sin campos de linea — y plays.json
+    guarda una sola linea por jugada (la publicada): no hay segundo
+    momento contra que comparar, asi que la tabla muestra el estado
+    vacio honesto. La columna de mejor precio queda en «—»: los
+    splits no traen precios. Nada se reconstruye ni se estima."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    market_txt = {"moneyline": "Moneyline", "spread": "Spread",
+                  "total": "Total"}
+    # Campos donde una historia de linea podria vivir en un entry de
+    # splits (apertura vs actual, por equipo). Hoy ningun publicador
+    # los escribe: la busqueda corre igual y encuentra cero — la fila
+    # exige los dos momentos, nunca uno solo.
+    open_keys = ("line_open", "open_line", "opening_line", "line_start",
+                 "linea_apertura", "apertura")
+    now_keys = ("line_now", "current_line", "line_current", "line",
+                "linea_actual", "actual")
+    rows = []
+    sports = {}
+    games_with = 0
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        games_with += 1
+        play = by_id.get(pid) or {}
+        liga = (play.get("liga") or "").upper()
+        if liga:
+            sports[liga] = sports.get(liga, 0) + 1
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        # Lectura de tickets por lado (la casa con ambos lados).
+        split = {}
+        for b in books:
+            ts = b.get("teams") or []
+            if len(ts) >= 2 and all(
+                    t.get("tickets") is not None for t in ts[:2]):
+                split = {t.get("full"): t for t in ts[:2]}
+                book_name = b.get("name") or ""
+                break
+        if len(split) < 2:
+            continue
+        # Historia de linea por lado: apertura y actual en el entry o
+        # en los equipos de alguna casa. Sin AMBOS momentos, no hay
+        # movimiento que medir y el juego no puede calificar.
+        hist = {}
+        for src in [entry] + list(books):
+            for t in src.get("teams") or []:
+                full = t.get("full")
+                if not full or full in hist:
+                    continue
+                o = next((t.get(k) for k in open_keys
+                          if t.get(k) is not None), None)
+                n = next((t.get(k) for k in now_keys
+                          if t.get(k) is not None), None)
+                if o is not None and n is not None:
+                    hist[full] = (o, n)
+        if len(hist) < 2:
+            continue
+        # El lado con menos tickets manda: la linea tuvo que caminar
+        # HACIA el. Numero firmado desde ese lado: si bajo (favorito
+        # mas caro o dog con menos puntos), el mercado lo respeto mas.
+        sides = sorted(split.items(),
+                       key=lambda kv: kv[1].get("tickets") or 0)
+        toward_full, toward_t = sides[0]
+        other_full, other_t = sides[1]
+        if toward_full not in hist:
+            continue
+        o_raw, n_raw = hist[toward_full]
+        try:
+            o_num = float(str(o_raw).replace("+", ""))
+            n_num = float(str(n_raw).replace("+", ""))
+        except (TypeError, ValueError):
+            continue
+        if not n_num < o_num:
+            continue
+        rows.append({
+            "game": game, "liga": liga,
+            "hora": play.get("game_time_et") or play.get("hora") or "",
+            "market": market_txt.get(market, market.title()),
+            "book": book_name,
+            "toward": toward_t.get("name") or toward_full,
+            "hist": "%s → %s" % (o_raw, n_raw),
+            "toward_tickets": toward_t.get("tickets"),
+            "other": other_t.get("name") or other_full,
+            "other_tickets": other_t.get("tickets"),
+        })
+    sports_list = sorted(sports.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "previa_rlm.html",
+        rows=rows, sports=sports_list,
+        games_with=games_with, n_matched=len(rows),
+    )
+
+
 @app.route("/previa-odds")
 @login_required
 def previa_odds():
