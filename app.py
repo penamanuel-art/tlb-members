@@ -9814,9 +9814,12 @@ def previa_market_report():
                                   j.get("opp_name") or "") or pick
             except Exception:
                 pass
+            _niv = (j.get("nivel") or "").upper()
+            _niv = {"ELITE": "PLATINUM", "VAULT": "SHARP EDGE"}.get(
+                _niv, _niv)
             filas.append({
                 "pick": pick,
-                "nivel": (j.get("nivel") or "").upper(),
+                "nivel": _niv,
                 "liga": (j.get("liga") or "").upper(),
                 "res": j.get("resultado")})
         try:
