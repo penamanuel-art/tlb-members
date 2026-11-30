@@ -13704,27 +13704,23 @@ def _desbloquear_intent_1(stripe, db, user, email, customer_id,
         sched = None
         sub = None
         try:
+            # OJO (2026-11-29): las fases del schedule NO llevan
+            # payment_settings — la API vigente lo rechaza
+            # («Received unknown parameter: phases[0]
+            # [payment_settings]») y el schedule entero se caía con
+            # 502 antes de cobrar. El solo-tarjeta lo garantiza la
+            # página (paymentMethodTypes:["card"] en el Element) y el
+            # payment_settings a nivel de suscripción se pone en el
+            # modify de justo después de crearla.
             sched = stripe.SubscriptionSchedule.create(
                 customer=customer_id,
                 start_date=int(_time.time()),
                 phases=[
                     {"items": [{"price": PLATINUM_PRICE_ENTRADA_1,
                                 "quantity": 1}],
-                     "iterations": 1,
-                     # SOLO tarjeta desde el nacimiento (2026-11-22,
-                     # orden de Alex): sin esto, la suscripción y su
-                     # primera factura nacen con los métodos automáticos
-                     # de la cuenta y el Payment Element ofrecía también
-                     # US Bank Account (ACH). Apple Pay entra como
-                     # wallet dentro de card, como siempre.
-                     "payment_settings": {
-                         "payment_method_types": ["card"],
-                         "save_default_payment_method": "on_subscription"}},
+                     "iterations": 1},
                     {"items": [{"price": PLATINUM_PRICE_SEMANAL,
-                                "quantity": 1}],
-                     "payment_settings": {
-                         "payment_method_types": ["card"],
-                         "save_default_payment_method": "on_subscription"}},
+                                "quantity": 1}]},
                 ],
                 metadata={
                     "offer": "entrada_1_v1",
