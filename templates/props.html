@@ -2,179 +2,130 @@
 {% block title %}Player Props — The Sharp Team{% endblock %}
 {% block content %}
 <style>
-.pp-card{background:#0C0F16;border:2px solid #1AE099;border-radius:18px;padding:18px;margin:14px 0;color:#fff}
-.pp-row{display:flex;gap:14px;align-items:flex-start}
-.pp-photo{flex:0 0 auto;width:64px;height:64px;border-radius:50%;overflow:hidden;background:#1D2029;display:flex;align-items:center;justify-content:center}
-.pp-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.pp-initials{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:#1AE099;background:radial-gradient(circle at 30% 30%,#2A2E3A,#1D2029)}
-.pp-body{flex:1;min-width:0}
-.pp-name{font-size:18px;font-weight:800;margin:0 0 4px;color:#fff}
-.pp-desc{color:#9AA1AE;font-size:12px;margin:0 0 12px;line-height:1.4}
-.pp-action{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.pp-col-price{min-width:86px}
-.pp-price{font-size:28px;font-weight:800;color:#fff;line-height:1}
-.pp-bookname{color:#9AA1AE;font-size:12px;margin-top:2px}
-.pp-col-ev{text-align:left}
-.pp-bestprice{color:#34D399;font-weight:800;font-size:13px;letter-spacing:1px}
-.pp-ev{color:#9AA1AE;font-size:13px;margin-top:2px}
-.pp-betbtn{margin-left:auto;background:#10CC87;color:#0C0F16;font-weight:600;font-size:13px;border-radius:11px;padding:9px 18px;text-decoration:none;white-space:nowrap}
-.pp-betbtn:active{transform:scale(.98)}
-.pp-books-toggle{width:100%;background:#1D2029;border:1px solid #1AE099;color:#1AE099;font-weight:700;font-size:13px;border-radius:12px;padding:10px;cursor:pointer;margin:12px 0 10px}
-.pp-books-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
-.book-chip{border:1px solid #2A2E3A;border-radius:10px;padding:6px 12px;font-size:11px;color:#9AA1AE;background:#1D2029}
-.book-chip small{color:#9AA1AE}
-.book-chip.best{border-color:#FBBF24;color:#fff}
-.book-chip.best small{color:#FBBF24;font-weight:800}
-a.book-chip{text-decoration:none;display:inline-block}
-.pp-empty{border:2px dashed #2A2E3A;border-radius:18px;padding:28px 20px;text-align:center;margin:16px 0}
-.pp-empty h3{color:#fff;margin:0 0 8px}
-.pp-empty p{color:#9AA1AE;margin:0;font-size:12px}
-.pp-note{color:#9AA1AE;font-size:11px;text-align:center;margin-top:18px;line-height:1.5}
-.pp-info{color:#9AA1AE;font-size:11px;margin:6px 0 0}
-.pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.pill{background:#1D2029;border:1.5px solid #2A2E3A;color:#9AA1AE;font-weight:800;font-size:12px;border-radius:999px;padding:8px 18px;cursor:pointer}
-.pill.active{border-color:#1AE099;color:#fff;background:#2A2E3A}
-.pp-search{width:100%;box-sizing:border-box;background:#1D2029;border:1.5px solid #2A2E3A;color:#fff;font-size:13px;border-radius:12px;padding:10px 14px;margin:8px 0 4px}
-.pp-search::placeholder{color:#9AA1AE}
-.pp-kicker{color:#9AA1AE;font-size:11px;font-weight:800;letter-spacing:1px}
+.pp2-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pp2-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pp2-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pp2-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pp2-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pp2-h1 span{color:#1AE099}
+.pp2-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pp2-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}
+.pp2-pill{border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pp2-pill.on{border-color:rgba(26,224,153,.6);color:#1AE099;background:rgba(16,204,135,.07)}
+.pp2-pill b{color:#fff;font-weight:800}
+.pp2-search{width:100%;box-sizing:border-box;margin:10px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:11px 12px;font-size:14px;color:#EDF0F5;font-family:inherit}
+.pp2-search::placeholder{color:#9AA1AE}
+.pp2-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.pp2-name{font-size:15.5px;color:#fff;font-weight:700;line-height:1.3}
+.pp2-desc{font-size:12.5px;color:#9AA1AE;line-height:1.5;margin-top:2px}
+.pp2-nums{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px}
+.pp2-num .nv{font-size:15px;color:#fff;font-weight:800;line-height:1.1}
+.pp2-num .nv.gn{color:#1AE099}
+.pp2-num .nl{font-size:9px;letter-spacing:1.1px;color:#9AA1AE;font-weight:800;margin-top:2px}
+.pp2-books{margin-top:9px;border-top:1px solid rgba(42,46,58,.55);padding-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.pp2-chip{font-size:11.5px;color:#C7CDD6;border:1px solid #2A2E3A;border-radius:999px;padding:5px 9px}
+.pp2-chip.best{color:#1AE099;border-color:rgba(26,224,153,.5)}
+.pp2-chip small{color:#9AA1AE}
+.pp2-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pp2-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.pp2-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.pp2-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pp2-def:last-child{border-bottom:none;padding-bottom:2px}
+.pp2-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pp2-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.pp2-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.pp2-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
 </style>
+<div class="pp2-wrap">
+  <p class="pp2-kick">RESEARCH · PLAYER PROPS</p>
+  <span class="pp2-status"><i></i>{% if n_props %}{% if fresh %}Live · {% else %}Last good data · {% endif %}{{ n_props }} lines · {{ n_games }} game{{ 's' if n_games != 1 }}{% if upd_label %} · {{ upd_label }}{% endif %}{% else %}Board quiet — no prop lines right now{% endif %}</span>
+  <h1 class="pp2-h1">Player props: every prop, <span>best price + edge</span></h1>
+  <p class="pp2-sub">Every prop line on the board, priced at every book, ranked against the true no-vig line. A prop only makes this page when a book's price beats that true line — the rest is noise.</p>
 
-<section class="tracker-head">
-  <div>
-    <p class="kicker">PLAYER PROPS · BEST PRICE + EDGE</p>
-    <h2>Every prop, best price + edge</h2>
-    {% if board.get('updated_at') %}
-    <p class="muted">Updated {{ board.updated_at }} ET · refreshes every ~60 min</p>
-    {% endif %}
-    <p class="pp-info">ⓘ Info only — not an official play. The program is moneyline-only.</p>
+  {% if props %}
+  <div class="pp2-pills" id="ppSports">
+    <button type="button" class="pp2-pill on" data-sp="">All sports</button>
+    {% for sp, n in sports %}
+    <button type="button" class="pp2-pill" data-sp="{{ sp }}">{{ sp }} <b>{{ n }}</b></button>
+    {% endfor %}
   </div>
-</section>
+  <div class="pp2-pills" id="ppEdges" style="margin-top:8px">
+    <button type="button" class="pp2-pill on" data-ev="0">All edges</button>
+    <button type="button" class="pp2-pill" data-ev="2">Edge 2%+</button>
+    <button type="button" class="pp2-pill" data-ev="4">Edge 4%+</button>
+  </div>
+  <input class="pp2-search" id="ppSearch" type="text" placeholder="Search a player">
 
-<div class="pills" id="sportPills">
-  <button class="pill active" data-sport="ALL" type="button">All</button>
-  <button class="pill" data-sport="NFL" type="button">🏈 NFL</button>
-  <button class="pill" data-sport="NCAAF" type="button">🏈 CFB</button>
-  <button class="pill" data-sport="MLB" type="button">⚾ MLB</button>
-</div>
-
-<div class="pills" id="marketPills">
-  <button class="pill active" data-market="ALL" type="button">All markets</button>
-  {% for m in board.get('props', []) | map(attribute='market_label') | unique | sort %}
-  <button class="pill" data-market="{{ m }}" type="button">{{ m }}</button>
-  {% endfor %}
-</div>
-
-<div class="pills" id="edgePills">
-  <button class="pill active" data-minedge="0" type="button">All edges</button>
-  <button class="pill" data-minedge="2" type="button">2%+</button>
-  <button class="pill" data-minedge="4" type="button">4%+</button>
-</div>
-
-<input class="pp-search" id="playerSearch" type="search" placeholder="🔍 Search player…" autocomplete="off">
-
-{% set props = board.get('props', []) %}
-<div id="propsList">
-{% if props %}
+  <div id="ppList">
   {% for p in props %}
-  <article class="pp-card" data-sport="{{ p.sport }}" data-market="{{ p.market_label }}" data-ev="{{ p.ev_pct }}" data-player="{{ p.player | lower }}">
-    <div class="pp-row">
-      <div class="pp-photo">
-        {% if p.headshot %}
-        <img src="{{ p.headshot }}" alt="{{ p.player }}" loading="lazy" onerror="this.style.display='none';this.parentElement.querySelector('.pp-initials').style.display='flex'">
-        <div class="pp-initials" style="display:none">{{ p.player.split(' ') | map('first') | join('') }}</div>
-        {% else %}
-        <div class="pp-initials">{{ p.player.split(' ') | map('first') | join('') }}</div>
-        {% endif %}
-      </div>
-      <div class="pp-body">
-        <h3 class="pp-name">{{ p.player }}</h3>
-        <p class="pp-desc">{{ p.prop_label }} · {{ p.game }}{% if p.game_time %} · {{ p.game_time }}{% endif %}</p>
-        <div class="pp-action">
-          <div class="pp-col-price">
-            <div class="pp-price">{{ p.price_fmt }}</div>
-            <div class="pp-bookname">{{ p.book }}</div>
-          </div>
-          <div class="pp-col-ev">
-            <div class="pp-bestprice">BEST PRICE</div>
-            <div class="pp-ev">EV: +{{ p.ev_pct }}%</div>
-          </div>
-          <a class="pp-betbtn" href="{{ p.bet_url | default('https://novig.com') }}" target="_blank" rel="noopener">Bet {{ p.book }} →</a>
-        </div>
-      </div>
+  <div class="pp2-card" data-sport="{{ (p.sport or '')|upper }}" data-ev="{{ p.ev_pct or 0 }}" data-player="{{ (p.player or '')|lower }}">
+    <div class="pp2-name">{{ p.player }}</div>
+    <div class="pp2-desc">{{ p.prop_label }}{% if p.game %} · {{ p.game }}{% endif %}{% if p.game_time %} · {{ p.game_time }}{% endif %}</div>
+    <div class="pp2-nums">
+      <div class="pp2-num"><div class="nv">{{ p.price_fmt or '—' }}</div><div class="nl">BEST{% if p.book %} · {{ p.book }}{% endif %}</div></div>
+      <div class="pp2-num"><div class="nv">{{ p.true_line if p.true_line is not none else '—' }}</div><div class="nl">TRUE LINE</div></div>
+      <div class="pp2-num"><div class="nv gn">{% if p.ev_pct is not none %}+{{ p.ev_pct }}%{% else %}—{% endif %}</div><div class="nl">EST. EDGE</div></div>
+      <div class="pp2-num"><div class="nv">{{ p.books_count if p.books_count is not none else '—' }}</div><div class="nl">BOOKS</div></div>
     </div>
     {% if p.books %}
-    <button class="pp-books-toggle" type="button" data-books-toggle>📚 {{ p.books_count }} books · true {{ p.true_line }} ▾</button>
-    <div class="pp-books-list" data-books-list hidden>
+    <div class="pp2-books">
       {% for b in p.books %}
-      {% if b.url %}<a class="book-chip{% if loop.first %} best{% endif %}" href="{{ b.url }}" target="_blank" rel="noopener">{{ b.book }} <small>{{ b.line }} · {{ b.price }}</small></a>{% else %}<span class="book-chip{% if loop.first %} best{% endif %}">{{ b.book }} <small>{{ b.line }} · {{ b.price }}</small></span>{% endif %}
+      <span class="pp2-chip{% if loop.first %} best{% endif %}">{{ b.book }} <small>{{ b.line }} · {{ b.price }}</small></span>
       {% endfor %}
     </div>
     {% endif %}
-  </article>
-  {% endfor %}
-{% else %}
-  <div class="pp-empty" id="ppEmptyDefault">
-    <h3>No +EV props right now</h3>
-    <p>Only props beating the true no-vig line by 1.5%+ make the cut. When books disagree on a line, it shows up here.</p>
   </div>
-{% endif %}
-</div>
-<div class="pp-empty" id="ppEmptyFilter" hidden>
-  <h3>No props match your filters</h3>
-  <p>Try widening the sport, market or edge filter.</p>
-</div>
+  {% endfor %}
+  </div>
+  <div class="pp2-empty" id="ppNoMatch" hidden>No props match those filters — widen the sport, the edge or the name.</div>
+  {% else %}
+  <div class="pp2-empty">Not posted yet — the props board holds no lines right now. When the price feed is on, every prop that beats its true line lands here with the best price and the book holding it. Nothing is carried over from an old slate as if it were live.</div>
+  {% endif %}
 
-<p class="pp-note">True line = no-vig consensus (median of book-implied lines, 2+ books). Filters: EV ≥ 1.5% · odds −400…+400 · max 25 props.<br>Lines move fast — always verify the price at your book before you bet. This board is informational, not a pick.</p>
+  <div class="pp2-sec">
+    <h2 class="pp2-stitle">About this board</h2>
+    <p class="pp2-ssub">The true line is the no-vig consensus across the books quoting the prop — the market's honest number with the margin stripped out. A book priced softer than that line is offering value on paper; whether it is real depends on why the book is soft, and lines move fast. Always check the price at your book before you bet. This board is information, not a pick.</p>
+  </div>
 
+  <div class="pp2-sec">
+    <h2 class="pp2-stitle">Key terms</h2>
+    <div class="pp2-def"><b>TRUE LINE</b><p>The consensus line with the vig removed — the fairest read of what the prop should cost.</p></div>
+    <div class="pp2-def"><b>EDGE</b><p>How far a book's price sits above the true line, in percent. The board only lists props clearing its bar.</p></div>
+    <div class="pp2-def"><b>STALE</b><p>An old snapshot is labeled with its date, never shown as live. Prices from a finished slate are history, not opportunities.</p></div>
+  </div>
+</div>
 <script>
-(function () {
-  var sport = 'ALL', market = 'ALL', minEdge = 0, query = '';
-  var cards = Array.prototype.slice.call(document.querySelectorAll('#propsList .pp-card'));
-  var emptyFilter = document.getElementById('ppEmptyFilter');
-
-  function pillGroup(id, attr, cb) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-' + attr + ']');
-      if (!btn) return;
-      el.querySelectorAll('.pill').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      cb(btn.getAttribute('data-' + attr));
-    });
-  }
-  pillGroup('sportPills', 'sport', function (v) { sport = v; apply(); });
-  pillGroup('marketPills', 'market', function (v) { market = v; apply(); });
-  pillGroup('edgePills', 'minedge', function (v) { minEdge = parseFloat(v); apply(); });
-
-  var search = document.getElementById('playerSearch');
-  if (search) search.addEventListener('input', function () {
-    query = search.value.trim().toLowerCase();
-    apply();
-  });
-
-  function apply() {
+(function(){
+  var sp = '', ev = 0, q = '';
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#ppList .pp2-card'));
+  var noMatch = document.getElementById('ppNoMatch');
+  function apply(){
     var shown = 0;
-    cards.forEach(function (c) {
-      var ok = (sport === 'ALL' || c.getAttribute('data-sport') === sport)
-        && (market === 'ALL' || c.getAttribute('data-market') === market)
-        && (parseFloat(c.getAttribute('data-ev')) >= minEdge)
-        && (!query || c.getAttribute('data-player').indexOf(query) !== -1);
-      c.hidden = !ok;
+    cards.forEach(function(c){
+      var ok = (!sp || c.getAttribute('data-sport') === sp)
+        && (parseFloat(c.getAttribute('data-ev') || '0') >= ev)
+        && (!q || (c.getAttribute('data-player') || '').indexOf(q) >= 0);
+      c.style.display = ok ? '' : 'none';
       if (ok) shown++;
     });
-    if (emptyFilter) emptyFilter.hidden = shown !== 0;
+    if (noMatch) noMatch.hidden = shown > 0;
   }
-
-  document.querySelectorAll('[data-books-toggle]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var list = btn.parentElement.querySelector('[data-books-list]');
-      if (!list) return;
-      var open = list.hidden;
-      list.hidden = !open;
-      btn.innerHTML = open ? btn.innerHTML.replace('▾', '▴') : btn.innerHTML.replace('▴', '▾');
+  function wire(id, attr, fn){
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('click', function(e){
+      var b = e.target.closest('[' + attr + ']');
+      if (!b) return;
+      Array.prototype.forEach.call(el.querySelectorAll('.pp2-pill'), function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      fn(b.getAttribute(attr.replace('data-','data-')) || b.getAttribute(attr));
+      apply();
     });
-  });
+  }
+  wire('ppSports', 'data-sp', function(v){ sp = v || ''; });
+  wire('ppEdges', 'data-ev', function(v){ ev = parseFloat(v || '0'); });
+  var s = document.getElementById('ppSearch');
+  if (s) s.addEventListener('input', function(){ q = s.value.toLowerCase(); apply(); });
 })();
 </script>
 {% endblock %}
