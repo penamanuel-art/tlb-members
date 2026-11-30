@@ -10005,6 +10005,65 @@ def previa_best_line():
         total_games=len(games),
     )
 
+
+
+@app.route("/previa-ev-board")
+@login_required
+def previa_ev_board():
+    """Prueba (solo Alex): el interior del +EV Board en la forma de la
+    referencia — kicker RESEARCH · +EV BOARD, status con la frescura,
+    H1, parrafo propio, linea de preview (precios en el board y el
+    mejor edge estimado), la tabla SELECTION | BEST PRICE | ESTIMATED
+    FAIR | ESTIMATED EDGE | QUOTE AGE | DATA SUPPORT, el banner verde
+    con el record oficial y las secciones About / Key terms —
+    alimentado SOLO con el board real que ya alimenta /ev-board
+    (load_ev_board, edges frescos primero, igual que la ruta viva).
+    Sin edges frescos, estado vacio honesto. NOTA: la pagina de
+    «resultados» del board NO se monta: Alex elimino ese programa el
+    2026-11-02 (sin record simulado, sin trackeo del board)."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    board = dict(load_ev_board() or {})
+    edges = board.get("edges") or []
+    fresh = [e for e in edges if isinstance(e, dict) and not e.get("stale")]
+    stale_n = len([e for e in edges if isinstance(e, dict) and e.get("stale")])
+    rows = []
+    best_edge = None
+    for e in fresh:
+        ev = e.get("ev_pct")
+        if isinstance(ev, (int, float)):
+            if best_edge is None or ev > best_edge:
+                best_edge = ev
+        sel = e.get("label") or e.get("team") or ""
+        if not sel:
+            sel = (e.get("market") or "").title()
+        rows.append({
+            "sel": sel,
+            "game": e.get("teams") or e.get("game") or "",
+            "liga": (e.get("league") or e.get("sport") or "").upper(),
+            "when": e.get("time_label") or e.get("game_time") or "",
+            "price": e.get("price"),
+            "fair": e.get("fair_american"),
+            "ev": ev,
+            "books": e.get("books_count"),
+            "sharp": bool(e.get("sharp")),
+            "live": bool(e.get("live")),
+        })
+    rows.sort(key=lambda r: -(r["ev"] if isinstance(r["ev"], (int, float))
+                              else -999))
+    snap = {}
+    try:
+        snap = performance_snapshot() or {}
+    except Exception:
+        snap = {}
+    return render_template(
+        "previa_ev_board.html",
+        rows=rows[:15], n_fresh=len(fresh), stale_n=stale_n,
+        best_edge=best_edge, updated_at=board.get("updated_at") or "",
+        snap=snap,
+    )
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
