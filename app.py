@@ -10028,6 +10028,16 @@ def previa_ev_board():
     edges = board.get("edges") or []
     fresh = [e for e in edges if isinstance(e, dict) and not e.get("stale")]
     stale_n = len([e for e in edges if isinstance(e, dict) and e.get("stale")])
+    def _fmt_price(v):
+        if isinstance(v, (int, float)) and v > 0:
+            return "+%d" % v
+        return v
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+    except (ValueError, TypeError):
+        upd_label = ""
     rows = []
     best_edge = None
     for e in fresh:
@@ -10043,8 +10053,8 @@ def previa_ev_board():
             "game": e.get("teams") or e.get("game") or "",
             "liga": (e.get("league") or e.get("sport") or "").upper(),
             "when": e.get("time_label") or e.get("game_time") or "",
-            "price": e.get("price"),
-            "fair": e.get("fair_american"),
+            "price": _fmt_price(e.get("price")),
+            "fair": _fmt_price(e.get("fair_american")),
             "ev": ev,
             "books": e.get("books_count"),
             "sharp": bool(e.get("sharp")),
@@ -10060,7 +10070,7 @@ def previa_ev_board():
     return render_template(
         "previa_ev_board.html",
         rows=rows[:15], n_fresh=len(fresh), stale_n=stale_n,
-        best_edge=best_edge, updated_at=board.get("updated_at") or "",
+        best_edge=best_edge, updated_at=upd_label,
         snap=snap,
     )
 
