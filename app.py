@@ -18033,6 +18033,82 @@ def admin_api_reset_tracker_alex():
     })
 
 
+@app.route("/admin/api/track-rithmm-alex", methods=["POST"])
+def admin_api_track_rithmm_alex():
+    """Siembra el tracker personal de la cuenta de miembro de Alex con
+    TODAS las jugadas oficiales del programa desde el 2026-11-26, el dia
+    que el analisis empezo a salir de Rithmm (orden de Alex 2026-11-30:
+    «en mi tracker personal ponme todas las jugadas que van desde el
+    dia que estamos usando Rithmm»). Fuente: data/archive.json (el
+    record oficial, que NO se modifica). Cada jugada entra UNA vez
+    (UNIQUE user_id+play_id, ON CONFLICT/OR IGNORE) con su resultado
+    ya puesto (W/L) y los montos del programa, que son los fijos de su
+    cuenta (Platinum $100 / Gold $60 / Sharp Edge $50). Ninguna otra
+    cuenta se toca. Auth: _admin_api_autorizado."""
+    if not _admin_api_autorizado():
+        return jsonify({"ok": False, "error": "admin only"}), 403
+    db = get_db()
+    u = db.execute(
+        "SELECT id FROM users WHERE LOWER(email) = ?", (ALEX_MEMBER_EMAIL,)
+    ).fetchone()
+    if not u:
+        return jsonify({"ok": False, "error": "user"}), 404
+    uid = u["id"] if isinstance(u, dict) or hasattr(u, "keys") else u[0]
+    dias = load_json_file(ARCHIVE_PATH).get("dias", [])
+    now = datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")
+    insertadas = 0
+    por_dia = {}
+    w = l = 0
+    for d in dias:
+        fecha = d.get("fecha") or ""
+        if fecha < "2026-11-26":
+            continue
+        for j in d.get("jugadas") or []:
+            res = {"WON": "W", "LOST": "L", "PUSH": "P"}.get(
+                (j.get("resultado") or "").upper())
+            if res == "W":
+                w += 1
+            elif res == "L":
+                l += 1
+            juego = ""
+            if j.get("team_name") and j.get("opp_name"):
+                juego = "%s vs %s" % (j["team_name"], j["opp_name"])
+            vals = (uid, j.get("id"), fecha, j.get("nivel"), j.get("pick"),
+                    j.get("cuota"), j.get("stake_unidades") or 1.0,
+                    j.get("stake_monto") or 0, j.get("edge"), res,
+                    juego, j.get("liga"), j.get("stake_monto") or 0, now)
+            if db.use_pg:
+                cur = db.execute(
+                    """INSERT INTO tracked_plays
+                       (user_id, play_id, fecha, nivel, pick, cuota,
+                        stake_unidades, stake_monto, edge, resultado,
+                        juego, liga, stake_personal, created_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                       ON CONFLICT DO NOTHING""", vals)
+                n = cur.rowcount or 0
+            else:
+                cur = db.execute(
+                    """INSERT OR IGNORE INTO tracked_plays
+                       (user_id, play_id, fecha, nivel, pick, cuota,
+                        stake_unidades, stake_monto, edge, resultado,
+                        juego, liga, stake_personal, created_at)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    vals)
+                n = cur.rowcount or 0
+            if n:
+                insertadas += 1
+                por_dia[fecha] = por_dia.get(fecha, 0) + 1
+    db.commit()
+    total = db.execute(
+        "SELECT COUNT(*) AS c FROM tracked_plays WHERE user_id = ?",
+        (uid,)).fetchone()["c"]
+    return jsonify({
+        "ok": True, "user_id": uid, "insertadas": insertadas,
+        "por_dia": por_dia, "record_era": "%d-%d" % (w, l),
+        "total_tracker": total,
+    })
+
+
 def log_notificacion(db, tipo, titulo, detalle=""):
     """Registra una notificación en el centro del admin (2026-10-07)."""
     try:
