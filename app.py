@@ -10168,6 +10168,60 @@ def previa_parlay():
     return render_template("previa_parlay.html", games=games,
                            n_games=len(games), upd_label=upd_label)
 
+
+
+@app.route("/previa-line-movement")
+@login_required
+def previa_line_movement():
+    """Prueba (solo Alex): el interior de Line Movement en la forma
+    de la referencia — kicker MARKET DATA · LINE MOVEMENT, status,
+    H1, parrafo dinamico, tabla de movimientos detectados y caja de
+    definiciones. Datos REALES del sharp board (load_sharp_board):
+    cada juego trae su moneyline de primera vista y el de ahora por
+    lado (line.<side>.first/now/pp); un movimiento es first != now.
+    TOWARD = el lado cuyo precio se acorto; si se alargo, el dinero
+    fue hacia el rival. Solo moneyline — es lo que el tablero
+    trackea de primera vista; sin historia de spreads/totales no se
+    inventan filas."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    board = load_sharp_board() or {}
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+    except (ValueError, TypeError):
+        upd_label = ""
+    moves = []
+    for g in board.get("games") or []:
+        line = g.get("line") or {}
+        sides = (("away", g.get("away") or "", g.get("home") or ""),
+                 ("home", g.get("home") or "", g.get("away") or ""))
+        for key, team, opp in sides:
+            s = line.get(key) or {}
+            first, now = s.get("first"), s.get("now")
+            if first is None or now is None or first == now:
+                continue
+            shortened = now < first
+            moves.append({
+                "game": g.get("game") or "",
+                "sport": (g.get("sport") or "").upper(),
+                "kickoff": g.get("kickoff_et") or "",
+                "team": team,
+                "first": first, "now": now,
+                "first_fmt": _ai_fmt_odds(first),
+                "now_fmt": _ai_fmt_odds(now),
+                "pp": abs(s.get("pp") or 0),
+                "toward": team if shortened else opp,
+                "signal": g.get("signal_move") or "",
+            })
+    moves.sort(key=lambda m: -m["pp"])
+    return render_template("previa_line_movement.html", moves=moves,
+                           n_moves=len(moves),
+                           n_games=len(board.get("games") or []),
+                           upd_label=upd_label)
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
