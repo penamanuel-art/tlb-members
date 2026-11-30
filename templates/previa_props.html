@@ -38,7 +38,7 @@
 </style>
 <div class="pp2-wrap">
   <p class="pp2-kick">RESEARCH · PLAYER PROPS</p>
-  <span class="pp2-status"><i></i>{% if n_props %}{% if fresh %}Live · {% else %}Last good data · {% endif %}{{ n_props }} lines · {{ n_games }} games{% if upd_label %} · {{ upd_label }}{% endif %}{% else %}Board quiet — no prop lines right now{% endif %}</span>
+  <span class="pp2-status"><i></i>{% if n_props %}{% if fresh %}Live · {% else %}Last good data · {% endif %}{{ n_props }} lines · {{ n_games }} game{{ 's' if n_games != 1 }}{% if upd_label %} · {{ upd_label }}{% endif %}{% else %}Board quiet — no prop lines right now{% endif %}</span>
   <h1 class="pp2-h1">Player props: every prop, <span>best price + edge</span></h1>
   <p class="pp2-sub">Every prop line on the board, priced at every book, ranked against the true no-vig line. A prop only makes this page when a book's price beats that true line — the rest is noise.</p>
 
