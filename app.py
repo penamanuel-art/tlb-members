@@ -10116,6 +10116,51 @@ def previa_props():
         n_games=len(games), upd_label=upd_label, fresh=fresh,
     )
 
+
+
+@app.route("/previa-parlay")
+@login_required
+def previa_parlay():
+    """Prueba (solo Alex): el interior del Parlay Builder en la forma
+    de la referencia — kicker RESEARCH · PARLAY BUILDER, status, H1,
+    parrafo propio, el slip interactivo (precio combinado, fair
+    estimado, edge estimado, stake -> retorno) y la tabla de legs con
+    precio / fair / edge por pierna, alimentado SOLO con los juegos
+    reales que ya alimentan /parlay-builder (load_parlay_games: ML de
+    sharp_board + fair del +EV board). Edge por pierna = prob justa x
+    decimal del precio - 1. Sin juegos, estado vacio honesto."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    games = []
+    for g in load_parlay_games() or []:
+        legs = []
+        for side in ("away", "home"):
+            price = g.get(side + "_odds")
+            fp = g.get(side + "_fair_prob")
+            edge = None
+            if isinstance(price, (int, float)) and price:
+                if isinstance(fp, (int, float)) and fp:
+                    dec = (1 + price / 100.0) if price > 0 else \
+                        (1 + 100.0 / abs(price))
+                    edge = round(((fp / 100.0) * dec - 1) * 100, 1)
+            legs.append({
+                "team": g.get(side) or "",
+                "price": price,
+                "price_fmt": _ai_fmt_odds(price) if price is not None
+                             else "—",
+                "fair_odds": g.get(side + "_fair_odds"),
+                "fair_prob": fp,
+                "edge": edge,
+            })
+        games.append({
+            "id": g.get("id"), "game": g.get("game") or "",
+            "sport": (g.get("sport") or "").upper(),
+            "kickoff": g.get("kickoff") or "", "legs": legs,
+        })
+    return render_template("previa_parlay.html", games=games,
+                           n_games=len(games))
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
