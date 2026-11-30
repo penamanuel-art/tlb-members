@@ -9127,6 +9127,121 @@ def previa_desbloquear():
     )
 
 
+PREVIA_ODDS_SNAPSHOT_URL = "https://raw.githubusercontent.com/penamanuel-art/tlb-members/bf869142612379f31bb623b92d78f46e756559f4/data/gamecenter.json"
+
+
+def _previa_odds_sides(g, mk, es_spread):
+    """Lados pa' la previa de Odds (forma de la foto de Alex, 2026-11-30):
+    titulo con la linea (spread), mejor precio con su casa, top 3 casas
+    INCLUYENDO la mejor (resaltada), diferencia contra el peor precio
+    en $100 CON CENTAVOS, y la lista completa pa' el Compare all."""
+    books = mk.get("books") or []
+    best = mk.get("best") or {}
+    fair = mk.get("fair") or {}
+    edge = mk.get("edge") or {}
+    pt = mk.get("point")
+    sides = []
+    for side, team in (("a", g.get("away", "")), ("b", g.get("home", ""))):
+        key = side + "_price"
+        priced = [(bk.get("book", ""), bk.get(key)) for bk in books
+                  if bk.get(key) is not None]
+        priced.sort(key=lambda x: x[1], reverse=True)
+        bbest = best.get(side) or {}
+        def _fila(bp):
+            b, pr = bp
+            return {"book": b, "short": _GC_SHORT.get(b, ""),
+                    "price": _gc_fmt(pr), "es_best": b == bbest.get("book")}
+        diff = None
+        if len(priced) >= 2 and bbest.get("price") is not None:
+            d = _odds_profit100(bbest["price"]) - _odds_profit100(priced[-1][1])
+            if d >= 1:
+                diff = "%.2f" % d
+        titulo = team_short(team)
+        if es_spread and pt is not None:
+            titulo = titulo + " " + _gc_pt_signed(pt if side == "a" else -pt)
+        e = edge.get(side)
+        sides.append({
+            "titulo": titulo,
+            "best_book": bbest.get("book", ""),
+            "best_short": _GC_SHORT.get(bbest.get("book", ""), ""),
+            "best_price": _gc_fmt(bbest.get("price")),
+            "top": [_fila(bp) for bp in priced[:3]],
+            "all": [_fila(bp) for bp in priced],
+            "diff": diff,
+            "edge": e if isinstance(e, (int, float)) else None,
+            "fair": fair.get(side + "_price") or "",
+        })
+    return sides
+
+
+@app.route("/previa-odds")
+@login_required
+def previa_odds():
+    """PREVIA (2026-11-30, orden de Alex con sus fotos: «que mi odds
+    page se vea así» / «que quede mismo fino que ellos»): la pantalla
+    Odds con esa forma — pills por liga con conteo, tarjeta My books /
+    All books, tarjeta por juego con logos, mejor precio destacado,
+    linea de diferencia contra el peor precio, top 3 casas y Compare
+    all. Solo la sesion de Alex; miembros/anon -> 404. Datos: el mismo
+    tablero del gamecenter; si viene vacio (la fuente esta apagada),
+    cae SOLO en esta previa al ultimo tablero real guardado (23-nov,
+    commit bf86914 de data-board) marcado como ejemplo en la pagina."""
+    if not _admin_o_cuenta_alex(current_user()):
+        abort(404)
+    board = load_gamecenter()
+    games = board.get("games") or []
+    ejemplo = False
+    if not games:
+        try:
+            req = urllib.request.Request(
+                PREVIA_ODDS_SNAPSHOT_URL, headers={"User-Agent": "tlb-members"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                board = json.load(r)
+            games = board.get("games") or []
+            ejemplo = bool(games)
+        except Exception:
+            games = []
+    db = get_db()
+    my_books = []
+    try:
+        rows = db.execute(
+            "SELECT DISTINCT book_name FROM book_balances WHERE user_id = ?",
+            (session["user_id"],)).fetchall()
+        my_books = [r["book_name"] if isinstance(r, dict) or hasattr(r, "keys")
+                    else r[0] for r in rows]
+    except Exception:
+        my_books = []
+    order = ["NFL", "NCAAF", "NBA", "NHL", "MLB"]
+    by = {}
+    for g in games:
+        m = g.get("markets") or {}
+        sp = m.get("spreads") or {}
+        hh = m.get("h2h") or {}
+        if sp.get("books"):
+            mk, esp = sp, True
+        elif hh.get("books"):
+            mk, esp = hh, False
+        else:
+            continue
+        g = dict(g)
+        g["po_sides"] = _previa_odds_sides(g, mk, esp)
+        g["po_away_short"] = team_short(g.get("away", ""))
+        g["po_home_short"] = team_short(g.get("home", ""))
+        g["po_away_logo"] = equipo_logo_info((g.get("away") or "") + " ML")[1]
+        g["po_home_logo"] = equipo_logo_info((g.get("home") or "") + " ML")[1]
+        _v = mk.get("vig")
+        g["po_vig"] = ("%.1f%%" % _v) if isinstance(_v, (int, float)) else ""
+        by.setdefault(g.get("league", ""), []).append(g)
+    groups = [(lg, by[lg][:10]) for lg in order if lg in by]
+    groups += [(lg, gs[:10]) for lg, gs in by.items() if lg not in order]
+    counts = {lg: len(gs) for lg, gs in by.items()}
+    total_books = max([g.get("books_count", 0) for g in games] or [0])
+    return render_template("previa_odds.html", groups=groups, counts=counts,
+                           total_games=len(games), total_books=total_books,
+                           my_books=my_books, ejemplo=ejemplo,
+                           updated_label=_gc_updated(board))
+
+
 @app.route("/previa-dashboard-limpio")
 def previa_dashboard_limpio():
     """PRUEBA pa' Alex (2026-11-29, su foto del home de WGT: «Mira qué
