@@ -16,6 +16,8 @@
 .po-tabs::-webkit-scrollbar{display:none}
 .po-tab{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:#1D2029;border:1px solid #2A2E3A;color:#C7CDD6;font-size:14px;font-weight:700;border-radius:999px;padding:10px 16px;cursor:pointer;font-family:inherit}
 .po-tab b{color:#1AE099;font-weight:800}
+.po-tablogo{width:22px;height:22px;object-fit:contain;flex:0 0 auto}
+.po-tabemoji{font-size:15px;line-height:1;flex:0 0 auto}
 .po-tab.on{background:rgba(16,204,135,.13);border-color:rgba(26,224,153,.55);color:#fff;box-shadow:0 0 14px rgba(16,204,135,.12)}
 .po-books{display:flex;gap:10px;align-items:stretch;background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:10px;margin-top:8px}
 .po-seg{flex:1;display:flex;background:#10131A;border-radius:12px;padding:4px}
@@ -84,11 +86,21 @@
   {% if ejemplo %}
   <p class="po-note">Prueba de forma — el tablero en vivo está apagado, así que estos son los juegos del último tablero real (23 de noviembre) pa' que juzgues el diseño. Los precios son los reales de ese día.</p>
   {% endif %}
+  {% set po_lg_logo = {'NFL':'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png','NBA':'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png','NHL':'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png','MLB':'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png'} %}
+  {% set po_lg_emoji = {'NCAAF':'🏈','NCAAB':'🏀','SOCCER':'⚽'} %}
+  {% set po_lg_label = {'NCAAF':'CFB','NCAAB':'CBB'} %}
+  {% macro po_pill(league, n) %}<button type="button" class="po-tab" onclick="poTab(this,'{{ league }}')">{% if po_lg_logo.get(league) %}<img class="po-tablogo" src="{{ po_lg_logo[league] }}" alt="" loading="lazy" onerror="this.remove()">{% elif po_lg_emoji.get(league) %}<span class="po-tabemoji" aria-hidden="true">{{ po_lg_emoji[league] }}</span>{% endif %}{{ po_lg_label.get(league, league) }} <b>{{ n }}</b></button>{% endmacro %}
   <div class="po-tabs">
     <button type="button" class="po-tab on" onclick="poTab(this,'ALL')">All <b>{{ total_games }}</b></button>
+    {% if groups %}
     {% for league, games in groups %}
-    <button type="button" class="po-tab" onclick="poTab(this,'{{ league }}')">{{ league }} <b>{{ counts[league] }}</b></button>
+    {{ po_pill(league, counts[league]) }}
     {% endfor %}
+    {% else %}
+    {% for league in ['NFL','NCAAF','NBA','NHL','MLB'] %}
+    {{ po_pill(league, 0) }}
+    {% endfor %}
+    {% endif %}
   </div>
   <div class="po-books">
     <div class="po-seg">
