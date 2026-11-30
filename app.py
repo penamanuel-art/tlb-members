@@ -9106,9 +9106,17 @@ def previa_desbloquear():
     if not _admin_o_cuenta_alex(current_user()):
         abort(404)
     user = current_user()
+    # Estado de PRUEBA de la confirmación post-pago (2026-11-30):
+    # ?estado=exito pinta el panel «You're Platinum!» y
+    # ?estado=confirmando el de «Confirming your payment…», SIN
+    # cobrar nada ni tocar Stripe — solo presentación, y solo en
+    # esta ruta con candado pa' Alex (la página en vivo no recibe
+    # nunca sim_estado: su ruta pasa None fijo).
+    _estado = (request.args.get("estado") or "").strip().lower()
+    _sim = _estado if _estado in ("exito", "confirmando") else None
     return render_template(
         "previa_desbloquear.html",
-        ya_desbloqueada=False,
+        ya_desbloqueada=(_sim == "exito"),
         past_due=False,
         stripe_url=STRIPE_PLATINUM_URL,
         offer_free_month=False,
@@ -9117,7 +9125,8 @@ def previa_desbloquear():
         trial_days=0,
         stripe_pk=STRIPE_PUBLISHABLE_KEY,
         stripe_embed_ok=bool(STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY),
-        checkout_ok=False,
+        checkout_ok=bool(_sim),
+        sim_estado=_sim,
         fb_purchase=None,
         fb_purchase_eid=None,
         board=_desbloquear_board(),
@@ -16005,7 +16014,8 @@ def desbloquear_platinum():
                 fb_purchase_eid = "purchase_" + (
                     _pago_pi["invoice"]
                     or request.args.get("payment_intent") or "")
-        elif (request.args.get("redirect_status") or "") == "succeeded":
+        elif (request.args.get("redirect_status") or "") in (
+                "succeeded", "processing"):
             # Stripe devolvió al miembro con el pago marcado
             # succeeded pero la verificación del intent no confirmó
             # en ese instante (carrera con el webhook o el intent
@@ -16015,6 +16025,15 @@ def desbloquear_platinum():
             # pinta la confirmación igual: es SOLO la pantalla — la
             # activación la hace únicamente el webhook — y el
             # intento NO se limpia por esta vía.
+            # «processing» entra en la misma vía (2026-11-30): el JS
+            # de la página pasa redirect_status=<estado del intent>
+            # tal cual, y un intent en proceso (asentamiento
+            # asíncrono) cuya verificación se cruzaba con el webhook
+            # caía en la limpieza del intento y volvía a pintar el
+            # formulario SIN confirmación alguna. La pantalla que se
+            # pinta con checkout_ok es el estado «Confirming…» con
+            # polling al estado real — nunca afirma el éxito hasta
+            # que el webhook activa.
             checkout_ok = True
         elif session.get("pe_attempt"):
             # Volvió del redirect de Stripe (p. ej. 3-D Secure) SIN
@@ -16059,6 +16078,7 @@ def desbloquear_platinum():
         stripe_pk=STRIPE_PUBLISHABLE_KEY,
         stripe_embed_ok=bool(STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY),
         checkout_ok=checkout_ok,
+        sim_estado=None,
         fb_purchase=fb_purchase,
         fb_purchase_eid=fb_purchase_eid,
         board=_desbloquear_board(),
@@ -17053,6 +17073,23 @@ def desbloquear_cancel_attempt():
         except Exception:
             limpio = False
     return jsonify({"ok": True, "cleaned": bool(limpio)})
+
+
+@app.route("/api/desbloquear/estado")
+@login_required
+def desbloquear_estado():
+    """Estado Platinum del miembro en sesión, SOLO LECTURA
+    (2026-11-30): la pantalla de confirmación post-pago de
+    /desbloquear-platinum lo consulta cada pocos segundos pa' pasar
+    sola de «Confirming your payment…» a «You're Platinum!» en
+    cuanto el webhook invoice.paid activa la cuenta. No crea ni
+    toca nada en Stripe y NO activa nada: la activación sigue
+    siendo SOLO del webhook; esto solo lee el estado real."""
+    user = current_user()
+    if user is None:
+        return jsonify({"ok": False, "error": "login required"}), 401
+    return jsonify({"ok": True,
+                    "platinum": bool(platinum_unlocked_for(user))})
 
 
 @app.route("/admin/api/members-emails")
