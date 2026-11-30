@@ -1,0 +1,146 @@
+{% extends "base_v2.html" %}
+{% block title %}Today's Board — The Sharp Team{% endblock %}
+{# PRUEBA pa' Alex (2026-11-29, ruta gated /previa-dashboard-limpio):
+   el home del miembro en la FORMA de su foto del home de WGT («Mira
+   qué limpio se ve eso»): UNA tarjeta de board (fecha · saludo ·
+   «Today's board» en dos tonos · Watch how it works · caja de estado
+   con check verde y conteos reales por nivel), «Your plays» +
+   Refresh, las tarjetas de hoy con los mismos parciales del home en
+   vivo y la sección fija «Your channels». Nada más. El home en vivo
+   (diseno_nuevo.html) NO se toca. Medidas de la foto: tarjeta a 16px
+   de margen, cuadrado del check 40px en #10CC87, caja de estado con
+   borde verde y fondo tintado, título grande en Unbounded. #}
+{% block content %}
+<style>
+  /* El contenedor de esta previa replica la geometría EXACTA del home
+     en vivo (.dn-wrap: max-width 640 con padding 0 16, border-box →
+     en el teléfono, ancho útil = viewport − 32) pa' que las tarjetas
+     midan idéntico que en el Dashboard real. */
+  main.v2-wrap{max-width:640px;padding:0 16px 24px}
+  .pdl-board{background:#1D2029;border:1px solid #2A2E3A;border-radius:24px;padding:20px 16px 22px;margin-top:14px}
+  .pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
+  .pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
+  .pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
+  .pdl-title span{color:#1AE099}
+  .pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #2A2E3A;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
+  .pdl-watch-ic{display:flex;flex:none}
+  .pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.5);background:rgba(16,204,135,.06);border-radius:18px;padding:16px}
+  .pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#10CC87;display:flex;align-items:center;justify-content:center}
+  .pdl-check.off{background:#262B38;border:1px solid #2A2E3A}
+  .pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
+  .pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
+  .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
+  .pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:25px;font-weight:800;margin:0;color:#F2F5FB;white-space:nowrap}
+  .pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit}
+  .pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+  .pdl-count{color:#9AA1AE;font-size:15px}
+  .pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.45);background:rgba(26,224,153,.08);border-radius:999px;padding:5px 11px;font-size:15px;color:#1AE099;white-space:nowrap;font-weight:700;letter-spacing:.05em}
+  .pdl-empty{background:linear-gradient(180deg,#171C26,#0C0F16);border:1px solid #2A2E3A;border-radius:16px;padding:26px 22px;text-align:center;margin-top:12px}
+  .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:800;margin:0 0 10px;color:#F2F5FB}
+  .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
+  .pdl-sec{margin-top:30px}
+  .pdl-sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .pdl-sec-head h2{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:800;margin:0;color:#F2F5FB}
+  .pdl-chip{margin-left:auto;border:1px solid #2A2E3A;border-radius:999px;padding:5px 11px;font-size:12.5px;color:#9AA1AE;white-space:nowrap}
+</style>
+
+  {# ===== (a) LA TARJETA DEL BOARD — la forma de la foto ===== #}
+  <section class="pdl-board">
+    <div class="pdl-date">{{ fecha|upper }} · ET</div>
+    <div class="pdl-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
+    <h1 class="pdl-title">Today's <span>board</span></h1>
+    <a class="pdl-watch" href="{{ url_for('home') }}?tour=1" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+    <div class="pdl-status">
+      {% if estado.posted %}
+      <span class="pdl-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0C0F16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+      {% else %}
+      <span class="pdl-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+      {% endif %}
+      <div>
+        <div class="pdl-status-t">{{ estado.titulo }}</div>
+        <p class="pdl-status-p">{{ estado.linea }}</p>
+      </div>
+    </div>
+  </section>
+
+  {# ===== (b) YOUR PLAYS + REFRESH ===== #}
+  <div class="pdl-plays-head">
+    <h2>Your plays</h2>
+    <button class="pdl-refresh" type="button" onclick="location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+  </div>
+
+  {# ===== (c) LAS TARJETAS DE HOY — el mismo loop y los mismos
+       parciales del home en vivo (diseno_nuevo.html) ===== #}
+  {% if plays %}
+      {% set frees = plays|selectattr('nivel','equalto','FREE')|list %}
+      {% set golds = plays|selectattr('nivel','equalto','GOLD')|list %}
+      {% set plats = plays|rejectattr('nivel','equalto','GOLD')|rejectattr('nivel','equalto','FREE')|rejectattr('nivel','equalto','VALUE')|list %}
+      {% if frees %}<div class="pdl-board-sub"><span class="pdl-state">FREE</span><span class="pdl-count">{{ frees|length }} play{{ 's' if frees|length != 1 }}</span></div>{% endif %}
+      {% for p in frees %}
+        {% if miembro_platinum %}{% include "_play_card_v5.html" %}{% else %}{% include "_play_card_locked.html" %}{% endif %}
+      {% endfor %}
+      {% if golds %}<div class="pdl-board-sub"><span class="pdl-state">GOLD</span><span class="pdl-count">{{ golds|length }} play{{ 's' if golds|length != 1 }}</span></div>{% endif %}
+      {% for p in golds %}
+        {% include "_play_card_v5.html" %}
+      {% endfor %}
+      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
+      {% for p in plats %}
+        {% if p.nivel in ['ELITE','PLATINUM','VAULT'] and not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v5.html" %}{% endif %}
+      {% endfor %}
+  {% else %}
+  <div class="pdl-empty">
+    <h3>The board is not posted yet</h3>
+    <p>Your plays show here the moment they are posted.</p>
+  </div>
+  {% endif %}
+
+  {# ===== (d) YOUR CHANNELS — la sección fija del home en vivo,
+       copiada tal cual (orden fija de Alex) ===== #}
+  <section class="pdl-sec" id="dnChannels">
+    <div class="pdl-sec-head"><h2>Your channels</h2><span class="pdl-chip">Push · Telegram · Email</span></div>
+    <div class="dn-chan-card">
+      <div class="dn-chan-top">
+        <span class="dn-chan-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <div>
+          <h3 class="dn-chan-h">Your plays, delivered your way</h3>
+          <p class="dn-chan-p">Turn on phone alerts, connect Telegram, and manage your text and email alerts — every play, the second it posts.</p>
+        </div>
+      </div>
+      <div class="dn-chan-row">
+        <button type="button" class="dn-chan-btn" id="dnChanPush">Turn on alerts</button>
+        <a class="dn-chan-btn" href="https://t.me/thesharpteam" target="_blank" rel="noopener">Telegram</a>
+      </div>
+      <a class="dn-chan-wide" href="/cuenta">Manage all your alerts <span aria-hidden="true">→</span></a>
+    </div>
+    <style>
+    .dn-chan-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:22px;padding:20px}
+    .dn-chan-top{display:flex;gap:14px;align-items:flex-start}
+    .dn-chan-ico{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:#262B38;color:#1AE099;display:flex;align-items:center;justify-content:center}
+    .dn-chan-h{margin:2px 0 6px;font-size:21px;font-weight:700;color:#fff;line-height:1.25}
+    .dn-chan-p{margin:0;font-size:14px;line-height:1.45;color:#9AA1AE}
+    .dn-chan-row{display:flex;gap:10px;margin-top:16px}
+    .dn-chan-btn{flex:1;display:flex;align-items:center;justify-content:center;background:#262B38;border:1px solid #2A2E3A;color:#fff;font-size:15px;font-weight:600;border-radius:14px;padding:13px 10px;text-decoration:none;cursor:pointer;font-family:inherit}
+    .dn-chan-wide{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#262B38;border:1px solid #2A2E3A;color:#fff;font-size:15px;font-weight:600;border-radius:14px;padding:13px 10px;text-decoration:none}
+    </style>
+  </section>
+  <script>
+  (function(){
+    var btn = document.getElementById('dnChanPush');
+    if(!btn) return;
+    btn.addEventListener('click', function(){
+      var start = document.getElementById('dnafStart');
+      if(start){ start.click(); return; }
+      if(window.TLB_push){ TLB_push.enable(); }
+    });
+    window.addEventListener('load', function(){
+      try{
+        if(window.TLB_push && TLB_push.status){
+          Promise.resolve(TLB_push.status()).then(function(st){
+            if(st === 'granted'){ btn.textContent = 'Alerts on ✓'; }
+          }).catch(function(){});
+        }
+      }catch(e){}
+    });
+  })();
+  </script>
+{% endblock %}
