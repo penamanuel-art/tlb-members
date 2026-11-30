@@ -1,81 +1,976 @@
-{% extends "base_v2.html" %}
-{% block title %}Today's Board — The Sharp Team{% endblock %}
-{# PRUEBA pa' Alex (2026-11-29, ruta gated /previa-dashboard-limpio):
-   el home del miembro en la FORMA de su foto del home de WGT («Mira
-   qué limpio se ve eso»): UNA tarjeta de board (fecha · saludo ·
-   «Today's board» en dos tonos · Watch how it works · caja de estado
-   con check verde y conteos reales por nivel), «Your plays» +
-   Refresh, las tarjetas de hoy con los mismos parciales del home en
-   vivo y la sección fija «Your channels». Nada más. El home en vivo
-   (diseno_nuevo.html) NO se toca. Medidas de la foto: tarjeta a 16px
-   de margen, cuadrado del check 40px en #10CC87, caja de estado con
-   borde verde y fondo tintado, título grande en Unbounded. #}
-{% block content %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Sharp Team · Dashboard</title>
+<link rel="icon" href="{{ url_for('static', filename='img/sharp-team-logo.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0D0D1F">
+<!-- Meta Pixel Code (2026-10-14: el anuncio mide visitas y registros) -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1625430959036525');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1625430959036525&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  /* El contenedor de esta previa replica la geometría EXACTA del home
-     en vivo (.dn-wrap: max-width 640 con padding 0 16, border-box →
-     en el teléfono, ancho útil = viewport − 32) pa' que las tarjetas
-     midan idéntico que en el Dashboard real. */
-  main.v2-wrap{max-width:640px;padding:0 16px 24px}
-  .pdl-board{background:#1D2029;border:1px solid #2A2E3A;border-radius:24px;padding:20px 16px 22px;margin-top:14px}
-  .pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
-  .pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
-  .pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
-  .pdl-title span{color:#1AE099}
-  .pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #2A2E3A;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
-  .pdl-watch-ic{display:flex;flex:none}
-  .pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.5);background:rgba(16,204,135,.06);border-radius:18px;padding:16px}
-  .pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#10CC87;display:flex;align-items:center;justify-content:center}
-  .pdl-check.off{background:#262B38;border:1px solid #2A2E3A}
-  .pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
-  .pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
-  .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
-  .pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:25px;font-weight:800;margin:0;color:#F2F5FB;white-space:nowrap}
-  .pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit}
-  .pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
-  .pdl-count{color:#9AA1AE;font-size:15px}
-  .pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.45);background:rgba(26,224,153,.08);border-radius:999px;padding:5px 11px;font-size:15px;color:#1AE099;white-space:nowrap;font-weight:700;letter-spacing:.05em}
-  .pdl-empty{background:linear-gradient(180deg,#171C26,#0C0F16);border:1px solid #2A2E3A;border-radius:16px;padding:26px 22px;text-align:center;margin-top:12px}
-  .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:800;margin:0 0 10px;color:#F2F5FB}
-  .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
-  .pdl-sec{margin-top:30px}
-  .pdl-sec-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-  .pdl-sec-head h2{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:800;margin:0;color:#F2F5FB}
-  .pdl-chip{margin-left:auto;border:1px solid #2A2E3A;border-radius:999px;padding:5px 11px;font-size:12.5px;color:#9AA1AE;white-space:nowrap}
-  /* ===== TEMA «AQUEL AZUL» (orden de Alex 2026-11-29 ~23:33: «déjalo
-     así, pero en color azul» + «casi negro»): la familia exacta del azul
-     de la ventana de instalación — fondo azul-violeta casi negro
-     #0D0D1F -> #08081A, cajas un paso más claras #171731, bordes de la
-     misma familia #26264A. Los acentos verdes/menta de la casa se
-     quedan (check, botón, «board», línea superior de las tarjetas),
-     igual que la ventana lleva sus bordes verdes sobre este azul. ===== */
-  body{background:linear-gradient(180deg,#0D0D1F,#08081A)!important}
-  .pdl-board{background:linear-gradient(180deg,#171731,#100F26);border-color:#26264A}
-  .pdl-watch{border-color:#26264A}
-  .pdl-refresh{background:#171731;border-color:#26264A}
-  .pdl-empty{background:linear-gradient(180deg,#171731,#0A0A18);border-color:#26264A}
-  .pdl-chip{border-color:#26264A}
-  .v5m{background:#171731!important;border-color:#26264A!important;border-top-color:#10CC87!important}
-  .v5c-btn,.v5c-tracked{background:#0D0D1F!important;border-color:#26264A!important}
-  .pdl-sec .dn-chan-card{background:#171731;border-color:#26264A}
-  .pdl-sec .dn-chan-ico{background:#1E1E38}
-  .pdl-sec .dn-chan-btn,.pdl-sec .dn-chan-wide{background:#1E1E38;border-color:#26264A}
-  /* Parejo completo (Alex: «Sí, dale»): el cromo del sitio SOLO en esta
-     previa — encabezado fijo, barra inferior y la tira de arriba se
-     tiñen de la misma familia; base_v2 NO se toca, así que ninguna
-     otra página cambia. */
-  .dn-top{background:rgba(10,10,24,.92)!important;border-bottom:1px solid #26264A!important}
-  .dn-tabs{background:#0A0A18!important;border-top:1px solid #26264A!important}
-  .dn-strip{background:#0A0A18!important;border-top-color:#26264A!important;border-bottom-color:#26264A!important}
-  .pdl-watch{background:#12122A}
+  :root{
+    --bg:#0C0F16; --panel:#1D2029; --panel2:#0C0F16; --surf2:#1D2029;
+    --line:#2A2E3A;
+    --acc:#1AE099; --accbg:rgba(26,224,153,.10); --accline:rgba(26,224,153,.38);
+    --gold:#FBBF24; --goldbg:rgba(251,191,36,.12); --goldline:rgba(251,191,36,.42);
+    --win:#34D399; --neg:#F87171;
+    --txt:#f2f5fb; --mut:#9AA1AE; --faint:#9AA1AE;
+    --fdisp:'Unbounded',sans-serif; --fbody:'Roboto',sans-serif; --fmono:'Roboto Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;overflow-x:clip}
+  body{background:var(--bg);color:var(--txt);font-family:var(--fbody);-webkit-font-smoothing:antialiased;touch-action:manipulation}
+  a{text-decoration:none;color:inherit}
+  a,button{touch-action:manipulation}
+  .dn-wrap{max-width:640px;margin:0 auto;padding:0 16px 150px}
+
+  /* Barra superior */
+  .dn-top{position:sticky;top:0;z-index:60;background:rgba(14,16,20,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .dn-top-in{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
+  .dn-top-right{margin-left:auto;display:flex;align-items:center;gap:7px}
+  .dn-iconbtn{width:38.5px;height:38.5px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+  .dn-viewpicks{background:#10CC87;color:#0C0F16;font-weight:700;font-size:14px;padding:11px 14px;border-radius:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+  .dn-menubtn{width:47.1px;height:47.1px;border-radius:13px;border:1.5px solid #2A2E3A;background:transparent;color:var(--txt);font-size:20.3px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+  @media (max-width:480px){.dn-lg-coin{height:51px !important}.dn-lg-letters{height:36px !important}.dn-viewpicks{padding:10px 11px}.dn-menubtn{width:42.8px;height:42.8px}.dn-iconbtn{width:36.4px;height:36.4px}.dn-top-in{padding:10px 12px}.dn-top-right{gap:6px}}
+  @media (max-width:360px){.dn-lg-coin{height:44px !important}.dn-lg-letters{height:32px !important}.dn-viewpicks{padding:10px 9px}}
+  @media (max-width:480px){.dn-hot-ledger{white-space:normal}}
+  .dn-notif{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+  .dn-notif h3{font-family:var(--fdisp);font-size:17.1px;margin:0 0 8px;color:var(--txt)}
+  .dn-notif-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.05)}
+  .dn-ni{font-size:15px;flex:none}
+  .dn-ni-tx{flex:1;min-width:0}
+  .dn-ni-tx b{display:block;font-size:15px;color:var(--txt)}
+  .dn-ni-tx span{display:block;font-size:15px;color:var(--mut)}
+  .dn-amt{font-family:var(--fmono);font-size:13.5px;font-weight:700;flex:none}
+  .dn-amt.win{color:var(--win)} .dn-amt.loss{color:#F87171}
+  .dn-notif-empty{color:var(--mut);font-size:15px;margin:4px 0 2px}
+  .dn-menu{position:fixed;inset:0;z-index:300;background:rgba(4,6,10,.62)}
+  .dn-menu-card{position:absolute;top:0;right:0;width:min(322px,88vw);height:100%;background:var(--panel);border-left:1px solid var(--line);padding:18px 20px;overflow-y:auto}
+  .dn-menu-x{position:absolute;top:12px;right:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--txt);font-size:15px;cursor:pointer}
+  .dn-mi{display:block;padding:13px 2px;font-size:15px;color:var(--txt);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.05)}
+  .dn-mi.mint{color:var(--acc);font-weight:700}
+  .dn-mi.out{color:var(--mut);border-bottom:none}
+  .dn-streak{display:inline-block;margin:12px 0 0;background:var(--accbg);color:var(--acc);border:1px solid var(--accline);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+  .dn-view{display:block;margin-top:18px;background:#10CC87;color:#0C0F16;font-weight:700;text-align:center;padding:14px;border-radius:12px;font-size:15px;text-decoration:none}
+
+  /* Saludo: el saludo manda como titulo de la pagina; la fila envuelve con gracia */
+  .dn-hello{padding:10px 0 0;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+  .dn-hello h1{font-family:var(--fdisp);font-size:40px;font-weight:800;line-height:1.12;margin:0;color:var(--txt)}
+  .dn-hello h1 .dn-name{font-size:inherit}
+  .dn-hello h1 .dn-dot{color:var(--acc)}
+  .dn-lvl{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600;letter-spacing:.03em;border:1px solid var(--accline);background:var(--accbg);color:var(--acc)}
+  .dn-lvl.plat{border-color:var(--goldline);background:var(--goldbg);color:var(--gold)}
+  .dn-hello .dn-quickbtn{margin-left:0;margin-top:4px}
+  .dn-hero-date{font-family:var(--fmono);font-weight:600;font-size:11.5px;letter-spacing:.1em}
+  @media (max-width:480px){.dn-hello{gap:8px}.dn-hello h1{font-size:28px}}
+  .dn-watch{display:inline-flex;align-items:center;gap:9px;margin-top:15px;padding:10px 18px;border:1px solid var(--line);border-radius:999px;color:var(--txt);font-size:17.1px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
+  .dn-watch-ic{display:flex;flex:none}
+  .dn-hero-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:30px;scroll-margin-top:100px}
+  .dn-board-head{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+  .dn-board-head h2{font-family:var(--fdisp);font-size:17.1px;font-weight:800;margin:0;color:var(--txt);white-space:nowrap}
+  .dn-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+  .dn-count{color:var(--mut);font-size:15px}
+  .dn-state{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:15px;color:var(--mut);white-space:nowrap;font-weight:700;letter-spacing:.05em}
+  .dn-state.on{color:var(--acc);border-color:var(--accline);background:var(--accbg)}
+  .dn-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:15px;color:var(--txt);cursor:pointer}
+  .dn-board{background:linear-gradient(180deg,#171C26,#0C0F16);border:1px solid var(--line);border-radius:16px;padding:26px 22px;text-align:center}
+  .dn-board h3{font-family:var(--fdisp);font-size:17.1px;font-weight:800;margin:0 0 10px;color:var(--txt)}
+  .dn-board p{color:var(--mut);font-size:15px;margin:0}
+  .dn-fineprint{font-size:15px;color:var(--mut);line-height:1.55;margin:14px 2px 0}
+  .dn-fineprint a{color:var(--acc);text-decoration:underline}
+  /* Yesterday: resultados de ayer */
+  .dn-yest{margin-top:30px}
+  .dn-yest-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .dn-yest-head h2{font-family:var(--fdisp);font-size:20px;font-weight:800;margin:0;color:var(--txt)}
+  .dn-yest-cardlbl{color:var(--mut);font-size:13.5px}
+  .dn-yest-head .dn-hot-ledger{align-self:center}
+  .dn-yest-bar{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px}
+  .dn-yest-pill{flex:0 0 auto;border:1px solid var(--accline);background:var(--accbg);color:var(--acc);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;letter-spacing:.06em;white-space:nowrap}
+  .dn-yest-wl{font-family:var(--fdisp);font-size:20px;font-weight:800;color:var(--txt)}
+  .dn-yest-u{font-family:var(--fmono);font-size:15px;font-weight:600;color:var(--mut)}
+  .dn-yest-u.win{color:var(--win)}
+  .dn-yest-u.loss{color:var(--neg)}
+  .dn-yest-n{margin-left:auto;color:var(--mut);font-size:13.5px;white-space:nowrap}
+  .dn-yest-play{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .dn-yest-thumb{position:relative;flex:0 0 auto;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .dn-yest-thumb span{font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc)}
+  .dn-yest-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--panel2)}
+  .dn-yest-main{flex:1 1 auto;min-width:0}
+  .dn-yest-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .dn-yest-kind{color:var(--mut);font-size:12px;white-space:nowrap}
+  .dn-yest-pick{font-size:15px;font-weight:700;color:var(--txt);line-height:1.3}
+  .dn-yest-match{font-size:13.5px;color:var(--mut);margin-top:2px}
+  .dn-yest-res{flex:0 0 auto;text-align:right}
+  .dn-yest-res b{display:block;font-size:13.5px;letter-spacing:.05em;color:var(--mut)}
+  .dn-yest-res b.win{color:var(--win)}
+  .dn-yest-res span{font-family:var(--fmono);font-size:15px;font-weight:600;color:var(--txt)}
+  .dn-yest-res span.win{color:var(--win)}
+  .dn-yest-res span.loss{color:var(--neg)}
+  .dn-live{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:14px;padding:17px 18px;text-decoration:none}
+  .dn-live-ic{color:var(--txt);flex:none;display:flex}
+  .dn-live.on .dn-live-ic{color:#FF3B30;animation:dnBlink 1.1s linear infinite}
+  .dn-live-tx{flex:1;min-width:0}
+  .dn-live-tx b{display:block;font-family:var(--fdisp);font-size:17.1px;font-weight:700;color:var(--txt);line-height:1.2}
+  .dn-live-tx span{display:block;color:var(--mut);font-size:15px;margin-top:3px;line-height:1.35}
+  .dn-live-ch{color:var(--txt);font-size:26px;font-weight:300;flex:none;line-height:1}
+  .dn-risk{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:14px;padding:13px 18px}
+  .dn-risk-tx{flex:1;min-width:0}
+  .dn-risk-tx b{display:block;font-family:var(--fdisp);font-size:17.1px;font-weight:700;color:var(--txt);line-height:1.2}
+  .dn-risk-tx span{display:block;color:var(--mut);font-size:15px;margin-top:3px;line-height:1.35}
+  .dn-risk-pill{flex:none;background:#10CC87;color:#0C0F16;font-weight:700;font-size:13.5px;padding:6px 12px;border-radius:999px}
+  .dn-hero-band{background:var(--surf2);display:flex;align-items:center;justify-content:space-between;padding:12px 18px;color:var(--acc);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+  @keyframes dnBlink{0%,55%{opacity:1}56%,100%{opacity:.15}}
+  .dn-hero-body{padding:10px 18px 20px}
+  .dn-hero-title{font-family:var(--fdisp);font-size:28px;font-weight:700;line-height:1.15;color:var(--txt)}
+  .dn-hero-accent{color:var(--acc)}
+  .dn-hero-div{height:1px;background:var(--line);margin:17px 0}
+  .dn-hero-label{font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--txt)}
+  .dn-hero-text{color:#D5DCE8;font-size:15px;font-weight:400;line-height:1.4;margin-top:6px}
+  .dn-segs{display:flex;gap:8px;margin-top:17px}
+  .dn-segs span{height:7px;width:62px;border-radius:999px;background:#2C3444}
+  .dn-segs span.on{width:96px;background:#10CC87}
+
+
+  /* Banda de numeros del programa */
+  .dn-stat{padding:13px 4px 12px;text-align:center}
+  .dn-stat + .dn-stat{border-left:1px solid var(--line)}
+  .dn-stat .k{font-family:var(--fmono);font-size:11px;letter-spacing:.13em;color:var(--mut);text-transform:uppercase}
+  .dn-stat .v{font-family:var(--fmono);font-size:20px;font-weight:600;color:var(--txt);margin-top:5px;white-space:nowrap}
+  .dn-stat .v.pos{color:var(--win)} .dn-stat .v.neg{color:var(--neg)}
+
+  /* Titulos de seccion */
+  .dn-sec{margin-top:30px}
+  .dn-sec-head{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+  .dn-sec-head::before{content:"";width:8px;height:8px;background:#10CC87;border-radius:2px;flex:0 0 auto}
+  .dn-sec-head h2{font-family:var(--fdisp);font-size:17.1px;font-weight:700;margin:0;color:var(--txt)}
+  .dn-sec-head .dn-chip{margin-left:auto;font-family:var(--fmono);font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:4px 10px;white-space:nowrap}
+  /* Tirita superior de récord (últimas 10 liquidadas): tema dorado editorial */
+  .dn-strip-top{max-width:none;margin:0;padding:0}
+  .dn-strip-top .dn-strip{margin-top:0}
+  .dn-strip{margin-top:0;background:#0B0D11;border-top:1px solid rgba(251,191,36,.28);border-bottom:1px solid rgba(251,191,36,.28);border-radius:0;padding:11px 6px;text-align:center;font-size:15.5px;font-weight:300;color:#1AE099;white-space:nowrap;overflow:hidden}
+  .dn-strip b{font-weight:300}
+  .dn-strip .dn-off{font-size:1.1em;font-weight:500}
+  @media (max-width:480px){.dn-strip{font-size:14px;padding:10px 4px}}
+  .dn-quickbtn{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);border:1px solid var(--accline);color:var(--acc);border-radius:999px;padding:10px 16px;font-size:14.6px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap;flex:none}
+  .dn-qa-list{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+  .dn-qa-row{display:flex;align-items:center;gap:14px;padding:15px 16px;text-decoration:none;border-bottom:1px solid var(--line)}
+  .dn-qa-row:last-child{border-bottom:0}
+  .dn-qa-ic{flex:0 0 auto;width:46px;height:46px;border-radius:13px;background:var(--surf2);color:var(--acc);display:flex;align-items:center;justify-content:center}
+  .dn-qa-tx{flex:1;min-width:0}
+  .dn-qa-tx b{display:block;color:var(--txt);font-size:15px;font-weight:600}
+  .dn-qa-tx span{display:block;color:var(--mut);font-size:15px;margin-top:2px}
+  .dn-qa-ch{color:var(--mut);font-size:20px;flex:0 0 auto}
+  /* Hot right now: carrusel de rachas reales */
+  .dn-hot-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:4px}
+  .dn-hot-head h2{font-family:var(--fdisp);font-size:17.1px;font-weight:700;margin:0;color:var(--txt);display:flex;align-items:center;gap:9px}
+  .dn-hot-head h2::before{content:"";width:8px;height:8px;background:#10CC87;border-radius:2px;flex:0 0 auto}
+  .dn-hot-sub{color:var(--mut);font-size:15px;margin:5px 0 0}
+  .dn-hot-ledger{margin-left:auto;flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:12px;padding:9px 13px;font-size:13.5px;font-weight:600;white-space:nowrap}
+  .dn-hot-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 12px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .dn-hot-row::-webkit-scrollbar{display:none}
+  .dn-hot-track{height:4px;background:rgba(154,161,174,.18);border-radius:99px;margin:2px 2px 0;overflow:hidden}
+  .dn-hot-fill{height:100%;background:#10CC87;border-radius:99px;width:20%}
+  .dn-hot-card{flex:0 0 calc(85% - 25.5px);scroll-snap-align:start;position:relative;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--acc);box-shadow:0 12px 30px rgba(0,0,0,.25);border-radius:14px;padding:15px}
+  .dn-hot-card.cold{border-left-color:#FF5A3C}
+  .dn-hot-top{display:flex;align-items:center;gap:10px}
+  .dn-hot-pill{background:var(--accbg);color:var(--acc);border:1px solid var(--accline);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+  .dn-hot-tag{margin-left:auto;color:var(--mut);font-size:13.5px;font-weight:600;white-space:nowrap}
+  .dn-hot-num{font-family:var(--fdisp);font-size:56px;font-weight:800;color:#fff;line-height:1.08;margin:16px 0 4px}
+  .dn-hot-num .w{font-size:27px;font-weight:700}
+  .dn-hot-sub2{font-size:15px;color:#9AA1AE;margin:0 0 14px}
+  .dn-hot-streakrow{margin:-4px 0 14px}
+  .dn-hot-streak{display:inline-block;background:var(--goldbg);color:var(--gold);border:1px solid var(--goldline);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;letter-spacing:.05em}
+  .dn-hot-dots{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 16px;min-height:9px}
+  .dn-hot-dots span{width:9px;height:9px;border-radius:50%;background:var(--win)}
+  .dn-hot-dots span.l{background:transparent;border:2px solid #FF5A3C}
+  .dn-hot-pct{display:inline-block;vertical-align:middle;margin-left:10px;background:var(--accbg);color:var(--acc);border:1px solid var(--accline);border-radius:8px;padding:3px 8px;font-size:13.5px;font-weight:700}
+  .dn-sheet{position:fixed;inset:0;z-index:300;background:var(--bg);overflow-y:auto;padding:14px 16px 30px}
+  .dn-sheet-handle{width:44px;height:5px;border-radius:99px;background:#2C3444;margin:2px auto 14px}
+  .dn-sheet-head{display:flex;align-items:flex-start;gap:12px}
+  .dn-sheet-head h3{font-family:var(--fdisp);font-size:20px;font-weight:700;margin:0;color:var(--txt)}
+  .dn-sheet-sub{color:var(--mut);font-size:15px;margin:6px 0 0}
+  .dn-sheet-x{margin-left:auto;flex:0 0 auto;background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;padding:2px 4px}
+  .dn-sheet-sum{margin-top:16px;border:1px solid var(--accline);border-radius:16px;padding:16px;background:linear-gradient(180deg,#151A24,var(--panel))}
+  .dn-sheet-sumtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .dn-sheet-num{font-family:var(--fdisp);font-size:34px;font-weight:800;color:var(--txt);line-height:1}
+  .dn-sheet-sumsub{color:var(--txt);font-size:15px}
+  .dn-sheet-line{color:var(--mut);font-size:15px;margin:16px 0 4px}
+  .dn-sheet-line b{color:var(--txt)}
+  .dn-prow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-top:10px;background:var(--panel)}
+  .dn-pnum{color:var(--mut);font-size:13.5px;font-weight:700;min-width:14px;text-align:center}
+  .dn-pthumb{flex:0 0 auto;width:46px;height:46px;border-radius:10px;overflow:hidden;background:#0E1420;border:1px solid var(--line)}
+  .dn-pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .dn-pmain{flex:1;min-width:0}
+  .dn-pmeta{color:var(--mut);font-size:11px}
+  .dn-ppick{font-size:15px;font-weight:700;color:var(--txt);margin-top:2px}
+  .dn-plvl{color:var(--mut);font-size:13.5px;margin-top:2px}
+  .dn-pres{text-align:right;font-weight:800;font-size:13.5px}
+  .dn-pres span{display:block;font-weight:700;margin-top:2px}
+  .dn-pres.won{color:var(--win)}
+  .dn-pres.lost{color:#FF7A6B}
+  .dn-sheet-done{display:block;width:100%;margin-top:18px;background:#10CC87;color:#0C0F16;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer}
+  .dn-sheet-ledger{display:block;width:100%;margin-top:10px;text-align:center;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:15px;font-weight:600}
+  .dn-hot-foot{display:flex;align-items:center;gap:10px}
+  .dn-hot-note{color:var(--mut);font-size:15px}
+  .dn-hot-link{margin-left:auto;color:var(--acc);font-size:13.5px;font-weight:600;white-space:nowrap;background:none;border:0;cursor:pointer;font-family:inherit;padding:0}
+  /* Hot right now: tarjetas −15% (2026-11-23, orden de Alex: se veian muy
+     grandes/anchas). Ajuste ×0.85 acotado a las tarjetas del carrusel; la
+     hoja de detalle que reutiliza .dn-hot-pill/.dn-hot-dots NO se toca. */
+  .dn-hot-card .dn-hot-top{gap:8px}
+  .dn-hot-card .dn-hot-pill{padding:6px 10px;font-size:11.5px}
+  .dn-hot-card .dn-hot-tag{font-size:11.5px}
+  .dn-hot-card .dn-hot-num{font-size:48px;margin:14px 0 3px}
+  .dn-hot-card .dn-hot-num .w{font-size:23px}
+  .dn-hot-card .dn-hot-pct{margin-left:8px;padding:3px 7px;font-size:11.5px;border-radius:7px}
+  .dn-hot-card .dn-hot-sub2{font-size:13px;margin:0 0 12px}
+  .dn-hot-card .dn-hot-streakrow{margin:-3px 0 12px}
+  .dn-hot-card .dn-hot-streak{padding:4px 9px;font-size:10px}
+  .dn-hot-card .dn-hot-dots{gap:4px;margin:0 0 14px;min-height:8px}
+  .dn-hot-card .dn-hot-dots span{width:8px;height:8px}
+  .dn-hot-card .dn-hot-note{font-size:13px}
+  .dn-hot-card .dn-hot-link{font-size:11.5px}
+
+
+  /* Record por liga */
+  .dn-leagues{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+  .dn-lg{padding:12px 0}
+  .dn-lg + .dn-lg{border-top:1px solid var(--line)}
+  .dn-lg-top{display:flex;align-items:baseline;gap:8px}
+  .dn-lg-name{font-size:17.1px;font-weight:700}
+  .dn-lg-rec{margin-left:auto;font-family:var(--fmono);font-size:15px;font-weight:600}
+  .dn-lg-pct{font-family:var(--fmono);font-size:13.5px;color:var(--mut)}
+  .dn-lg-profit{font-family:var(--fmono);font-size:13.5px;font-weight:600}
+  .dn-lg-profit.pos{color:var(--win)} .dn-lg-profit.neg{color:var(--neg)}
+  .dn-bar{height:5px;border-radius:999px;background:rgba(237,241,247,.07);margin-top:9px;overflow:hidden}
+  .dn-bar i{display:block;height:100%;background:#10CC87;border-radius:999px}
+
+  /* Accesos rapidos */
+  .dn-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+
+  /* Performance: grafico de unidades + niveles */
+  .dn-chart{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 14px 10px}
+  .dn-bars{display:flex;align-items:flex-end;gap:5px;height:64px}
+  .dn-col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px;min-width:0}
+  .dn-col i{display:block;width:100%;max-width:24px;border-radius:4px 4px 2px 2px;background:#10CC87}
+  .dn-col.l i{background:var(--neg)}
+  .dn-col span{font-family:var(--fmono);font-size:11px;color:var(--mut);white-space:nowrap}
+  .dn-chart-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px;font-family:var(--fmono);font-size:13.5px;color:var(--mut)}
+  .dn-chart-meta b{color:var(--txt);font-weight:600}
+  .dn-chart-meta .pos{color:var(--win)} .dn-chart-meta .neg{color:var(--neg)}
+  .dn-tiers{margin-top:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+  .dn-tier{padding:11px 0;display:flex;align-items:baseline;gap:8px}
+  .dn-tier + .dn-tier{border-top:1px solid var(--line)}
+  .dn-tier .dn-t-name{font-size:17.1px;font-weight:700}
+  .dn-tier .dn-t-sub{font-size:15px;color:var(--mut)}
+  .dn-tier .dn-t-rec{margin-left:auto;font-family:var(--fmono);font-size:15px;font-weight:600;white-space:nowrap}
+  .dn-tier .dn-t-pf{font-family:var(--fmono);font-size:13.5px;font-weight:600;white-space:nowrap}
+  .dn-tier .dn-t-pf.pos{color:var(--win)} .dn-tier .dn-t-pf.neg{color:var(--neg)}
+
+  /* Tu tracker */
+  .dn-track{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  .dn-track .dn-t-ic{flex:0 0 auto;width:38px;height:38px;border-radius:12px;background:var(--accbg);display:flex;align-items:center;justify-content:center;color:var(--acc)}
+  .dn-track b{display:block;font-size:15px}
+  .dn-track span{display:block;font-size:15px;color:var(--mut);margin-top:1px}
+  .dn-track .dn-t-arr{margin-left:auto;color:var(--acc);font-family:var(--fmono);font-size:15px}
+
+  /* Tus herramientas */
+  .dn-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .dn-tool{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 4px 11px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--txt)}
+  .dn-tool svg{color:var(--acc)}
+  .dn-tool span{font-size:13.5px;font-weight:500;text-align:center;line-height:1.25}
+  .dn-tool .dn-soon{position:absolute;top:7px;right:7px;font-family:var(--fmono);font-size:11px;letter-spacing:.1em;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 6px}
+
+  /* Alertas */
+  .dn-alerts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .dn-al{border-radius:14px;padding:15px 10px 13px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-size:15px;font-weight:700;cursor:pointer}
+  .dn-al small{font-size:11px;font-weight:400;line-height:1.35}
+  .dn-al-push{background:#10CC87;color:#0C0F16;border:1px solid var(--acc)}
+  .dn-al-push small{color:rgba(12,15,22,.75)}
+  .dn-al-tg{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+  .dn-al-tg small{color:var(--mut)}
+  .dn-al-tg svg{color:var(--acc)}
+  .dn-al-push.off{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+  .dn-al-push.off small{color:var(--mut)}
+  .dn-al-push.off svg{color:var(--acc)}
+  /* Flujo de activación de alertas (2026-11-22): tarjeta suave que solo
+     sale tras ver una jugada; valor primero, pasos iPhone, sin insistir. */
+  .dnaf{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:290;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#1D2029,var(--panel));border:1px solid var(--accline);border-radius:18px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:calc(100dvh - 132px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .dnaf[hidden]{display:none}
+  /* La tarjeta del flujo usa la familia exacta del acento del sitio
+     (#1AE099); las variables globales --accbg/--accline son de un azul
+     cielo heredado y aqui se corrigen solo dentro de la tarjeta. */
+  .dnaf{--accbg:rgba(26,224,153,.12);--accline:rgba(26,224,153,.38)}
+  .dnaf-x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:17px;cursor:pointer;padding:6px}
+  .dnaf h3{font-family:var(--fdisp);font-size:19px;font-weight:700;margin:0 26px 8px 0;color:var(--txt)}
+  .dnaf p{font-size:15.5px;line-height:1.45;color:var(--mut);margin:0 0 14px}
+  .dnaf p b{color:var(--txt)}
+  .dnaf-steps{margin:0 0 14px;padding:0;list-style:none}
+  .dnaf-steps li{display:flex;gap:11px;align-items:flex-start;font-size:15.5px;line-height:1.4;color:var(--mut);padding:7px 0;border-top:1px solid rgba(255,255,255,.06)}
+  .dnaf-steps li:first-child{border-top:0;padding-top:0}
+  .dnaf-steps li b{color:var(--txt)}
+  .dnaf-num{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#10CC87;color:#0C0F16;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .dnaf-row{display:flex;gap:10px;align-items:center}
+  .dnaf-go{flex:1;background:#10CC87;color:#0C0F16;border:0;border-radius:13px;padding:14px;font-size:15.5px;font-weight:800;cursor:pointer;font-family:inherit}
+  .dnaf-no{background:none;border:0;color:var(--mut);font-size:15px;font-weight:600;cursor:pointer;padding:12px 8px;font-family:inherit;white-space:nowrap}
+  /* Guía de instalación ilustrada (2026-11-23, forma aprobada por Alex):
+     dos bloques dibujados en CSS puro — barra de Safari con el icono
+     Share resaltado y menú de compartir con la fila de instalación
+     resaltada. Solo paleta azul del sitio. */
+  .dnaf.inline{position:relative;left:auto;right:auto;bottom:auto;z-index:auto;max-width:none;margin:0 0 22px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:none;overflow:visible;border-radius:20px;padding:20px 20px 16px}
+  .dnaf-guide-head{display:flex;gap:14px;align-items:flex-start;margin:0 26px 4px 0}
+  .dnaf-guide-head h3{margin:4px 0 0;font-weight:800;font-size:24px;line-height:1.15}
+  .dnaf-guide-logo{flex:0 0 auto;width:62px;height:62px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .dnaf-guide-logo img{width:52px;height:52px;display:block}
+  .dnaf.inline [data-view="iosA"]>p{font-size:15.5px;line-height:1.45;margin:0 0 14px 76px}
+  .dnaf-block{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px}
+  .dnaf-block-head{display:flex;gap:10px;align-items:flex-start}
+  .dnaf-block-title{font-size:14px;font-weight:600;color:var(--txt);line-height:1.3}
+  .dnaf-block p{font-size:12.5px;line-height:1.4;margin:1px 0 0}
+  .dnaf-bar{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 10px;margin-top:7px}
+  .dnaf-slot{width:16px;height:16px;border-radius:6px;background:rgba(255,255,255,.06)}
+  .dnaf-slot.share{width:21px;height:21px;border:1px solid var(--acc);background:var(--accbg);display:flex;align-items:center;justify-content:center;color:var(--acc)}
+  .dnaf-sheet{margin-top:7px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .dnaf-srow{padding:6px 10px;font-size:13px;color:var(--mut);background:var(--panel);border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .dnaf-srow:first-child{border-top:0}
+  .dnaf-srow.on{color:var(--txt);background:var(--accbg);box-shadow:inset 3px 0 0 var(--acc)}
+  .dnaf-srow.on svg{color:var(--acc);flex:0 0 auto}
+  .dnaf-fine{font-size:13px;line-height:1.45;color:var(--mut);margin:0 0 9px}
+  .dnaf.inline .dnaf-go{padding:11px 14px}
+  .dnaf.inline .dnaf-no{padding:9px 8px}
+  .dnaf.inline .dnaf-block{padding:16px;border-radius:16px;margin:0 0 12px}
+  .dnaf.inline .dnaf-block-head{gap:13px}
+  .dnaf.inline .dnaf-num{width:38px;height:38px;font-size:17px}
+  .dnaf.inline .dnaf-block-title{font-size:19px;font-weight:700}
+  .dnaf.inline .dnaf-block p{font-size:15px;line-height:1.45;margin:2px 0 0}
+  .dnaf.inline .dnaf-bar{padding:10px 14px;border-radius:14px;margin-top:12px}
+  .dnaf.inline .dnaf-slot{width:26px;height:26px;border-radius:8px}
+  .dnaf.inline .dnaf-slot.share{width:40px;height:40px;border-width:2px;border-radius:12px}
+  .dnaf.inline .dnaf-slot.share svg{width:20px;height:20px}
+  .dnaf.inline .dnaf-sheet{margin-top:12px;border-radius:14px}
+  .dnaf.inline .dnaf-srow{padding:13px 14px;font-size:16px}
+  .dnaf.inline .dnaf-fine{font-size:15px;margin:2px 0 12px}
+  .dnaf-share-ic{display:inline-block;vertical-align:-2px;color:var(--acc);margin:0 1px}
+  .dn-sheet-form{margin-top:18px;display:flex;flex-direction:column;gap:12px}
+  .dn-sheet-input{width:100%;box-sizing:border-box;background:#10131A;border:1px solid var(--line);border-radius:12px;color:var(--txt);font-size:17.1px;padding:14px;font-family:inherit}
+  .dn-sheet-save{background:#10CC87;color:#0C0F16;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+  .dn-sheet-msg{font-size:13.5px;color:var(--mut);min-height:18px}
+  .dn-sheet-msg.ok{color:var(--win)}
+  .dn-sheet-msg.err{color:#FF8A7A}
+
+  /* Membresia */
+  .dn-mems{display:flex;flex-direction:column;gap:9px}
+  .dn-mem{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .dn-mem.hot{border-color:var(--goldline)}
+  .dn-mem .dn-m-top{display:flex;align-items:baseline;gap:8px}
+  .dn-mem .dn-m-name{font-family:var(--fdisp);font-size:17.1px;font-weight:700}
+  .dn-mem .dn-m-price{margin-left:auto;font-family:var(--fmono);font-size:15px;font-weight:600;color:var(--acc);white-space:nowrap}
+  .dn-mem.hot .dn-m-price{color:var(--gold)}
+  .dn-mem p{margin:7px 0 0;font-size:15px;color:var(--mut);line-height:1.5}
+  .dn-cta{display:block;margin-top:10px;background:#10CC87;color:#0C0F16;border-radius:14px;padding:15px;text-align:center;font-weight:700;font-size:15px}
+  .dn-u-head{margin-top:14px;font-size:12px;letter-spacing:.08em;color:var(--mut);font-weight:700}
+  .dn-u-chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+  .dn-u-chips span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 9px}
+  .dn-u-fine{margin-top:9px;text-align:center;font-size:11px;color:var(--mut)}
+.dn-mem.big{padding:24px 18px;margin-top:6px;border:1px solid var(--goldline);background:linear-gradient(165deg,#1A2030,#1D2029 70%);border-radius:16px}
+.dn-mem.big p{line-height:1.55;margin-top:8px}
+.dn-mem.big .dn-u-head{margin:20px 0 10px}
+.dn-mem.big .dn-u-div{height:1px;background:rgba(255,255,255,.10);margin:16px 0 14px}
+.dn-mem.big .dn-u-get{font-size:12px;font-weight:700;letter-spacing:.1em;color:#9AA1AE;margin:20px 0 4px}
+.dn-mem.big .dn-u-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.dn-mem.big .dn-u-row.last{border-bottom:0}
+.dn-mem.big .dn-u-ck{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--goldbg);color:var(--gold);text-align:center;line-height:26px;font-size:13.5px;font-weight:800}
+.dn-mem.big .dn-u-row div b{display:block;font-size:15px}
+.dn-mem.big .dn-u-row div span{display:block;font-size:15px;color:#9AA1AE;line-height:1.5;margin-top:2px}
+.dn-mem.big .dn-u-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dn-mem.big .dn-u-chips span{text-align:center;padding:8px 0}
+.dn-mem.big .dn-cta{margin-top:18px;padding:15px;background:var(--gold);color:#231A02}
+.dn-mem.big .dn-u-fine{margin-top:12px}
+
+  /* Metodo */
+  .dn-steps{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+  .dn-step{display:flex;gap:13px;padding:12px 0}
+  .dn-step + .dn-step{border-top:1px solid var(--line)}
+  .dn-step .dn-n{font-family:var(--fmono);font-size:15px;font-weight:600;color:var(--acc);padding-top:1px}
+  .dn-step b{display:block;font-size:17.1px}
+  .dn-step span{display:block;font-size:15px;color:var(--mut);line-height:1.5;margin-top:2px}
+
+  /* Bankroll */
+  .dn-bank{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .dn-bank .dn-b-row{display:flex;gap:8px;font-size:15px;color:var(--mut);line-height:1.5;padding:3px 0}
+  .dn-bank .dn-b-row b{color:var(--txt);font-family:var(--fmono);font-weight:600;white-space:nowrap}
+
+  /* FAQ */
+  .dn-faq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
+  .dn-q2{padding:12px 0}
+  .dn-q2 + .dn-q2{border-top:1px solid var(--line)}
+  .dn-q2 b{display:block;font-size:17.1px}
+  .dn-q2 span{display:block;font-size:15px;color:var(--mut);line-height:1.55;margin-top:3px}
+  .dn-faq .dn-more{display:block;padding:12px 0;text-align:center;color:var(--acc);font-weight:700;font-size:15px;border-top:1px solid var(--line)}
+
+  /* Pie */
+  .dn-foot{margin-top:34px;text-align:left;color:var(--mut);font-size:15px;line-height:1.7}
+  .dn-f-contact{font-size:15px;margin-bottom:18px}
+  .dn-f-contact a{color:var(--txt);font-weight:600;text-decoration:none}
+  .dn-f-socials{display:flex;flex-wrap:wrap;gap:10px 24px;margin-bottom:18px;font-size:15px}
+  .dn-f-socials a{color:var(--txt);text-decoration:none}
+  .dn-f-legal{margin:0 0 12px;line-height:1.65}
+  .dn-f-legal b{color:var(--txt)}
+  .dn-fcols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;margin-bottom:28px}
+  .dn-fsec{margin-bottom:26px}
+  .dn-fsec h4{font-family:var(--fdisp);font-size:17.1px;font-weight:700;color:var(--txt);margin:0 0 10px}
+  .dn-fsec a{display:block;color:var(--mut);text-decoration:none;font-size:15px;padding:5px 0}
+
+  /* Barra inferior */
+  .dn-tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .dn-tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+  .dn-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 11px;color:#9AA1AE;font-size:13.5px;font-weight:500}
+  .dn-tab svg{display:block}
+  .dn-tab.on{color:var(--acc)}
+  .dn-tab .dn-pip{width:4px;height:4px;border-radius:50%;background:transparent}
+  .dn-tab.on .dn-pip{background:#10CC87}
+
+  /* Burbuja de actualizacion (aparece cuando publicamos una card nueva) */
+  .dn-bubble{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);transform:translateX(-50%) translateY(8px);z-index:120;background:#0C0F16;border:1px solid var(--accline);color:var(--txt);border-radius:999px;padding:5px 5px 5px 12px;display:flex;align-items:center;gap:7px;box-shadow:0 12px 34px rgba(0,0,0,.5);cursor:pointer;opacity:0;transition:opacity .3s ease,transform .3s ease;width:max-content;max-width:calc(100vw - 24px)}
+  .dn-bubble[hidden]{display:none}
+  .dn-bubble.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .dn-bubble .dn-b-ico{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .dn-bubble .dn-b-tx{flex:0 1 auto;min-width:0}
+  .dn-bubble .dn-b-t{display:block;font-size:14px;font-weight:400;color:#fff;white-space:nowrap}
+  .dn-bubble .dn-b-btn{background:#10CC87;color:#0C0F16;font-size:14px;font-weight:700;border-radius:999px;padding:7px 13px;flex:0 0 auto;white-space:nowrap}
+  .dn-bubble svg{stroke:var(--acc)}
+  @keyframes dnPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+  .dn-load{position:fixed;inset:0;z-index:200;background:var(--bg);padding:22px 16px;transition:opacity .35s ease,visibility .35s ease}
+  .dn-load.done{opacity:0;visibility:hidden;pointer-events:none}
+  .dn-load .sk{position:relative;overflow:hidden;background:var(--panel);border:1px solid rgba(255,255,255,.05);border-radius:16px}
+  .dn-load .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(26,224,153,.10) 50%,transparent 80%);transform:translateX(-100%);animation:dnShimmer 1.25s ease-in-out infinite}
+  @keyframes dnShimmer{to{transform:translateX(100%)}}
+  @media (prefers-reduced-motion: reduce){.dn-load{display:none}}
+  /* Zoom global del Dashboard (2026-11-22, orden de Alex: «Bájale 15% de tamaños»):
+     todo el home — header, contenido con las tarjetas y barra inferior fija —
+     se escala parejo a 0.85 con un solo mecanismo. Las capas transitorias
+     (skeleton de carga, hojas, menú y tour) quedan fuera a propósito. */
+  .dn-top,.dn-wrap,.dn-tabs{zoom:.85}
+  /* Excepcion de la tirita (2026-11-22, orden de Alex: «La tirita de arriba
+     esta muy pequena»): la cinta de racha vuelve a su tamano ORIGINAL, sin el
+     0.85 — su alto base (37px a 440px) y su texto/iconos se renderizan al
+     100%. Todo lo demas del home se queda reducido, como se ordeno. */
+  .dn-strip-top{zoom:1}
+  /* Titulos de seccion UNIFICADOS (2026-11-22, orden de Alex: todo uniforme,
+     mismo tamaño): todos los encabezados de seccion del home comparten UN solo
+     tamaño y estilo — 17.1px / 700 / Unbounded, el estandar de .dn-sec-head
+     (Performance, Your tools, etc.) y de «Hot right now». Esta regla va al final a proposito: iguala
+     font-size, font-weight y font-family de las cuatro clases de titulo. */
+  .dn-sec-head h2,.dn-hot-head h2,.dn-yest-head h2,.dn-board-head h2{font-family:var(--fdisp);font-size:17.1px;font-weight:700}
+
+  /* ===== Tarjeta de jugada PLANA TIPO LISTA (2026-11-26 ~9:57 PM ET,
+     APROBADA por Alex tras ver la muestra en su Dashboard): fondo #151922,
+     borde superior 3px verde, sin banda de dos tonos, sin barra izquierda
+     y sin perforacion. Las medidas de la cara viven en el parcial
+     _play_card_v5.html; estos overrides solo igualan la superficie en el
+     home y el boton Place en verde lleno. El boton Track conserva su
+     verde lleno de la regla del parcial (2026-11-24). */
+  body .v5m{background:#151922;border-color:#2A2E3A;border-top:3px solid #10CC87;border-radius:23px}
+  body .v5m::before{content:none !important}
+  body .v5m-btn,body .v5c-btn,body .v5big-track{background:#232936;border-color:#2A2E3A;color:#EDEFF3}
+  body .v5m-tracked,body .v5big-tracked,body .v5c-tracked{background:#232936;border-color:#2A2E3A;color:#9AA1AE}
+  body .v5m-place{background:#10CC87;border-color:#10CC87;color:#06281B;font-weight:700}
+  body .v5m-tok{color:#1AE099}
+  body .v5m-res.won{color:#34D399;background:rgba(52,211,153,.12)}
+  body .v5m-res.lost{color:#F87171;background:rgba(248,113,113,.10)}
+  body .v5pill{background:#232936;border-color:#2A2E3A;color:#9AA1AE}
+  body .v5pill-steam{color:#1AE099;border-color:rgba(26,224,153,.55)}
+  body .v5m-strip{border-color:rgba(26,224,153,.30) !important}
+  body .v5c-matched{background:#10CC87;color:#0C0F16}
+  body .v5c-matched{background:#10CC87;color:#0C0F16}
+  body .v5kick{color:#1AE099}
+  body .v5kick.gold{color:#1AE099 !important}
+  body .v5sheet-in{background:#0C0F16}
+  body .v5shead{background:#0C0F16}
+  body .v5actions{background:#0C0F16}
+  body .v5timg{background:#0C0F16}
+  body .v5pop-in{background:#1D2029;border-color:#2A2E3A}
+  body .v5wu{border-color:rgba(251,191,36,.35)}
+  body .v5wu-h{color:#FBBF24 !important}
+  body .v5wu-p b{color:#1AE099 !important}
+  body .v5prog{color:#1AE099;border-color:rgba(26,224,153,.5)}
+  body .v5row-v span{color:#34D399 !important}
+  body .v5wu-row b[style]{color:#34D399 !important}
+  /* Flujo de track (tira y hoja de monto) en la misma familia editorial */
+  body .tst-strip{background:#1D2029;border-color:#2A2E3A}
+  body .tst-strip-txt b{color:#1AE099}
+  body .tst-strip-btn{background:#1D2029;border-color:#2A2E3A}
+  body .tst-strip-btn.gold{background:#10CC87;border-color:#1AE099;color:#0C0F16}
+  body .tst-sheet{background:#0C0F16}
+  body .tst-modal-info{background:rgba(26,224,153,.09);border-color:#1AE099}
+  body .tst-modal-bet{color:#1AE099}
+  body .tst-modal-update{background:#10CC87;color:#0C0F16}
+  body .tst-sheet-field{background:#1D2029;border-color:#2A2E3A}
+  body .tstc-bubble{background:#1D2029}
+  body .tstc-bubble:after{border-top-color:#1D2029}
+  body .tstc-bubble.below:after{border-bottom-color:#1D2029}
+  /* Burbuja del tour y el tour mismo, en cian editorial */
+  body .dn-tb-btn{background:transparent;color:#1AE099}
+  body #tourRing{border-color:#1AE099;box-shadow:0 0 0 3px rgba(26,224,153,.25),0 0 24px rgba(26,224,153,.35)}
+  body #tourCard{background:#1D2029;border-color:#2A2E3A}
+  body #tourHead{color:#1AE099}
+  body #tourBarFill{background:#10CC87}
+  body #tourNext{background:#10CC87;color:#0C0F16}
+
+</style>
+<noscript><style>.dn-load{display:none!important}</style></noscript>
+<style>
+/* ===== Encabezado RECOMPUESTO (2026-11-22, orden de Alex: «que le haga otro
+   diseño ahí, de esa parte otro diseño... que se vea respirando más y que no
+   se vea tan pegado todo») =====
+   La misma zona y los mismos elementos, recompuestos como bloques con
+   jerarquía clara: (1) la tirita como banda propia bien delimitada, con más
+   aire interno entre sus filetes dorados; (2) la fila del logo con su propio
+   espacio vertical diseñado (los tamaños del logo NO cambian); (3) el saludo
+   como bloque-título en dos filas deliberadas: fila 1 = saludo grande +
+   píldora de nivel (.dn-hello-row), fila 2 = Quick Links en su propia fila,
+   alineado a la izquierda — ya no es un wrap amontonado. Ritmo de la zona:
+   14px dentro de las bandas y 22px antes del bloque-título. Sin cambios de
+   textos, funciones ni colores (azul oscuro de octubre + dorado de la
+   tirita); el tamaño grande del saludo queda intacto. Este bloque va al
+   final del <head> a propósito: gana a las capas anteriores. */
+body .dn-strip{padding-top:9px;padding-bottom:9px} /* tirita mas fina (2026-11-22 ~18:58 ET, orden de Alex: «ponla mas fina, esta muy ancha»): padding vertical 14px -> 9px; el texto dorado NO cambia */
+body .dn-top-in{padding-top:14px;padding-bottom:14px}
+body .dn-hello{flex-direction:column;align-items:flex-start;gap:16px;padding:22px 0 2px}
+body .dn-hello-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+/* Pildora de nivel AL LADO del saludo, en su misma linea (2026-11-23 ~21:00 ET, orden de Alex: «el Platinum Membership va al ladito al lado de donde dice el saludo... va al lado, no va abajo»): la fila ya no envuelve, la pildora va en tamano compacto y el saludo no se parte en dos lineas. */
+body .dn-hello-row h1{white-space:nowrap;letter-spacing:-.02em;font-size:40px} /* Saludo + nombre MAS GRANDES (2026-11-23 ~21:41 ET, orden de Alex: «eso va mas grande»): 34.3px -> 40px escritorio, 26px -> 30px movil; la pildora se queda al lado en la misma linea (fila nowrap) */
+body .dn-hello-row .dn-lvl{font-size:10px;padding:2px 8px;letter-spacing:.02em;white-space:nowrap}
+body .dn-hello .dn-quickbtn{margin-top:0}
+@media (max-width:480px){
+  body .dn-strip{padding-top:8px;padding-bottom:8px} /* tirita mas fina: 13px -> 8px */
+  body .dn-top-in{padding-top:14px;padding-bottom:14px}
+  body .dn-hello{gap:16px;padding-top:22px}
+  body .dn-hello-row h1{font-size:30px}
+}
+</style>
+<style>
+/* ===== Hot right now: tarjetas MAS GRANDES (2026-11-23 ~23:53 ET, orden
+   de Alex: «estan muy chiquitas, ponlas mas grandes — mas largas y un
+   poquito mas anchas»). SUPERSEDE el ajuste de tarjetas finas de las
+   ~21:05 ET: ancho 74% -> 86%; largo ~+30% (padding/margenes internos
+   ampliados + min-height:250px); la tarjeta va en flex-columna y el pie
+   pegado abajo (margin-top:auto) pa' que el contenido se reparta sin
+   hueco vacio al final. =====
+   (Historial: tarjetas MAS FINAS y SIN hueco abajo (2026-11-23
+   ~21:05 ET, orden de Alex: «estan muy anchas... ponla mas fina, que queda
+   mucho espacio; abajo queda mucho espacio») =====
+   Dos causas del hueco: (1) .dn-hot-row es flex SIN align-items -> las
+   tarjetas se ESTIRAN a la altura de la mas alta y el sobrante quedaba
+   vacio bajo el pie de las mas cortas; (2) espaciado interno generoso
+   (margenes de 12-14px entre bloques + padding de 15px). Este bloque va
+   al final del <head> a proposito: gana a la base y al ajuste -15% de la
+   manana. Solo se tocan las tarjetas del carrusel de «Hot right now». */
+body .dn-hot-row{align-items:flex-start}
+body .dn-hot-card{flex-basis:calc(86% - 26px);padding:17px 16px;min-height:250px;display:flex;flex-direction:column}
+body .dn-hot-card .dn-hot-num{margin:16px 0 4px}
+body .dn-hot-card .dn-hot-sub2{margin:0 0 14px}
+body .dn-hot-card .dn-hot-streakrow{margin:-3px 0 14px}
+body .dn-hot-card .dn-hot-dots{margin:0 0 16px;min-height:0}
+body .dn-hot-card .dn-hot-foot{margin-top:auto}
+</style>
+<style>
+/* ===== Hot right now: FORMA de la foto de referencia (2026-11-24 ~00:02 ET,
+   orden de Alex: «que el Hot Right Now se vea asi»). Reestilo SOLO de
+   presentacion del bloque: titulo grande sin cuadrito, boton oscuro a la
+   derecha, tarjetas anchas (~89%, la siguiente asoma) con radio ~23px,
+   degradado vertical sutil y barra verde brillante (#10CC87) a la
+   izquierda, numero de racha enorme (60px) con pill de %, linea blanca
+   bajo el numero, puntos W/L grandes (perdida = anillo rojo hueco), pie
+   repartido, puntos de paginacion bajo el carrusel y caption. Datos,
+   textos, seleccion de rachas y enlaces NO cambian. Este bloque va al
+   final del <head>: manda sobre la base, el ajuste -15% y el bloque de
+   tarjetas grandes (fd68290). Las reglas van acotadas a .dn-hot-card pa'
+   no tocar la hoja de detalle que reutiliza .dn-hot-pill/.dn-hot-dots.
+   AJUSTE MISMA SUBIDA (2026-11-24 ~00:09 ET, orden de Alex: «una mas
+   ancha que otra» + «el nombre esta muy grande»): tarjetas UNIFORMES —
+   flex:0 0 fijo con min-width:0 (el contenido ancho, ej. «31-18» + pill
+   de %, empujaba unas tarjetas mas alla del basis por el min-width:auto
+   de flex) y fila con align-items:stretch + height:100% en la tarjeta
+   pa' que TODAS midan el mismo alto (la fila traia align-items:flex-start
+   del bloque fd68290 y cada una quedaba a la altura de su contenido);
+   titulo «Hot right now» de 30px -> 22px. */
+body .dn-hot-head{margin-bottom:6px}
+body .dn-hot-head h2{font-size:22px;font-weight:800;letter-spacing:-.01em}
+body .dn-hot-head h2::before{display:none}
+body .dn-hot-sub{font-size:16px;margin-top:6px}
+body .dn-hot-head .dn-hot-ledger{padding:12px 18px;font-size:16px;border-radius:14px;background:var(--panel)}
+body .dn-hot-row{align-items:stretch}
+body .dn-hot-card{flex:0 0 calc(89% - 14px);min-width:0;height:100%;border-radius:23px;border-left:5px solid #10CC87;background:linear-gradient(180deg,#232938 0%,#1D2029 58%);padding:14px 20px;min-height:196px}
+body .dn-hot-card.cold{border-left-color:#FF5A3C}
+body .dn-hot-card .dn-hot-pill{border-radius:10px;padding:7px 13px;font-size:13px}
+body .dn-hot-card .dn-hot-tag{font-size:15px}
+body .dn-hot-card .dn-hot-num{font-size:60px;margin:9px 0 3px}
+body .dn-hot-card .dn-hot-num .w{font-size:28px}
+body .dn-hot-card .dn-hot-pct{font-size:15px;padding:4px 10px;border-radius:9px;margin-left:12px}
+body .dn-hot-card .dn-hot-sub2{font-size:19px;color:#fff;margin:0 0 8px}
+body .dn-hot-card .dn-hot-streakrow{margin:-2px 0 8px}
+body .dn-hot-card .dn-hot-dots{gap:7px;margin:0 0 9px;min-height:15px}
+body .dn-hot-card .dn-hot-dots span{width:15px;height:15px;box-sizing:border-box}
+body .dn-hot-card .dn-hot-dots span.l{border:3px solid #FF5A3C}
+body .dn-hot-card .dn-hot-note{font-size:15.5px}
+body .dn-hot-card .dn-hot-link{font-size:16.5px;font-weight:700}
+.dn-hot-pages{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
+.dn-hot-pages span{width:9px;height:9px;border-radius:50%;background:#2A2E3A}
+.dn-hot-pages span.on{background:#fff}
+.dn-hot-cap{color:var(--mut);font-size:16.5px;margin:12px 0 0}
+</style>
+<style>
+/* ===== SISTEMA DE DISENO DEL HOME (2026-11-24, aprobado por Alex:
+   «empieza por el Dashboard y sigues pantalla por pantalla») =====
+   UNA sola fuente de verdad pa' la presentacion del home: variables
+   globales (paleta viva del sitio + proporciones de la foto de
+   referencia: tarjetas grandes de esquinas muy redondeadas, UNA escala
+   de titulos, ritmo vertical uniforme) y unificacion de las tarjetas y
+   contenedores de seccion a ese sistema. SOLO presentacion: textos,
+   datos, logica y enlaces NO cambian.
+   EXCEPCIONES APROBADAS que este bloque NO rediseña (solo conviven con
+   el ritmo de espaciado): las tarjetas de jugada (dos tonos, reskin
+   body .v5m de arriba), las tarjetas de «Hot right now» (bloque
+   anterior, e5bfa88 + 04d0784; su titulo de encabezado SI sigue la
+   escala de seccion de este sistema), la tirita del tour y la guia de
+   instalacion (.dn-tb / .dnaf), y la hoja de detalle (.dn-sheet). */
+:root{
+  --bg:#0C0F16; --surface:#1D2029; --surface2:#262B38; --border:#2A2E3A;
+  --accent:#1AE099; --btn:#10CC87; --gold:#FBBF24; --text:#FFFFFF; --muted:#9AA1AE;
+  --ds-title:19px; --ds-card-title:16px; --ds-body:15px; --ds-cap:13.5px;
+  --ds-gap:22px; --ds-pad:20px; --ds-r:22px; --ds-r-in:14px;
+}
+/* Ritmo vertical uniforme entre secciones (antes: 30px sueltos) */
+body .dn-sec,body .dn-yest{margin-top:var(--ds-gap)}
+body .dn-hero-card{margin-top:var(--ds-gap)}
+body .dn-risk{margin-top:14px}
+/* Titulos de seccion: UNA escala — 19px/800 (2026-11-24: Alex pidio los
+   titulos mas pequenos que el 22px inicial, con todo organizado como
+   la foto de referencia); sin el cuadrito previo, como en la referencia.
+   El titulo de «Hot right now» (fijado en 22px en su propio bloque)
+   entra tambien en esta regla pa' que la escala sea una sola.
+   Titulos de tarjeta: anclados a var(--ds-card-title) = 16px/700. */
+body .dn-sec-head h2,body .dn-yest-head h2,body .dn-board-head h2,body .dn-hot-head h2{font-size:var(--ds-title);font-weight:800;letter-spacing:-.01em}
+body .dn-live-tx b,body .dn-risk-tx b,body .dn-lg-name,body .dn-tier .dn-t-name,body .dn-mem .dn-m-name,body .dn-step b,body .dn-q2 b{font-size:var(--ds-card-title);font-weight:700}
+body .dn-board h3{font-size:19px}body .dn-notif h3{font-size:var(--ds-card-title)}
+/* Titulo grande de la tarjeta del board: 28px/700 -> 26px/800. */
+body .dn-hero-title{font-size:26px;font-weight:800}
+body .dn-sec-head::before{display:none}
+body .dn-sec-head{margin-bottom:14px}
+/* Tarjetas y contenedores unificados: borde 1px var(--border), radio
+   22px, fondo var(--surface), padding 18-20px (los contenedores de
+   filas llevan 10px vertical pa' no inflar las listas; las filas
+   internas conservan su aire). */
+body .dn-hero-card{border:1px solid var(--border);border-radius:var(--ds-r);background:var(--surface)}
+body .dn-hero-band{background:var(--surface2)}
+body .dn-board{border:1px solid var(--border);border-radius:var(--ds-r);padding:var(--ds-pad)}
+body .dn-live{border:1px solid var(--border);border-radius:var(--ds-r);padding:18px var(--ds-pad);background:var(--surface)}
+body .dn-risk{border:1px solid var(--border);border-radius:var(--ds-r);padding:18px var(--ds-pad);background:var(--surface)}
+body .dn-notif{border:1px solid var(--border);border-radius:var(--ds-r);padding:18px var(--ds-pad);background:var(--surface)}
+body .dn-yest-bar,body .dn-yest-play{border:1px solid var(--border);border-radius:var(--ds-r);padding:14px 18px;background:var(--surface)}
+body .dn-qa-list{border:1px solid var(--border);border-radius:var(--ds-r);background:var(--surface)}
+body .dn-qa-row{padding:15px var(--ds-pad)}
+body .dn-chart{border:1px solid var(--border);border-radius:var(--ds-r);padding:var(--ds-pad) var(--ds-pad) 14px;background:var(--surface)}
+body .dn-leagues,body .dn-tiers,body .dn-steps,body .dn-faq{border:1px solid var(--border);border-radius:var(--ds-r);padding:10px var(--ds-pad);background:var(--surface)}
+body .dn-track{border:1px solid var(--border);border-radius:var(--ds-r);padding:18px var(--ds-pad);background:var(--surface)}
+body .dn-mem{border-radius:var(--ds-r);padding:18px var(--ds-pad)}
+body .dn-mem.big{border-radius:var(--ds-r)}
+body .dn-bank{border:1px solid var(--border);border-radius:var(--ds-r);padding:18px var(--ds-pad);background:var(--surface)}
+/* Botones primarios en el verde del sistema; palabras clave/enlaces en
+   el acento (ya era el color en uso: se ancla a la variable). */
+body .dn-viewpicks,body .dn-view,body .dn-cta,body .dn-risk-pill{background:var(--btn)}
+/* Encabezado fijo y barra inferior de 5 pestanas: ya consumen la misma
+   paleta; se anclan explicitamente a las variables del sistema. */
+body .dn-top{border-bottom:1px solid var(--border)}
+body .dn-tabs{background:var(--bg);border-top:1px solid var(--border)}
+</style>
+<style>
+/* ===== Saludo SIN desborde (2026-11-24, foto de Alex en Android: el
+   saludo «Good afternoon, Manuel» se salia por el borde derecho) =====
+   La regla que mandaba (body .dn-hello-row h1, bloque del encabezado
+   recompuesto) traia white-space:nowrap y 30px en pantallas <=480px:
+   con un nombre largo el h1 no podia envolver y se salia de la
+   pantalla. Este bloque va DESPUES del sistema de diseno, como ultimo
+   <style> del <head>: gana a todas las capas anteriores. El saludo
+   ahora (1) puede envolver a una segunda linea, (2) nunca empuja la
+   fila (min-width:0 + max-width:100%), (3) su tamano baja con el
+   ancho de la pantalla (clamp) y conserva el tamano aprobado de
+   40px en pantallas anchas; la fila tambien puede envolver pa' que
+   la pildora de nivel baje en vez de apretar el saludo. */
+body .dn-hello-row{flex-wrap:wrap;max-width:100%}
+body .dn-hello-row h1{white-space:normal;overflow-wrap:break-word;max-width:100%;min-width:0;flex:1 1 auto;font-size:clamp(20px,6vw,40px)}
+</style>
+<style>
+/* ===== Logo del encabezado MAS GRANDE sin tocar la tira (2026-11-24,
+   orden de Alex: «pon el logo de arriba del Dashboard mas grande sin
+   agrandar el espacio de la tira / que la tira no se corte / solo el
+   logo») =====
+   La tira no tiene alto fijo en CSS: su alto (94px locales) sale del
+   contenido — logo de 66px + 14px de aire arriba y 14 abajo — asi que
+   subir la altura de las imagenes agrandaria la tira. Por eso el
+   lockup (moneda + letras, en proporcion) se agranda con transform:
+   scale(), que NO afecta el layout: el alto de la tira queda
+   pixel-identico, ningun otro elemento se mueve, y como .dn-top no
+   tiene overflow:hidden, nada se corta. Escritorio: moneda 66 ->
+   85.8px visuales y letras 48 -> 62.4, dentro de la tira de 94.
+   En pantallas de 559px o menos la fila ya va llena (campana, cuenta,
+   View picks y menu van pegados al logo), asi que la escala baja a
+   1.1 pa' que el logo crezca sin empujar ni montarse en los botones:
+   movil <=480 moneda 51 -> 56.1 en tira de 79; <=360 moneda 44 ->
+   48.4 en tira de 72. */
+body .dn-top-in > div:first-child{transform:scale(1.3);transform-origin:left center}
+@media (max-width:559px){body .dn-top-in > div:first-child{transform:scale(1.1)}}
+/* ===== AIRE ENTRE EL LOGO Y LA CAMPANITA — SOLO ANDROID (2026-11-28,
+   orden de Alex: «ajústalo más, en Android nada más; no toque nada de
+   iPhone»). La clase tst-android la pone el script tras el <body>
+<script>if(/Android/i.test(navigator.userAgent||"")){document.documentElement.classList.add("tst-android");}</script>
+   según el user-agent; sin esa clase (iPhone y todo lo demás) el
+   header queda intacto, tal cual estaba. El logo NO se achica: se le
+   da más margen y el grupo derecho va más compacto. ===== */
+@media (max-width:559px){
+html.tst-android .dn-top .dn-top-in > div:first-child{margin-right:18px}
+html.tst-android .dn-top-right{gap:4px}
+html.tst-android .dn-iconbtn{width:32px;height:32px}
+html.tst-android .dn-menubtn{width:38px;height:38px}
+html.tst-android .dn-viewpicks{font-size:12.5px;padding:8px 8px}
+html.tst-android .v2-lang-btn,html.tst-android .lang-btn{padding:3px 7px;font-size:10.5px}
+html.tst-android .dn-top-in{padding-left:9px;padding-right:9px}
+}
+@media (max-width:380px){
+html.tst-android .dn-top-in{padding-left:8px;padding-right:8px}
+html.tst-android .dn-iconbtn{width:31px;height:31px}
+html.tst-android .dn-menubtn{width:36px;height:36px}
+html.tst-android .dn-viewpicks{font-size:12px;padding:7px 7px}
+}
+</style>
+<style>
+/* ===== Hot right now: TODAS las tarjetas del MISMO tamaño (2026-11-27,
+   orden de Alex: «las dos primeras se ven demasiado largas/gordas, no
+   igual que las otras; ponlas como las otras»). Causa raíz medida en
+   render real (402px): el ancho ya era uniforme (flex-basis fijo), el
+   ALTO no — (1) las dos primeras tarjetas son las únicas con la fila
+   de racha (.dn-hot-streakrow, +28px de contenido) y quedaban más
+   largas que las demás; (2) una tarjeta con 16 puntos de W/L envolvía
+   los puntos a 2 filas (+19px); (3) el height:100% de la tarjeta
+   anulaba el align-items:stretch de la fila, así que ningún alto se
+   igualaba. Arreglo acotado SOLO a estas tarjetas: la tarjeta vuelve
+   a height:auto pa' que el stretch de la fila iguale todos los altos;
+   los puntos van en UNA sola fila (sin envolver); y en las tarjetas
+   con fila de racha se aprieta el espaciado interno en esos mismos
+   ~28px, pa' que el tamaño común sea el de las tarjetas que se ven
+   bien y no el de las gordas. El pie ya va pegado abajo con
+   margin-top:auto (bloque de tarjetas grandes), así que el alto
+   igualado no deja hueco feo. ===== */
+body .dn-hot-card{height:auto}
+body .dn-hot-card .dn-hot-dots{flex-wrap:nowrap;overflow:hidden}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-num{margin-top:0}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-sub2{margin-bottom:0}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:2px}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-streakrow{margin-bottom:4px}
+</style>
+<style>
+/* ===== Hot right now: AIRE entre la información de adentro (2026-11-27,
+   orden de Alex: «se ve todo como muy muy pegado… dale un poquito más de
+   aire… no agrande tamaño ni ponga tamaño»). SOLO crece la separación
+   ENTRE los elementos internos de la tarjeta (píldora/etiqueta, récord,
+   subtítulo, fila de racha, puntitos y pie): márgenes entre bloques
+   +2 a +4px y los puntitos un poco más sueltos. Compensado sin tocar
+   ni una letra: el número baja su line-height de 1.08 a 1 (la caja
+   invisible del renglón, no el tamaño de la letra) y el padding
+   vertical de la tarjeta baja 14→12px, pa' que el alto total quede
+   igual (±4px) y el ancho intacto. Las tarjetas con fila de racha
+   conservan su compensación del arreglo de hoy, ajustada a los
+   márgenes nuevos, pa' que TODAS sigan del mismo alto. ===== */
+body .dn-hot-card{padding:12px 20px}
+body .dn-hot-card .dn-hot-top{gap:12px}
+body .dn-hot-card .dn-hot-num{margin:11px 0 5px;line-height:1}
+body .dn-hot-card .dn-hot-sub2{margin:0 0 12px}
+body .dn-hot-card .dn-hot-streakrow{margin:0 0 11px}
+body .dn-hot-card .dn-hot-dots{gap:9px;margin:0 0 13px}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-num{margin-top:0}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-sub2{margin-bottom:3px}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-streakrow{margin-bottom:7px}
+body .dn-hot-card:has(.dn-hot-streakrow){padding-bottom:10px}
+body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 </style>
 
-  {# ===== (a) LA TARJETA DEL BOARD — la forma de la foto ===== #}
-  <section class="pdl-board">
+<style>
+/* ===== PREVIA DASHBOARD LIMPIO — TODO EL HOME EN LA FORMA LIMPIA +
+   AQUEL AZUL SUAVIZADO (2026-11-29; ajuste de Alex ~23:41: «Está
+   demasiado áspero todo»): esta plantilla es el home completo
+   (diseno_nuevo.html) con SOLO el bloque superior del board
+   sustituido por la tarjeta limpia aprobada en la previa, el loop de
+   jugadas con la agrupación corregida (Sharp Edge fuera del grupo
+   Platinum) y el tema azul aplicado por overrides. El home en vivo
+   NO se toca. Suavizado: bordes #20203C (casi pegados a la
+   superficie), sombras suaves y difusas bajo las tarjetas, esquinas
+   +4px (board 28px, tarjetas de sección +4), gradiente de fondo en
+   tres pasos sin corte, caja de estado con el verde más tenue y
+   títulos de sección propios (.pdl-*) en 700. ===== */
+:root{
+  --bg:#08081A; --panel:#171731; --panel2:#0D0D1F; --surf2:#1E1E38;
+  --line:#20203C;
+  --surface:#171731; --surface2:#1E1E38; --border:#20203C; --accent:#1AE099;
+}
+body{background:linear-gradient(180deg,#0D0D1F 0%,#0A0A1C 46%,#08081A 100%)!important}
+.pdl-board{background:linear-gradient(180deg,#171731,#100F26);border:1px solid #20203C;border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
+.pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
+.pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
+.pdl-title span{color:#1AE099}
+.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #20203C;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:#12122A}
+.pdl-watch-ic{display:flex;flex:none}
+.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
+.pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#10CC87;display:flex;align-items:center;justify-content:center}
+.pdl-check.off{background:#1E1E38;border:1px solid #20203C}
+.pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
+.pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
+.pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
+.pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:25px;font-weight:700;margin:0;color:#F2F5FB;white-space:nowrap}
+.pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#171731;border:1px solid #20203C;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
+.pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+.pdl-count{color:#9AA1AE;font-size:15px}
+.pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.32);background:rgba(26,224,153,.07);border-radius:999px;padding:5px 11px;font-size:15px;color:#1AE099;white-space:nowrap;font-weight:700;letter-spacing:.05em}
+.pdl-empty{background:linear-gradient(180deg,#171731,#0A0A18);border:1px solid #20203C;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
+.pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
+/* Cromo del sitio SOLO en esta previa (el CSS propio del documento):
+   encabezado fijo, barra inferior y tira de récord en la familia. */
+.dn-top{background:rgba(10,10,24,.92)!important;border-bottom:1px solid #20203C!important}
+body .dn-tabs{background:#0A0A18!important;border-top:1px solid #20203C!important}
+.dn-strip{background:#0A0A18!important;border-top-color:#20203C!important;border-bottom-color:#20203C!important}
+.dn-menubtn{border-color:#20203C}
+</style>
+</head>
+<body>
+
+<div class="dn-load" id="dnLoad" aria-hidden="true">
+  <div class="sk" style="height:30px;width:62%;border-radius:10px"></div>
+  <div class="sk" style="height:176px;margin-top:18px"></div>
+  <div class="sk" style="height:118px;margin-top:14px"></div>
+  <div class="sk" style="height:118px;margin-top:14px"></div>
+  <div class="sk" style="height:118px;margin-top:14px"></div>
+</div>
+
+
+{% if tirita_record10 %}
+<div class="dn-strip-top"><div class="dn-strip">🔥 <span class="dn-off">Official</span> plays: {{ tirita_record10.w }}-{{ tirita_record10.l }} in the last {{ tirita_record10.n }}{% if tirita_record10.categoria %} {{ tirita_record10.categoria }}{% endif %} plays</div></div>
+{% endif %}
+
+<header class="dn-top">
+  <div class="dn-top-in">
+    <div style="display:flex;align-items:center;gap:3px;min-width:0">
+      <img class="dn-lg-coin" src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt="" style="height:66px;width:auto;display:block">
+      <img class="dn-lg-letters" src="{{ url_for('static', filename='img/sharp-letters.png') }}" alt="The Sharp Team" style="height:48px;width:auto;max-width:100%;display:block">
+    </div>
+    <div class="dn-top-right">
+      <button class="dn-iconbtn" type="button" id="dnBell" aria-label="Notifications"><svg viewBox="0 0 24 24" width="21.4" height="21.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></button>
+      <a class="dn-iconbtn" href="{{ url_for('cuenta') }}" aria-label="Account"><svg viewBox="0 0 24 24" width="21.4" height="21.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+      <a class="dn-viewpicks" href="{{ url_for('records') }}">Full Record <span aria-hidden="true">→</span></a>
+      <button class="dn-menubtn" type="button" id="dnMenuBtn" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="dn-wrap">
+
+
+  <div class="dn-notif" id="dnNotif" hidden>
+    <h3>Notifications</h3>
+    {% set _ns = namespace(n=0) %}
+    {% if dias is defined %}
+    {% for _d in dias[:3] %}
+      {% for _j in _d.plays %}
+        {% if _ns.n < 5 and _j.resultado in ('WON', 'LOST') %}
+        {% set _p = _j.profit or 0 %}
+    <div class="dn-notif-item">
+      <span class="dn-ni">{% if _j.resultado == 'WON' %}✅{% else %}❌{% endif %}</span>
+      <span class="dn-ni-tx"><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Platinum' if _j.nivel in ('ELITE', 'PLATINUM') else ('Sharp Edge' if _j.nivel == 'VAULT' else 'Gold') }}</span></span>
+      <span class="dn-amt {% if _p >= 0 %}win{% else %}loss{% endif %}">{% if _p >= 0 %}+{% else %}−{% endif %}${{ '%.2f'|format(_p|abs) }}</span>
+    </div>
+        {% set _ns.n = _ns.n + 1 %}
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
+    {% endif %}
+    {% if _ns.n == 0 %}<p class="dn-notif-empty">No results yet — graded plays will show up here.</p>{% endif %}
+  </div>
+
+  <section class="dn-hello">
+    {# PREVIA: el saludo (H1) se retiró de esta fila — vive SOLO dentro
+       de la tarjeta limpia del board, como en la foto de referencia;
+       la fila conserva su botón Quick Links y su clase (la guía de
+       instalación se ancla antes de .dn-hello). #}
+    <button class="dn-quickbtn" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> Quick Links</button>
+  </section>
+
+
+  <!-- Burbuja de bienvenida al tour (2026-11-20, orden de Alex):
+       al miembro que aun no ha hecho el tour le sale esta burbuja
+       corta invitandolo; el boton arranca el tour de una vez. Se
+       apaga sola cuando el tour termina o se salta (la marca
+       tst_tour_done_v1 que ya pone el propio tour) o con la X
+       (marca propia tst_bubble_off_v1). ?bubble=1 — y la previa
+       completa ?alertas=1 — la fuerzan pa' que Alex la pueda ver
+       en su Dashboard tal cual le sale a un miembro nuevo.
+       Corrección 2026-11-23: la marca de cierre MANDA sobre el
+       force (antes la previa la revivía en cada apertura aunque
+       se hubiera cerrado con la X); ?bubble=reset borra la marca
+       antes de evaluar, como escape pa' futuras previas. -->
+  <style>
+  .dn-tb{display:flex;align-items:center;gap:12px;margin:0 0 22px;background:linear-gradient(180deg,rgba(16,204,135,.10),rgba(16,204,135,.04)),#1D2029;border:1px solid rgba(26,224,153,.45);border-radius:16px;padding:14px}
+  .dn-tb-ic{flex:0 0 auto;display:flex;align-items:center}
+  .dn-tb-text{flex:1 1 auto;min-width:0;font-size:15.5px;line-height:1.35;color:#D7DCE6;margin:0}
+  .dn-tb-text b{color:#f2f5fb;font-weight:700}
+  .dn-tb-btn{flex:0 0 auto;background:transparent;color:#1AE099;border:1.5px solid #1AE099;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}
+  .dn-tb-x{flex:0 0 auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;border:1.5px solid rgba(26,224,153,.55);border-radius:12px;color:#1AE099;font-size:16px;cursor:pointer;padding:0}
+  .dn-tb[hidden]{display:none}
+  </style>
+  <div class="dn-tb" id="dnTourBubble" hidden>
+    <span class="dn-tb-ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></span>
+    <p class="dn-tb-text"><b>New here?</b> Take the 30-second tour of your Today screen.</p>
+    <button class="dn-tb-btn" type="button" onclick="dnTbGo()">Start</button>
+    <button class="dn-tb-x" type="button" aria-label="Dismiss" onclick="dnTbOff()">&#10005;</button>
+  </div>
+  <script>
+  function dnTbGo(){var b=document.getElementById('dnTourBubble');if(b){b.hidden=true;b.style.display='none';}if(window.tstStartTour)window.tstStartTour();}
+  function dnTbOff(){try{localStorage.setItem('tst_bubble_off_v1','1');}catch(e){}var b=document.getElementById('dnTourBubble');if(b){b.hidden=true;b.style.display='none';}}
+  (function(){var force=/[?&](bubble|alertas)=1/.test(location.search);var done=false,off=false;try{if(/[?&]bubble=reset/.test(location.search)){localStorage.removeItem('tst_bubble_off_v1');}done=!!localStorage.getItem('tst_tour_done_v1');off=!!localStorage.getItem('tst_bubble_off_v1');}catch(e){}
+  if(!off&&(force||!done)){var b=document.getElementById('dnTourBubble');if(b){b.hidden=false;b.style.display='';}}})();
+  </script>
+
+
+  {# ===== TARJETA LIMPIA DEL BOARD (previa): sustituye el bloque
+       superior del home (hero card + fila Live scores + fila de riesgo
+       + encabezado y loop viejos) por la tarjeta aprobada por Alex:
+       fecha · saludo · «Today's board» dos tonos · Watch how it works
+       · caja de estado con conteos reales por nivel. La fila Live
+       scores queda dentro del bloque sustituido (su destino, Betting
+       Lines/Odds, sigue en la barra inferior y el menú) y la fila de
+       riesgo depende de datos que esta ruta no calcula. ===== #}
+  <section class="pdl-board" id="dnBoard">
     <div class="pdl-date">{{ fecha|upper }} · ET</div>
     <div class="pdl-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
     <h1 class="pdl-title">Today's <span>board</span></h1>
-    <a class="pdl-watch" href="{{ url_for('home') }}?tour=1" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+    <a class="pdl-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
     <div class="pdl-status">
       {% if estado.posted %}
       <span class="pdl-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0C0F16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
@@ -89,14 +984,14 @@
     </div>
   </section>
 
-  {# ===== (b) YOUR PLAYS + REFRESH ===== #}
   <div class="pdl-plays-head">
     <h2>Your plays</h2>
     <button class="pdl-refresh" type="button" onclick="location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
   </div>
-
-  {# ===== (c) LAS TARJETAS DE HOY — el mismo loop y los mismos
-       parciales del home en vivo (diseno_nuevo.html) ===== #}
+  {# Loop de jugadas con la agrupación CORREGIDA de la previa: la
+     Sharp Edge (VAULT) lleva su propio grupo y encabezado; el grupo
+     PLATINUM solo junta ELITE/PLATINUM (el home en vivo mete VAULT
+     bajo el encabezado Platinum). #}
   {% if plays %}
       {% set frees = plays|selectattr('nivel','equalto','FREE')|list %}
       {% set golds = plays|selectattr('nivel','equalto','GOLD')|list %}
@@ -124,11 +1019,10 @@
     <p>Your plays show here the moment they are posted.</p>
   </div>
   {% endif %}
+  <p class="dn-fineprint">Stakes are shown in units and in dollars. One unit is 1% of your bankroll, so your dollar amounts follow the bankroll you set. Track saves the play to My Bets at your own size, and it grades on its own. <a href="{{ url_for('bankroll') }}">Change your unit</a></p>
 
-  {# ===== (d) YOUR CHANNELS — la sección fija del home en vivo,
-       copiada tal cual (orden fija de Alex) ===== #}
-  <section class="pdl-sec" id="dnChannels">
-    <div class="pdl-sec-head"><h2>Your channels</h2><span class="pdl-chip">Push · Telegram · Email</span></div>
+  <section class="dn-sec" id="dnChannels">
+    <div class="dn-sec-head"><h2>Your channels</h2><span class="dn-chip">Push · Telegram · Email</span></div>
     <div class="dn-chan-card">
       <div class="dn-chan-top">
         <span class="dn-chan-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
@@ -143,17 +1037,17 @@
       </div>
       <a class="dn-chan-wide" href="/cuenta">Manage all your alerts <span aria-hidden="true">→</span></a>
     </div>
-    <style>
-    .dn-chan-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:22px;padding:20px}
-    .dn-chan-top{display:flex;gap:14px;align-items:flex-start}
-    .dn-chan-ico{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:#262B38;color:#1AE099;display:flex;align-items:center;justify-content:center}
-    .dn-chan-h{margin:2px 0 6px;font-size:21px;font-weight:700;color:#fff;line-height:1.25}
-    .dn-chan-p{margin:0;font-size:14px;line-height:1.45;color:#9AA1AE}
-    .dn-chan-row{display:flex;gap:10px;margin-top:16px}
-    .dn-chan-btn{flex:1;display:flex;align-items:center;justify-content:center;background:#262B38;border:1px solid #2A2E3A;color:#fff;font-size:15px;font-weight:600;border-radius:14px;padding:13px 10px;text-decoration:none;cursor:pointer;font-family:inherit}
-    .dn-chan-wide{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:#262B38;border:1px solid #2A2E3A;color:#fff;font-size:15px;font-weight:600;border-radius:14px;padding:13px 10px;text-decoration:none}
-    </style>
   </section>
+  <style>
+    .dn-chan-card{background:var(--surface,#1D2029);border:1px solid var(--border,#2A2E3A);border-radius:var(--ds-r,22px);padding:20px}
+    .dn-chan-top{display:flex;gap:14px;align-items:flex-start}
+    .dn-chan-ico{flex:0 0 auto;width:44px;height:44px;border-radius:12px;background:var(--surface2,#262B38);color:var(--accent,#1AE099);display:flex;align-items:center;justify-content:center}
+    .dn-chan-h{margin:2px 0 6px;font-size:21px;font-weight:700;color:var(--txt,#fff);line-height:1.25}
+    .dn-chan-p{margin:0;font-size:14px;line-height:1.45;color:var(--mut,#9AA1AE)}
+    .dn-chan-row{display:flex;gap:10px;margin-top:16px}
+    .dn-chan-btn{flex:1;display:flex;align-items:center;justify-content:center;background:var(--surface2,#262B38);border:1px solid var(--border,#2A2E3A);color:var(--txt,#fff);font-size:15px;font-weight:600;border-radius:14px;padding:13px 10px;text-decoration:none;cursor:pointer;font-family:inherit}
+    .dn-chan-wide{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:var(--surface2,#262B38);border:1px solid var(--border,#2A2E3A);color:var(--txt,#fff);font-size:15px;font-weight:600;border-radius:14px;padding:13px 10px;text-decoration:none}
+  </style>
   <script>
   (function(){
     var btn = document.getElementById('dnChanPush');
@@ -174,4 +1068,1452 @@
     });
   })();
   </script>
-{% endblock %}
+
+  {% if hot_home %}
+  <section class="dn-sec">
+    <div class="dn-hot-head">
+      <div>
+        <h2>Hot right now</h2>
+        <p class="dn-hot-sub">Current winning runs, graded plays only</p>
+      </div>
+      <a class="dn-hot-ledger" href="{{ url_for('records') }}">↗ Full Record</a>
+    </div>
+    <div class="dn-hot-row" id="dnHotRow">
+      {% for c in hot_home %}
+      <article class="dn-hot-card{% if c.temp == 'cold' %} cold{% endif %}">
+        <div class="dn-hot-top"><span class="dn-hot-pill">{{ c.pill }}</span><span class="dn-hot-tag">{{ c.tag }}</span></div>
+        <div class="dn-hot-num">{{ c.num }}{% if c.word %} <span class="w">{{ c.word }}</span>{% endif %}{% if c.pct %}<span class="dn-hot-pct">{{ c.pct }}%</span>{% endif %}</div>
+        <p class="dn-hot-sub2">{{ c.sub }}</p>
+        {% if c.streak %}<div class="dn-hot-streakrow"><span class="dn-hot-streak">🔥 {{ c.streak }} STRAIGHT WINS</span></div>{% endif %}
+        <div class="dn-hot-dots">{% for r in c.seq %}<span{% if r == 'LOST' %} class="l"{% endif %}></span>{% endfor %}</div>
+        <div class="dn-hot-foot"><span class="dn-hot-note">Graded win or lose</span><button type="button" class="dn-hot-link" onclick="dnHotOpen({{ loop.index0 }})">See the plays ›</button></div>
+      </article>
+      {% endfor %}
+    </div>
+    {% if hot_home|length > 1 %}<div class="dn-hot-track"><div class="dn-hot-fill" id="dnHotFill"></div></div>{% endif %}
+    {% if hot_home|length > 1 %}<div class="dn-hot-pages" id="dnHotPages">{% for c in hot_home %}<span{% if loop.first %} class="on"{% endif %}></span>{% endfor %}</div>{% endif %}
+    <p class="dn-hot-cap">Tap a run for every play in it, wins and losses.</p>
+  </section>
+<script>
+(function(){
+  var row = document.getElementById('dnHotRow'), fill = document.getElementById('dnHotFill');
+  if(!row || !fill) return;
+  var pages = document.getElementById('dnHotPages');
+  function upd(){
+    var max = row.scrollWidth - row.clientWidth;
+    var w = Math.min(100, row.clientWidth / row.scrollWidth * 100);
+    fill.style.width = w + '%';
+    var frac = max > 0 ? row.scrollLeft / max : 0;
+    fill.style.marginLeft = (frac * (100 - w)) + '%';
+    if(pages){
+      var n = pages.children.length, idx = Math.round(frac * (n - 1));
+      for(var i = 0; i < n; i++){ pages.children[i].className = (i === idx) ? 'on' : ''; }
+    }
+  }
+  row.addEventListener('scroll', upd, {passive:true});
+  window.addEventListener('resize', upd);
+  window.addEventListener('load', upd);
+  upd();
+})();
+</script>
+
+  {% if ayer %}
+  <section class="dn-yest">
+    <div class="dn-yest-head">
+      <h2>Yesterday</h2>
+      <span class="dn-yest-cardlbl">{{ ayer.fecha_txt }} card</span>
+      <a class="dn-hot-ledger" href="{{ url_for('records') }}">↗ Full Record</a>
+    </div>
+    {% for b in ayer.barras %}
+    <div class="dn-yest-bar">
+      <span class="dn-yest-pill">{{ b.nivel }}</span>
+      <span class="dn-yest-wl">{{ b.w }}-{{ b.l }}</span>
+      <span class="dn-yest-u {% if b.unidades >= 0 %}win{% else %}loss{% endif %}">{{ b.unidades_txt }}</span>
+      <span class="dn-yest-n">{{ b.n }} graded</span>
+    </div>
+    {% for j in b.plays %}
+    <article class="dn-yest-play">
+      <div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</div>
+      <div class="dn-yest-main">
+        <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
+        <div class="dn-yest-pick">{{ j.pick }}</div>
+        {% if j.matchup %}<div class="dn-yest-match">{{ j.matchup }}</div>{% endif %}
+      </div>
+      <div class="dn-yest-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
+    </article>
+    {% endfor %}
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  <div class="dn-sheet" id="dnQuickSheet" hidden>
+    <div class="dn-sheet-handle"></div>
+    <div class="dn-sheet-head">
+      <div><h3>Quick Tools</h3><p class="dn-sheet-sub">Track a bet, set an alert or find a price.</p></div>
+      <button type="button" class="dn-sheet-x" id="dnQuickX" aria-label="Close">✕</button>
+    </div>
+    <div class="dn-qa-list">
+      <a class="dn-qa-row" href="{{ url_for('tracker') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></span></span><span class="dn-qa-tx"><b>Log a bet</b><span>Add it to your tracker</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('tracker') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></span></span><span class="dn-qa-tx"><b>Scan a bet slip</b><span>Read a slip photo, then confirm it</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('game_center') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></span></span><span class="dn-qa-tx"><b>Set an alert</b><span>Get told when a price moves</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('home') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></span></span><span class="dn-qa-tx"><b>See picks</b><span>See what members get today</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('tools') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></span></span><span class="dn-qa-tx"><b>Find a team or tool</b><span>Search everything</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('bankroll') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/><path d="M17.5 4.5 6.5 19.5"/></svg></span><span class="dn-qa-tx"><b>Stake Sizing</b><span>Your bankroll, your unit size</span></span><span class="dn-qa-ch">›</span></a>
+    </div>
+  </div>
+<script>
+(function(){
+  var b=document.getElementById('dnQuickBtn'), s=document.getElementById('dnQuickSheet'), x=document.getElementById('dnQuickX');
+  if(!b||!s)return;
+  b.addEventListener('click',function(){s.hidden=false;});
+  if(x)x.addEventListener('click',function(){s.hidden=true;});
+})();
+</script>
+
+  <div class="dn-sheet" id="dnSheet" hidden>
+    <div class="dn-sheet-handle"></div>
+    <div class="dn-sheet-head">
+      <div>
+        <h3>Every play in this window</h3>
+        <p class="dn-sheet-sub" id="dnSheetSub"></p>
+      </div>
+      <button type="button" class="dn-sheet-x" onclick="dnHotClose()" aria-label="Close">✕</button>
+    </div>
+    <div class="dn-sheet-sum">
+      <div class="dn-sheet-sumtop"><span class="dn-hot-pill" id="dnSheetPill"></span><span class="dn-sheet-num" id="dnSheetNum"></span><span class="dn-sheet-sumsub" id="dnSheetSumSub"></span></div>
+      <div class="dn-hot-dots" id="dnSheetDots" style="margin:0"></div>
+    </div>
+    <p class="dn-sheet-line" id="dnSheetLine"></p>
+    <div id="dnSheetList"></div>
+    <button type="button" class="dn-sheet-done" onclick="dnHotClose()">Done</button>
+    <a class="dn-sheet-ledger" href="{{ url_for('records') }}">↗ Full Record</a>
+  </div>
+<script>
+var dnHotData = {{ hot_home|tojson }};
+function dnHotOpen(i){
+  var c = dnHotData[i]; if(!c) return;
+  var sh = document.getElementById('dnSheet');
+  document.getElementById('dnSheetSub').textContent = c.num + (c.word ? ' ' + c.word : '') + ' · ' + c.sub ;
+  document.getElementById('dnSheetPill').textContent = c.pill;
+  document.getElementById('dnSheetNum').textContent = c.num;
+  document.getElementById('dnSheetSumSub').textContent = c.sub;
+  var dots = '';
+  (c.seq || []).forEach(function(r){ dots += '<span' + (r === 'LOST' ? ' class="l"' : '') + '></span>'; });
+  document.getElementById('dnSheetDots').innerHTML = dots;
+  var plays = (c.plays || []).slice().reverse();
+  var w = plays.filter(function(p){ return p.res === 'WON'; }).length;
+  document.getElementById('dnSheetLine').innerHTML = 'All <b>' + plays.length + '</b> plays in this window, oldest first: <b>' + w + ' won</b>, <b>' + (plays.length - w) + ' lost</b>. Nothing hidden.';
+  var html = '';
+  plays.forEach(function(p, ix){
+    var thumb = p.comp ? ('/static/' + p.comp) : "{{ url_for('static', filename='img/sharp-coin.png') }}";
+    var meta = p.fdate + (p.liga ? ' · ' + p.liga : '') + (p.cuota ? ' · ' + p.cuota : '');
+    var won = p.res === 'WON';
+    html += '<div class="dn-prow"><span class="dn-pnum">' + (ix + 1) + '</span>'
+      + '<span class="dn-pthumb"><img src="' + thumb + '" alt=""></span>'
+      + '<div class="dn-pmain"><div class="dn-pmeta">' + meta + '</div>'
+      + '<div class="dn-ppick">' + p.pick + '</div>'
+      + '<div class="dn-plvl">' + (p.lvl || '') + '</div></div>'
+      + '<div class="dn-pres ' + (won ? 'won' : 'lost') + '">' + (won ? 'WON' : 'LOST') + (p.uni ? '<span>' + p.uni + '</span>' : '') + '</div></div>';
+  });
+  document.getElementById('dnSheetList').innerHTML = html;
+  sh.hidden = false;
+  document.body.style.overflow = 'hidden';
+  sh.scrollTop = 0;
+}
+function dnHotClose(){
+  document.getElementById('dnSheet').hidden = true;
+  document.body.style.overflow = '';
+}
+</script>
+  {% endif %}
+
+  {% if stats.ultimas %}
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>Performance</h2><span class="dn-chip">Last {{ stats.ultimas|length }} plays</span></div>
+    <div class="dn-chart">
+      {% set _mx = stats.ultimas|map(attribute='u')|map('abs')|max %}
+      <div class="dn-bars">
+        {% for u in stats.ultimas %}
+        <div class="dn-col {{ 'l' if u.r == 'L' else '' }}"><i style="height:{{ [((u.u|abs) / _mx * 40)|round|int, 5]|max }}px"></i><span>{{ '%+g'|format(u.u) }}</span></div>
+        {% endfor %}
+      </div>
+      <div class="dn-chart-meta">
+        <span>Units, last {{ stats.ultimas|length }} graded plays — every play counts, wins and losses.</span>
+        <span>Window: <b class="{{ 'pos' if stats.ultimas_u > 0 else ('neg' if stats.ultimas_u < 0 else '') }}">{{ '%+g'|format(stats.ultimas_u) }}u</b></span>
+      </div>
+    </div>
+    {% if stats.niveles %}
+    <div class="dn-tiers">
+      {% for nv in stats.niveles %}
+      <div class="dn-tier">
+        <span class="dn-t-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Platinum{% else %}🔒 Sharp Edge{% endif %}</span>
+        <span class="dn-t-sub">{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% else %}One play max{% endif %}</span>
+        <span class="dn-t-rec">{{ nv.w }}–{{ nv.l }}</span>
+        <span class="dn-t-pf {{ 'pos' if nv.profit > 0 else ('neg' if nv.profit < 0 else '') }}">{{ nv.profit_txt }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if stats.ligas %}
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>Record by league</h2><span class="dn-chip">All time</span></div>
+    <div class="dn-leagues">
+      {% for lg in stats.ligas %}
+      <div class="dn-lg">
+        <div class="dn-lg-top">
+          <span class="dn-lg-name">{{ lg.icono }} {{ lg.liga }}</span>
+          <span class="dn-lg-rec">{{ lg.w }}–{{ lg.l }}</span>
+          <span class="dn-lg-pct">{{ lg.pct }}%</span>
+          <span class="dn-lg-profit {{ 'pos' if lg.profit > 0 else ('neg' if lg.profit < 0 else '') }}">{{ ('+$' if lg.profit > 0 else ('-$' if lg.profit < 0 else '$')) ~ ('{:,.2f}'.format(lg.profit|abs)) }}</span>
+        </div>
+        <div class="dn-bar"><i style="width:{{ lg.pct }}%"></i></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>Your tracker</h2></div>
+    <a class="dn-track" href="{{ url_for('tracker') }}">
+      <span class="dn-t-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span>
+      <span><b>My Bets</b><span>{% if tracked_ids %}{{ tracked_ids|length }} play{{ 's' if tracked_ids|length != 1 else '' }} tracked — your results, your curve.{% else %}Track any play and it lands here, graded on its own.{% endif %}</span></span>
+      <span class="dn-t-arr">→</span>
+    </a>
+  </section>
+
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>Your tools</h2><span class="dn-chip">All tools</span></div>
+    <nav class="dn-tools">
+      <a class="dn-tool" href="{{ url_for('records') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+        <span>Full Record</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('official_tracker') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg>
+        <span>Official Tracker</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('ev_board') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2Z"/></svg>
+        <span>+EV Board</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('props') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8L12 3Z"/></svg>
+        <span>Player Props</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('ai_assistant') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <span>AI Assistant</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('masterclass') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 9.5 9.5-5 9.5 5-9.5 5-9.5-5Z"/><path d="M6.5 12v4.5c0 1.4 2.5 3 5.5 3s5.5-1.6 5.5-3V12"/><path d="M21.5 9.5V15"/></svg>
+        <span>Masterclass</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('parlay_builder') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9.5 5L12 13 2.5 8 12 3Z"/><path d="m2.5 12.5 9.5 5 9.5-5"/></svg>
+        <span>+EV Parlay Builder</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('sharp') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8 21 12l-9 9.2L3 12l9-9.2Z"/><path d="M12 8.2 17 12l-5 3.8L7 12l5-3.8Z"/></svg>
+        <span>Sharp Money</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('tools_line_moves') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 8.5 12l3.5 3.5L20.5 7"/><path d="M14.5 7h6v6"/></svg>
+        <span>Line Moves</span>
+      </a>
+    </nav>
+  </section>
+
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>Membership</h2></div>
+    <div class="dn-mems">
+      <div class="dn-mem">
+        <div class="dn-m-top"><span class="dn-m-name">👑 GOLD</span><span class="dn-m-price">FREE</span></div>
+        <p>2–3 Gold plays a day, open to every member in the Dashboard, on Telegram and by email. No card, ever.</p>
+      </div>
+      <div class="dn-mem">
+        <div class="dn-m-top"><span class="dn-m-name">🔒 SHARP EDGE</span><span class="dn-m-price">WITH PLATINUM</span></div>
+        <p>The Sharp Edge Play: the single strongest setup of the day when one qualifies — probability 55%+ with real value. Never filled just to fill it.</p>
+      </div>
+      {% if miembro_platinum %}
+      <div class="dn-mem hot">
+        <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">✓ YOU'RE IN</span></div>
+        <p>The top tier — up to 2 Platinum plays a day at a $100 fixed stake, every member tool and the full record. The Sharp Edge Play is included with Platinum.</p>
+      </div>
+      {% endif %}
+      {% if not miembro_platinum %}
+      <div class="dn-mem hot big">
+        <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">TOP TIER</span></div>
+        <div class="dn-u-div"></div>
+        <p>The top tier of The Sharp Team — the strongest plays of the day, every tool open, and Sharp Edge included.</p>
+        <div class="dn-u-get">WHAT YOU GET</div>
+        <div class="dn-u-row"><span class="dn-u-ck">✓</span><div><b>Platinum plays</b><span>The strongest plays of the day, posted with the real ticket</span></div></div>
+        <div class="dn-u-row"><span class="dn-u-ck">✓</span><div><b>The Sharp Edge Play</b><span>Our most valuable play, included with Platinum</span></div></div>
+        <div class="dn-u-row last"><span class="dn-u-ck">✓</span><div><b>Sharp Club on Telegram</b><span>Platinum plays the moment they post</span></div></div>
+        <div class="dn-u-head">EVERY TOOL, UNLOCKED INSTANTLY</div>
+        <div class="dn-u-chips"><span>+EV Board</span><span>Player Props</span><span>Sharp Money</span><span>Betting Lines</span><span>Compare Books</span><span>Line Moves</span><span>Price Alerts</span><span>+EV Parlay Builder</span><span>Bet Tracker</span><span>Masterclass</span><span>AI Assistant</span><span>Full Record</span></div>
+        <a class="dn-cta" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum — $1 — your first week — then $15.99/week →</a>
+        <div class="dn-u-fine">Cancel anytime from your account page.</div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="dn-sec" id="dn-how">
+    <div class="dn-sec-head"><h2>How it works</h2></div>
+    <div class="dn-steps">
+      <div class="dn-step"><span class="dn-n">01</span><div><b>We price every game two ways</b><span>Our own ratings model (Elo) and the market's no-vig line. A play only exists when the two disagree in our favor.</span></div></div>
+      <div class="dn-step"><span class="dn-n">02</span><div><b>The gates decide</b><span>Edge, real expected value and win probability must clear the bar for its tier — price never dearer than −160, at any level.</span></div></div>
+      <div class="dn-step"><span class="dn-n">03</span><div><b>Alex approves the card</b><span>Nothing is official until Alex places it himself and sends the real ticket.</span></div></div>
+      <div class="dn-step"><span class="dn-n">04</span><div><b>The ticket goes on the card</b><span>The play posts with its real price, its real stake and the original ticket photo — before game time, always.</span></div></div>
+      <div class="dn-step"><span class="dn-n">05</span><div><b>Every play is graded in the open</b><span>Win or lose, it lands in the full record and counts. Nothing is deleted, nothing is edited after the fact.</span></div></div>
+    </div>
+  </section>
+
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>Bankroll protocol</h2></div>
+    <div class="dn-bank">
+      <div class="dn-b-row"><b>1 unit</b><span>= $100 — 1% of a $10,000 reference bankroll.</span></div>
+      <div class="dn-b-row"><b>Gold</b><span>$60 fixed stake. Platinum $100 fixed. Stakes do not move with wins or losses.</span></div>
+      <div class="dn-b-row"><b>Rule one</b><span>Defend the bankroll first: no chasing, no doubling up, no impulse plays. A day with no value is a day with no bet.</span></div>
+    </div>
+  </section>
+
+  <section class="dn-sec">
+    <div class="dn-sec-head"><h2>FAQ</h2></div>
+    <div class="dn-faq">
+      <div class="dn-q2"><b>When do the plays post?</b><span>2:00 PM ET on weekdays and 11:00 AM ET on weekends — here first, then Telegram and email once the tickets are in.</span></div>
+      <div class="dn-q2"><b>What is the difference between Gold and Platinum?</b><span>Gold is free and open to everyone. Platinum is the top tier: the strongest plays of the day, every tool, and Sharp Edge.</span></div>
+      <div class="dn-q2"><b>Where can I see the full record?</b><span>In the Official Tracker and the Full Record — every official play since September 22, 2026, with its ticket.</span></div>
+      <div class="dn-q2"><b>Do my tracked plays affect the program record?</b><span>No. Your tracker is yours alone; the program record only counts official plays.</span></div>
+      <a class="dn-more" href="{{ url_for('faqs_page') }}">See all FAQs →</a>
+    </div>
+  </section>
+
+  <footer class="dn-foot">
+    <div class="dn-fcols">
+      <div>
+        <div class="dn-fsec"><h4>Picks &amp; Record</h4>
+          <a href="{{ url_for('home') }}">Today's Card</a>
+          <a href="{{ url_for('records') }}">Full Record</a>
+          <a href="{{ url_for('game_center') }}">Betting Lines</a>
+          <a href="{{ url_for('balances') }}">Sportsbooks</a>
+        </div>
+        <div class="dn-fsec"><h4>Tools</h4>
+          <a href="/ev-board">+EV Board</a>
+          <a href="/props">Player Props</a>
+          <a href="/sharp">Sharp Money</a>
+          <a href="/tools/line-moves">Line Moves</a>
+          <a href="/alertas">Price Alerts</a>
+          <a href="/tools/calculators">Calculators</a>
+          <a href="{{ url_for('tools') }}">All Tools</a>
+        </div>
+      </div>
+      <div>
+        <div class="dn-fsec"><h4>Company</h4>
+          <a href="{{ url_for('about') }}">About</a>
+          <a href="/how-to-verify">How We Verify</a>
+          <a href="/faqs">FAQs</a>
+          <a href="/testimonials">Testimonials</a>
+          <a href="/contact">Contact</a>
+          <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum</a>
+        </div>
+        <div class="dn-fsec"><h4>Learn</h4>
+          <a href="{{ url_for('masterclass') }}">Masterclass</a>
+          <a href="/guides/reading-card">How to Read a Card</a>
+          <a href="/guides/moneyline">Moneyline Guide</a>
+          <a href="/guides/glossary">Betting Glossary</a>
+        </div>
+        <div class="dn-fsec"><h4>Legal</h4>
+          <a href="/terms">Terms of Use</a>
+          <a href="/privacy">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+    <div class="dn-f-contact">📞 <a href="tel:+12393768798">(239) 376-8798</a> &middot; ✉️ <a href="mailto:thesharpteam8@gmail.com">thesharpteam8@gmail.com</a></div>
+    <div class="dn-f-socials">
+      <a href="https://t.me/thesharpteam" target="_blank" rel="noopener">Telegram</a>
+      <a href="https://instagram.com/thesharp_team" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://x.com/TheSharpTeamBet" target="_blank" rel="noopener">X</a>
+      <a href="https://facebook.com/thesharpteam" target="_blank" rel="noopener">Facebook</a>
+    </div>
+    <p class="dn-f-legal"><b>The Sharp Team</b> &middot; New York, NY. &copy; 2026 The Sharp Team. All rights reserved.</p>
+    <p class="dn-f-legal">Must be 21+ (or of legal wagering age in your jurisdiction) to use this service. The Sharp Team is a sports handicapping information and analytics service. We are <b>not</b> a sportsbook, do not accept or place wagers, and do not guarantee any winnings or results. All picks, tools, odds data and AI output are for entertainment and educational purposes only and are not financial, investment, or betting advice. Odds and data are sourced from third parties and may be delayed or inaccurate. Bet responsibly. If gambling stops being fun, call 1-800-GAMBLER.</p>
+  </footer>
+
+  <script>
+  (function(){var b=document.getElementById('dnPush'),s=document.getElementById('dnPushState');if(!b||!s)return;
+    function st(){if(!('Notification' in window)){s.textContent='Not supported on this device';return;}
+      s.textContent=Notification.permission==='granted'?'Alerts are on':(Notification.permission==='denied'?'Blocked in your browser settings':'Tap to turn on alerts');}
+    b.addEventListener('click',function(){if('Notification' in window){Notification.requestPermission().then(st);}});
+    st();})();
+  </script>
+
+</div>
+
+<nav class="dn-tabs">
+  <div class="dn-tabs-in">
+    <a class="dn-tab on" href="{{ url_for('home') }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+      Today<span class="dn-pip"></span>
+    </a>
+    <a class="dn-tab" href="{{ url_for('game_center') }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      Odds<span class="dn-pip"></span>
+    </a>
+    <a class="dn-tab" href="{{ url_for('tools') }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      Tools<span class="dn-pip"></span>
+    </a>
+    <a class="dn-tab" href="{{ url_for('home') }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>
+      Picks<span class="dn-pip"></span>
+    </a>
+    <a class="dn-tab" href="{{ url_for('tracker_plays') }}">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-5 3.5 3L18 7"/></svg>
+      My Bets<span class="dn-pip"></span>
+    </a>
+  </div>
+</nav>
+
+  <div class="dn-sheet" id="dnAlertSheet" hidden>
+    <div class="dn-sheet-handle"></div>
+    <div class="dn-sheet-head">
+      <div><h3 id="dnSheetTitle">Text alerts</h3><p class="dn-sheet-sub" id="dnSheetSub"></p></div>
+      <button type="button" class="dn-sheet-x" id="dnSheetX" aria-label="Close">✕</button>
+    </div>
+    <form class="dn-sheet-form" id="dnSheetForm">
+      <input class="dn-sheet-input" id="dnSheetInput" autocomplete="off">
+      <div class="dn-sheet-msg" id="dnSheetMsg"></div>
+      <button type="submit" class="dn-sheet-save">Save</button>
+    </form>
+  </div>
+  <div class="dnaf" id="dnAlertFlow" hidden role="dialog" aria-label="Turn on play alerts">
+    <button type="button" class="dnaf-x" id="dnafX" aria-label="Close">✕</button>
+    <div class="dnaf-view" data-view="value">
+      <h3>🔔 Never miss a play</h3>
+      <p>Get <b>today's plays the second they post</b>, price moves as they happen, and <b>final results</b> — straight to your phone. Free, and you can turn it off anytime.</p>
+      <div class="dnaf-row">
+        <button type="button" class="dnaf-go" id="dnafStart">Turn on alerts</button>
+        <button type="button" class="dnaf-no" data-dnaf-dismiss>Not now</button>
+      </div>
+    </div>
+    <div class="dnaf-view" data-view="iosA" hidden>
+      <div class="dnaf-guide-head">
+        <span class="dnaf-guide-logo"><img src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt=""></span>
+        <h3>Add The Sharp Team to your Home Screen</h3>
+      </div>
+      <p>Two taps in Safari. It opens full screen from your home screen, one tap from today's plays.</p>
+      <div class="dnaf-block">
+        <div class="dnaf-block-head">
+          <span class="dnaf-num">1</span>
+          <div>
+            <div class="dnaf-block-title">Tap Share</div>
+            <p>The <svg class="dnaf-share-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 6.5L12 2.5l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg> icon in Safari's toolbar (bottom of the screen on iPhone, top on iPad).</p>
+          </div>
+        </div>
+        <div class="dnaf-bar" aria-hidden="true">
+          <span class="dnaf-slot"></span><span class="dnaf-slot"></span>
+          <span class="dnaf-slot share"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 6.5L12 2.5l4 4"/><path d="M5 12v7a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-7"/></svg></span>
+          <span class="dnaf-slot"></span><span class="dnaf-slot"></span>
+        </div>
+      </div>
+      <div class="dnaf-block">
+        <div class="dnaf-block-head">
+          <span class="dnaf-num">2</span>
+          <div>
+            <div class="dnaf-block-title">Choose Add to Home Screen</div>
+            <p>Scroll the share sheet if you do not see it, then tap Add.</p>
+          </div>
+        </div>
+        <div class="dnaf-sheet" aria-hidden="true">
+          <div class="dnaf-srow">Copy</div>
+          <div class="dnaf-srow on"><span>Add to Home Screen</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></svg></div>
+          <div class="dnaf-srow">Add Bookmark</div>
+        </div>
+      </div>
+      <p class="dnaf-fine">Then open The Sharp Team from your Home Screen. Notifications on iPhone work only from there (iOS 16.4 or later).</p>
+      <div class="dnaf-row">
+        <button type="button" class="dnaf-go" id="dnafIosDidIt">I added it ✓</button>
+        <button type="button" class="dnaf-no" data-dnaf-dismiss>Not now</button>
+      </div>
+    </div>
+    <div class="dnaf-view" data-view="iosB" hidden>
+      <h3>Almost there</h3>
+      <div class="dnaf-block">
+        <div class="dnaf-block-head">
+          <span class="dnaf-num">3</span>
+          <div>
+            <div class="dnaf-block-title">Open it from your Home Screen</div>
+            <p>Close Safari and open <b>The Sharp Team</b> from your new home-screen icon.</p>
+          </div>
+        </div>
+      </div>
+      <div class="dnaf-block">
+        <div class="dnaf-block-head">
+          <span class="dnaf-num">4</span>
+          <div>
+            <div class="dnaf-block-title">Turn on alerts</div>
+            <p>Open any play, tap <b>Turn on alerts</b> and choose <b>Allow</b>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="dnaf-row">
+        <button type="button" class="dnaf-go" id="dnafIosGotIt">Got it</button>
+      </div>
+    </div>
+    <div class="dnaf-view" data-view="go" hidden>
+      <h3>One last step 🎉</h3>
+      <p>You're in from your home screen. Turn on alerts and choose <b>Allow</b>, and you'll never miss a play.</p>
+      <div class="dnaf-row">
+        <button type="button" class="dnaf-go" id="dnafGoEnable">Turn on alerts</button>
+        <button type="button" class="dnaf-no" data-dnaf-dismiss>Not now</button>
+      </div>
+    </div>
+    <div class="dnaf-view" data-view="done" hidden>
+      <h3>You're all set 🎉</h3>
+      <p>Alerts are on for this device. Plays, price moves and results will land here the moment they happen.</p>
+    </div>
+    <div class="dnaf-view" data-view="blocked" hidden>
+      <h3>Notifications are blocked</h3>
+      <p>Your browser has notifications for this site turned off. You can turn them on any time from the <b>bell</b> at the top of this page.</p>
+      <div class="dnaf-row">
+        <button type="button" class="dnaf-go" data-dnaf-dismiss>Got it</button>
+      </div>
+    </div>
+  </div>
+<script src="{{ url_for('static', filename='js/push.js') }}"></script>
+<script>
+(function(){
+  var pb = document.getElementById('dnPush'), ps = document.getElementById('dnPushState');
+  function pushPaint(on, txt){ if(!pb) return; pb.classList.toggle('off', !on); if(ps && txt) ps.textContent = txt; }
+  async function pushRefresh(){
+    if(!pb || !window.TLB_push) return;
+    var st = await TLB_push.status();
+    if(st === 'granted') pushPaint(true, 'Alerts are on - tap to turn off');
+    else if(st === 'denied') pushPaint(false, 'Blocked in your browser settings');
+    else if(st === 'unsupported') pushPaint(false, 'Not supported on this device');
+    else pushPaint(false, 'Tap to turn on alerts');
+  }
+  if(pb){ pb.addEventListener('click', async function(){
+    if(!window.TLB_push) return;
+    var st = await TLB_push.status();
+    if(st === 'granted'){ await TLB_push.disable(); } else { await TLB_push.enable(); }
+    pushRefresh();
+  }); pushRefresh(); }
+  var sheet = document.getElementById('dnAlertSheet'), title = document.getElementById('dnSheetTitle'),
+      sub = document.getElementById('dnSheetSub'), input = document.getElementById('dnSheetInput'),
+      msg = document.getElementById('dnSheetMsg'), form = document.getElementById('dnSheetForm'), mode = 'phone';
+  function openSheet(m){
+    mode = m; msg.textContent = ''; msg.className = 'dn-sheet-msg';
+    if(m === 'phone'){ title.textContent = 'Text alerts'; sub.textContent = 'Text alerts launch soon. Save your number now and you are first in line - and we only ever text you about plays.'; input.type = 'tel'; input.placeholder = '(555) 123-4567'; input.autocomplete = 'tel'; }
+    else { title.textContent = 'Email alerts'; sub.textContent = 'Every play lands in your inbox. This is the email on your account - change it here if you want your plays somewhere else.'; input.type = 'email'; input.placeholder = 'you@email.com'; input.autocomplete = 'email'; }
+    sheet.hidden = false; document.body.style.overflow = 'hidden';
+    fetch('/api/alerts-contact').then(function(r){ return r.json(); }).then(function(j){
+      if(j && j.ok) input.value = (m === 'phone') ? (j.phone || '') : (j.email || '');
+    }).catch(function(){});
+  }
+  function closeSheet(){ sheet.hidden = true; document.body.style.overflow = ''; }
+  var tb = document.getElementById('dnTextBtn'), eb = document.getElementById('dnEmailBtn');
+  if(tb) tb.addEventListener('click', function(){ openSheet('phone'); });
+  if(eb) eb.addEventListener('click', function(){ openSheet('email'); });
+  var x = document.getElementById('dnSheetX'); if(x) x.addEventListener('click', closeSheet);
+  fetch('/api/alerts-contact').then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.ok && j.phone){ var s = document.getElementById('dnTextState'); if(s) s.textContent = 'Number saved'; }
+  }).catch(function(){});
+  if(form) form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var body = {}; body[mode] = input.value;
+    msg.className = 'dn-sheet-msg'; msg.textContent = 'Saving...';
+    fetch('/api/alerts-contact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json(); }).then(function(j){
+        if(j && j.ok){ msg.className = 'dn-sheet-msg ok'; msg.textContent = (mode === 'phone') ? 'Number saved - you are on the list.' : 'Email saved - your plays will land here.';
+          var st = document.getElementById(mode === 'phone' ? 'dnTextState' : 'dnEmailState'); if(st) st.textContent = (mode === 'phone') ? 'Number saved' : 'Saved';
+          setTimeout(closeSheet, 900);
+        } else { msg.className = 'dn-sheet-msg err'; msg.textContent = (j && j.error) || 'Could not save. Try again.'; }
+      }).catch(function(){ msg.className = 'dn-sheet-msg err'; msg.textContent = 'Could not save. Try again.'; });
+  });
+})();
+</script>
+
+<script>
+/* Flujo de activación de alertas (2026-11-22; disparo de primera
+   entrada agregado el 2026-11-23): aparece (a) EN LÍNEA, en el flujo
+   principal debajo de la burbuja del tour, cuando un miembro nuevo
+   entra por primera vez, y (b) después de que el miembro abre el
+   detalle de una jugada de hoy (clic en [data-v5-open]) y esa hoja
+   se cierra. En iPhone sin instalar el flujo abre DIRECTO en la
+   guía Share -> Add to Home Screen -> abrir del icono -> permitir
+   (corrección de Alex 2026-11-23: nada de tarjeta de alertas
+   primero); en el resto, valor primero y de ahí al permiso con
+   TLB_push (el flujo de suscripción de siempre). Si ya está suscrito no
+   sale nunca. Regla de Alex (2026-11-25): a quien NO ha instalado
+   la app la guía le sale en CADA entrada al Dashboard, y
+   descartarla solo la esconde en esa vista — ya no hay marca de
+   30 días pa' nadie. Cada paso real
+   se registra en /api/alert-funnel. */
+(function(){
+  var card = document.getElementById('dnAlertFlow');
+  if(!card) return;
+  /* Vista previa pa' Alex (2026-11-22): /home?alertas=1 con SU sesión
+     fuerza la tarjeta sin importar estados guardados ni el estado del
+     push, y NO registra eventos del embudo — es solo pa' que la vea
+     cuando quiera («yo apruebo cuando yo veo»). */
+  var PREVIEW = {{ 'true' if (is_alex and request.args.get('alertas')) else 'false' }};
+  var LS_DONE = 'tlb_af_done', LS_DIS = 'tlb_af_dismissed_at', LS_IOS = 'tlb_af_ios_pending', LS_ADDED = 'tlb_af_added';
+  /* Guía suprimida pa' Alex (2026-11-26, orden suya en llamada:
+     ya agregó la app a la pantalla de inicio de su teléfono y
+     no quiere que le siga saliendo el cuadro de instalación).
+     Se acabó el ALEX_FORCE del 2026-11-25, que trataba TODA
+     entrada de su sesión como PREVIEW y le presentaba la guía
+     en cada entrada sin importar marcas guardadas. Ahora su
+     cuenta sigue la regla normal (instalada = no sale más) Y
+     ADEMÁS la instalación se le suprime desde el servidor:
+     ALEX_NO_INSTALL sale del render (is_alex), sin depender
+     del localStorage de su navegador — las vistas de
+     instalación (iosA/iosB) nunca se le presentan por los
+     disparos normales. Las vistas de ALERTAS (value/go/
+     done/blocked) NO se tocan: siguen con sus disparos de
+     siempre. La previa manual /home?alertas=1 con su sesión
+     sigue existiendo pa' cuando ÉL quiera verla.
+     ALEX_FORCE/ALEX_FORCE_V quedan en falso, solo como registro. */
+  var ALEX_FORCE_V = 'v2';
+  var ALEX_FORCE = false;
+  var ALEX_NO_INSTALL = {{ 'true' if is_alex else 'false' }};
+  /* Regla de Alex (2026-11-25): el descarte de 30 días YA NO
+     EXISTE pa' nadie — la ✕ y «Not now» solo esconden la tarjeta
+     en esa vista. Cualquier marca vieja (tlb_af_dismissed_at)
+     guardada en un teléfono se borra al cargar, pa' que a quien
+     no ha instalado la app la guía le salga en cada entrada. */
+  try{ localStorage.removeItem(LS_DIS); }catch(e){}
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function ssGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function ssSet(k, v){ try{ sessionStorage.setItem(k, v); }catch(e){} }
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document);
+  var standalone = (window.navigator.standalone === true) ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  var isAndroid = /Android/i.test(ua);
+  var device = (standalone && isIOS) ? 'ios-standalone' : (isIOS ? 'ios' : (isAndroid ? 'android' : 'desktop'));
+  /* Señal de miembro nuevo (2026-11-23): la misma que usa la burbuja
+     del tour — si el tour no se ha completado en este navegador, el
+     miembro está en su primera etapa aquí. Se captura al cargar la
+     página, antes de que el tour pueda poner su marca. */
+  var isNewMember = !lsGet('tst_tour_done_v1');
+  var LS_FIRST = 'tlb_af_first_shown';
+  var iosNeedsInstall = isIOS && !standalone;
+  var pendingGo = false;
+  if(standalone && isIOS && lsGet(LS_IOS)){
+    pendingGo = true;
+    if(lsGet(LS_IOS) === '1'){ track('ios_opened_icon'); lsSet(LS_IOS, '2'); }
+  }
+  function track(step){
+    if(PREVIEW) return;
+    try{
+      fetch('/api/alert-funnel', {method:'POST', headers:{'Content-Type':'application/json'},
+        credentials:'same-origin', keepalive:true,
+        body: JSON.stringify({step: step, device: device})}).catch(function(){});
+    }catch(e){}
+  }
+  function showView(name){
+    var views = card.querySelectorAll('.dnaf-view');
+    for(var i = 0; i < views.length; i++){
+      views[i].hidden = views[i].getAttribute('data-view') !== name;
+    }
+    /* Color de las tarjetas de jugada SOLO en las vistas de
+       instalacion (iosA/iosB): la clase .dnaf-install limita el
+       esquema .v5m (#262B38/#1D2029) a la ventana de la app; los
+       pasos de alertas (value/go/done/blocked) quedan con el
+       fondo original de la tarjeta (ordenes de Alex 2026-11-25:
+       el color especial es pa' la aplicacion, no pa' alertas;
+       y el color es el de las tarjetas de jugada, no azul). */
+    card.classList.toggle('dnaf-install', name === 'iosA' || name === 'iosB');
+    card.hidden = false;
+  }
+  /* Vista inicial del flujo (corrección de Alex 2026-11-23): en
+     iOS sin instalar se abre DIRECTO en la guía ilustrada de
+     instalación (iosA), sin pasar por la tarjeta de alertas; la
+     marca LS_IOS se pone igual que si hubiera tocado «Turn on
+     alerts», pa' que al abrir del icono instalado caiga en la
+     vista 'go' como en el camino de siempre. En los demás casos
+     no cambia nada: 'go' si venía pendiente del icono, 'value'
+     en el resto. */
+  function initialView(){
+    if(pendingGo) return 'go';
+    if(iosNeedsInstall && !ALEX_NO_INSTALL) return 'iosA';
+    return 'value';
+  }
+  function showInitial(forceView){
+    /* La GUÍA (iosA) sale SIEMPRE montada en línea, en el flujo de
+       la página, desde cualquier disparo (primera entrada, previa o
+       tras ver una jugada): como tarjeta fija anclada abajo es más
+       alta que la pantalla y se le cortaba el principio sin forma de
+       llegar a él (reporte de Alex 2026-11-23: «se corta, se esconde
+       información»). En línea se ve completa, con scroll normal.
+       forceView (2026-11-25): los disparos de la GUÍA (el de cada
+       entrada y la previa de Alex) abren DIRECTO en la vista que
+       piden, sin pasar por initialView() — abriendo el Dashboard
+       desde el icono instalado (modo app/standalone) iosNeedsInstall
+       es falso e initialView() caía en 'value', la tarjeta de
+       ALERTAS: eso vio Alex en su captura de las 9:56 PM («Never
+       miss a play» en vez de la ventana de poner la aplicación).
+       Los disparos propios de ALERTAS (primera entrada y tras ver
+       una jugada) NO pasan forceView: siguen con initialView() y
+       su comportamiento de siempre. */
+    if(forceView === 'iosA' || initialView() === 'iosA') mountInline();
+    if(iosNeedsInstall && !PREVIEW) lsSet(LS_IOS, '1');
+    showView(forceView || initialView());
+  }
+  function hide(){ card.hidden = true; }
+  function dismiss(){
+    if(PREVIEW){ hide(); return; }
+    track('dismissed');
+    /* Solo esconde en ESTA vista (regla de Alex 2026-11-25):
+       nada de marca de 30 días — si no ha instalado la app, la
+       guía vuelve a salir en la próxima entrada. El evento del
+       embudo ('dismissed') sí se sigue registrando. */
+    hide();
+  }
+  card.querySelectorAll('[data-dnaf-dismiss]').forEach(function(b){
+    b.addEventListener('click', dismiss);
+  });
+  var x = document.getElementById('dnafX');
+  if(x) x.addEventListener('click', dismiss);
+  async function doEnable(){
+    if(!window.TLB_push){ hide(); return; }
+    var r = await TLB_push.enable();
+    if(r === 'granted'){
+      track('permission_granted');
+      track('subscribed');
+      lsSet(LS_DONE, '1');
+      try{ localStorage.removeItem(LS_IOS); }catch(e){}
+      showView('done');
+      setTimeout(hide, 4000);
+    } else if(r === 'denied'){
+      showView('blocked');
+    } else {
+      hide();
+    }
+  }
+  var startBtn = document.getElementById('dnafStart');
+  if(startBtn) startBtn.addEventListener('click', function(){
+    track('started');
+    /* Sin instalar (y sin haberla agregado): «Turn on alerts»
+       manda a la guía de instalación, como siempre. Pero si el
+       miembro ACABA de completar la instalación en este mismo
+       flujo (marca LS_ADDED puesta por «I added it ✓» y la
+       tarjeta avanzó a alertas tras iosB), NO se le devuelve a
+       iosA — eso sería un círculo instalación→alertas→
+       instalación. Se intenta activar: en Safari sin modo app
+       el push no puede concederse y doEnable simplemente
+       cierra; al abrir desde el icono instalado, la vista 'go'
+       (pendingGo) completa la activación como siempre. */
+    if(iosNeedsInstall && !lsGet(LS_ADDED) && !ALEX_NO_INSTALL){ lsSet(LS_IOS, '1'); mountInline(); showView('iosA'); }
+    else { doEnable(); }
+  });
+  var didIt = document.getElementById('dnafIosDidIt');
+  if(didIt) didIt.addEventListener('click', function(){
+    track('ios_share');
+    track('ios_a2hs');
+    /* Marca persistente «ya la agregué» (2026-11-25): quien
+       instaló la app no vuelve a ver la guía, aunque entre por
+       el navegador — la elegibilidad y el disparo de cada
+       entrada respetan esta marca (LS_ADDED). */
+    lsSet(LS_ADDED, '1');
+    showView('iosB');
+  });
+  var gotIt = document.getElementById('dnafIosGotIt');
+  if(gotIt) gotIt.addEventListener('click', function(){
+    ssSet('tlb_af_guide_done', '1');
+    /* Orden de Alex (2026-11-25): el flujo del miembro es
+       1) INSTALAR la app y 2) ALERTAS enseguida, en la misma
+       tarjeta. Al completar los pasos de instalación (este
+       «Got it» cierra iosB), la tarjeta AVANZA a la vista de
+       alertas ('value') en vez de cerrarse — salvo que las
+       alertas ya estén activadas (marca LS_DONE) o sea la
+       previa de Alex, que entonces se cierra como siempre.
+       Si en iosA tocó «Not now» nunca llega aquí: la tarjeta
+       se cerró con el descarte de esa vista y la guía vuelve
+       en la próxima entrada por el disparo de cada entrada. */
+    if(PREVIEW || lsGet(LS_DONE)){ hide(); return; }
+    showView('value');
+  });
+  var goBtn = document.getElementById('dnafGoEnable');
+  if(goBtn) goBtn.addEventListener('click', function(){
+    track('started');
+    doEnable();
+  });
+  /* Elegibilidad: nunca si ya está suscrito, si ya instaló la
+     app (modo app/standalone o marca «I added it ✓»), si el
+     navegador bloqueó el permiso o si no hay soporte. (El
+     descarte de 30 días se eliminó el 2026-11-25 por orden de
+     Alex: descartar solo esconde la tarjeta en esa vista.)
+     OJO (arreglo 2026-11-22): en iPhone/iPad Safari SIN instalar,
+     "Notification" y "PushManager" no existen en window, así que
+     TLB_push.status() devuelve 'unsupported' SIEMPRE — justo el
+     público de la guía de instalación. Ahí la elegibilidad NO se
+     consulta con el push (un 'granted' es imposible en Safari sin
+     instalar) y el LS_DONE tampoco puede bloquear la rama. */
+  var eligible = false, shown = false;
+  (async function(){
+    try{
+      if(PREVIEW){ eligible = true; return; }
+      if(lsGet(LS_ADDED)) return;
+      if(iosNeedsInstall){ eligible = true; return; }
+      if(lsGet(LS_DONE)) return;
+      if(!window.TLB_push) return;
+      var st = await TLB_push.status();
+      if(st === 'granted'){ lsSet(LS_DONE, '1'); return; }
+      if(st === 'denied' || st === 'unsupported') return;
+      eligible = true;
+    }catch(e){ /* el flujo de alertas nunca debe romper el home */ }
+  })();
+  var showTries = 0;
+  function maybeShow(){
+    if(shown) return;
+    if(!eligible){
+      /* La elegibilidad es async: si el miembro abrió y cerró la
+         jugada antes de que resolviera, esperamos un poco en vez de
+         perder el disparo en silencio. */
+      if(showTries++ < 12) setTimeout(maybeShow, 500);
+      return;
+    }
+    if(ssGet('tlb_af_guide_done')) return;
+    if(document.body.classList.contains('v5-sheet-open')) return;
+    shown = true;
+    track('shown');
+    showInitial();
+  }
+  /* Disparo de PRIMERA ENTRADA pa' miembros nuevos (2026-11-23,
+     orden de Alex): la tarjeta sale EN LÍNEA en el flujo principal,
+     justo debajo de la burbuja del tour y encima de la card del
+     día — visible al entrar, no escondida tras cerrar una jugada.
+     Solo la primera vez (marca LS_FIRST); de ahí en adelante manda
+     el disparo de siempre tras ver una jugada. La burbuja del tour
+     NO bloquea: la guía sale debajo de ella, visible a la vez, en
+     el mismo orden de la foto de referencia (burbuja -> guía ->
+     jugadas); solo aguanta si el RECORRIDO del tour está corriendo
+     (tourRoot visible), pa' no montar la tarjeta en mitad del paseo.
+     La elegibilidad es la misma de siempre: suscrito o ya
+     instalado = no sale. (Pa' la GUIA de instalacion manda el
+     disparo de CADA ENTRADA de abajo, no este.) */
+  function mountInline(){
+    if(card.classList.contains('inline')) return;
+    /* Montaje ARRIBA del todo del flujo (orden de Alex 2026-11-25:
+       «que salga más arriba, que se vea completa la información,
+       que no se corte»): la guía mide ~590px ya escalada y, montada
+       bajo el saludo + Quick Links, su tramo final (el texto fino y
+       los botones «I added it / Not now») quedaba bajo la barra
+       inferior fija sin verse al entrar. Como primer bloque visible
+       de .dn-wrap entra COMPLETA entre el header fijo y la barra
+       inferior. Respaldo: si no hay .dn-hello, va antes del board,
+       como antes. */
+    var hello = document.querySelector('.dn-hello');
+    var hero = document.getElementById('dnBoard');
+    var anchor = hello || hero;
+    if(anchor && anchor.parentNode){
+      anchor.parentNode.insertBefore(card, anchor);
+      card.classList.add('inline');
+    }
+  }
+  function tourInTheWay(){
+    /* Solo el recorrido corriendo bloquea; la burbuja del tour
+       convive con la guía (ella arriba, la guía justo debajo). */
+    var r = document.getElementById('tourRoot');
+    if(r && !r.hidden) return true;
+    return false;
+  }
+  var firstTries = 0;
+  function maybeShowFirst(){
+    if(shown || PREVIEW || !isNewMember) return;
+    if(lsGet(LS_FIRST) || ssGet('tlb_af_guide_done')) return;
+    if(!eligible || tourInTheWay()){
+      if(firstTries++ < 600) setTimeout(maybeShowFirst, 500);
+      return;
+    }
+    lsSet(LS_FIRST, '1');
+    mountInline();
+    shown = true;
+    track('shown');
+    showInitial();
+  }
+  setTimeout(maybeShowFirst, 1600);
+  /* Disparo de CADA ENTRADA pa' quien NO ha instalado la app
+     (regla de Alex 2026-11-25: «a los que no la pongan debe
+     salirle todas las veces que entren al Dashboard»): aplica
+     SOLO a la ventana de INSTALACION (vista iosA, la de "Add
+     The Sharp Team to your Home Screen") — si el miembro entra
+     en iPhone/iPad por Safari sin instalar (iosNeedsInstall) y
+     no ha tocado «I added it ✓» (marca LS_ADDED), la guía sale
+     EN LÍNEA arriba del todo en CADA carga del Dashboard: no
+     solo la primera vez (sin marca LS_FIRST) y sin que un
+     descarte la esconda (ya no hay descarte de 30 días).
+     Instalada = no sale nunca por aquí: en modo app/standalone
+     iosNeedsInstall es falso, y con la marca LS_ADDED tampoco.
+     Los pasos de ALERTAS (vista 'value' y demas) NO usan este
+     disparo: siguen con los suyos (primera entrada y tras ver
+     una jugada), sin cambios. */
+  var everyTries = 0;
+  function maybeShowEvery(){
+    if(shown || PREVIEW) return;
+    if(ALEX_NO_INSTALL) return;
+    if(!iosNeedsInstall || lsGet(LS_ADDED) || ssGet('tlb_af_guide_done')) return;
+    if(!eligible || tourInTheWay()){
+      if(everyTries++ < 600) setTimeout(maybeShowEvery, 500);
+      return;
+    }
+    mountInline();
+    shown = true;
+    track('shown');
+    showInitial('iosA');
+  }
+  setTimeout(maybeShowEvery, 1400);
+  /* Disparo: el miembro abrió el detalle de una jugada (vista de
+     jugada de hoy). Esperamos a que cierre la hoja pa' no pelear
+     con ella, y entonces sale la tarjeta. */
+  document.addEventListener('click', function(e){
+    if(shown || !e.target.closest) return;
+    if(!e.target.closest('[data-v5-open]')) return;
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      if(shown || tries > 150){ clearInterval(iv); return; }
+      if(!document.body.classList.contains('v5-sheet-open')){
+        clearInterval(iv);
+        setTimeout(maybeShow, 900);
+      }
+    }, 400);
+  });
+  if(PREVIEW){
+    /* Muestra determinista: la vista inicial sale sola al abrir el
+       link, sin esperar a que abra una jugada — en su iPhone sin
+       instalar esa es la guía ilustrada de instalación (iosA).
+       Sale montada EN LÍNEA en su sitio real (debajo de la burbuja
+       del tour, encima de la card del día), igual que le sale a un
+       miembro nuevo, pa' que Alex la juzgue tal cual queda. */
+    setTimeout(function(){
+      if(shown) return;
+      shown = true;
+      if(ALEX_FORCE){ try{ localStorage.setItem('tst_alex_guide_v', ALEX_FORCE_V); }catch(e){} }
+      mountInline();
+      showInitial('iosA');
+    }, 1200);
+  }
+})();
+</script>
+
+<div class="dn-bubble{% if is_alex and request.args.get('prueba-tirita') %} on{% endif %}" id="dnBubble" role="button" tabindex="0"{% if not (is_alex and request.args.get('prueba-tirita')) %} hidden{% endif %}>
+  <span class="dn-b-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10CC87" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></span>
+  <span class="dn-b-tx"><span class="dn-b-t">Update ready</span></span>
+  <span class="dn-b-btn">Tap to refresh</span>
+</div>
+
+<script>
+(function(){
+  var l=document.getElementById('dnLoad');
+  if(!l) return;
+  var gone=false, t0=Date.now(), loaded=(document.readyState==='complete');
+  function hide(){ if(gone) return; gone=true; l.classList.add('done'); setTimeout(function(){ if(l && l.parentNode) l.parentNode.removeChild(l); },450); }
+  function maybe(){ if(gone) return; var w=900-(Date.now()-t0); if(loaded && w<=0){ hide(); } else if(loaded){ setTimeout(maybe, w); } }
+  window.addEventListener('load', function(){ loaded=true; maybe(); });
+  if(loaded){ maybe(); } else { setTimeout(function(){ loaded=true; maybe(); }, 2200); }
+  setTimeout(hide,4000);
+})();
+</script>
+
+<script>
+(function(){
+  var SIG = "{{ card_sig }}";
+  var b = document.getElementById('dnBubble');
+  if(!b || !SIG) return;
+  var shown = false, dismissed = false, checking = false, targetSig = null, seenSig = null;
+  try{ seenSig = localStorage.getItem('dn_sig_ok'); }catch(e){}
+  if(seenSig && seenSig === SIG){ b.hidden = true; b.classList.remove('on'); }
+  function check(){
+    if(shown || dismissed || checking) return;
+    checking = true;
+    fetch("{{ url_for('api_card_sig') }}", {headers:{'Accept':'application/json'}, credentials:'same-origin', cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(j){
+        checking = false;
+        if(j && j.sig && j.sig !== SIG && j.sig !== seenSig){ targetSig = j.sig; shown = true; b.hidden = false; requestAnimationFrame(function(){ b.classList.add('on'); }); }
+      })
+      .catch(function(){ checking = false; });
+  }
+  setTimeout(check, 3000);
+  setInterval(check, 30000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+  window.addEventListener('focus', check);
+  window.addEventListener('pageshow', check);
+  b.addEventListener('click', function(e){
+    if(e.target && e.target.id === 'dnBubbleX'){ dismissed = true; b.hidden = true; return; }
+    dismissed = true;
+    try{ localStorage.setItem('dn_sig_ok', targetSig || SIG); }catch(err){}
+    b.classList.remove('on'); b.hidden = true;
+    setTimeout(function(){ location.reload(); }, 150);
+  });
+})();
+</script>
+
+
+  <div class="dn-menu" id="dnMenu" hidden>
+    <div class="dn-menu-card">
+      <button class="dn-menu-x" type="button" id="dnMenuX" aria-label="Close menu">✕</button>
+      {% if not miembro_platinum %}<a class="dn-mi mint" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum</a>{% endif %}
+      <a class="dn-mi" href="{{ url_for('game_center') }}">Betting Lines</a>
+      <a class="dn-mi" href="{{ url_for('balances') }}">Sportsbooks</a>
+      <a class="dn-mi" href="{{ url_for('masterclass') }}">Masterclass</a>
+      <a class="dn-mi" href="{{ url_for('about') }}">About</a>
+      {% if tira_home and tira_home.n >= 2 %}<div class="dn-streak">🔥 {{ tira_home.n }}-day win streak</div>{% endif %}
+      <a class="dn-mi" href="{{ url_for('tools') }}">My Tools</a>
+      <a class="dn-mi" href="{{ url_for('tracker_plays') }}">My Bets</a>
+      <a class="dn-mi" href="{{ url_for('cuenta') }}">Account</a>
+      {% if is_alex %}<a class="dn-mi" href="{{ url_for('admin_dashboard') }}">Admin</a>{% endif %}
+      <a class="dn-view" href="{{ url_for('home') }}">View picks →</a>
+      <a class="dn-mi out" href="{{ url_for('logout') }}">Log out</a>
+    </div>
+  </div>
+<script>
+(function(){
+  var b=document.getElementById('dnBell'), n=document.getElementById('dnNotif');
+  if(b&&n){b.addEventListener('click',function(){n.hidden=!n.hidden;});}
+  var mb=document.getElementById('dnMenuBtn'), m=document.getElementById('dnMenu'), mx=document.getElementById('dnMenuX');
+  function tog(o){if(!m)return;m.hidden=!o;if(mb)mb.setAttribute('aria-expanded',o?'true':'false');document.body.style.overflow=o?'hidden':'';}
+  if(mb&&m){mb.addEventListener('click',function(){tog(m.hidden);});}
+  if(mx){mx.addEventListener('click',function(){tog(false);});}
+  if(m){m.addEventListener('click',function(e){if(e.target===m)tog(false);});}
+})();
+</script>
+
+<!-- ===== DASHBOARD TOUR (recorrido nuevo pa' el dashboard nuevo, 2026-11-15) ===== -->
+<style>
+#tourDim{position:fixed;inset:0;background:rgba(4,8,16,.74);z-index:2900}
+#tourRing{position:fixed;z-index:2901;border:2px solid #10CC87;border-radius:14px;box-shadow:0 0 0 3px rgba(16,204,135,.25),0 0 24px rgba(16,204,135,.35);pointer-events:none;transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}
+#tourCard{position:fixed;z-index:2902;left:0;right:0;max-width:none;margin:0 auto;background:#1D2029;border:1px solid rgba(154,161,174,.25);border-radius:16px;padding:16px 16px 13px;box-shadow:0 18px 40px rgba(0,0,0,.5);color:#F4F7FB}
+#tourHead{font-size:15px;font-weight:700;letter-spacing:1.6px;color:#10CC87;margin-bottom:10px}
+#tourBar{height:4px;background:rgba(154,161,174,.25);border-radius:99px;overflow:hidden;margin-bottom:12px}
+#tourBarFill{height:100%;background:#10CC87;border-radius:99px;transition:width .3s ease}
+#tourCount{font-size:14px;letter-spacing:1.2px;color:#9AA1AE;font-weight:700}
+#tourTitle{font-size:21px;font-weight:700;margin:5px 0 6px;color:#F4F7FB}
+#tourBody{font-size:18px;line-height:1.55;color:#9AA1AE;font-weight:400}
+#tourBtns{display:flex;align-items:center;gap:10px;margin-top:14px}
+#tourNext{background:#10CC87;color:#052017;border:0;border-radius:10px;padding:12px 22px;font-size:17px;font-weight:700;cursor:pointer}
+#tourBack{background:none;color:#9AA1AE;border:1px solid rgba(154,161,174,.35);border-radius:10px;padding:12px 18px;font-size:17px;cursor:pointer}
+#tourSkip{margin-left:auto;background:none;border:0;color:#9AA1AE;font-size:14px;cursor:pointer;padding:8px 2px}
+</style>
+<div id="tourRoot" hidden>
+  <div id="tourDim"></div>
+  <div id="tourRing" hidden></div>
+  <div id="tourCard">
+    <div id="tourHead">&#9654; WATCH HOW IT WORKS</div>
+    <div id="tourBar"><div id="tourBarFill" style="width:0%"></div></div>
+    <div id="tourCount"></div>
+    <div id="tourTitle"></div>
+    <div id="tourBody"></div>
+    <div id="tourBtns">
+      <button id="tourBack" type="button">Back</button>
+      <button id="tourNext" type="button">Next</button>
+      <button id="tourSkip" type="button">Skip tour</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var ALL=[
+    {sel:null,title:"Welcome to The Sharp Team",body:"This is your new Dashboard. Tap Next and I will walk you through it part by part: where your plays live, how to read a play card, and where everything else sits."},
+    {sel:[".pdl-board"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
+    {sel:[".dn-live"],title:"Live scores and games",body:"Every game today, with live scores. Tap a game to see every book's price, the line moves and the splits for that matchup."},
+    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level. Sharp Edge is the special play of the day, for Platinum members."},
+    {sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price and the start time. The percent is our model's chance of winning, an estimate, never a promise."},
+    {sel:[".v5wu"],title:"Why we like it",body:"The homework, right on the card: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
+    {sel:[".v5timg",".v5c-matched"],title:"The real ticket",body:"Tap Receipt on a card and the original ticket opens: the real price, the real stake, the book. That is the proof that the play we publish is the same play we bet ourselves. No ticket, no official play."},
+    {sel:[".v5c-btn"],title:"Bet it where we bet it",body:"This button takes you to place the play at the book and price on the card, the same place we bet it. Always take the best price you can: a few cents better on every play adds up over a season."},
+    {sel:[".v5m-track",".v5m-tracked",".v5c-track",".v5c-tracked",".v5big-track",".v5big-tracked"],title:"Track it in one tap",body:"Tap Track on any play and it goes straight into your personal tracker. When the game ends it grades itself, win or lose, with the real result. Nothing to mark by hand."},
+    {sel:[".dn-tabs a[href=\"{{ url_for('tracker_plays') }}\"]"],title:"Your personal tracker",body:"Down here is Tracker, your personal tracker: every play you track, plus your own bets, all in one place. It settles on its own and keeps your record and your profit up to date."},
+    {sel:["sec:Hot right now"],title:"Hot right now",body:"The program's current runs, from graded plays only. Tap a run to see every play in it, wins and losses. Nothing hidden."},
+    {sel:["sec:Performance"],title:"Performance",body:"How the program is doing: the recent run in units, and the record by level and by league. The full record is always open, every play, win or lose."},
+    {sel:["sec:Your tools"],title:"Your tools",body:"Nine tools live here, and each one earns its keep. Tap Next and I will show you what every tool does and how to use it. Some are Platinum only."},
+    {sel:[".dn-tool[href=\"{{ url_for('records') }}\"]"],title:"Full Record",body:"Every official play we have ever posted, graded win or lose. Open it anytime to check the program's complete history \u2014 nothing is hidden."},
+    {sel:[".dn-tool[href=\"{{ url_for('official_tracker') }}\"]"],title:"Official Tracker",body:"The program's official record, day by day: every card, every result, every unit. This is the scoreboard the whole program is judged by."},
+    {sel:[".dn-tool[href=\"{{ url_for('ev_board') }}\"]"],title:"+EV Board",body:"Games where our model's price beats the market's. The bigger the edge, the higher it ranks. Tap any row to open the game and compare every book's price."},
+    {sel:[".dn-tool[href=\"{{ url_for('props') }}\"]"],title:"Player Props",body:"Player prop markets with our model's read on each one. Pick a game, pick a player, and see the number we make it next to the book's number."},
+    {sel:[".dn-tool[href=\"{{ url_for('ai_assistant') }}\"]"],title:"AI Assistant",body:"Ask it anything about a game or a play \u2014 matchups, injuries, prices \u2014 and it answers with the same data the program uses."},
+    {sel:[".dn-tool[href=\"{{ url_for('masterclass') }}\"]"],title:"Masterclass",body:"The course that teaches the method behind the plays: bankroll, prices and discipline, one short lesson at a time. For members with active payment."},
+    {sel:[".dn-tool[href=\"{{ url_for('parlay_builder') }}\"]"],title:"+EV Parlay Builder",body:"Builds parlays only from legs our model rates +EV, and shows you the combined price before you play it. Parlays are high risk \u2014 keep them small."},
+    {sel:[".dn-tool[href=\"{{ url_for('sharp') }}\"]"],title:"Sharp Money",body:"Where the sharp money is moving, tracked on the exchanges. When the pros pile into one side, you see it here first."},
+    {sel:[".dn-tool[href=\"{{ url_for('tools_line_moves') }}\"]"],title:"Line Moves",body:"How each line has moved since it opened. A price that keeps shortening is telling you where the money is going."},
+    {sel:["sec:Get alerts"],title:"Get alerts",body:"Turn on push alerts for this device and join the Telegram channel, and you will never miss a play."},
+    {sel:["sec:Membership"],title:"Membership",body:"Your plan lives here. Platinum unlocks every play, Sharp Edge and all the tools."},
+    {sel:["#dnBell"],title:"Notifications",body:"The bell shows your latest results: every graded play, won or lost, with what it paid or what it cost."},
+    {sel:["#dnMenuBtn"],title:"The menu",body:"Everything also lives in the menu: Betting Lines, Sportsbooks, the Masterclass, your tools, My Bets and your account. And you can replay this tour anytime from the Watch how it works button."},
+    {sel:[".dn-tabs"],title:"The bottom bar",body:"Home, Odds, Tools and Tracker, always one tap away at the bottom."},
+    {sel:null,title:"You're all set",body:"Now you know the whole Dashboard: the plays, the record and the tools. Plays post at 2:00 PM on weekdays and 11:00 AM on weekends. Play smart, and welcome to The Sharp Team."}
+  ];
+  var root=document.getElementById('tourRoot');
+  if(!root)return;
+  var ring=document.getElementById('tourRing'),card=document.getElementById('tourCard'),
+      fill=document.getElementById('tourBarFill'),count=document.getElementById('tourCount'),
+      ttl=document.getElementById('tourTitle'),body=document.getElementById('tourBody'),
+      bNext=document.getElementById('tourNext'),bBack=document.getElementById('tourBack'),
+      bSkip=document.getElementById('tourSkip');
+  function visible(e){
+    if(!e)return false;
+    var r=e.getBoundingClientRect();
+    if(r.width<2||r.height<2)return false;
+    var cs=window.getComputedStyle(e);
+    return cs.display!=='none'&&cs.visibility!=='hidden';
+  }
+  function findSec(name){
+    var heads=document.querySelectorAll('.dn-sec-head h2,.dn-hot-head h2');
+    for(var i=0;i<heads.length;i++){
+      if(heads[i].textContent.trim()===name){
+        var sec=heads[i].closest('section');
+        var el=sec||heads[i].parentElement;
+        if(visible(el))return el;
+      }
+    }
+    return null;
+  }
+  function findEl(sels){
+    if(!sels)return null;
+    for(var i=0;i<sels.length;i++){
+      var s=sels[i];
+      if(s.indexOf('sec:')===0){var sc=findSec(s.slice(4));if(sc)return sc;continue;}
+      var all=document.querySelectorAll(s);
+      for(var j=0;j<all.length;j++){if(visible(all[j]))return all[j];}
+    }
+    return null;
+  }
+  var steps=[],idx=0,timers=[];
+  function buildSteps(){
+    steps=[];
+    for(var i=0;i<ALL.length;i++){
+      var s=ALL[i];
+      if(!s.sel||findEl(s.sel))steps.push(s);
+    }
+  }
+  function place(el){
+    var vh=window.innerHeight;
+    var ch=card.offsetHeight||190;
+    function sheet(){card.style.top='auto';card.style.bottom='86px';}
+    if(!el){ring.hidden=true;sheet();return;}
+    var r=el.getBoundingClientRect();
+    if(r.bottom<0||r.top>vh){sheet();}
+    else{
+      var top;
+      if(r.bottom+ch+22<vh)top=r.bottom+16;
+      else if(r.top-ch-22>0)top=r.top-ch-16;
+      else top=-1;
+      if(top<0){sheet();}
+      else{
+        if(top<10)top=10;
+        if(top>vh-ch-10)top=vh-ch-10;
+        card.style.top=top+'px';card.style.bottom='auto';
+      }
+    }
+    ring.hidden=false;
+    ring.style.top=(r.top-6)+'px';ring.style.left=(r.left-6)+'px';
+    ring.style.width=(r.width+12)+'px';ring.style.height=(r.height+12)+'px';
+  }
+  function reposition(){var s=steps[idx];if(s)place(findEl(s.sel));}
+  function show(i){
+    idx=i;var s=steps[i];if(!s){end('completed');return;}
+    count.textContent='YOUR DASHBOARD \u00b7 STEP '+(i+1)+' OF '+steps.length;
+    ttl.textContent=s.title;body.textContent=s.body;
+    fill.style.width=Math.round(((i+1)/steps.length)*100)+'%';
+    bBack.style.visibility=(i===0)?'hidden':'visible';
+    bNext.textContent=(i===steps.length-1)?'Done':'Next';
+    var el=findEl(s.sel);
+    if(el){el.scrollIntoView({behavior:'smooth',block:'center'});}
+    for(var t=0;t<timers.length;t++)clearTimeout(timers[t]);
+    timers=[];
+    place(el);
+    var ms=[120,480,950];
+    for(var u=0;u<ms.length;u++){(function(m){timers.push(setTimeout(function(){place(findEl(s.sel));},m));})(ms[u]);}
+  }
+  function end(status){
+    root.hidden=true;ring.hidden=true;
+    for(var t=0;t<timers.length;t++)clearTimeout(timers[t]);
+    timers=[];
+    try{localStorage.setItem('tst_tour_done_v1','1');}catch(e){}
+    try{fetch('/api/tour-event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:(status==='skipped')?'skipped':'completed'}),keepalive:true}).catch(function(){});}catch(e){}
+    window.removeEventListener('resize',reposition);
+    window.removeEventListener('scroll',reposition);
+  }
+  function start(){
+    buildSteps();
+    if(!steps.length)return;
+    var n=document.getElementById('dnNotif');if(n&&!n.hidden)n.hidden=true;
+    var m=document.getElementById('dnMenu');if(m&&!m.hidden)m.hidden=true;
+    root.hidden=false;
+    window.addEventListener('resize',reposition);
+    window.addEventListener('scroll',reposition);
+    show(0);
+  }
+  bNext.addEventListener('click',function(){if(idx>=steps.length-1)end('completed');else show(idx+1);});
+  bBack.addEventListener('click',function(){if(idx>0)show(idx-1);});
+  bSkip.addEventListener('click',function(){end('skipped');});
+  window.tstStartTour=start;
+  if(/[?&]tour=1/.test(location.search)){
+    window.addEventListener('load',function(){setTimeout(start,1200);});
+  }
+})();
+</script>
+{% if session.get('user_id') %}
+<script>
+/* Uso como app (2026-11-24): avisa al servidor cuando el Dashboard se
+   abre en modo aplicación (agregado a la pantalla de inicio) y, en
+   Android, cuando el miembro lo instala (evento appinstalled). En
+   iPhone no hay evento de instalación: la apertura en modo app es la
+   señal. Silencioso: no cambia nada visual y no reporta nada cuando
+   se abre en el navegador normal. Una vez por lanzamiento
+   (sessionStorage) pa' que navegar entre páginas no infle el
+   contador de aperturas como app. */
+(function(){
+  function esApp(){
+    try{
+      if(window.navigator.standalone===true){return true;}
+      if(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches){return true;}
+    }catch(e){}
+    return false;
+  }
+  function avisar(){
+    try{
+      fetch('/api/app-mode',{method:'POST',credentials:'same-origin',keepalive:true}).catch(function(){});
+    }catch(e){}
+  }
+  var ya=false;
+  try{ ya=!!sessionStorage.getItem('tlb_app_reported'); }catch(e){}
+  if(esApp() && !ya){
+    try{ sessionStorage.setItem('tlb_app_reported','1'); }catch(e){}
+    avisar();
+  }
+  window.addEventListener('appinstalled',function(){ avisar(); });
+})();
+</script>
+{% endif %}
+<style>
+/* GUIA DE INSTALACION: FONDO AZUL OSCURO BUSCANDO MORADO, CASI NEGRO + TIBURON MAS CERCA
+   (2026-11-25 ~10:10 PM ET, orden de Alex en llamada: el gris de las tarjetas de jugada
+   "se ve tan feo" — SUPERSEDE el esquema de tarjetas de la misma noche; y el tiburon del
+   cuadrito del logo "se ve como muy lejos", hay que acercarlo sin cambiar el cuadrito):
+   el esquema es SOLO pa' las vistas de INSTALACION de la app (iosA "Add The Sharp Team
+   to your Home Screen" e iosB, su continuacion) — la clase .dnaf-install la pone
+   showView() solo en esas vistas. Los pasos de ALERTAS ('value' "Never miss a play",
+   'go', 'done', 'blocked') quedan con su fondo original (la regla base de .dnaf:
+   gradiente #1D2029 -> var(--panel), borde var(--accline)) — no se tocan.
+   Fondo: azul-violeta casi negro (gradiente #0D0D1F -> #08081A, buscando morado — NO el
+   azul marino viejo #0A1220/#070B14); cajas internas un paso mas claro de la misma
+   familia (#171731); bordes VERDE de la casa #10CC87 (palabra confirmada de Alex:
+   verde, NO amarillo, NO dorado). Acentos verdes (numeros, boton, share), textos y
+   pasos intactos. Logo: el cuadrito .dnaf-guide-logo queda EXACTAMENTE igual (62x62);
+   solo la imagen del tiburon se escala (52px -> ~68px visuales) y sube 2px pa' que se
+   vea mas cerca y llene mejor el cuadrito. Bloque final: gana a todas las capas anteriores. */
+.dnaf.dnaf-install{background:linear-gradient(180deg,#0D0D1F,#08081A);border-color:#10CC87}
+.dnaf.dnaf-install .dnaf-block{background:#171731;border-color:#10CC87}
+.dnaf.dnaf-install .dnaf-guide-logo{background:#171731;border-color:#10CC87}
+.dnaf.dnaf-install .dnaf-guide-logo img{transform:translateY(-2px) scale(1.3)}
+.dnaf.dnaf-install .dnaf-bar{background:#171731;border-color:#10CC87}
+.dnaf.dnaf-install .dnaf-srow{background:#171731}
+</style>
+<!-- EFECTO PAVO THANKSGIVING 2026-11-26 -->
+<style>
+#pavoFx{position:fixed;left:0;top:calc(env(safe-area-inset-top,0px) + 4px);width:58px;height:58px;z-index:500;pointer-events:none;opacity:0;transition:opacity .6s ease;will-change:transform}
+#pavoFx .pavo-flip{display:block;will-change:transform}
+#pavoFx .pavo-hop{display:block;font-size:46px;line-height:58px;text-align:center;animation:pavoHop .62s ease-in-out infinite}
+@keyframes pavoHop{0%{transform:translateY(0) rotate(-4deg)}35%{transform:translateY(-13px) rotate(5deg)}60%{transform:translateY(0) rotate(-3deg)}78%{transform:translateY(-6px) rotate(3deg)}100%{transform:translateY(0) rotate(-4deg)}}
+.pavo-pluma{position:fixed;left:0;top:0;z-index:500;pointer-events:none;line-height:1;will-change:transform,opacity}
+@media (prefers-reduced-motion: reduce){
+#pavoFx{display:none}
+}
+</style>
+<script>
+(function(){
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var hoy = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    if(hoy !== '2026-11-26') return; /* SOLO Thanksgiving 2026 — auto-expira cualquier otro dia */
+    var box = document.createElement('div');
+    box.id = 'pavoFx'; box.setAttribute('aria-hidden','true');
+    var flip = document.createElement('span'); flip.className = 'pavo-flip';
+    var hop = document.createElement('span'); hop.className = 'pavo-hop'; hop.textContent = '\uD83E\uDD83';
+    flip.appendChild(hop); box.appendChild(flip); document.body.appendChild(box);
+    /* Camina SOBRE el encabezado, como en Novig: se mide la barra superior
+       (.dn-top) y el pavo apoya las patas en su linea inferior. */
+    var hdr = document.querySelector('.dn-top');
+    if(hdr){ box.style.top = Math.max(0, Math.round(hdr.getBoundingClientRect().bottom) - 58 + 4) + 'px'; }
+    flip.style.transform = 'scaleX(-1)'; /* va hacia la derecha: mira a la derecha */
+    requestAnimationFrame(function(){ box.style.opacity = '1'; });
+    /* UNA SOLA PASADA POR ARRIBA (como en Novig, ajuste 2026-11-26): el pavo,
+       mas grande (~46px), camina brincando SOBRE la barra superior — apoyado
+       en la linea inferior del encabezado, sobre el logo y los iconos — de
+       izquierda a derecha, y al llegar al extremo derecho SE CAE DE CABEZA:
+       se voltea patas arriba girando y cae por todo el alto de la pantalla
+       hasta salir por abajo. No vuelve. */
+    /* PLUMAS (orden de Alex 2026-11-26 14:10 ET): en el instante en que el
+       pavo empieza a caerse, suelta una explosion de plumitas como si le
+       hubieran dado un golpe: salen disparadas en todas direcciones y luego
+       caen flotando suavecito, girando, hasta desvanecerse (~2.5-3.5 s). */
+    function sueltaPlumas(){
+      var r = box.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var n = 10 + Math.floor(Math.random() * 5); /* 10-14 plumas */
+      var plumas = [];
+      for(var i = 0; i < n; i++){
+        var el = document.createElement('span');
+        el.className = 'pavo-pluma'; el.setAttribute('aria-hidden','true');
+        el.textContent = '\uD83E\uDEB6'; /* plumita */
+        el.style.fontSize = (12 + Math.random() * 10).toFixed(0) + 'px'; /* 12-22px */
+        document.body.appendChild(el);
+        var ang = Math.random() * Math.PI * 2;
+        var vel = 130 + Math.random() * 260; /* disparo inicial en todas direcciones */
+        plumas.push({
+          el: el, x: cx, y: cy,
+          vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel - 60,
+          rot: Math.random() * 360, vr: (Math.random() - 0.5) * 320,
+          faseS: Math.random() * Math.PI * 2,
+          vida: 2.5 + Math.random() * 1.0, /* duracion total 2.5-3.5 s */
+          edad: 0
+        });
+      }
+      var ultimo = null;
+      function paso(ts){
+        if(ultimo === null){ ultimo = ts; }
+        var dt = Math.min((ts - ultimo) / 1000, 0.05); ultimo = ts;
+        var quedan = false;
+        for(var j = 0; j < plumas.length; j++){
+          var p = plumas[j];
+          if(p.edad >= p.vida){ if(p.el.parentNode) p.el.parentNode.removeChild(p.el); continue; }
+          quedan = true;
+          p.edad += dt;
+          p.vx *= Math.exp(-1.7 * dt); /* el disparo se frena con el aire */
+          p.vy = Math.min(p.vy + 330 * dt, 52); /* y pasa a caer flotando suavecito */
+          p.x += (p.vx + Math.sin(p.edad * 3.1 + p.faseS) * 26) * dt; /* deriva lateral, como llevada por el aire */
+          p.y += p.vy * dt;
+          p.rot += p.vr * dt; p.vr *= Math.exp(-1.2 * dt);
+          var giro = p.rot + Math.sin(p.edad * 2.3 + p.faseS) * 22;
+          var op = p.edad > p.vida * 0.6 ? Math.max(0, 1 - (p.edad - p.vida * 0.6) / (p.vida * 0.4)) : 1;
+          p.el.style.opacity = op.toFixed(2);
+          p.el.style.transform = 'translate(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px) rotate(' + giro.toFixed(1) + 'deg)';
+        }
+        if(quedan) requestAnimationFrame(paso);
+      }
+      requestAnimationFrame(paso);
+    }
+    var x = -64, y = 0, speed = 62, last = null, fase = 'cruza', vy = 0, rot = 0, dead = false;
+    function frame(ts){
+      if(dead) return;
+      if(last === null){ last = ts; }
+      var dt = Math.min((ts - last) / 1000, 0.05); last = ts;
+      var maxX = Math.max(6, window.innerWidth - 64);
+      if(fase === 'cruza'){
+        x += speed * dt;
+        if(x >= maxX){ x = maxX; fase = 'cae'; hop.style.animation = 'none'; sueltaPlumas(); /* el golpe: vuelan las plumas */ }
+      } else { /* cae de cabeza: se voltea patas arriba girando y baja por toda la pantalla hasta salir por el borde inferior */
+        vy += 1500 * dt; y += vy * dt; rot += 340 * dt;
+        flip.style.transform = 'scaleX(-1) rotate(' + rot.toFixed(1) + 'deg)';
+        if(y > window.innerHeight + 90){ dead = true; if(box.parentNode) box.parentNode.removeChild(box); return; }
+      }
+      box.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }catch(e){}
+})();
+</script>
+<!-- /EFECTO PAVO THANKSGIVING 2026-11-26 -->
+
+
+
+{# Hoja "Continue in your browser" (2026-11-28, orden de Alex): SOLO dentro de la app instalada (standalone); en navegador el toque va directo a la página de pago. #}
+<style>
+.tst-unlock-ov{position:fixed;inset:0;z-index:3000;background:rgba(6,8,12,.72);display:none;align-items:flex-end;justify-content:center}
+.tst-unlock-ov.open{display:flex}
+.tst-unlock-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:18px 20px calc(12px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+@media (min-width:560px){.tst-unlock-ov{align-items:center;padding:20px}.tst-unlock-card{border-radius:22px}}
+.tst-unlock-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:rgba(16,204,135,.14);border:1px solid rgba(26,224,153,.35);display:flex;align-items:center;justify-content:center}
+.tst-unlock-h{color:#fff;font-size:18px;font-weight:700;margin:0 0 6px}
+.tst-unlock-p{color:#9AA1AE;font-size:13.5px;line-height:1.4;margin:0 0 16px}
+.tst-unlock-go{display:block;width:100%;background:#10CC87;color:#0C0F16;font-size:15.5px;font-weight:700;border:0;border-radius:14px;padding:12px 0;cursor:pointer}
+.tst-unlock-no{display:block;width:100%;background:none;border:0;color:#9AA1AE;font-size:14px;font-weight:600;padding:10px 0 0;cursor:pointer}
+</style>
+<div class="tst-unlock-ov" id="tstUnlockOv" role="dialog" aria-modal="true">
+  <div class="tst-unlock-card">
+    <div class="tst-unlock-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M14.5 14.5 19 10M15 10h4v4"/></svg></div>
+    <p class="tst-unlock-h">Continue in your browser</p>
+    <p class="tst-unlock-p">Checkout opens on thesharpteam.bet in your browser. Your purchase is made with The Sharp Team directly, not through the App Store or Google Play.</p>
+    <button type="button" class="tst-unlock-go" id="tstUnlockGo">Continue</button>
+    <button type="button" class="tst-unlock-no" id="tstUnlockNo">Not now</button>
+  </div>
+</div>
+<script>
+(function(){
+  var ov=document.getElementById('tstUnlockOv'); if(!ov) return;
+  function inApp(){ try{ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true; }catch(e){ return false; } }
+  function openOv(){ ov.classList.add('open'); }
+  function closeOv(){ ov.classList.remove('open'); }
+  document.querySelectorAll('a[data-tst-unlock]').forEach(function(a){
+    a.addEventListener('click', function(e){ if(inApp()){ e.preventDefault(); openOv(); } });
+  });
+  document.getElementById('tstUnlockGo').addEventListener('click', function(){ window.open('{{ url_for('desbloquear_platinum') }}', '_blank'); closeOv(); });
+  document.getElementById('tstUnlockNo').addEventListener('click', closeOv);
+  ov.addEventListener('click', function(e){ if(e.target===ov) closeOv(); });
+})();
+</script>
+
+<style>
+/* ===== TEMA «AQUEL AZUL» SUAVIZADO — SOLO ESTA PREVIA (bloque final:
+   gana a las capas del documento y a los estilos en línea de las
+   secciones). Superficies #171731 / paso claro #1E1E38 / fondo
+   #0D0D1F; bordes #20203C casi pegados a la superficie y, donde la
+   tarjeta flota, sombra suave y difusa en vez de borde duro;
+   esquinas de sección +4px. Los acentos verde #10CC87 y menta
+   #1AE099 NO se tocan. Las tarjetas de jugada .v5m conservan su
+   radio aprobado de 23px. ===== */
+.dn-notif,.dn-yest-bar,.dn-yest-play,.dn-qa-list,.dn-leagues,.dn-chart,.dn-tiers,.dn-track,.dn-tb,.dn-sheet-sum{border-color:#20203C;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-notif{border-radius:18px}
+.dn-yest-bar,.dn-yest-play{border-radius:18px}
+.dn-yest-thumb{background:#0D0D1F;border-color:#20203C}
+.dn-hot-card{background:#171731;border-color:#20203C;box-shadow:0 16px 38px rgba(2,3,14,.40);border-radius:18px}
+.dn-hot-ledger{background:#171731;border-color:#20203C}
+.dn-qa-list{background:#171731;border-radius:20px}
+.dn-qa-row{border-bottom-color:#20203C}
+.dn-qa-ic{background:#1E1E38}
+.dn-leagues,.dn-chart,.dn-tiers{border-radius:18px}
+.dn-track{border-radius:18px}
+.dn-tool{background:#171731;border-color:#20203C;border-radius:18px;box-shadow:0 12px 30px rgba(2,3,14,.35)}
+.dn-prow{background:#171731;border-color:#20203C;border-radius:20px}
+.dn-pthumb{background:#0D0D1F;border-color:#20203C}
+.dn-sheet-sum{background:linear-gradient(180deg,#171731,#12122B);border-color:rgba(26,224,153,.32);border-radius:20px}
+.dn-sheet-input{background:#0D0D1F;border-color:#20203C}
+.dn-tb{border-radius:20px}
+.dn-menu-card{background:#171731;border-left-color:#20203C}
+.dn-bubble{background:#0D0D1F;box-shadow:0 16px 38px rgba(2,3,14,.45)}
+.dnaf{background:linear-gradient(180deg,#171731,#12122B);box-shadow:0 22px 55px rgba(2,3,14,.55)}
+#tourCard{background:#171731;border-color:#20203C;box-shadow:0 22px 50px rgba(2,3,14,.55)}
+.tst-unlock-card{background:#171731;border-color:#20203C}
+/* Sección Your channels (su <style> en línea trae la paleta vieja):
+   tarjeta a 26px y superficies de la familia. */
+.dn-chan-card{background:#171731!important;border-color:#20203C!important;border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-chan-ico{background:#1E1E38!important}
+.dn-chan-btn,.dn-chan-wide{background:#1E1E38!important;border-color:#20203C!important}
+/* Tarjetas de jugada: la capa body .v5m del documento y los estilos
+   del parcial quedan en la familia azul; radio 23px intacto. */
+body .v5m{background:#171731!important;border-color:#20203C!important;border-top:3px solid #10CC87!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+body .v5m-btn,body .v5c-btn,body .v5big-track,body .v5pill{background:#1E1E38!important;border-color:#20203C!important}
+body .v5m-tracked,body .v5big-tracked,body .v5c-tracked{background:#1E1E38!important;border-color:#20203C!important}
+body .v5pop-in{background:#171731!important;border-color:#20203C!important}
+body .v5sheet-in,body .v5shead,body .v5actions,body .v5timg{background:#0D0D1F!important}
+body .tst-strip,body .tst-strip-btn{background:#171731!important;border-color:#20203C!important}
+body .tst-sheet{background:#0D0D1F!important}
+body .tst-sheet-field{background:#171731!important;border-color:#20203C!important}
+body .tstc-bubble{background:#171731!important}
+body .tstc-bubble:after{border-top-color:#171731!important}
+body .tstc-bubble.below:after{border-bottom-color:#171731!important}
+</style>
+</body>
+</html>
