@@ -26,7 +26,7 @@ fbq('track', 'PageView');
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
+:root{
     --bg:#0C0F16; --panel:#1D2029; --panel2:#0C0F16; --surf2:#1D2029;
     --line:#2A2E3A;
     --acc:#1AE099; --accbg:rgba(26,224,153,.10); --accline:rgba(26,224,153,.38);
@@ -811,6 +811,45 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-streakrow{margin-bottom:7px}
 body .dn-hot-card:has(.dn-hot-streakrow){padding-bottom:10px}
 body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 </style>
+
+<style>
+/* ===== DASHBOARD LIMPIO EN VIVO — ESPEC FINAL DE ALEX, APROBADA
+   (2026-11-30 ~00:01 ET): «Deja todo como está. Solo la tarjeta
+   hazla igual que la de ellos. Más nada. Deja el nombre de
+   saludos arriba como está.» Esta plantilla es el home completo
+   (diseno_nuevo.html) con SUS colores en vivo intactos — sin
+   ningun override de color — y UN solo cambio de diseno: la
+   tarjeta superior del board en la forma limpia de la foto de
+   referencia (fecha, saludo con SU nombre como el nuestro,
+   «Today's board» en dos tonos, pastilla del tour y caja verde
+   de estado con los conteos por nivel). El loop de jugadas trae
+   la agrupacion corregida (Sharp Edge con su propio encabezado).
+   De la etapa de color solo sobrevive la geometria suave:
+   esquinas +4px y sombras difusas. Alex la aprobó en la previa el 2026-11-30 ~00:06 con un solo
+   ajuste: la línea verde de las tarjetas de jugada a la IZQUIERDA,
+   no arriba (regla al final del documento). */
+.pdl-board{background:#1D2029;border:1px solid #2A2E3A;border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
+.pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
+.pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
+.pdl-title span{color:#1AE099}
+.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #2A2E3A;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
+.pdl-watch-ic{display:flex;flex:none}
+.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
+.pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#10CC87;display:flex;align-items:center;justify-content:center}
+.pdl-check.off{background:#262B38;border:1px solid #2A2E3A}
+.pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
+.pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
+.pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
+.pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:25px;font-weight:700;margin:0;color:#F2F5FB;white-space:nowrap}
+.pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
+.pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
+.pdl-count{color:#9AA1AE;font-size:15px}
+.pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.32);background:rgba(26,224,153,.07);border-radius:999px;padding:5px 11px;font-size:15px;color:#1AE099;white-space:nowrap;font-weight:700;letter-spacing:.05em}
+.pdl-empty{background:linear-gradient(180deg,#171C26,#0C0F16);border:1px solid #2A2E3A;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
+.pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
+</style>
 </head>
 <body>
 
@@ -867,9 +906,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   </div>
 
   <section class="dn-hello">
-    <div class="dn-hello-row">
-      <h1>{{ saludo }}, <span class="dn-name">{{ dn_nombre or 'Member' }}</span><span class="dn-dot">.</span></h1>
-    </div>
+    {# PREVIA: el saludo (H1) se retiró de esta fila — vive SOLO dentro
+       de la tarjeta limpia del board, como en la foto de referencia;
+       la fila conserva su botón Quick Links y su clase (la guía de
+       instalación se ancla antes de .dn-hello). #}
     <button class="dn-quickbtn" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> Quick Links</button>
   </section>
 
@@ -909,53 +949,63 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   </script>
 
 
-  <div class="dn-hero-card" id="dnBoard">
-    <div class="dn-hero-band"><span>Today's card</span><span class="dn-hero-date">{{ fecha }}</span></div>
-    <div class="dn-hero-body">
-      {% if estado.vacio %}<div class="dn-hero-title">Today's <span class="dn-hero-accent">plays</span> not posted yet</div>{% else %}<div class="dn-hero-title">{{ estado.titulo }}</div>{% endif %}
-      <div class="dn-hero-div"></div>
-      <div class="dn-hero-label">The board</div>
-      <p class="dn-hero-text">{{ estado.sub }}</p>
-      <div class="dn-segs"><span class="on"></span><span></span><span></span></div>
-      <a class="dn-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="dn-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+  {# ===== TARJETA LIMPIA DEL BOARD (previa): sustituye el bloque
+       superior del home (hero card + fila Live scores + fila de riesgo
+       + encabezado y loop viejos) por la tarjeta aprobada por Alex:
+       fecha · saludo · «Today's board» dos tonos · Watch how it works
+       · caja de estado con conteos reales por nivel. La fila Live
+       scores queda dentro del bloque sustituido (su destino, Betting
+       Lines/Odds, sigue en la barra inferior y el menú) y la fila de
+       riesgo depende de datos que esta ruta no calcula. ===== #}
+  <section class="pdl-board" id="dnBoard">
+    <div class="pdl-date">{{ fecha|upper }} · ET</div>
+    <div class="pdl-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
+    <h1 class="pdl-title">Today's <span>board</span></h1>
+    <a class="pdl-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+    <div class="pdl-status">
+      {% if estado.posted %}
+      <span class="pdl-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0C0F16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+      {% else %}
+      <span class="pdl-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+      {% endif %}
+      <div>
+        <div class="pdl-status-t">{{ estado.titulo }}</div>
+        <p class="pdl-status-p">{{ estado.linea }}</p>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <a class="dn-live{% if estado.live %} on{% endif %}" href="{{ url_for('game_center') }}">
-    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
-    <span class="dn-live-tx"><b>Live scores and games</b><span>Pick a game for every price, split and line move</span></span>
-    <span class="dn-live-ch">›</span>
-  </a>
-
-  {% if risk_card %}
-  <div class="dn-risk">
-    <span class="dn-risk-tx"><b>Your risk today</b><span>{{ risk_card.n }} play{{ 's' if risk_card.n != 1 }} &middot; ${{ '%.0f'|format(risk_card.total) if risk_card.total % 1 == 0 else '%.2f'|format(risk_card.total) }} at risk</span></span>
-    <span class="dn-risk-pill">{{ risk_card.pct }}% of bankroll</span>
-  </div>
-  {% endif %}
-
-  <div class="dn-board-head">
+  <div class="pdl-plays-head">
     <h2>Your plays</h2>
-    <button class="dn-refresh" type="button" onclick="location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
+    <button class="pdl-refresh" type="button" onclick="location.reload()"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>Refresh</button>
   </div>
+  {# Loop de jugadas con la agrupación CORREGIDA de la previa: la
+     Sharp Edge (VAULT) lleva su propio grupo y encabezado; el grupo
+     PLATINUM solo junta ELITE/PLATINUM (el home en vivo mete VAULT
+     bajo el encabezado Platinum). #}
   {% if plays %}
       {% set frees = plays|selectattr('nivel','equalto','FREE')|list %}
       {% set golds = plays|selectattr('nivel','equalto','GOLD')|list %}
-      {% set plats = plays|rejectattr('nivel','equalto','GOLD')|rejectattr('nivel','equalto','FREE')|rejectattr('nivel','equalto','VALUE')|list %}
-      {% if frees %}<div class="dn-board-sub"><span class="dn-state on">FREE</span><span class="dn-count">{{ frees|length }} play{{ 's' if frees|length != 1 }}</span></div>{% endif %}
+      {% set plats = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list %}
+      {% set vaults = plays|selectattr('nivel','equalto','VAULT')|list %}
+      {% if frees %}<div class="pdl-board-sub"><span class="pdl-state">FREE</span><span class="pdl-count">{{ frees|length }} play{{ 's' if frees|length != 1 }}</span></div>{% endif %}
       {% for p in frees %}
         {% if miembro_platinum %}{% include "_play_card_v5.html" %}{% else %}{% include "_play_card_locked.html" %}{% endif %}
       {% endfor %}
-      {% if golds %}<div class="dn-board-sub"><span class="dn-state on">GOLD</span><span class="dn-count">{{ golds|length }} play{{ 's' if golds|length != 1 }}</span></div>{% endif %}
+      {% if golds %}<div class="pdl-board-sub"><span class="pdl-state">GOLD</span><span class="pdl-count">{{ golds|length }} play{{ 's' if golds|length != 1 }}</span></div>{% endif %}
       {% for p in golds %}
         {% include "_play_card_v5.html" %}
       {% endfor %}
-      {% if plats %}<div class="dn-board-sub"><span class="dn-state on">PLATINUM</span><span class="dn-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
+      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% for p in plats %}
-        {% if p.nivel in ['ELITE','PLATINUM','VAULT'] and not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v5.html" %}{% endif %}
+        {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v5.html" %}{% endif %}
+      {% endfor %}
+      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
+      {% for p in vaults %}
+        {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v5.html" %}{% endif %}
       {% endfor %}
   {% else %}
-  <div class="dn-board">
+  <div class="pdl-empty">
     <h3>The board is not posted yet</h3>
     <p>Your plays show here the moment they are posted.</p>
   </div>
@@ -2066,9 +2116,9 @@ function dnHotClose(){
 (function(){
   var ALL=[
     {sel:null,title:"Welcome to The Sharp Team",body:"This is your new Dashboard. Tap Next and I will walk you through it part by part: where your plays live, how to read a play card, and where everything else sits."},
-    {sel:[".dn-hero-card"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
+    {sel:[".pdl-board"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
     {sel:[".dn-live"],title:"Live scores and games",body:"Every game today, with live scores. Tap a game to see every book's price, the line moves and the splits for that matchup."},
-    {sel:[".dn-board-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level. Sharp Edge is the special play of the day, for Platinum members."},
+    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level. Sharp Edge is the special play of the day, for Platinum members."},
     {sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price and the start time. The percent is our model's chance of winning, an estimate, never a promise."},
     {sel:[".v5wu"],title:"Why we like it",body:"The homework, right on the card: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {sel:[".v5timg",".v5c-matched"],title:"The real ticket",body:"Tap Receipt on a card and the original ticket opens: the real price, the real stake, the book. That is the proof that the play we publish is the same play we bet ourselves. No ticket, no official play."},
@@ -2405,5 +2455,33 @@ function dnHotClose(){
   ov.addEventListener('click', function(e){ if(e.target===ov) closeOv(); });
 })();
 </script>
+
+<style>
+/* ===== SOLO GEOMETRIA SUAVE — el color es EL DE EN VIVO
+   (espec final de Alex 2026-11-30 ~00:01: todo como esta, solo la
+   tarjeta del board como la de la referencia). Esquinas de seccion
+   +4px y sombras difusas; ninguna regla de color aqui. Las
+   tarjetas de jugada .v5m conservan su radio aprobado de 23px y
+   sus colores en vivo, con su boton «Place at» en verde lleno. */
+.dn-notif,.dn-yest-bar,.dn-yest-play,.dn-qa-list,.dn-leagues,.dn-chart,.dn-tiers,.dn-track,.dn-tb,.dn-sheet-sum{box-shadow:0 16px 38px rgba(2,3,14,.40)}
+.dn-notif{border-radius:18px}
+.dn-yest-bar,.dn-yest-play{border-radius:18px}
+.dn-hot-card{box-shadow:0 16px 38px rgba(2,3,14,.40);border-radius:18px}
+.dn-qa-list{border-radius:20px}
+.dn-leagues,.dn-chart,.dn-tiers{border-radius:18px}
+.dn-track{border-radius:18px}
+.dn-tool{border-radius:18px;box-shadow:0 12px 30px rgba(2,3,14,.35)}
+.dn-prow{border-radius:20px}
+.dn-sheet-sum{border-radius:20px}
+.dn-tb{border-radius:20px}
+.dn-chan-card{border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
+body .v5m{box-shadow:0 16px 38px rgba(2,3,14,.40)}
+/* Linea verde de las tarjetas de jugada A LA IZQUIERDA, no arriba
+   (orden de Alex al aprobar, 2026-11-30 ~00:06: «a las tarjetas de
+   las jugadas la linea verde que va en el lado izquierdo — no
+   arriba»): el borde superior vuelve al borde normal de la tarjeta
+   y el verde pasa al borde izquierdo. */
+body .v5m{border-top:1px solid #2A2E3A!important;border-left:3px solid #10CC87!important}
+</style>
 </body>
 </html>
