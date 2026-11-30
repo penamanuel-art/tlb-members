@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+{% block title %}Sharp Money — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.ps-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.ps-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.ps-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.ps-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.ps-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.ps-h1 span{color:#1AE099}
+.ps-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.ps-ctrl{margin:0 0 10px}
+.ps-clab{font-size:9.5px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800;margin:0 0 6px}
+.ps-pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.ps-pills::-webkit-scrollbar{display:none}
+.ps-pill{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.ps-pill.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.ps-pill .n{opacity:.75;font-weight:800}
+.ps-seg{display:inline-flex;border:1px solid #2A2E3A;border-radius:999px;overflow:hidden}
+.ps-seg button{border:none;background:#1D2029;color:#C7CDD6;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.ps-seg button.on{background:#10CC87;color:#06281B}
+.ps-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.ps-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.ps-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.ps-def:last-child{border-bottom:none;padding-bottom:2px}
+.ps-def b{flex:0 0 86px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.ps-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.ps-table{width:100%;border-collapse:collapse}
+.ps-table th{font-size:9.5px;letter-spacing:1.2px;color:#1AE099;font-weight:800;text-align:left;padding:6px 5px;border-bottom:1px solid #2A2E3A;white-space:nowrap}
+.ps-table td{padding:10px 5px;border-bottom:1px solid rgba(42,46,58,.55);vertical-align:top}
+.ps-row{cursor:pointer}
+.ps-rank{font-size:13px;color:#9AA1AE;font-weight:800}
+.ps-game{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4}
+.ps-side{font-size:14.5px;color:#fff;font-weight:700;line-height:1.3;margin-top:1px}
+.ps-mkt{font-size:12px;color:#9AA1AE;font-weight:600}
+.ps-bars{min-width:86px}
+.ps-bar{display:flex;align-items:center;gap:6px;margin:2px 0}
+.ps-bar .bl{flex:0 0 44px;font-size:10.5px;color:#9AA1AE;font-weight:700;letter-spacing:.3px}
+.ps-bar .tr{flex:1;height:5px;border-radius:99px;background:#14161D;overflow:hidden}
+.ps-bar .fl{height:100%;border-radius:99px;background:#5B6472}
+.ps-bar .fl.mn{background:#1AE099}
+.ps-bar .bv{flex:0 0 34px;font-size:12px;color:#EDF0F5;font-weight:700;text-align:right}
+.ps-gap{font-size:16px;color:#1AE099;font-weight:800;white-space:nowrap}
+.ps-flags{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.ps-flag{display:inline-block;font-size:9.5px;letter-spacing:.8px;font-weight:800;border-radius:6px;padding:2.5px 6px;text-align:center}
+.ps-flag.sh{color:#06281B;background:#1AE099}
+.ps-flag.bg{color:#1AE099;border:1px solid rgba(26,224,153,.45);background:rgba(16,204,135,.07)}
+.ps-price{font-size:13px;color:#9AA1AE;white-space:nowrap}
+.ps-det td{background:rgba(16,204,135,.03);padding:10px 8px 12px}
+.ps-det p{margin:0 0 6px;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.ps-det p b{color:#fff}
+.ps-src{font-size:12.5px;color:#9AA1AE;line-height:1.6;padding:2px 0}
+.ps-src b{color:#C7CDD6}
+.ps-chev{color:#9AA1AE;font-size:11px;text-align:right}
+.ps-empty{font-size:14px;color:#9AA1AE;line-height:1.6;margin:4px 0 6px}
+.ps-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
+</style>
+<div class="ps-wrap">
+  <p class="ps-kick">MARKET DATA &middot; SHARP MONEY</p>
+  <div><span class="ps-status"><i></i>{% if games_with %}Live &middot; splits in for {{ games_with }} game{{ 's' if games_with != 1 }}{% else %}Waiting on today&rsquo;s splits{% endif %}</span></div>
+  <h1 class="ps-h1">Sharp Money <span>Tracker</span></h1>
+  {% if rows %}
+  <p class="ps-sub">{{ n_flagged }} side{{ 's' if n_flagged != 1 }} flagged on today&rsquo;s published card &mdash; on every one of them, the money is running ahead of the tickets.</p>
+  {% elif games_with %}
+  <p class="ps-sub">The splits are in for today&rsquo;s card, but no side is flagged yet &mdash; the money and the tickets are moving together so far.</p>
+  {% else %}
+  <p class="ps-sub">This board ranks the sides where the money is outrunning the tickets on our published plays. When a real split flags a side, it shows up here.</p>
+  {% endif %}
+
+  <div class="ps-ctrl">
+    <p class="ps-clab">SPORT</p>
+    <div class="ps-pills" id="ps-sports">
+      <button type="button" class="ps-pill on" data-sport="">All sports</button>
+      {% for liga, n in sports %}
+      <button type="button" class="ps-pill" data-sport="{{ liga }}">{{ liga }} <span class="n">{{ n }}</span></button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="ps-ctrl">
+    <p class="ps-clab">DAY</p>
+    <div class="ps-seg" id="ps-days">
+      <button type="button" class="on" data-day="today">Today</button>
+      <button type="button" data-day="tomorrow">Tomorrow</button>
+      <button type="button" data-day="all">All</button>
+    </div>
+  </div>
+
+  <div class="ps-ctrl">
+    <p class="ps-clab">MARKET</p>
+    <div class="ps-pills" id="ps-markets">
+      <button type="button" class="ps-pill on" data-market="">All markets</button>
+      <button type="button" class="ps-pill" data-market="moneyline">Moneyline</button>
+      <button type="button" class="ps-pill" data-market="spread">Spread</button>
+      <button type="button" class="ps-pill" data-market="total">Total</button>
+    </div>
+  </div>
+
+  <div class="ps-ctrl">
+    <p class="ps-clab">FLAG</p>
+    <div class="ps-pills" id="ps-flagsf">
+      <button type="button" class="ps-pill on" data-flag="any">Any flag</button>
+      <button type="button" class="ps-pill" data-flag="sharp">Sharp</button>
+      <button type="button" class="ps-pill" data-flag="big">Big money</button>
+      <button type="button" class="ps-pill" data-flag="both">Both</button>
+    </div>
+  </div>
+
+  <div class="ps-sec">
+    <h2 class="ps-stitle">How to read this board</h2>
+    <div class="ps-def"><b>THE GAP</b><p>Money share minus ticket share on the same side. A plus gap means the bigger bets sit on that side &mdash; not just the most bets.</p></div>
+    <div class="ps-def"><b>SHARP</b><p>The money is running 8 or more points ahead of the tickets on that side.</p></div>
+    <div class="ps-def"><b>BIG MONEY</b><p>One side holds 65% or more of all the money, with a gap of at least 5 points.</p></div>
+    <div class="ps-def"><b>SOURCES</b><p>The book splits and exchange flow we track on our published plays, refreshed through the day. A side only appears here when a real split backs it.</p></div>
+  </div>
+
+  <div class="ps-sec">
+    <h2 class="ps-stitle">Flagged sides, ranked by the gap</h2>
+    {% if rows %}
+    <table class="ps-table">
+      <thead>
+        <tr><th>#</th><th>Game &middot; Side</th><th>Tickets vs Money</th><th>Gap &middot; Flag</th><th>Best price</th><th></th></tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr class="ps-row" data-sport="{{ r.liga }}" data-market="{{ r.market_key }}" data-flags="{{ 'sharp' if r.sharp }}{{ ' big' if r.big }}" onclick="psToggle({{ loop.index }})">
+          <td class="ps-rank">{{ loop.index }}</td>
+          <td>
+            <div class="ps-game">{{ r.game }}{% if r.hora %} &middot; {{ r.hora }}{% endif %}</div>
+            <div class="ps-side">{{ r.side }}</div>
+            <div class="ps-mkt">{{ r.market }}{% if r.book %} &middot; {{ r.book }}{% endif %}</div>
+          </td>
+          <td class="ps-bars">
+            <div class="ps-bar"><span class="bl">TICKETS</span><span class="tr"><span class="fl" style="display:block;width:{{ r.tickets }}%"></span></span><span class="bv">{{ r.tickets }}%</span></div>
+            <div class="ps-bar"><span class="bl">MONEY</span><span class="tr"><span class="fl mn" style="display:block;width:{{ r.money }}%"></span></span><span class="bv">{{ r.money }}%</span></div>
+          </td>
+          <td>
+            <span class="ps-gap">+{{ r.gap }}</span>
+            <span class="ps-flags">
+              {% if r.sharp %}<span class="ps-flag sh">SHARP</span>{% endif %}
+              {% if r.big %}<span class="ps-flag bg">BIG MONEY</span>{% endif %}
+            </span>
+          </td>
+          <td class="ps-price">&mdash;</td>
+          <td class="ps-chev" id="ps-ch-{{ loop.index }}">&#9662;</td>
+        </tr>
+        <tr class="ps-det" id="ps-det-{{ loop.index }}" style="display:none">
+          <td colspan="6">
+            {% if r.big %}<p>The big money is on <b>{{ r.full }}</b> &mdash; {{ r.money }}% of the money on {{ r.tickets }}% of the tickets.</p>{% endif %}
+            {% for s in r.sources %}
+            <div class="ps-src"><b>{{ s.book }}</b> &mdash; {{ s.tickets }}% tickets &middot; {{ s.money }}% money &middot; gap +{{ s.gap }}{% if s.read_et %} &middot; read {{ s.read_et }}{% endif %}{% if s.note %} &middot; {{ s.note }}{% endif %}</div>
+            {% endfor %}
+            {% if r.exchange_money is not none %}
+            <div class="ps-src"><b>Exchange (Kalshi)</b> &mdash; {{ r.exchange_money }}% of the money on this side{% if r.exchange_trades %} &middot; {{ r.exchange_trades }} trades{% endif %}{% if r.exchange_dollars %} &middot; ${{ r.exchange_dollars }} matched{% endif %}</div>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="ps-empty" id="ps-nomatch" style="display:none">No flagged side matches that filter right now.</p>
+    <p class="ps-empty" id="ps-daynote" style="display:none">Nothing posted for that day &mdash; this board only carries today&rsquo;s published card.</p>
+    {% else %}
+    <p class="ps-empty">Not posted yet &mdash; no sharp-money reads on today&rsquo;s card so far. The moment a real split flags a side, it lands here, ranked by the gap.</p>
+    {% endif %}
+  </div>
+
+  <p class="ps-note">Prices are not part of the splits feed, so the best-price column stays blank until a real quote backs it &mdash; nothing on this board is estimated or filled in.</p>
+</div>
+<script>
+var psState={sport:'',market:'',flag:'any',day:'today'};
+function psApply(){
+  var any=false;
+  var trs=document.querySelectorAll('.ps-row');
+  for(var i=0;i<trs.length;i++){
+    var tr=trs[i],show=true;
+    if(psState.day!=='today')show=false;
+    if(psState.sport&&tr.getAttribute('data-sport')!==psState.sport)show=false;
+    if(psState.market&&tr.getAttribute('data-market')!==psState.market)show=false;
+    var fl=tr.getAttribute('data-flags')||'';
+    if(psState.flag==='sharp'&&fl.indexOf('sharp')<0)show=false;
+    if(psState.flag==='big'&&fl.indexOf('big')<0)show=false;
+    if(psState.flag==='both'&&(fl.indexOf('sharp')<0||fl.indexOf('big')<0))show=false;
+    tr.style.display=show?'':'none';
+    var det=document.getElementById('ps-det-'+(i+1));
+    if(det&&!show)det.style.display='none';
+    if(show)any=true;
+  }
+  var nm=document.getElementById('ps-nomatch'),dn=document.getElementById('ps-daynote');
+  if(nm)nm.style.display=(!any&&psState.day==='today')?'':'none';
+  if(dn)dn.style.display=(!any&&psState.day!=='today')?'':'none';
+}
+function psWire(id,attr,key){
+  var box=document.getElementById(id);if(!box)return;
+  var btns=box.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].onclick=function(){
+    for(var j=0;j<btns.length;j++)btns[j].classList.remove('on');
+    this.classList.add('on');psState[key]=this.getAttribute(attr);psApply();
+  };}
+}
+psWire('ps-sports','data-sport','sport');
+psWire('ps-markets','data-market','market');
+psWire('ps-flagsf','data-flag','flag');
+psWire('ps-days','data-day','day');
+function psToggle(i){
+  var det=document.getElementById('ps-det-'+i),ch=document.getElementById('ps-ch-'+i);
+  if(!det)return;
+  var open=det.style.display!=='none';
+  det.style.display=open?'none':'';
+  if(ch)ch.innerHTML=open?'&#9662;':'&#9652;';
+}
+</script>
+{% endblock %}
