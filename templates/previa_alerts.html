@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Price Alerts — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pa-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pa-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pa-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pa-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pa-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pa-h1 span{color:#1AE099}
+.pa-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pa-info{font-size:13.5px;color:#C7CDD6;background:rgba(26,224,153,.06);border:1px solid rgba(26,224,153,.25);border-radius:12px;padding:11px 12px;line-height:1.55;margin:0 0 14px}
+.pa-info b{color:#fff}
+.pa-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pa-stat{background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:12px 11px;min-width:0}
+.pa-slab{font-size:9.5px;letter-spacing:1.6px;color:#1AE099;font-weight:800;margin:0 0 4px}
+.pa-sval{margin:0;font-size:17.5px;font-weight:800;color:#fff;line-height:1.15}
+.pa-ssub{font-size:12.5px;color:#9AA1AE;margin:3px 0 0;line-height:1.45}
+.pa-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pa-sechead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px}
+.pa-stitle{font-size:17px;font-weight:700;color:#fff;margin:0;line-height:1.25}
+.pa-btn{flex:0 0 auto;background:#10CC87;border:1px solid #10CC87;color:#06281B;font-size:12.5px;font-weight:800;border-radius:999px;padding:7px 12px;text-decoration:none;font-family:inherit}
+.pa-btn.ghost{background:transparent;border-color:#2A2E3A;color:#C7CDD6}
+.pa-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pa-row:last-child{border-bottom:none;padding-bottom:2px}
+.pa-pick{margin:0;font-size:14px;color:#EDF0F5;font-weight:600;line-height:1.4}
+.pa-meta{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:2px 0 0}
+.pa-when{flex:0 0 auto;text-align:right;font-size:12px;color:#9AA1AE;line-height:1.5;white-space:nowrap}
+.pa-when b{display:block;color:#1AE099;font-size:9.5px;letter-spacing:1.2px;font-weight:800}
+.pa-empty{font-size:14px;color:#9AA1AE;line-height:1.6;margin:4px 0 10px}
+.pa-recent{margin-top:10px;border-top:1px solid rgba(42,46,58,.55);padding-top:8px}
+.pa-recent div{font-size:12.5px;color:#9AA1AE;line-height:1.55;padding:2px 0}
+.pa-recent .ok{color:#1AE099;font-weight:700}
+.pa-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
+.pa-note a{color:#1AE099;text-decoration:none;font-weight:700}
+</style>
+<div class="pa-wrap">
+  <p class="pa-kick">MY TOOLS &middot; ALERTS</p>
+  <div><span class="pa-status"><i></i>Checking every 15 min</span></div>
+  <h1 class="pa-h1">Price <span>Alerts</span></h1>
+  <p class="pa-sub">Pick the price you want on a game and stop watching the board &mdash; the moment it gets there, we message you.</p>
+
+  <p class="pa-info">Alerts are set from any price on the <b>Odds Screen</b>: open a game, pick a side and a market, and choose what should trigger it. We check the board <b>every 15 minutes</b>; when your condition hits, you get <b>one push</b> and the alert closes. Every alert ends on its own when its game starts &mdash; and you can stop one early whenever you like.</p>
+
+  <div class="pa-stats">
+    <div class="pa-stat">
+      <p class="pa-slab">ACTIVE ALERTS</p>
+      <p class="pa-sval">{{ pa_count }} of {{ pa_limit }}</p>
+      <p class="pa-ssub">{% if pa_limit %}Watching the board for you right now.{% else %}Price alerts come with Platinum on your plan.{% endif %}</p>
+    </div>
+    <div class="pa-stat">
+      <p class="pa-slab">CHANNEL</p>
+      <p class="pa-sval">Push</p>
+      <p class="pa-ssub">One push to your devices when it hits &mdash; then the alert closes.</p>
+    </div>
+    <div class="pa-stat">
+      <p class="pa-slab">ALERT TYPES</p>
+      <p class="pa-sval">{{ pa_types|length }} types</p>
+      <p class="pa-ssub">{{ pa_types|join(' &middot; ') }}</p>
+    </div>
+    <div class="pa-stat">
+      <p class="pa-slab">CHECKED</p>
+      <p class="pa-sval">Every 15 min</p>
+      <p class="pa-ssub">Against the fresh board, until the game starts.</p>
+    </div>
+  </div>
+
+  <div class="pa-sec">
+    <div class="pa-sechead">
+      <h2 class="pa-stitle">Your account&rsquo;s alerts</h2>
+      <a class="pa-btn" href="{{ url_for('game_center') }}">+ New from Odds Screen</a>
+    </div>
+    {% if pa_active %}
+      {% for a in pa_active %}
+      <div class="pa-row">
+        <div>
+          <p class="pa-pick">{{ a.juego }}</p>
+          <p class="pa-meta">{{ a.equipo }} &middot; {{ a.mercado_txt }} &mdash; {{ a.condicion_txt }} &middot; {{ a.detalle }}</p>
+        </div>
+        {% if a.creada_txt %}<div class="pa-when"><b>SET</b>{{ a.creada_txt }}</div>{% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="pa-empty">No alerts yet &mdash; pick any price on the Odds Screen, tell us where you want it, and we&rsquo;ll push you the moment it gets there.</p>
+      <a class="pa-btn" href="{{ url_for('game_center') }}">Open the Odds Screen</a>
+    {% endif %}
+    {% if pa_recent %}
+    <div class="pa-recent">
+      {% for a in pa_recent %}
+      <div>{% if a.estado == 'sent' %}<span class="ok">&check; Sent</span>{% else %}Ended{% endif %} &mdash; {{ a.juego }} &middot; {{ a.equipo }} ({{ a.mercado_txt }})</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <p class="pa-note">Preview of the Alerts page in the new form. To stop an alert or change your notification switches, use your <a href="{{ url_for('alertas') }}">Alerts page</a>.</p>
+</div>
+{% endblock %}
