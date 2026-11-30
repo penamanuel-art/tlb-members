@@ -9198,6 +9198,20 @@ def previa_tools():
     return render_template("previa_tools.html")
 
 
+@app.route("/previa-calculators")
+@login_required
+def previa_calculators():
+    """Prueba (solo Alex): el interior de las calculadoras en la forma de
+    la referencia — kicker, titulo, inputs en su orden, panel Result con
+    la cifra grande verde, «What this means» y 3 tiles — con nuestras 10
+    calculadoras (las 9 de siempre + Bet Payout) y matematica 100% en el
+    navegador."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    return render_template("previa_calculators.html")
+
+
 @app.route("/previa-odds")
 @login_required
 def previa_odds():
