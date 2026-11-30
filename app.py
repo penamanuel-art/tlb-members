@@ -10361,6 +10361,823 @@ def previa_tutorials():
     return render_template("previa_tutorials.html", cards=cards,
                            counts=counts)
 
+@app.route("/sharp-money")
+@login_required
+def sharp_money():
+    """Prueba (solo Alex): el interior de Sharp Money en la forma de la
+    referencia — kicker, status, H1, controles (deporte / dia / mercado
+    / bandera), panel de definiciones y tabla rankeada por brecha —
+    alimentado SOLO con nuestros splits reales: load_splits(), el
+    overlay data-board de las jugadas publicadas. Brecha = dinero% −
+    tickets% por lado (la mejor lectura entre casas); bandera Sharp
+    con brecha >= 8 y Big money con dinero >= 65% y brecha >= 5, como
+    define el panel. Los splits NO traen precios, asi que la columna
+    de mejor precio queda en «—»: nunca se inventa una cifra. Sin
+    splits, la tabla muestra el estado vacio honesto."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    if not platinum_unlocked_for(current_user()):
+        return redirect(url_for("desbloquear_platinum"))
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    market_txt = {"moneyline": "Moneyline", "spread": "Spread",
+                  "total": "Total"}
+    rows = []
+    sports = {}
+    games_with = 0
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        games_with += 1
+        play = by_id.get(pid) or {}
+        liga = (play.get("liga") or "").upper()
+        if liga:
+            sports[liga] = sports.get(liga, 0) + 1
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        # Mejor lectura por lado: la brecha mas grande entre las casas.
+        best = {}
+        for b in books:
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                cur = best.get(t.get("full"))
+                if cur is None or gap > cur["gap"]:
+                    best[t.get("full")] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "tickets": tk, "money": mn, "gap": gap,
+                        "book": b.get("name") or ""}
+        # Detalle por fuente pa' el despliegue de cada lado.
+        detail = {}
+        for b in books:
+            for t in b.get("teams") or []:
+                if t.get("tickets") is None or t.get("money") is None:
+                    continue
+                detail.setdefault(t.get("full"), []).append({
+                    "book": b.get("name") or "",
+                    "tickets": t.get("tickets"), "money": t.get("money"),
+                    "gap": t.get("money") - t.get("tickets"),
+                    "read_et": b.get("read_et") or "",
+                    "note": b.get("note") or ""})
+        exchange = entry.get("exchange") or {}
+        ex_by_full = {}
+        for t in exchange.get("teams") or []:
+            ex_by_full[t.get("full")] = t
+        for full, r in best.items():
+            gap = r["gap"]
+            money = r["money"]
+            is_sharp = gap >= 8
+            is_big = money >= 65 and gap >= 5
+            if not (is_sharp or is_big):
+                continue
+            ex = ex_by_full.get(full) or {}
+            rows.append({
+                "game": game, "liga": liga,
+                "hora": play.get("game_time_et") or play.get("hora") or "",
+                "side": r["side"], "full": full,
+                "market": market_txt.get(market, market.title()),
+                "market_key": market,
+                "tickets": r["tickets"], "money": money, "gap": gap,
+                "book": r["book"],
+                "sharp": is_sharp, "big": is_big,
+                "sources": detail.get(full) or [],
+                "exchange_money": ex.get("money"),
+                "exchange_trades": exchange.get("trades_txt") or "",
+                "exchange_dollars": exchange.get("dollars_txt") or "",
+            })
+    rows.sort(key=lambda r: -r["gap"])
+    sports_list = sorted(sports.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "sharp_money.html",
+        rows=rows, sports=sports_list,
+        games_with=games_with, n_flagged=len(rows),
+    )
+
+@app.route("/betting-splits")
+@login_required
+def betting_splits():
+    """Prueba (solo Alex): el interior de Betting Splits en la forma de
+    la referencia — kicker, status, H1, intro dinamica (el lado mas
+    publico del dia), controles (deporte / busqueda / mercado / fuente
+    / orden / dia), 4 tiles calculados (juegos con splits N/M, banderas
+    Sharp, banderas Big money, brecha mayor), panel «How to read
+    this», tarjetas «Top signals now» y la lista por juego (GAME |
+    TICKETS AND MONEY | THE READ | BEST PRICE) — alimentado SOLO con
+    nuestros splits reales: load_splits(), el mismo overlay data-board
+    de las jugadas publicadas que usa /previa-sharp. Por lado se toma
+    la mejor lectura entre casas (brecha = dinero% − tickets%); Sharp
+    con brecha >= 8 y Big money con dinero >= 65% y brecha >= 5. Las
+    pills de fuente salen SOLO de las casas presentes en los datos.
+    Los splits NO traen precios: BEST PRICE queda en «—», nunca se
+    inventa una cifra. Sin splits, estado vacio honesto."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    if not platinum_unlocked_for(current_user()):
+        return redirect(url_for("desbloquear_platinum"))
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    market_txt = {"moneyline": "Moneyline", "spread": "Spread",
+                  "total": "Total"}
+    games = []
+    sports = {}
+    source_names = []
+    sharp_flags = 0
+    big_flags = 0
+    biggest_gap = None
+    biggest_public = None
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        play = by_id.get(pid) or {}
+        liga = (play.get("liga") or "").upper()
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        # Mejor lectura por lado: la brecha mas grande entre las casas.
+        best = {}
+        order = []
+        srcs = []
+        for b in books:
+            bn = b.get("name") or ""
+            if bn:
+                if bn not in srcs:
+                    srcs.append(bn)
+                if bn not in source_names:
+                    source_names.append(bn)
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                key = t.get("full")
+                if key not in best:
+                    order.append(key)
+                cur = best.get(key)
+                if cur is None or gap > cur["gap"]:
+                    best[key] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "full": key, "tickets": tk, "money": mn,
+                        "gap": gap, "book": bn}
+        sides = []
+        for key in order:
+            r = best[key]
+            r["sharp"] = r["gap"] >= 8
+            r["big"] = r["money"] >= 65 and r["gap"] >= 5
+            if r["sharp"]:
+                sharp_flags += 1
+            if r["big"]:
+                big_flags += 1
+            if biggest_gap is None or r["gap"] > biggest_gap:
+                biggest_gap = r["gap"]
+            if biggest_public is None or r["tickets"] > biggest_public["tickets"]:
+                biggest_public = {"side": r["side"],
+                                  "tickets": r["tickets"], "game": game}
+            sides.append(r)
+        if not sides:
+            continue
+        if liga:
+            sports[liga] = sports.get(liga, 0) + 1
+        top = max(sides, key=lambda s: s["gap"])
+        if top["sharp"]:
+            read = ("The money is %d points ahead of the tickets on %s "
+                    "— the bigger bets are not following the crowd "
+                    "here." % (top["gap"], top["side"]))
+        elif top["big"]:
+            read = ("%s holds %d%% of the money on %d%% of the tickets "
+                    "— one side is carrying the handle."
+                    % (top["side"], top["money"], top["tickets"]))
+        elif top["gap"] > 0:
+            read = ("A small lean: the money sits %d points ahead of "
+                    "the tickets on %s, below the flag line."
+                    % (top["gap"], top["side"]))
+        elif top["gap"] < 0:
+            read = ("The tickets are ahead of the money on both sides "
+                    "— the crowd is louder than the handle here.")
+        else:
+            read = ("Tickets and money are level on both sides "
+                    "— nothing stands out yet.")
+        hora = play.get("game_time_et") or play.get("hora") or ""
+        tmin = 9999
+        _tm = re.search(r"(\d{1,2}):(\d{2})\s*([AP]M)", hora or "", re.I)
+        if _tm:
+            _hh = int(_tm.group(1)) % 12
+            if _tm.group(3).upper() == "PM":
+                _hh += 12
+            tmin = _hh * 60 + int(_tm.group(2))
+        games.append({
+            "game": game, "liga": liga, "hora": hora, "tmin": tmin,
+            "market": market_txt.get(market, market.title()),
+            "market_key": market, "sides": sides, "read": read,
+            "sources": srcs, "max_gap": top["gap"],
+        })
+    games.sort(key=lambda g: -g["max_gap"])
+    signals = []
+    for g in games:
+        for s in g["sides"]:
+            if s["sharp"] or s["big"]:
+                signals.append({
+                    "game": g["game"], "hora": g["hora"],
+                    "liga": g["liga"], "market": g["market"],
+                    "market_key": g["market_key"], "side": s["side"],
+                    "tickets": s["tickets"], "money": s["money"],
+                    "gap": s["gap"], "sharp": s["sharp"], "big": s["big"]})
+    signals.sort(key=lambda s: -s["gap"])
+    sports_list = sorted(sports.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "betting_splits.html",
+        games=games, sports=sports_list, signals=signals,
+        source_names=source_names,
+        games_with=len(games), total_games=len(plays),
+        sharp_flags=sharp_flags, big_flags=big_flags,
+        biggest_gap=biggest_gap, biggest_public=biggest_public,
+    )
+
+@app.route("/reverse-line-movement")
+@login_required
+def reverse_line_movement():
+    """Prueba (solo Alex): el interior de Reverse Line Movement en la
+    forma de la referencia — kicker, status, H1, articulo que lo
+    explica en palabras propias, controles (deporte / dia), strip de
+    matched y tabla EVENT | LINE MOVED TOWARD | PRICE HISTORY |
+    CURRENT TICKET SPLIT | BEST ELIGIBLE NOW. Una fila SOLO es real
+    si el juego trae, en la misma fuente, el split de tickets Y la
+    linea en dos momentos (apertura y actual) con el movimiento hacia
+    el lado de menos tickets. Hoy los splits (load_splits) traen solo
+    tickets/dinero por casa — sin campos de linea — y plays.json
+    guarda una sola linea por jugada (la publicada): no hay segundo
+    momento contra que comparar, asi que la tabla muestra el estado
+    vacio honesto. La columna de mejor precio queda en «—»: los
+    splits no traen precios. Nada se reconstruye ni se estima."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    market_txt = {"moneyline": "Moneyline", "spread": "Spread",
+                  "total": "Total"}
+    # Campos donde una historia de linea podria vivir en un entry de
+    # splits (apertura vs actual, por equipo). Hoy ningun publicador
+    # los escribe: la busqueda corre igual y encuentra cero — la fila
+    # exige los dos momentos, nunca uno solo.
+    open_keys = ("line_open", "open_line", "opening_line", "line_start",
+                 "linea_apertura", "apertura")
+    now_keys = ("line_now", "current_line", "line_current", "line",
+                "linea_actual", "actual")
+    rows = []
+    sports = {}
+    games_with = 0
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        games_with += 1
+        play = by_id.get(pid) or {}
+        liga = (play.get("liga") or "").upper()
+        if liga:
+            sports[liga] = sports.get(liga, 0) + 1
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        # Lectura de tickets por lado (la casa con ambos lados).
+        split = {}
+        for b in books:
+            ts = b.get("teams") or []
+            if len(ts) >= 2 and all(
+                    t.get("tickets") is not None for t in ts[:2]):
+                split = {t.get("full"): t for t in ts[:2]}
+                book_name = b.get("name") or ""
+                break
+        if len(split) < 2:
+            continue
+        # Historia de linea por lado: apertura y actual en el entry o
+        # en los equipos de alguna casa. Sin AMBOS momentos, no hay
+        # movimiento que medir y el juego no puede calificar.
+        hist = {}
+        for src in [entry] + list(books):
+            for t in src.get("teams") or []:
+                full = t.get("full")
+                if not full or full in hist:
+                    continue
+                o = next((t.get(k) for k in open_keys
+                          if t.get(k) is not None), None)
+                n = next((t.get(k) for k in now_keys
+                          if t.get(k) is not None), None)
+                if o is not None and n is not None:
+                    hist[full] = (o, n)
+        if len(hist) < 2:
+            continue
+        # El lado con menos tickets manda: la linea tuvo que caminar
+        # HACIA el. Numero firmado desde ese lado: si bajo (favorito
+        # mas caro o dog con menos puntos), el mercado lo respeto mas.
+        sides = sorted(split.items(),
+                       key=lambda kv: kv[1].get("tickets") or 0)
+        toward_full, toward_t = sides[0]
+        other_full, other_t = sides[1]
+        if toward_full not in hist:
+            continue
+        o_raw, n_raw = hist[toward_full]
+        try:
+            o_num = float(str(o_raw).replace("+", ""))
+            n_num = float(str(n_raw).replace("+", ""))
+        except (TypeError, ValueError):
+            continue
+        if not n_num < o_num:
+            continue
+        rows.append({
+            "game": game, "liga": liga,
+            "hora": play.get("game_time_et") or play.get("hora") or "",
+            "market": market_txt.get(market, market.title()),
+            "book": book_name,
+            "toward": toward_t.get("name") or toward_full,
+            "hist": "%s → %s" % (o_raw, n_raw),
+            "toward_tickets": toward_t.get("tickets"),
+            "other": other_t.get("name") or other_full,
+            "other_tickets": other_t.get("tickets"),
+        })
+    sports_list = sorted(sports.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "reverse_line_movement.html",
+        rows=rows, sports=sports_list,
+        games_with=games_with, n_matched=len(rows),
+    )
+
+@app.route("/public-betting-report")
+@login_required
+def public_betting_report():
+    """Prueba (solo Alex): el interior del Public Betting Report en la
+    forma de la referencia — kicker, status, H1, intro con la fecha,
+    barra de fecha (hoy, botones visuales) y la matriz 2x2: el lado mas
+    publico y el lado mas sharp, en moneyline y en total, calculados
+    SOLO de nuestros splits reales (load_splits(), el mismo overlay
+    data-board de las jugadas publicadas que usan /previa-sharp y
+    /previa-splits-board; por lado la mejor lectura entre casas,
+    brecha = dinero% − tickets%; Sharp con brecha >= 8). Cuadrante sin
+    candidato real = estado honesto «Not posted yet». Los splits NO
+    traen precios: el reporte no muestra precio alguno."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    games = []
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        play = by_id.get(pid) or {}
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        best = {}
+        order = []
+        for b in books:
+            bn = b.get("name") or ""
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                key = t.get("full")
+                if key not in best:
+                    order.append(key)
+                cur = best.get(key)
+                if cur is None or gap > cur["gap"]:
+                    best[key] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "tickets": tk, "money": mn, "gap": gap}
+        sides = []
+        for key in order:
+            r = best[key]
+            r["sharp"] = r["gap"] >= 8
+            sides.append(r)
+        if not sides:
+            continue
+        hora = play.get("game_time_et") or play.get("hora") or ""
+        games.append({"game": game, "hora": hora,
+                      "liga": (play.get("liga") or "").upper(),
+                      "market_key": market, "sides": sides})
+    tiles = {"pub_ml": None, "pub_tot": None,
+             "sharp_ml": None, "sharp_tot": None}
+    for g in games:
+        mk = g["market_key"]
+        if mk not in ("moneyline", "total"):
+            continue
+        suf = "ml" if mk == "moneyline" else "tot"
+        for s in g["sides"]:
+            c = {"side": s["side"], "game": g["game"], "hora": g["hora"],
+                 "liga": g["liga"], "tickets": s["tickets"],
+                 "money": s["money"], "gap": s["gap"]}
+            pub = tiles["pub_" + suf]
+            if pub is None or c["tickets"] > pub["tickets"]:
+                tiles["pub_" + suf] = c
+            if s.get("sharp"):
+                shp = tiles["sharp_" + suf]
+                if shp is None or c["gap"] > shp["gap"]:
+                    tiles["sharp_" + suf] = c
+    fecha_label = datetime.now(TZ).strftime("%A, %B %-d, %Y")
+    return render_template(
+        "public_betting_report.html",
+        tiles=tiles, games_with=len(games), total_games=len(plays),
+        fecha_label=fecha_label,
+    )
+
+@app.route("/market-report")
+@login_required
+def market_report():
+    """Prueba (solo Alex): el interior del Market Report en la forma de
+    la referencia — reporte diario con kicker del dia, status, H1,
+    parrafo fechado, tiles titulares (el lado mas apostado y la brecha
+    mayor, de los splits), seccion de lados publicos y brechas, seccion
+    Exchange buyers y el cierre «About this report» — escrito SOLO con
+    datos nuestros reales: la ultima card liquidada de
+    data/archive.json (load_archive), los splits de las jugadas
+    publicadas (load_splits, la mejor lectura por lado entre casas,
+    brecha = dinero% − tickets%) y el record del programa de
+    performance_snapshot(). Lo que no tiene dato real sale con su
+    estado honesto; no se muestra precio alguno (los splits no traen
+    precios) ni se inventa un movimiento de linea."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    hoy = datetime.now(TZ)
+    fecha_label = hoy.strftime("%A, %B %-d, %Y")
+    # --- La ultima card liquidada (archive) ---
+    ayer = None
+    try:
+        dias = sorted(
+            (d for d in load_archive() if isinstance(d, dict)),
+            key=lambda d: d.get("fecha") or "", reverse=True)
+    except Exception:
+        dias = []
+    for d in dias:
+        js_all = [j for j in (d.get("jugadas", []) or [])
+                  if isinstance(j, dict) and not j.get("bloqueada")]
+        if not js_all:
+            continue
+        if any(j.get("resultado") not in ("WON", "LOST", "PUSH")
+               for j in js_all):
+            continue
+        w = sum(1 for j in js_all if j.get("resultado") == "WON")
+        l = sum(1 for j in js_all if j.get("resultado") == "LOST")
+        neto_u = 0.0
+        ok_u = True
+        for j in js_all:
+            try:
+                p = float(j.get("profit"))
+                sm = float(j.get("stake_monto") or 0)
+                su = float(j.get("stake_unidades") or 0)
+            except (TypeError, ValueError):
+                ok_u = False
+                break
+            if not sm or not su:
+                ok_u = False
+                break
+            neto_u += p * su / sm
+        filas = []
+        for j in js_all:
+            pick = j.get("pick") or j.get("mercado") or ""
+            try:
+                pick = pick_short(pick, j.get("team_name") or "",
+                                  j.get("opp_name") or "") or pick
+            except Exception:
+                pass
+            _niv = (j.get("nivel") or "").upper()
+            _niv = {"ELITE": "PLATINUM", "VAULT": "SHARP EDGE"}.get(
+                _niv, _niv)
+            filas.append({
+                "pick": pick,
+                "nivel": _niv,
+                "liga": (j.get("liga") or "").upper(),
+                "res": j.get("resultado")})
+        try:
+            f_label = datetime.strptime(
+                d.get("fecha") or "", "%Y-%m-%d").strftime("%A, %B %-d")
+        except (ValueError, TypeError):
+            f_label = d.get("fecha") or ""
+        ayer = {"fecha_label": f_label, "w": w, "l": l,
+                "neto_u": round(neto_u, 2) if ok_u else None,
+                "filas": filas}
+        break
+    # --- Splits: lados publicos, brechas y exchange ---
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    lados = []
+    exchange_rows = []
+    most_bet = None
+    biggest_gap = None
+    games_with = 0
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        play = by_id.get(pid) or {}
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        hora = play.get("game_time_et") or play.get("hora") or ""
+        best = {}
+        order = []
+        for b in books:
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                key = t.get("full")
+                if key not in best:
+                    order.append(key)
+                cur = best.get(key)
+                if cur is None or gap > cur["gap"]:
+                    best[key] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "tickets": tk, "money": mn, "gap": gap}
+        if not order:
+            continue
+        games_with += 1
+        for key in order:
+            r = best[key]
+            fila = {"side": r["side"], "game": game, "hora": hora,
+                    "tickets": r["tickets"], "money": r["money"],
+                    "gap": r["gap"]}
+            lados.append(fila)
+            if most_bet is None or r["tickets"] > most_bet["tickets"]:
+                most_bet = fila
+            if biggest_gap is None or r["gap"] > biggest_gap["gap"]:
+                biggest_gap = fila
+        ex = entry.get("exchange") or {}
+        for t in ex.get("teams") or []:
+            if t.get("money") is None:
+                continue
+            exchange_rows.append({
+                "market": game,
+                "side": t.get("name") or t.get("full") or "",
+                "money": t.get("money"), "hora": hora,
+                "trades": ex.get("trades_txt") or "",
+                "dollars": ex.get("dollars_txt") or ""})
+    lados.sort(key=lambda s: -s["tickets"])
+    snap = {}
+    try:
+        snap = performance_snapshot() or {}
+    except Exception:
+        snap = {}
+    return render_template(
+        "market_report.html",
+        fecha_label=fecha_label, ayer=ayer, lados=lados[:8],
+        most_bet=most_bet, biggest_gap=biggest_gap,
+        exchange_rows=exchange_rows, games_with=games_with,
+        snap=snap,
+    )
+
+@app.route("/best-line")
+@login_required
+def best_line():
+    """Prueba (solo Alex): el interior de Best Line por liga en la forma
+    de la referencia — kicker ODDS · BEST LINE, status, H1, parrafo
+    dinamico, pills de liga con conteo, strip resumen (juegos, casas
+    citando) y por juego el mejor precio de cada mercado con su casa
+    (SPREAD | TOTAL | MONEYLINE) mas el consenso, desde el mismo
+    tablero que alimenta /odds (load_gamecenter). El consenso es la
+    mediana real de las casas que citan ese lado. Sin tablero (la
+    fuente de precios apagada), estado vacio honesto: ningun precio se
+    inventa ni se rellena."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    if not platinum_unlocked_for(current_user()):
+        return redirect(url_for("desbloquear_platinum"))
+    board = load_gamecenter() or {}
+    games_raw = board.get("games") or []
+
+    def _cell(mk, kind):
+        if not isinstance(mk, dict):
+            return None
+        best = mk.get("best") or {}
+        pt = mk.get("point")
+        sides = {}
+        for side in ("a", "b"):
+            bb = best.get(side) or {}
+            if bb.get("price") is None:
+                continue
+            price = _gc_fmt(bb.get("price"))
+            short = _GC_SHORT.get(bb.get("book", ""), "")
+            if kind == "spread" and pt is not None:
+                p = pt if side == "a" else -pt
+                txt = "%s · %s" % (_gc_pt_signed(p), price)
+            elif kind == "total" and pt is not None:
+                txt = "%s %s · %s" % ("Over" if side == "a" else "Under",
+                                      _gc_pt_signed(pt).lstrip("+"), price)
+            else:
+                txt = price
+            if short:
+                txt += " · " + short
+            sides[side] = txt
+        return sides or None
+
+    def _consensus(mk):
+        if not isinstance(mk, dict):
+            return None
+        books = mk.get("books") or []
+        vals = sorted(bk.get("a_price") for bk in books
+                      if bk.get("a_price") is not None)
+        if len(vals) < 2:
+            return None
+        mid = vals[len(vals) // 2] if len(vals) % 2 else vals[len(vals) // 2 - 1]
+        return _gc_fmt(mid)
+
+    orden = ["NFL", "NCAAF", "NBA", "NHL", "MLB", "CBB", "SOCCER"]
+    games = []
+    counts = {}
+    books_max = 0
+    for g in games_raw:
+        if not isinstance(g, dict):
+            continue
+        m = g.get("markets") or {}
+        lg = (g.get("league") or "").upper()
+        counts[lg] = counts.get(lg, 0) + 1
+        try:
+            books_max = max(books_max, int(g.get("books_count") or 0))
+        except (TypeError, ValueError):
+            pass
+        games.append({
+            "liga": lg,
+            "away_short": _po_short(g.get("away", ""), lg),
+            "home_short": _po_short(g.get("home", ""), lg),
+            "when": ((g.get("date_et", "") + " · " + g.get("time_et", ""))
+                     if g.get("date_et") else (g.get("time_et", "") or "")),
+            "spread": _cell(m.get("spreads"), "spread"),
+            "total": _cell(m.get("totals"), "total"),
+            "ml": _cell(m.get("h2h"), "ml"),
+            "consensus": _consensus(m.get("h2h")),
+            "books": g.get("books_count") or 0,
+        })
+    games.sort(key=lambda x: (orden.index(x["liga"]) if x["liga"] in orden
+                              else 99, x["when"]))
+    leagues = sorted(counts.items(),
+                     key=lambda kv: orden.index(kv[0]) if kv[0] in orden
+                     else 99)
+    return render_template(
+        "best_line.html",
+        games=games, leagues=leagues, books_max=books_max,
+        total_games=len(games),
+    )
+
+@app.route("/game-detail")
+@login_required
+def game_detail():
+    """Prueba (solo Alex): el DETALLE de un juego en la forma de la
+    referencia — header del juego y secciones Prices / Money /
+    Moves / Props / Context, cada una SOLO con los datos reales que
+    ya tenemos de ese juego: precios y movimiento del sharp board
+    (primera vista -> ahora), el dinero de los splits si el juego es
+    una jugada publicada, y los props del tablero de props. Sin
+    gamecenter (tablero de precios por casa apagado) no hay tabla
+    por casa y la seccion lo dice; nada se rellena."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    board = load_sharp_board() or {}
+    games = board.get("games") or []
+    gid = request.args.get("g") or ""
+    game = next((g for g in games if str(g.get("id")) == gid), None)
+    if game is None and games:
+        game = games[0]
+    chips = [{"id": g.get("id"), "game": g.get("game") or "",
+              "sport": (g.get("sport") or "").upper()}
+             for g in games[:12]]
+    detail = None
+    if game:
+        line = game.get("line") or {}
+        prices = []
+        for key in ("away", "home"):
+            s = line.get(key) or {}
+            prices.append({
+                "team": game.get(key) or "",
+                "first": s.get("first"), "now": s.get("now"),
+                "first_fmt": _ai_fmt_odds(s.get("first"))
+                             if s.get("first") is not None else "—",
+                "now_fmt": _ai_fmt_odds(s.get("now"))
+                           if s.get("now") is not None else "—",
+                "moved": s.get("first") is not None
+                         and s.get("now") is not None
+                         and s.get("first") != s.get("now"),
+            })
+        _sig = game.get("signal_move") or ""
+        _sig = re.sub(r"\(mediana,\s*(\d+)\s*casas\)",
+                      r"(median, \1 books)", _sig)
+        away = (game.get("away") or "").lower()
+        home = (game.get("home") or "").lower()
+        money = None
+        for e in (load_splits().get("games") or {}).values():
+            blob = ((e.get("game") or "") + " " + (e.get("pick") or "")
+                    ).lower()
+            teams_blob = " ".join(
+                (t.get("full") or t.get("name") or "").lower()
+                for b in (e.get("books") or [])
+                for t in (b.get("teams") or []))
+            if (away and away in (blob + " " + teams_blob)) or \
+               (home and home in (blob + " " + teams_blob)):
+                money = e
+                break
+        props = []
+        for p in (load_props_board().get("props") or []):
+            pg = (p.get("game") or "").lower()
+            if (away and away in pg) or (home and home in pg):
+                props.append(p)
+        detail = {
+            "game": game.get("game") or "",
+            "sport": (game.get("sport") or "").upper(),
+            "kickoff": game.get("kickoff_et") or "",
+            "books": game.get("books"),
+            "prices": prices,
+            "signal": _sig,
+            "money": money, "props": props[:8],
+        }
+    return render_template("game_detail.html", detail=detail,
+                           chips=chips,
+                           active_id=str(game.get("id")) if game else "")
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
@@ -11933,7 +12750,9 @@ def alertas():
                 else PA_LIMIT_FREE)
     return render_template("alertas.html", prefs=prefs,
                            pa_active=pa_active, pa_recent=pa_recent,
-                           pa_limit=pa_limit, pa_count=len(pa_active))
+                           pa_limit=pa_limit, pa_count=len(pa_active),
+                           pa_types=[_PA_COND_TXT[c]
+                                     for c in _PA_CONDICIONES])
 
 
 @app.route("/api/alertas", methods=["POST"])
@@ -22024,25 +22843,70 @@ def resultados():
 @app.route("/ev-board")
 @login_required
 def ev_board():
+    """Prueba (solo Alex): el interior del +EV Board en la forma de la
+    referencia — kicker RESEARCH · +EV BOARD, status con la frescura,
+    H1, parrafo propio, linea de preview (precios en el board y el
+    mejor edge estimado), la tabla SELECTION | BEST PRICE | ESTIMATED
+    FAIR | ESTIMATED EDGE | QUOTE AGE | DATA SUPPORT, el banner verde
+    con el record oficial y las secciones About / Key terms —
+    alimentado SOLO con el board real que ya alimenta /ev-board
+    (load_ev_board, edges frescos primero, igual que la ruta viva).
+    Sin edges frescos, estado vacio honesto. NOTA: la pagina de
+    «resultados» del board NO se monta: Alex elimino ese programa el
+    2026-11-02 (sin record simulado, sin trackeo del board)."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    # +EV Board estilo WGT (2026-11-02, orden de Alex: «móntalo como
-    # ellos»): herramienta SOLO de exhibición para Platinum — el board
-    # muestra edges en vivo contra el precio justo de Pinnacle; NO hay
-    # récord simulado, NO hay página de resultados y NO se trackea nada.
-    # El programa VALUE (simulador) sigue ELIMINADO.
     if not platinum_unlocked_for(current_user()):
         return redirect(url_for("desbloquear_platinum"))
     board = dict(load_ev_board() or {})
     edges = board.get("edges") or []
-    fresh_edges = [e for e in edges if not (isinstance(e, dict) and e.get("stale"))]
-    stale_edges = [e for e in edges if isinstance(e, dict) and e.get("stale")]
-    board["edges"] = fresh_edges + stale_edges
-    board["fresh_edges_count"] = len(fresh_edges)
-    board["stale_edges_count"] = len(stale_edges)
-    return render_template("ev_board.html", board=board)
-
-
+    fresh = [e for e in edges if isinstance(e, dict) and not e.get("stale")]
+    stale_n = len([e for e in edges if isinstance(e, dict) and e.get("stale")])
+    def _fmt_price(v):
+        if isinstance(v, (int, float)) and v > 0:
+            return "+%d" % v
+        return v
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+    except (ValueError, TypeError):
+        upd_label = ""
+    rows = []
+    best_edge = None
+    for e in fresh:
+        ev = e.get("ev_pct")
+        if isinstance(ev, (int, float)):
+            if best_edge is None or ev > best_edge:
+                best_edge = ev
+        sel = e.get("label") or e.get("team") or ""
+        if not sel:
+            sel = (e.get("market") or "").title()
+        rows.append({
+            "sel": sel,
+            "game": e.get("teams") or e.get("game") or "",
+            "liga": (e.get("league") or e.get("sport") or "").upper(),
+            "when": e.get("time_label") or e.get("game_time") or "",
+            "price": _fmt_price(e.get("price")),
+            "fair": _fmt_price(e.get("fair_american")),
+            "ev": ev,
+            "books": e.get("books_count"),
+            "sharp": bool(e.get("sharp")),
+            "live": bool(e.get("live")),
+        })
+    rows.sort(key=lambda r: -(r["ev"] if isinstance(r["ev"], (int, float))
+                              else -999))
+    snap = {}
+    try:
+        snap = performance_snapshot() or {}
+    except Exception:
+        snap = {}
+    return render_template(
+        "ev_board.html",
+        rows=rows[:15], n_fresh=len(fresh), stale_n=stale_n,
+        best_edge=best_edge, updated_at=upd_label,
+        snap=snap,
+    )
 @app.route("/ev-board/results")
 @login_required
 def ev_board_results():
@@ -22072,7 +22936,41 @@ def parlay_builder():
             "parlay_builder_locked.html",
             upsell_cta_url=url_for("desbloquear_platinum"),
         )
-    return render_template("parlay_builder.html", games=load_parlay_games())
+    _sb = load_sharp_board() or {}
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(_sb.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d")
+    except (ValueError, TypeError):
+        upd_label = ""
+    games = []
+    for g in load_parlay_games() or []:
+        legs = []
+        for side in ("away", "home"):
+            price = g.get(side + "_odds")
+            fp = g.get(side + "_fair_prob")
+            edge = None
+            if isinstance(price, (int, float)) and price:
+                if isinstance(fp, (int, float)) and fp:
+                    dec = (1 + price / 100.0) if price > 0 else \
+                        (1 + 100.0 / abs(price))
+                    edge = round(((fp / 100.0) * dec - 1) * 100, 1)
+            legs.append({
+                "team": g.get(side) or "",
+                "price": price,
+                "price_fmt": _ai_fmt_odds(price) if price is not None
+                             else "—",
+                "fair_odds": g.get(side + "_fair_odds"),
+                "fair_prob": fp,
+                "edge": edge,
+            })
+        games.append({
+            "id": g.get("id"), "game": g.get("game") or "",
+            "sport": (g.get("sport") or "").upper(),
+            "kickoff": g.get("kickoff") or "", "legs": legs,
+        })
+    return render_template("parlay_builder.html", games=games,
+                           n_games=len(games), upd_label=upd_label)
 
 
 # ----------------------------- AI Assistant (Platinum only) -----------------------------
@@ -22511,74 +23409,43 @@ def api_ai_ask():
 @app.route("/props")
 @login_required
 def props():
-    """Player Props Board (Platinum, 2026-10-19): sin Platinum activo,
-    el miembro cae en la página de desbloqueo."""
+    """Prueba (solo Alex): el interior de Player Props en la forma de
+    la referencia — kicker RESEARCH · PLAYER PROPS, status con la
+    frescura real del snapshot, H1, parrafo propio, pills de deporte
+    con conteo, busqueda de jugador, filtros de edge y las filas
+    PLAYER · MARKET | BEST | FAIR (la linea verdadera sin vig) |
+    ESTIMATED EDGE | BOOKS con el detalle por casa — alimentado SOLO
+    con el board real que ya alimenta /player-props
+    (load_props_board). Si el snapshot es viejo, el status lo dice
+    («Last good data · <fecha>»): nada se disfraza de vivo."""
     db = get_db()
     record_checkin(db, session["user_id"])
     if not platinum_unlocked_for(current_user()):
         return redirect(url_for("desbloquear_platinum"))
-    return render_template("props.html", board=load_props_board())
-
-
-def _mis_follows(db, user_id):
-    """Juegos seguidos por el usuario (Game Center Follow, 2026-10-23)."""
+    board = load_props_board() or {}
+    props = [p for p in (board.get("props") or []) if isinstance(p, dict)]
+    upd_label = ""
+    fresh = False
     try:
-        return db.execute(
-            "SELECT * FROM game_follows WHERE user_id = ? ORDER BY created_at",
-            (user_id,),
-        ).fetchall()
-    except Exception:
-        return []
-
-
-
-def _odds_profit100(price):
-    """Profit de una apuesta de $100 a cuota americana (para comparar
-    mejor vs peor precio como hace la pantalla Odds)."""
-    if price is None:
-        return None
-    if price > 0:
-        return float(price)
-    if price < 0:
-        return 10000.0 / abs(price)
-    return 0.0
-
-
-def _odds_sides(g, h):
-    """Lados de un juego para la pantalla Odds: mejor precio con su casa,
-    las siguientes casas, diferencia en $ contra el peor precio ($100),
-    edge contra la línea justa y precio justo."""
-    books = h.get("books") or []
-    best = h.get("best") or {}
-    fair = h.get("fair") or {}
-    edge = h.get("edge") or {}
-    sides = []
-    for side, team in (("a", g.get("away", "")), ("b", g.get("home", ""))):
-        key = side + "_price"
-        priced = [(bk.get("book", ""), bk.get(key)) for bk in books
-                  if bk.get(key) is not None]
-        priced.sort(key=lambda x: x[1], reverse=True)
-        bbest = best.get(side) or {}
-        chips = [{"book": _GC_SHORT.get(b, ""), "price": _gc_fmt(p)}
-                 for b, p in priced if b != bbest.get("book", "")][:3]
-        diff = None
-        if len(priced) >= 2 and bbest.get("price") is not None:
-            d = _odds_profit100(bbest["price"]) - _odds_profit100(priced[-1][1])
-            if d >= 1:
-                diff = int(round(d))
-        e = edge.get(side)
-        sides.append({
-            "team": team,
-            "best_book": _GC_SHORT.get(bbest.get("book", ""), ""),
-            "best_price": _gc_fmt(bbest.get("price")),
-            "chips": chips,
-            "diff": diff,
-            "edge": e if isinstance(e, (int, float)) else None,
-            "fair": fair.get(side + "_price") or "",
-        })
-    return sides
-
-
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+        fresh = (datetime.now(TZ) - _u.astimezone(TZ)).total_seconds() < 3600
+    except (ValueError, TypeError):
+        upd_label = ""
+    counts = {}
+    games = set()
+    for p in props:
+        sp = (p.get("sport") or "").upper()
+        if sp:
+            counts[sp] = counts.get(sp, 0) + 1
+        if p.get("game"):
+            games.add(p.get("game"))
+    sports = sorted(counts.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "props.html",
+        props=props[:25], sports=sports, n_props=len(props),
+        n_games=len(games), upd_label=upd_label, fresh=fresh,
+    )
 @app.route("/odds")
 @login_required
 def game_center():
@@ -23124,31 +23991,55 @@ def odds_board():
 @app.route("/tools/line-moves")
 @login_required
 def tools_line_moves():
-    """Sharp Line Movement (Platinum, 2026-10-19): sin sesión cae en
-    login; sin Platinum activo, en la página de desbloqueo. Datos de
-    la rama data-board."""
+    """Prueba (solo Alex): el interior de Line Movement en la forma
+    de la referencia — kicker MARKET DATA · LINE MOVEMENT, status,
+    H1, parrafo dinamico, tabla de movimientos detectados y caja de
+    definiciones. Datos REALES del sharp board (load_sharp_board):
+    cada juego trae su moneyline de primera vista y el de ahora por
+    lado (line.<side>.first/now/pp); un movimiento es first != now.
+    TOWARD = el lado cuyo precio se acorto; si se alargo, el dinero
+    fue hacia el rival. Solo moneyline — es lo que el tablero
+    trackea de primera vista; sin historia de spreads/totales no se
+    inventan filas."""
     db = get_db()
     record_checkin(db, session["user_id"])
     if not platinum_unlocked_for(current_user()):
         return redirect(url_for("desbloquear_platinum"))
-    board = load_line_moves()
-    return render_template("tools_line_moves.html",
-                           moves=board.get("moves", []),
-                           updated_at=board.get("updated_at", ""))
-
-
-# ----------------- Datos de herramientas vía la app (2026-11-06) -------
-# Los JSON de las herramientas (rama data-board) se sirven TAMBIÉN por
-# estas rutas, con el MISMO candado Platinum de cada página: sin sesión,
-# login; miembro FREE, fuera (página de desbloqueo); Platinum/Alex, el
-# JSON. El contenido se lee del lado del servidor con los loaders de
-# siempre (caché en memoria); ninguna plantilla pide la URL raw.
-def _tool_data_response(loader):
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
-    return jsonify(loader())
-
-
+    board = load_sharp_board() or {}
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+    except (ValueError, TypeError):
+        upd_label = ""
+    moves = []
+    for g in board.get("games") or []:
+        line = g.get("line") or {}
+        sides = (("away", g.get("away") or "", g.get("home") or ""),
+                 ("home", g.get("home") or "", g.get("away") or ""))
+        for key, team, opp in sides:
+            s = line.get(key) or {}
+            first, now = s.get("first"), s.get("now")
+            if first is None or now is None or first == now:
+                continue
+            shortened = now < first
+            moves.append({
+                "game": g.get("game") or "",
+                "sport": (g.get("sport") or "").upper(),
+                "kickoff": g.get("kickoff_et") or "",
+                "team": team,
+                "first": first, "now": now,
+                "first_fmt": _ai_fmt_odds(first),
+                "now_fmt": _ai_fmt_odds(now),
+                "pp": abs(s.get("pp") or 0),
+                "toward": team if shortened else opp,
+                "signal": g.get("signal_move") or "",
+            })
+    moves.sort(key=lambda m: -m["pp"])
+    return render_template("tools_line_moves.html", moves=moves,
+                           n_moves=len(moves),
+                           n_games=len(board.get("games") or []),
+                           upd_label=upd_label)
 @app.route("/api/data/props-board")
 @login_required
 def api_data_props_board():
