@@ -52,19 +52,19 @@
   <div class="pp2-pills" id="ppEdges" style="margin-top:8px">
     <button type="button" class="pp2-pill on" data-ev="0">All edges</button>
     <button type="button" class="pp2-pill" data-ev="2">Edge 2%+</button>
-    <button type="button" class="pp2-pill" data-ev="4">Edge 4%+</button>
+    {% if show_edge %}<button type="button" class="pp2-pill" data-ev="4">Edge 4%+</button>{% endif %}
   </div>
   <input class="pp2-search" id="ppSearch" type="text" placeholder="Search a player">
 
   <div id="ppList">
   {% for p in props %}
-  <div class="pp2-card" data-sport="{{ (p.sport or '')|upper }}" data-ev="{{ p.ev_pct or 0 }}" data-player="{{ (p.player or '')|lower }}">
+  <div class="pp2-card" data-sport="{{ (p.sport or '')|upper }}" data-ev="{{ (p.ev_pct or 0) if show_edge else 0 }}" data-player="{{ (p.player or '')|lower }}">
     <div class="pp2-name">{{ p.player }}</div>
     <div class="pp2-desc">{{ p.prop_label }}{% if p.game %} · {{ p.game }}{% endif %}{% if p.game_time %} · {{ p.game_time }}{% endif %}</div>
     <div class="pp2-nums">
       <div class="pp2-num"><div class="nv">{{ p.price_fmt or '—' }}</div><div class="nl">BEST{% if p.book %} · {{ p.book }}{% endif %}</div></div>
-      <div class="pp2-num"><div class="nv">{{ p.true_line if p.true_line is not none else '—' }}</div><div class="nl">TRUE LINE</div></div>
-      <div class="pp2-num"><div class="nv gn">{% if p.ev_pct is not none %}+{{ p.ev_pct }}%{% else %}—{% endif %}</div><div class="nl">EST. EDGE</div></div>
+      <div class="pp2-num"><div class="nv">{% if show_edge %}{{ p.true_line if p.true_line is not none else '—' }}{% else %}MEMBERS{% endif %}</div><div class="nl">TRUE LINE</div></div>
+      <div class="pp2-num"><div class="nv gn">{% if show_edge %}{% if p.ev_pct is not none %}+{{ p.ev_pct }}%{% else %}—{% endif %}{% else %}MEMBERS{% endif %}</div><div class="nl">EST. EDGE</div></div>
       <div class="pp2-num"><div class="nv">{{ p.books_count if p.books_count is not none else '—' }}</div><div class="nl">BOOKS</div></div>
     </div>
     {% if p.books %}
