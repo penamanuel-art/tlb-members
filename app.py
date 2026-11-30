@@ -17739,6 +17739,40 @@ def admin_api_untrack_alex():
     })
 
 
+@app.route("/admin/api/reset-tracker-alex", methods=["POST"])
+def admin_api_reset_tracker_alex():
+    """Reset COMPLETO del tracker personal de la cuenta de miembro de
+    Alex (ALEX_MEMBER_EMAIL) — 2026-11-29, orden de Alex: «eliminar mi
+    récord personal del Dashboard, dejarlo en 0». Hace lo mismo que el
+    botón «Reset my stats» (/my-bets/reset) pero por API: borra TODAS
+    las filas de tracked_plays y own_bets de SU cuenta de miembro y
+    nada más. El récord OFICIAL del programa vive en data/archive.json
+    y NO se toca; ninguna otra cuenta se toca. Auth: sesión admin o
+    X-Admin-Key (helper _admin_api_autorizado)."""
+    if not _admin_api_autorizado():
+        return jsonify({"ok": False, "error": "admin only"}), 403
+    db = get_db()
+    u = db.execute(
+        "SELECT id FROM users WHERE LOWER(email) = ?", (ALEX_MEMBER_EMAIL,)
+    ).fetchone()
+    if not u:
+        return jsonify({"ok": False, "error": "user"}), 404
+    uid = u["id"] if isinstance(u, dict) or hasattr(u, "keys") else u[0]
+    antes_tracked = db.execute(
+        "SELECT COUNT(*) AS c FROM tracked_plays WHERE user_id = ?",
+        (uid,)).fetchone()["c"]
+    antes_own = db.execute(
+        "SELECT COUNT(*) AS c FROM own_bets WHERE user_id = ?",
+        (uid,)).fetchone()["c"]
+    db.execute("DELETE FROM own_bets WHERE user_id = ?", (uid,))
+    db.execute("DELETE FROM tracked_plays WHERE user_id = ?", (uid,))
+    db.commit()
+    return jsonify({
+        "ok": True, "user_id": uid,
+        "tracked_borradas": antes_tracked, "own_borradas": antes_own,
+    })
+
+
 def log_notificacion(db, tipo, titulo, detalle=""):
     """Registra una notificación en el centro del admin (2026-10-07)."""
     try:
