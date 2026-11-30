@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Tutorials — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.tu-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.tu-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.tu-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.tu-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.tu-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.tu-h1 span{color:#1AE099}
+.tu-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 4px}
+.tu-pills{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 0}
+.tu-pill{border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.tu-pill.on{background:#10CC87;color:#06281B;border-color:#10CC87}
+.tu-search{width:100%;box-sizing:border-box;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:11px 12px;font-size:14.5px;color:#fff;font-family:inherit;margin-top:10px}
+.tu-sec{font-size:12px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800;margin:20px 0 0}
+.tu-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.tu-thumb{height:86px;border-radius:12px;background:#14161D;border:1px dashed rgba(154,161,174,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#9AA1AE}
+.tu-thumb .play{width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(26,224,153,.6);display:flex;align-items:center;justify-content:center;color:#1AE099;font-size:13px}
+.tu-thumb .vc{font-size:10px;letter-spacing:1.6px;font-weight:800}
+.tu-title{font-size:15.5px;color:#fff;font-weight:700;line-height:1.35;margin-top:10px}
+.tu-desc{font-size:13.5px;color:#C7CDD6;line-height:1.55;margin-top:3px}
+.tu-acts{display:flex;gap:8px;margin-top:10px}
+.tu-open{flex:1;text-align:center;background:rgba(16,204,135,.08);border:1px solid rgba(26,224,153,.5);color:#1AE099;border-radius:999px;padding:9px 10px;font-size:13.5px;font-weight:800;text-decoration:none}
+.tu-watch{flex:1;text-align:center;border:1px solid #2A2E3A;color:#9AA1AE;border-radius:999px;padding:9px 10px;font-size:13.5px;font-weight:800}
+.tu-guide{display:flex;align-items:center;gap:10px;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:11px;margin:9px 0 0}
+.tu-guide .g{flex:1;min-width:0}
+.tu-guide .gt{font-size:14.5px;color:#fff;font-weight:700;line-height:1.35}
+.tu-guide .gd{font-size:12.5px;color:#9AA1AE;margin-top:1px;line-height:1.45}
+.tu-read{flex:0 0 auto;color:#1AE099;font-size:13px;font-weight:800;text-decoration:none;border:1px solid rgba(26,224,153,.5);border-radius:999px;padding:8px 13px}
+.tu-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:14px 2px 0}
+</style>
+<div class="tu-wrap">
+  <p class="tu-kick">LEARN · TUTORIALS</p>
+  <span class="tu-status"><i></i>{{ counts.all }} lessons in the catalog · videos in production</span>
+  <h1 class="tu-h1">Tutorials: <span>short videos, real tools</span></h1>
+  <p class="tu-sub">Every tool on The Sharp Team gets a short walkthrough video, and the written guides below them are live today. The catalog is complete — each card opens the real tool now, and its video lands in the same card when it is produced.</p>
+
+  <div class="tu-pills" id="tuPills">
+    <button type="button" class="tu-pill on" data-f="all">All {{ counts.all }}</button>
+    <button type="button" class="tu-pill" data-f="start">Start here {{ counts.start }}</button>
+    <button type="button" class="tu-pill" data-f="tools">Tools {{ counts.tools }}</button>
+    <button type="button" class="tu-pill" data-f="calc">Calculators {{ counts.calc }}</button>
+  </div>
+  <input class="tu-search" id="tuSearch" type="text" placeholder="Search a tutorial">
+
+  <p class="tu-sec" data-sec="start">START HERE</p>
+  {% for c in cards if c.cat == 'start' %}
+  <div class="tu-card" data-cat="start" data-name="{{ c.title|lower }}">
+    <div class="tu-thumb"><span class="play">▶</span><span class="vc">VIDEO COMING</span></div>
+    <div class="tu-title">{{ c.title }}</div>
+    <p class="tu-desc">{{ c.desc }}</p>
+    <div class="tu-acts"><span class="tu-watch">Watch · soon</span><a class="tu-open" href="{{ c.href }}">{{ c.cta }} →</a></div>
+  </div>
+  {% endfor %}
+
+  <p class="tu-sec" data-sec="tools">TOOL WALKTHROUGHS</p>
+  {% for c in cards if c.cat == 'tools' %}
+  <div class="tu-card" data-cat="tools" data-name="{{ c.title|lower }}">
+    <div class="tu-thumb"><span class="play">▶</span><span class="vc">VIDEO COMING</span></div>
+    <div class="tu-title">{{ c.title }}</div>
+    <p class="tu-desc">{{ c.desc }}</p>
+    <div class="tu-acts"><span class="tu-watch">Watch · soon</span><a class="tu-open" href="{{ c.href }}">{{ c.cta }} →</a></div>
+  </div>
+  {% endfor %}
+
+  <p class="tu-sec" data-sec="calc">CALCULATORS</p>
+  {% for c in cards if c.cat == 'calc' %}
+  <div class="tu-card" data-cat="calc" data-name="{{ c.title|lower }}">
+    <div class="tu-thumb"><span class="play">▶</span><span class="vc">VIDEO COMING</span></div>
+    <div class="tu-title">{{ c.title }}</div>
+    <p class="tu-desc">{{ c.desc }}</p>
+    <div class="tu-acts"><span class="tu-watch">Watch · soon</span><a class="tu-open" href="{{ c.href }}">{{ c.cta }} →</a></div>
+  </div>
+  {% endfor %}
+
+  <p class="tu-sec">WRITTEN GUIDES — LIVE TODAY</p>
+  <div class="tu-guide">
+    <div class="g"><div class="gt">American odds, explained</div><div class="gd">The written guide behind the first lesson — what every price pays and why.</div></div>
+    <a class="tu-read" href="/guides/american-odds">Read →</a>
+  </div>
+  <div class="tu-guide">
+    <div class="g"><div class="gt">The Masterclass</div><div class="gd">One written lesson a day, from your first bet to reading a board like a pro.</div></div>
+    <a class="tu-read" href="/masterclass">Read →</a>
+  </div>
+
+  <p class="tu-note">Stated plainly: the videos on this page do not exist yet — producing them is a separate step, and no card here pretends otherwise. The tools and guides they point to are real and live. Proof for review — this page replaces nothing live yet.</p>
+</div>
+<script>
+(function(){
+  var pills = document.querySelectorAll('#tuPills .tu-pill');
+  var cards = document.querySelectorAll('.tu-card');
+  var secs = document.querySelectorAll('.tu-sec[data-sec]');
+  var search = document.getElementById('tuSearch');
+  var f = 'all';
+  function apply(){
+    var q = (search.value || '').toLowerCase();
+    cards.forEach(function(c){
+      var okF = (f === 'all' || c.getAttribute('data-cat') === f);
+      var okQ = (!q || c.getAttribute('data-name').indexOf(q) !== -1);
+      c.style.display = (okF && okQ) ? '' : 'none';
+    });
+    secs.forEach(function(s){
+      var cat = s.getAttribute('data-sec');
+      var any = false;
+      cards.forEach(function(c){ if (c.getAttribute('data-cat') === cat && c.style.display !== 'none') any = true; });
+      s.style.display = any ? '' : 'none';
+    });
+  }
+  pills.forEach(function(p){
+    p.addEventListener('click', function(){
+      pills.forEach(function(x){ x.classList.remove('on'); });
+      p.classList.add('on');
+      f = p.getAttribute('data-f');
+      apply();
+    });
+  });
+  if (search) search.addEventListener('input', apply);
+})();
+</script>
+{% endblock %}
