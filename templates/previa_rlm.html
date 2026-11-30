@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Reverse Line Movement — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pr-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pr-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pr-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pr-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pr-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pr-h1 span{color:#1AE099}
+.pr-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pr-ctrl{margin:0 0 10px}
+.pr-clab{font-size:9.5px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800;margin:0 0 6px}
+.pr-pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
+.pr-pills::-webkit-scrollbar{display:none}
+.pr-pill{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pr-pill.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.pr-pill .n{opacity:.75;font-weight:800}
+.pr-seg{display:inline-flex;border:1px solid #2A2E3A;border-radius:999px;overflow:hidden}
+.pr-seg button{border:none;background:#1D2029;color:#C7CDD6;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pr-seg button.on{background:#10CC87;color:#06281B}
+.pr-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pr-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.pr-art h3{font-size:12px;letter-spacing:1.2px;color:#1AE099;font-weight:800;margin:13px 0 4px}
+.pr-art h3:first-child{margin-top:2px}
+.pr-art p{margin:0;font-size:14px;color:#C7CDD6;line-height:1.6}
+.pr-ex{margin:13px 0 0;border:1px solid rgba(26,224,153,.28);background:rgba(16,204,135,.04);border-radius:12px;padding:11px}
+.pr-ex b{color:#fff}
+.pr-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:11px 12px;margin:14px 0 0}
+.pr-strip .sl{font-size:13px;color:#9AA1AE;font-weight:700;line-height:1.45}
+.pr-strip .sv{font-size:17px;color:#fff;font-weight:800;white-space:nowrap}
+.pr-strip .sv span{color:#1AE099}
+.pr-table{width:100%;border-collapse:collapse}
+.pr-table th{font-size:9.5px;letter-spacing:1.2px;color:#1AE099;font-weight:800;text-align:left;padding:6px 5px;border-bottom:1px solid #2A2E3A;white-space:nowrap}
+.pr-table td{padding:10px 5px;border-bottom:1px solid rgba(42,46,58,.55);vertical-align:top}
+.pr-game{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4}
+.pr-side{font-size:14.5px;color:#fff;font-weight:700;line-height:1.3;margin-top:1px}
+.pr-mkt{font-size:12px;color:#9AA1AE;font-weight:600}
+.pr-hist{font-size:13.5px;color:#EDF0F5;font-weight:700;white-space:nowrap}
+.pr-split{font-size:13px;color:#C7CDD6;line-height:1.5}
+.pr-split b{color:#fff}
+.pr-price{font-size:13px;color:#9AA1AE;white-space:nowrap}
+.pr-empty{font-size:14px;color:#9AA1AE;line-height:1.6;margin:4px 0 6px}
+.pr-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
+</style>
+<div class="pr-wrap">
+  <p class="pr-kick">MARKET DATA &middot; REVERSE LINE MOVEMENT</p>
+  <div><span class="pr-status"><i></i>{% if rows %}{{ n_matched }} game{{ 's' if n_matched != 1 }} matched &middot; line history on file{% elif games_with %}Splits in &middot; 0 matched &middot; line history pending{% else %}Waiting on today&rsquo;s splits{% endif %}</span></div>
+  <h1 class="pr-h1">Reverse Line Movement, <span>explained</span></h1>
+  <p class="pr-sub">Most lines drift toward the side everyone is betting. Every so often one walks the other way &mdash; toward the side the crowd is leaving alone. This page explains that walk, and lists the games on our published card where it genuinely happened.</p>
+
+  <div class="pr-sec pr-art">
+    <h2 class="pr-stitle">The idea, in plain words</h2>
+    <h3>WHAT IT IS</h3>
+    <p>When most of the bets land on one side, the price usually slides toward that side to slow the crowd down. Reverse line movement is the opposite trip: the number moves toward the side holding the smaller share of the tickets &mdash; the side the public is mostly ignoring.</p>
+    <h3>WHY IT HAPPENS</h3>
+    <p>A book does not count tickets; it weighs money and who sent it. If the quiet side keeps taking the bigger, more respected checks, the book can shade its number that way even while the ticket count leans the other way. The line follows the money it fears, not the crowd it counts.</p>
+    <h3>HOW TO SPOT IT</h3>
+    <p>Set two things side by side: the ticket split, which tells you where the crowd went, and the line&rsquo;s path from its first posting to right now. When the path runs against the ticket majority, you are looking at the pattern. One snapshot is never enough &mdash; without knowing where the line started, there is nothing to compare.</p>
+    <h3>HOW TO USE IT WITHOUT CHASING IT</h3>
+    <p>Treat it as a question, not an order. It says the market respected the quiet side; it does not say the quiet side wins. Read why the respect might be there, check the price you are actually being offered, and never follow a moved number at a worse price just because it moved.</p>
+    <div class="pr-ex">
+      <p><b>Example.</b> Say the tickets sit 72% on the home team, yet since the open the spread has walked from home &minus;4 to home &minus;3. The away side, holding barely a quarter of the bets, gained a full point of respect. That is the shape of it &mdash; a teaching example with round numbers, not a game from today&rsquo;s card.</p>
+    </div>
+  </div>
+
+  <div class="pr-ctrl" style="margin-top:14px">
+    <p class="pr-clab">SPORT</p>
+    <div class="pr-pills" id="pr-sports">
+      <button type="button" class="pr-pill on" data-sport="">All sports</button>
+      {% for liga, n in sports %}
+      <button type="button" class="pr-pill" data-sport="{{ liga }}">{{ liga }} <span class="n">{{ n }}</span></button>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="pr-ctrl">
+    <p class="pr-clab">DAY</p>
+    <div class="pr-seg" id="pr-days">
+      <button type="button" class="on" data-day="today">Today</button>
+      <button type="button" data-day="tomorrow">Tomorrow</button>
+      <button type="button" data-day="all">All</button>
+    </div>
+  </div>
+
+  <div class="pr-strip">
+    <span class="sl">Moves against the current split</span>
+    <span class="sv"><span>{{ n_matched }}</span> / {{ games_with }} games matched</span>
+  </div>
+
+  <div class="pr-sec">
+    <h2 class="pr-stitle">Games where the line walked the other way</h2>
+    {% if rows %}
+    <table class="pr-table">
+      <thead>
+        <tr><th>Event</th><th>Line moved toward</th><th>Price history: start to now</th><th>Current ticket split</th><th>Best eligible now</th></tr>
+      </thead>
+      <tbody>
+      {% for r in rows %}
+        <tr class="pr-row" data-sport="{{ r.liga }}">
+          <td>
+            <div class="pr-game">{{ r.game }}{% if r.hora %} &middot; {{ r.hora }}{% endif %}</div>
+            <div class="pr-mkt">{{ r.market }}{% if r.book %} &middot; {{ r.book }}{% endif %}</div>
+          </td>
+          <td><div class="pr-side">{{ r.toward }}</div></td>
+          <td class="pr-hist">{{ r.hist }}</td>
+          <td class="pr-split"><b>{{ r.toward_tickets }}%</b> on {{ r.toward }} &middot; {{ r.other_tickets }}% on {{ r.other }}</td>
+          <td class="pr-price">&mdash;</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="pr-empty" id="pr-nomatch" style="display:none">No matched game fits that filter right now.</p>
+    <p class="pr-empty" id="pr-daynote" style="display:none">Nothing posted for that day &mdash; this board only carries today&rsquo;s published card.</p>
+    {% else %}
+    <p class="pr-empty">Not posted yet &mdash; no game on today&rsquo;s card has a line history that runs against its ticket split. A game only earns a row here when we hold its line at two points in time and the walk is real; nothing is reconstructed after the fact.</p>
+    {% endif %}
+  </div>
+
+  <p class="pr-note">How a game earns a row: we compare the first line we recorded for a market with the latest one, at the same book, and set that path against the current ticket split. The game lands here only when the line moved toward the side with the smaller share of tickets, by a margin worth at least 1.5 points of win chance. A market we only ever saw at one moment can&rsquo;t qualify &mdash; there is no start to measure from. Prices are not part of the splits feed, so the best-eligible column stays blank until a real quote backs it.</p>
+</div>
+<script>
+var prState={sport:'',day:'today'};
+function prApply(){
+  var any=false;
+  var trs=document.querySelectorAll('.pr-row');
+  for(var i=0;i<trs.length;i++){
+    var tr=trs[i],show=true;
+    if(prState.day!=='today')show=false;
+    if(prState.sport&&tr.getAttribute('data-sport')!==prState.sport)show=false;
+    tr.style.display=show?'':'none';
+    if(show)any=true;
+  }
+  var nm=document.getElementById('pr-nomatch'),dn=document.getElementById('pr-daynote');
+  if(nm)nm.style.display=(!any&&prState.day==='today'&&trs.length)?'':'none';
+  if(dn)dn.style.display=(!any&&prState.day!=='today')?'':'none';
+}
+function prWire(id,attr,key){
+  var box=document.getElementById(id);if(!box)return;
+  var btns=box.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].onclick=function(){
+    for(var j=0;j<btns.length;j++)btns[j].classList.remove('on');
+    this.classList.add('on');prState[key]=this.getAttribute(attr);prApply();
+  };}
+}
+prWire('pr-sports','data-sport','sport');
+prWire('pr-days','data-day','day');
+</script>
+{% endblock %}
