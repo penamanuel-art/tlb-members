@@ -10264,6 +10264,9 @@ def previa_game_detail():
                          and s.get("now") is not None
                          and s.get("first") != s.get("now"),
             })
+        _sig = game.get("signal_move") or ""
+        _sig = re.sub(r"\(mediana,\s*(\d+)\s*casas\)",
+                      r"(median, \1 books)", _sig)
         away = (game.get("away") or "").lower()
         home = (game.get("home") or "").lower()
         money = None
@@ -10289,7 +10292,7 @@ def previa_game_detail():
             "kickoff": game.get("kickoff_et") or "",
             "books": game.get("books"),
             "prices": prices,
-            "signal": game.get("signal_move") or "",
+            "signal": _sig,
             "money": money, "props": props[:8],
         }
     return render_template("previa_game_detail.html", detail=detail,
