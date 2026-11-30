@@ -145,8 +145,8 @@
           <span class="po-best">{{ s.best_price }}</span>
           <a class="po-icobtn" href="{{ url_for('game_center_game', event_id=g.id) }}" title="Alerts and details">&#128276;</a>
           <a class="po-icobtn" href="{{ url_for('game_center_game', event_id=g.id) }}" title="Compare and track">+</a>
-          {% if s.edge is not none and s.edge >= 3 %}<span class="po-edge">Edge +{{ '%.1f'|format(s.edge) }}%</span>{% endif %}
-          {% if s.fair %}<span class="po-fair">Fair {{ s.fair }}</span>{% endif %}
+          {% if show_edge %}{% if s.edge is not none and s.edge >= 3 %}<span class="po-edge">Edge +{{ '%.1f'|format(s.edge) }}%</span>{% endif %}
+          {% if s.fair %}<span class="po-fair">Fair {{ s.fair }}</span>{% endif %}{% endif %}
         </div>
         {% if s.diff %}<div class="po-diff"><i>&#8599;</i> +${{ s.diff }} more than the worst price on a $100 bet</div>{% endif %}
         {% if s.top %}
