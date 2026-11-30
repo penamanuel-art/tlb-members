@@ -2,263 +2,194 @@
 {% block title %}Odds — The Sharp Team{% endblock %}
 {% block content %}
 <style>
-.od-wrap{max-width:560px;margin:0 auto;color:#f2f5fb;padding:20px 0 48px}
-.od-kick{font-size:11px;letter-spacing:2.5px;color:#FBBF24;font-weight:800}
-.od-h1{font-size:27px;font-weight:800;margin:5px 0 4px;color:#fff}
-.od-h1 span{color:#1AE099}
-.od-sub{font-size:13px;color:#9AA1AE;line-height:1.55;margin:0}
-.od-fresh{font-size:12px;color:#9AA1AE;margin:14px 0 0}
-.od-fresh i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#10CC87;margin-right:6px}
-.od-search{width:100%;box-sizing:border-box;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:12px 14px;font-size:14px;color:#f2f5fb;margin:14px 0 4px}
-.od-tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;scrollbar-width:none}
-.od-tabs::-webkit-scrollbar{display:none}
-.od-tab{flex:0 0 auto;background:#1D2029;border:1px solid #2A2E3A;color:#9AA1AE;font-size:13.5px;font-weight:700;border-radius:999px;padding:9px 15px;cursor:pointer}
-.od-tab b{color:#9AA1AE;font-weight:700;margin-left:3px}
-.od-tab.on{background:#10CC87;border-color:#1AE099;color:#0C0F16}
-.od-tab.on b{color:#1AE099}
-.od-sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 10px}
-.od-sec-h b{font-size:15px;color:#9AA1AE;letter-spacing:1.5px}
-.od-sec-h span{font-size:12px;color:#9AA1AE}
-.od-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:15px 15px 12px;margin:0 0 12px}
-.od-match{font-size:16.5px;font-weight:800;color:#fff;line-height:1.25}
-.od-when{font-size:12px;color:#9AA1AE;margin-top:3px}
-.od-when .od-lg{background:#1D2029;border:1px solid #2A2E3A;border-radius:6px;padding:1px 7px;font-weight:700;color:#9AA1AE;margin-right:6px}
-.od-live{background:rgba(248,113,113,.14);color:#f87171;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:2px}
-.od-team{border-top:1px solid rgba(255,255,255,.07);margin-top:13px;padding-top:12px}
-.od-tname{font-size:15px;font-weight:700;color:#fff}
-.od-bestrow{display:flex;align-items:center;gap:9px;margin-top:7px;flex-wrap:wrap}
-.od-bk{background:#1D2029;border:1px solid #2A2E3A;border-radius:6px;padding:3px 7px;font-size:10.5px;font-weight:700;color:#9AA1AE}
-.od-best{font-size:21px;font-weight:800;color:#1AE099}
-.od-edge{background:rgba(26,224,153,.13);border:1px solid rgba(26,224,153,.45);color:#1AE099;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px}
-.od-fair{font-size:11.5px;color:#9AA1AE}
-.od-diff{font-size:12.5px;color:#1AE099;margin-top:7px}
-.od-chips{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
-.od-chip{border:1px dashed #2A2E3A;border-radius:10px;padding:7px 11px;font-size:13px;color:#9AA1AE}
-.od-chip b{color:#f2f5fb;font-weight:700}
-.od-compare{display:block;text-align:center;background:#2A2E3A;border:1px solid #2A2E3A;border-radius:12px;color:#f2f5fb;font-size:14px;font-weight:700;text-decoration:none;padding:11px;margin-top:11px}
-.od-vig{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.07);margin-top:13px;padding-top:10px;font-size:12.5px;color:#9AA1AE}
-.od-vig b{color:#1AE099;font-weight:700}
-.od-empty{border:2px dashed #2A2E3A;border-radius:16px;padding:26px 18px;text-align:center;color:#9AA1AE;margin-top:18px}
-.od-alertbtn{display:block;width:100%;text-align:center;background:transparent;border:1px dashed #2A2E3A;border-radius:12px;color:#1AE099;font-size:13.5px;font-weight:700;padding:10px;margin-top:12px;cursor:pointer;font-family:inherit}
-.od-alertpanel{margin-top:11px;border-top:1px solid rgba(255,255,255,.07);padding-top:11px}
-.od-alertpanel label{display:block;font-size:11px;font-weight:800;letter-spacing:1.2px;color:#9AA1AE;margin:0 0 4px}
-.od-alertpanel select,.od-alertpanel input{width:100%;box-sizing:border-box;background:#1D2029;border:1px solid #2A2E3A;border-radius:10px;padding:10px 11px;font-size:14px;color:#f2f5fb;margin:0 0 10px;font-family:inherit}
-.od-alertpanel .pa-create{width:100%;background:#10CC87;border:0;border-radius:12px;color:#0C0F16;font-size:14.5px;font-weight:800;padding:12px;cursor:pointer;font-family:inherit}
-.od-alertpanel .pa-create:disabled{opacity:.5}
-.pa-msg{font-size:13px;margin-top:9px;min-height:16px;color:#9AA1AE}
-.pa-msg.ok{color:#34D399}
-.pa-msg.err{color:#f87171}
+.po-wrap{max-width:560px;margin:0 auto;color:#f2f5fb;padding:14px 0 48px}
+.po-icons{display:flex;justify-content:flex-end;gap:8px;margin:2px 0 14px}
+.po-ico{width:41px;height:41px;border-radius:12px;background:#1D2029;border:1px solid #2A2E3A;color:#C7CDD6;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit}
+.po-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.po-freshpill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.po-freshpill i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.po-h1{font-size:27px;font-weight:800;line-height:1.18;color:#fff;margin:13px 0 10px}
+.po-h1 span{color:#1AE099}
+.po-sub{font-size:13.5px;color:#D5DAE1;line-height:1.62;margin:0 0 4px}
+.po-note{font-size:11.5px;color:#9AA1AE;background:rgba(26,224,153,.06);border:1px solid rgba(26,224,153,.25);border-radius:10px;padding:8px 12px;margin:0 0 12px;line-height:1.45}
+.po-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.po-tabs::-webkit-scrollbar{display:none}
+.po-tab{flex:0 0 auto;display:flex;align-items:center;gap:7px;background:#1D2029;border:1px solid #2A2E3A;color:#C7CDD6;font-size:14px;font-weight:700;border-radius:999px;padding:10px 16px;cursor:pointer;font-family:inherit}
+.po-tab b{color:#1AE099;font-weight:800}
+.po-tab.on{background:rgba(16,204,135,.13);border-color:rgba(26,224,153,.55);color:#fff;box-shadow:0 0 14px rgba(16,204,135,.12)}
+.po-books{display:flex;gap:10px;align-items:stretch;background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:10px;margin-top:8px}
+.po-seg{flex:1;display:flex;background:#10131A;border-radius:12px;padding:4px}
+.po-seg button{flex:1;border:0;background:transparent;color:#9AA1AE;font-size:13.5px;font-weight:700;border-radius:9px;padding:9px 4px;cursor:pointer;font-family:inherit}
+.po-seg button.on{background:#2A2E3A;color:#fff}
+.po-seg button span{display:inline-block;background:#10131A;border-radius:6px;padding:0 6px;margin-left:5px;font-size:12px;color:#C7CDD6}
+.po-seg button.on span{background:#1D2029}
+.po-booksbtn{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid #2A2E3A;border-radius:12px;color:#E6EAF0;font-size:13.5px;font-weight:700;padding:0 15px;cursor:pointer;font-family:inherit}
+.po-fresh{font-size:11.5px;color:#75829A;margin:10px 2px 0}
+.po-fresh i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#10CC87;margin-right:6px}
+.po-sec-h{display:flex;align-items:baseline;gap:9px;margin:20px 2px 10px}
+.po-sec-h b{font-size:13px;font-weight:800;letter-spacing:1.6px;color:#E6EAF0}
+.po-sec-h span{font-size:12px;color:#75829A;letter-spacing:1.2px;font-weight:700}
+.po-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:20px;padding:16px 16px 12px;margin:0 0 12px}
+.po-head{display:flex;align-items:center}
+.po-logos{position:relative;width:54px;height:38px;flex:0 0 auto}
+.po-logo{position:absolute;width:36px;height:36px;border-radius:50%;background:#12151D;border:2px solid #232733;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.po-logo img{width:26px;height:26px;object-fit:contain}
+.po-logo span{font-size:10px;font-weight:800;color:#1AE099}
+.po-logo.b{left:19px;top:3px;border-color:#1D2029}
+.po-match{font-size:16px;font-weight:800;color:#fff;line-height:1.25;margin-left:11px}
+.po-sub{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.po-lg{background:#12151D;border:1px solid #2A2E3A;border-radius:6px;padding:2px 8px;font-size:10.5px;font-weight:700;color:#9AA1AE}
+.po-when{font-size:12px;color:#9AA1AE}
+.po-live{background:rgba(248,113,113,.14);color:#f87171;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:2px 8px}
+.po-side{border-top:1px solid rgba(255,255,255,.06);margin-top:13px;padding-top:13px}
+.po-stitle{display:flex;justify-content:space-between;align-items:center}
+.po-stitle b{font-size:15.5px;font-weight:700;color:#fff}
+.po-bestrow{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
+.po-bkbest{width:31px;height:31px;border-radius:50%;background:#12151D;border:1px solid #2A2E3A;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;color:#fff;flex:0 0 auto}
+.po-best{font-size:21px;font-weight:800;color:#1AE099}
+.po-icobtn{width:34px;height:34px;border-radius:10px;background:#1D2029;border:1px solid #2A2E3A;color:#C7CDD6;display:flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none;flex:0 0 auto}
+.po-edge{background:rgba(26,224,153,.13);border:1px solid rgba(26,224,153,.45);color:#1AE099;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px}
+.po-fair{font-size:11.5px;color:#9AA1AE}
+.po-diff{font-size:13px;color:#1AE099;font-weight:600;margin-top:8px}
+.po-diff i{font-style:normal;margin-right:5px}
+.po-bkrow{display:flex;gap:8px;margin-top:10px}
+.po-bkbox{flex:1;background:#161A23;border:1px solid #2A2E3A;border-radius:12px;padding:9px 4px;display:flex;align-items:center;justify-content:center;gap:7px}
+.po-bkbox .c{width:23px;height:23px;border-radius:50%;background:#232733;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:800;color:#C7CDD6;flex:0 0 auto}
+.po-bkbox .p{font-size:14.5px;font-weight:700;color:#E6EAF0}
+.po-bkbox.best{background:rgba(16,204,135,.10);border-color:rgba(26,224,153,.5)}
+.po-bkbox.best .p{color:#1AE099}
+.po-bkbox.best .c{background:rgba(16,204,135,.2);color:#1AE099}
+.po-compare{display:block;width:100%;text-align:center;background:#262B36;border:1px solid #2A2E3A;border-radius:12px;color:#f2f5fb;font-size:14px;font-weight:700;padding:12px;margin-top:10px;cursor:pointer;font-family:inherit}
+.po-all{display:none;margin-top:10px;border-top:1px solid rgba(255,255,255,.06);padding-top:9px}
+.po-all.open{display:block}
+.po-allrow{display:flex;justify-content:space-between;padding:6px 2px;font-size:13.5px;color:#9AA1AE}
+.po-allrow b{color:#E6EAF0;font-weight:700}
+.po-allrow.best{color:#1AE099}
+.po-allrow.best b{color:#1AE099}
+.po-vig{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.06);margin-top:13px;padding-top:10px;font-size:12.5px;color:#9AA1AE}
+.po-vig b{color:#1AE099;font-weight:700}
+.po-empty{border:2px dashed #2A2E3A;border-radius:16px;padding:26px 18px;text-align:center;color:#9AA1AE;margin-top:18px}
 </style>
-<div class="od-wrap">
-  <div class="od-kick">THE SHARP TEAM · ODDS</div>
-  <h1 class="od-h1">Odds <span>Screen</span></h1>
-  <p class="od-sub">Line shopping for the best number. Every book's price on the same game, side by side — the best price up top, the fair price with the bookmaker's cut removed, and the edge when a book drifts.</p>
-  <p class="od-fresh"><i></i>Updated {{ updated_label }} · {{ total_books }} books tracked</p>
-  <input class="od-search" id="odSearch" type="text" placeholder="Search teams" oninput="odApply()">
-  <div class="od-tabs">
-    <button type="button" class="od-tab on" onclick="odTab(this,'ALL')">All <b>{{ total_games }}</b></button>
+<div class="po-wrap">
+  <div class="po-icons">
+    <button type="button" class="po-ico" title="Favorites">&#9734;</button>
+    <button type="button" class="po-ico" title="About this screen">&#9432;</button>
+    <button type="button" class="po-ico" title="How it works">&#9654;</button>
+    <button type="button" class="po-ico" title="Refresh" onclick="location.reload()">&#8635;</button>
+  </div>
+  <p class="po-kick">TOOLS &middot; ODDS SCREEN</p>
+  <div><span class="po-freshpill"><i></i>Updated {{ updated_label }} &middot; {{ total_games }} games &middot; {{ total_books }} books</span></div>
+  <h1 class="po-h1">Odds Screen: line shopping for the <span>best number</span></h1>
+  <p class="po-sub">Line shopping means comparing the odds on the same bet across sportsbooks and taking the best line. The same play often pays more at one book, and that difference adds up to real money over a season. The board below puts live sportsbook prices side by side, highlights the best price on every market, and shows the fair price with the bookmaker's cut removed — so you always know what the number should be before you bet it.</p>
+  {% if ejemplo %}
+  <p class="po-note">Prueba de forma — el tablero en vivo está apagado, así que estos son los juegos del último tablero real (23 de noviembre) pa' que juzgues el diseño. Los precios son los reales de ese día.</p>
+  {% endif %}
+  <div class="po-tabs">
+    <button type="button" class="po-tab on" onclick="poTab(this,'ALL')">All <b>{{ total_games }}</b></button>
     {% for league, games in groups %}
-    <button type="button" class="od-tab" onclick="odTab(this,'{{ league }}')">{{ league }} <b>{{ games|length }}</b></button>
+    <button type="button" class="po-tab" onclick="poTab(this,'{{ league }}')">{{ league }} <b>{{ counts[league] }}</b></button>
     {% endfor %}
   </div>
+  <div class="po-books">
+    <div class="po-seg">
+      <button type="button" id="poMyBtn" onclick="poBooks(false)">My books <span>{{ my_books|length }}</span></button>
+      <button type="button" id="poAllBtn" class="on" onclick="poBooks(true)">All books <span>{{ total_books }}</span></button>
+    </div>
+    <button type="button" class="po-booksbtn">&#128218; Books</button>
+  </div>
+
   {% if is_alex and follows %}
-  <div class="od-sec-h"><b>⭐ FOLLOWING</b><span>{{ follows|length }} game{{ 's' if follows|length != 1 else '' }}</span></div>
-  {% for f in follows %}
-    {% if f.en_board %}
-    <a class="od-card" style="display:block;text-decoration:none" href="{{ url_for('game_center_game', event_id=f.event_id) }}">
-      <div class="od-match">{{ f.label }}{% if f.live %}<span class="od-live">LIVE</span>{% endif %}</div>
-      <div class="od-when">{{ f.league }} · {{ f.when }}</div>
-    </a>
-    {% endif %}
-  {% endfor %}
+  <div class="po-sec-h"><b>&#11088; FOLLOWING</b><span>{{ follows|length }} GAME{{ 'S' if follows|length != 1 else '' }}</span></div>
+  {% for f in follows %}{% if f.en_board %}
+  <a class="po-card" style="display:block;text-decoration:none" href="{{ url_for('game_center_game', event_id=f.event_id) }}">
+    <div class="po-match">{{ f.label }}{% if f.live %} <span class="po-live">LIVE</span>{% endif %}</div>
+    <div class="po-when" style="margin-top:4px">{{ f.league }} &middot; {{ f.when }}</div>
+  </a>
+  {% endif %}{% endfor %}
   {% endif %}
+
   {% for league, games in groups %}
-  <div class="od-sec" data-league="{{ league }}">
-    <div class="od-sec-h"><b>{{ league }}</b><span>{{ games|length }} game{{ 's' if games|length != 1 else '' }}</span></div>
+  <div class="po-sec" data-league="{{ league }}">
+    <div class="po-sec-h"><b>{{ league }}</b><span>{{ counts[league] }} GAME{{ 'S' if counts[league] != 1 else '' }}</span></div>
     {% for g in games %}
-    <div class="od-card" data-teams="{{ (g.away ~ ' ' ~ g.home)|lower }}">
-      <div class="od-match">{{ g.away }} @ {{ g.home }}{% if g.live %}<span class="od-live">LIVE</span>{% endif %}</div>
-      <div class="od-when"><span class="od-lg">{{ g.league }}</span>{{ g.date_et }} · {{ g.time_et }}</div>
-      {% for s in g.odds_sides %}
-      <div class="od-team">
-        <div class="od-tname">{{ s.team }}</div>
-        <div class="od-bestrow">
-          <span class="od-bk">{{ s.best_book }}</span>
-          <span class="od-best">{{ s.best_price }}</span>
-          {% if s.edge is not none and s.edge >= 3 %}<span class="od-edge">Edge +{{ '%.1f'|format(s.edge) }}%</span>{% endif %}
-          {% if s.fair %}<span class="od-fair">Fair {{ s.fair }}</span>{% endif %}
+    <div class="po-card">
+      <div class="po-head">
+        <div class="po-logos">
+          <div class="po-logo a">{% if g.po_away_logo %}<img src="{{ g.po_away_logo }}" alt="" loading="lazy">{% else %}<span>{{ g.po_away_short[:2]|upper }}</span>{% endif %}</div>
+          <div class="po-logo b">{% if g.po_home_logo %}<img src="{{ g.po_home_logo }}" alt="" loading="lazy">{% else %}<span>{{ g.po_home_short[:2]|upper }}</span>{% endif %}</div>
         </div>
-        {% if s.diff %}<div class="od-diff">+${{ s.diff }} more than the worst price on a $100 bet</div>{% endif %}
-        {% if s.chips %}
-        <div class="od-chips">
-          {% for c in s.chips %}<span class="od-chip"><b>{{ c.book }}</b> {{ c.price }}</span>{% endfor %}
+        <div class="po-match">{{ g.po_away_short }} @ {{ g.po_home_short }}</div>
+      </div>
+      <div class="po-sub">
+        <span class="po-lg">{{ g.league }}</span>
+        <span class="po-when">{{ g.date_et }} · {{ g.time_et }}</span>
+        {% if g.live %}<span class="po-live">LIVE</span>{% endif %}
+      </div>
+      {% for s in g.po_sides %}
+      <div class="po-side">
+        <div class="po-stitle"><b>{{ s.titulo }}</b></div>
+        <div class="po-bestrow">
+          <span class="po-bkbest">{{ s.best_short }}</span>
+          <span class="po-best">{{ s.best_price }}</span>
+          <a class="po-icobtn" href="{{ url_for('game_center_game', event_id=g.id) }}" title="Alerts and details">&#128276;</a>
+          <a class="po-icobtn" href="{{ url_for('game_center_game', event_id=g.id) }}" title="Compare and track">+</a>
+          {% if s.edge is not none and s.edge >= 3 %}<span class="po-edge">Edge +{{ '%.1f'|format(s.edge) }}%</span>{% endif %}
+          {% if s.fair %}<span class="po-fair">Fair {{ s.fair }}</span>{% endif %}
+        </div>
+        {% if s.diff %}<div class="po-diff"><i>&#8599;</i> +${{ s.diff }} more than the worst price on a $100 bet</div>{% endif %}
+        {% if s.top %}
+        <div class="po-bkrow">
+          {% for bk in s.top %}
+          <div class="po-bkbox{{ ' best' if bk.es_best else '' }}" data-book="{{ bk.book }}"><span class="c">{{ bk.short }}</span><span class="p">{{ bk.price }}</span></div>
+          {% endfor %}
         </div>
         {% endif %}
-        <a class="od-compare" href="{{ url_for('game_center_game', event_id=g.id) }}">Compare all {{ g.books_count }} books ›</a>
+        {% if s.all %}
+        <button type="button" class="po-compare" onclick="poCompare(this)">Compare all {{ s.all|length }} books &#8250;</button>
+        <div class="po-all">
+          {% for bk in s.all %}
+          <div class="po-allrow{{ ' best' if bk.es_best else '' }}" data-book="{{ bk.book }}"><span>{{ bk.book }}</span><b>{{ bk.price }}</b></div>
+          {% endfor %}
+        </div>
+        {% endif %}
       </div>
       {% endfor %}
-      {% if g.markets and (g.markets.h2h or g.markets.spreads or g.markets.totals) %}
-      <button type="button" class="od-alertbtn" onclick="paToggle(this)">&#128276; Set alert</button>
-      <div class="od-alertpanel" style="display:none" data-eid="{{ g.id }}">
-        <label>MARKET</label>
-        <select class="pa-market" onchange="paMarket(this)">
-          {% if g.markets.h2h %}<option value="h2h">Moneyline</option>{% endif %}
-          {% if g.markets.spreads %}<option value="spreads">Spread</option>{% endif %}
-          {% if g.markets.totals %}<option value="totals">Total</option>{% endif %}
-        </select>
-        <label>SIDE</label>
-        <select class="pa-side" onchange="paSide(this)"></select>
-        <label>ALERT ME WHEN</label>
-        <select class="pa-cond" onchange="paCond(this)">
-          <option value="target">The price reaches my target</option>
-          <option value="price_moves">The price moves</option>
-          <option value="number_moves">The number moves</option>
-          <option value="book_best">My book becomes the best price</option>
-        </select>
-        <div class="pa-target-row">
-          <label>TARGET PRICE</label>
-          <input class="pa-target" type="text" inputmode="numeric" placeholder="+150">
-        </div>
-        <button type="button" class="pa-create" onclick="paCreate(this)">Create alert</button>
-        <div class="pa-msg"></div>
-      </div>
-      {% endif %}
-      {% if g.vig_txt %}<div class="od-vig"><span>Market vig</span><b>{{ g.vig_txt }}</b></div>{% endif %}
+      {% if g.po_vig %}<div class="po-vig"><span>Market vig</span><b>{{ g.po_vig }}</b></div>{% endif %}
     </div>
     {% endfor %}
   </div>
   {% endfor %}
   {% if not groups %}
-  <div class="od-empty">No games on the board right now. Prices refresh every hour.</div>
+  <div class="po-empty">No games on the board right now.</div>
   {% endif %}
 </div>
 <script>
-var OD_LG = 'ALL';
-function odTab(el, lg) {
-  OD_LG = lg;
-  var tabs = document.querySelectorAll('.od-tab');
+var PO_LG = 'ALL';
+var PO_MY = {{ my_books|tojson }};
+function poTab(el, lg) {
+  PO_LG = lg;
+  var tabs = document.querySelectorAll('.po-tab');
   for (var i = 0; i < tabs.length; i++) { tabs[i].classList.remove('on'); }
   el.classList.add('on');
-  odApply();
-}
-function odApply() {
-  var q = (document.getElementById('odSearch').value || '').toLowerCase();
-  var secs = document.querySelectorAll('.od-sec');
-  for (var i = 0; i < secs.length; i++) {
-    var s = secs[i];
-    var lgOk = (OD_LG === 'ALL' || s.getAttribute('data-league') === OD_LG);
-    var any = false;
-    var cards = s.querySelectorAll('.od-card');
-    for (var j = 0; j < cards.length; j++) {
-      var ok = lgOk && (!q || cards[j].getAttribute('data-teams').indexOf(q) > -1);
-      cards[j].style.display = ok ? '' : 'none';
-      if (ok) { any = true; }
-    }
-    s.style.display = any ? '' : 'none';
+  var secs = document.querySelectorAll('.po-sec');
+  for (var j = 0; j < secs.length; j++) {
+    secs[j].style.display = (lg === 'ALL' || secs[j].getAttribute('data-league') === lg) ? '' : 'none';
   }
 }
-(function(){try{var lg=new URLSearchParams(window.location.search).get('liga');if(lg){lg=lg.toUpperCase();var tabs=document.querySelectorAll('.od-tab');for(var i=0;i<tabs.length;i++){var oc=tabs[i].getAttribute('onclick')||'';if(oc.indexOf("'"+lg+"'")>-1){odTab(tabs[i],lg);break;}}}}catch(e){}})();
-</script>
-<script>
-var OD_G = {};
-{% for league, games in groups %}{% for g in games %}
-OD_G[{{ g.id|tojson }}] = {away: {{ g.away|tojson }}, home: {{ g.home|tojson }}, markets: {{ (g.markets or {})|tojson }}};
-{% endfor %}{% endfor %}
-function paFmt(p) { if (p === null || p === undefined) { return ''; } p = parseInt(p, 10); return (p > 0 ? '+' : '') + p; }
-function paPt(p) { if (p === null || p === undefined) { return ''; } return (p % 1 === 0) ? String(parseInt(p, 10)) : String(p); }
-function paPtS(p) { if (p === null || p === undefined) { return ''; } return (p > 0 ? '+' : '') + paPt(p); }
-function paToggle(btn) {
-  var p = btn.parentNode.querySelector('.od-alertpanel');
-  var open = p.style.display !== 'none';
-  p.style.display = open ? 'none' : 'block';
-  if (!open && !p.getAttribute('data-init')) { p.setAttribute('data-init', '1'); paMarket(p.querySelector('.pa-market')); }
+function poCompare(btn) {
+  var box = btn.parentNode.querySelector('.po-all');
+  if (box) { box.classList.toggle('open'); }
 }
-function paGame(panel) { return OD_G[panel.getAttribute('data-eid')] || {}; }
-function paFillSides(panel) {
-  var mk = panel.querySelector('.pa-market').value;
-  var g = paGame(panel);
-  var blk = (g.markets || {})[mk] || {};
-  var pt = blk.point;
-  var sides = [];
-  if (mk === 'totals') {
-    sides.push({v: 'a', t: 'Over ' + paPt(pt)});
-    sides.push({v: 'b', t: 'Under ' + paPt(pt)});
-  } else if (mk === 'spreads') {
-    sides.push({v: 'a', t: g.away + ' ' + paPtS(pt)});
-    sides.push({v: 'b', t: g.home + ' ' + paPtS(pt === null ? null : -pt)});
-  } else {
-    sides.push({v: 'a', t: g.away});
-    sides.push({v: 'b', t: g.home});
+function poBooks(all) {
+  document.getElementById('poMyBtn').classList.toggle('on', !all);
+  document.getElementById('poAllBtn').classList.toggle('on', all);
+  var mine = {};
+  for (var i = 0; i < PO_MY.length; i++) { mine[(PO_MY[i] || '').toLowerCase()] = 1; }
+  var els = document.querySelectorAll('[data-book]');
+  for (var j = 0; j < els.length; j++) {
+    var b = (els[j].getAttribute('data-book') || '').toLowerCase();
+    els[j].style.display = (all || mine[b]) ? '' : 'none';
   }
-  var sel = panel.querySelector('.pa-side');
-  sel.innerHTML = '';
-  for (var i = 0; i < sides.length; i++) {
-    var o = document.createElement('option');
-    o.value = sides[i].v;
-    o.textContent = sides[i].t;
-    sel.appendChild(o);
-  }
-  paPrefill(panel);
-}
-function paPrefill(panel) {
-  var mk = panel.querySelector('.pa-market').value;
-  var sd = panel.querySelector('.pa-side').value;
-  var g = paGame(panel);
-  var blk = (g.markets || {})[mk] || {};
-  var best = (blk.best || {})[sd] || {};
-  if (best.price !== undefined && best.price !== null) {
-    panel.querySelector('.pa-target').value = paFmt(best.price);
-  }
-}
-function paSyncCond(panel) {
-  var mk = panel.querySelector('.pa-market').value;
-  var cond = panel.querySelector('.pa-cond');
-  for (var i = 0; i < cond.options.length; i++) {
-    if (cond.options[i].value === 'number_moves') { cond.options[i].disabled = (mk === 'h2h'); }
-  }
-  if (mk === 'h2h' && cond.value === 'number_moves') { cond.value = 'price_moves'; }
-  panel.querySelector('.pa-target-row').style.display = (cond.value === 'target') ? 'block' : 'none';
-}
-function paMarket(sel) { var p = sel.closest('.od-alertpanel'); paFillSides(p); paSyncCond(p); }
-function paSide(sel) { paPrefill(sel.closest('.od-alertpanel')); }
-function paCond(sel) { paSyncCond(sel.closest('.od-alertpanel')); }
-function paCreate(btn) {
-  var p = btn.closest('.od-alertpanel');
-  var msg = p.querySelector('.pa-msg');
-  var cond = p.querySelector('.pa-cond').value;
-  var payload = {mercado: p.querySelector('.pa-market').value, lado: p.querySelector('.pa-side').value, condicion: cond};
-  if (cond === 'target') {
-    var raw = (p.querySelector('.pa-target').value || '').replace(/[^0-9+-]/g, '');
-    var v = parseInt(raw, 10);
-    if (isNaN(v) || v === 0 || (v > -100 && v < 100)) {
-      msg.className = 'pa-msg err';
-      msg.textContent = 'Enter a target price like +150 or -110.';
-      return;
-    }
-    payload.objetivo = v;
-  }
-  btn.disabled = true;
-  msg.className = 'pa-msg';
-  msg.textContent = 'Setting your alert\u2026';
-  fetch('/odds/' + encodeURIComponent(p.getAttribute('data-eid')) + '/alert', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload)
-  }).then(function(r) { return r.json(); }).then(function(d) {
-    btn.disabled = false;
-    if (d.ok) {
-      msg.className = 'pa-msg ok';
-      msg.textContent = "Alert set \u2014 we'll message you when it hits.";
-      btn.textContent = 'Alert set \u2713';
-    } else {
-      msg.className = 'pa-msg err';
-      msg.textContent = d.error || 'Something went wrong \u2014 try again.';
-    }
-  }).catch(function() {
-    btn.disabled = false;
-    msg.className = 'pa-msg err';
-    msg.textContent = 'Something went wrong \u2014 try again.';
-  });
 }
 </script>
 {% endblock %}
