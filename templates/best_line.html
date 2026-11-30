@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Best Line — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.bl-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.bl-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.bl-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.bl-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.bl-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.bl-h1 span{color:#1AE099}
+.bl-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.bl-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}
+.bl-pill{border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.bl-pill.on{border-color:rgba(26,224,153,.6);color:#1AE099;background:rgba(16,204,135,.07)}
+.bl-pill b{color:#fff;font-weight:800}
+.bl-strip{display:flex;gap:14px;flex-wrap:wrap;margin:12px 2px 0;font-size:12.5px;color:#9AA1AE}
+.bl-strip b{color:#fff;font-weight:800}
+.bl-game{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:13px 11px;margin:12px 0 0}
+.bl-match{font-size:15.5px;color:#fff;font-weight:700;line-height:1.3}
+.bl-when{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:2px}
+.bl-mkt{display:flex;gap:10px;padding:8px 0 0;margin-top:8px;border-top:1px solid rgba(42,46,58,.55)}
+.bl-mkt .ml{flex:0 0 74px;font-size:9.5px;letter-spacing:1.3px;color:#1AE099;font-weight:800;padding-top:3px}
+.bl-mkt .mv{flex:1;font-size:13.5px;color:#C7CDD6;line-height:1.5}
+.bl-mkt .mv b{color:#fff;font-weight:700}
+.bl-cons{font-size:12px;color:#9AA1AE;margin-top:9px}
+.bl-cons b{color:#C7CDD6}
+.bl-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.bl-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.bl-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.bl-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.bl-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
+</style>
+<div class="bl-wrap">
+  <p class="bl-kick">ODDS · BEST LINE</p>
+  <span class="bl-status"><i></i>{% if total_games %}Live · {{ total_games }} game{{ 's' if total_games != 1 }} on the board{% else %}Board quiet — no live lines right now{% endif %}</span>
+  <h1 class="bl-h1">Best lines, <span>league by league</span></h1>
+  <p class="bl-sub">One page per sport in spirit: for every game, the best price on the board for the spread, the total and the moneyline — and the book holding it. The best number is the highest price quoted for that side; the consensus is the middle quote across the books.</p>
+
+  {% if leagues %}
+  <div class="bl-pills" id="blPills">
+    <button type="button" class="bl-pill on" data-lg="">All leagues</button>
+    {% for lg, n in leagues %}
+    <button type="button" class="bl-pill" data-lg="{{ lg }}">{{ lg }} <b>{{ n }}</b></button>
+    {% endfor %}
+  </div>
+  <div class="bl-strip">
+    <span><b>{{ total_games }}</b> games</span>
+    <span>Books quoting: up to <b>{{ books_max }}</b></span>
+    <span><b>{{ leagues|length }}</b> leagues</span>
+  </div>
+  {% endif %}
+
+  {% if games %}
+  <div id="blList">
+  {% for g in games %}
+  <div class="bl-game" data-liga="{{ g.liga }}">
+    <div class="bl-match">{{ g.away_short }} @ {{ g.home_short }}</div>
+    <div class="bl-when">{{ g.liga }}{% if g.when %} · {{ g.when }}{% endif %}{% if g.books %} · {{ g.books }} books{% endif %}</div>
+    {% if g.spread %}
+    <div class="bl-mkt"><div class="ml">SPREAD</div><div class="mv"><b>{{ g.away_short }}</b> {{ g.spread.a or '—' }}{% if g.spread.b %} &nbsp;·&nbsp; <b>{{ g.home_short }}</b> {{ g.spread.b }}{% endif %}</div></div>
+    {% endif %}
+    {% if g.total %}
+    <div class="bl-mkt"><div class="ml">TOTAL</div><div class="mv">{{ g.total.a or '—' }}{% if g.total.b %} &nbsp;·&nbsp; {{ g.total.b }}{% endif %}</div></div>
+    {% endif %}
+    {% if g.ml %}
+    <div class="bl-mkt"><div class="ml">MONEYLINE</div><div class="mv"><b>{{ g.away_short }}</b> {{ g.ml.a or '—' }}{% if g.ml.b %} &nbsp;·&nbsp; <b>{{ g.home_short }}</b> {{ g.ml.b }}{% endif %}</div></div>
+    {% endif %}
+    {% if g.consensus %}
+    <p class="bl-cons">Consensus moneyline ({{ g.away_short }}): <b>{{ g.consensus }}</b></p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  </div>
+  {% else %}
+  <div class="bl-empty">Not posted yet — the price board is quiet right now, so there is no best line to show. The moment the board fills, every game lands here with its best spread, total and moneyline and the book holding each one. Nothing on this page is estimated or filled in.</div>
+  {% endif %}
+
+  <div class="bl-sec">
+    <h2 class="bl-stitle">How the best line is picked</h2>
+    <p class="bl-ssub">For each side, every book quoting the game is compared and the highest price wins the row — that is the number a bettor would actually want. A price quoted by a single book still counts, but it is the live board that decides: when the board is quiet, this page says so instead of showing yesterday's numbers as if they were live.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var pills = document.querySelectorAll('#blPills .bl-pill');
+  var cards = document.querySelectorAll('#blList .bl-game');
+  pills.forEach(function(p){
+    p.addEventListener('click', function(){
+      pills.forEach(function(x){ x.classList.remove('on'); });
+      p.classList.add('on');
+      var lg = p.getAttribute('data-lg');
+      cards.forEach(function(c){
+        c.style.display = (!lg || c.getAttribute('data-liga') === lg) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+{% endblock %}
