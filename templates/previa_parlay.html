@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Parlay Builder — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pb2-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pb2-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pb2-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pb2-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pb2-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pb2-h1 span{color:#1AE099}
+.pb2-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.pb2-slip{background:rgba(16,204,135,.06);border:1px solid rgba(26,224,153,.4);border-radius:18px;padding:14px 11px;margin:12px 0 0}
+.pb2-slip h2{font-size:16px;color:#fff;margin:0 0 8px;font-weight:700}
+.pb2-legs{font-size:13.5px;color:#C7CDD6;line-height:1.6;min-height:22px}
+.pb2-legs .none{color:#9AA1AE}
+.pb2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+.pb2-tile{background:#14161D;border:1px solid #2A2E3A;border-radius:12px;padding:10px 11px}
+.pb2-tile .nv{font-size:16.5px;color:#fff;font-weight:800;line-height:1.15}
+.pb2-tile .nv.gn{color:#1AE099}
+.pb2-tile .nl{font-size:9px;letter-spacing:1.1px;color:#9AA1AE;font-weight:800;margin-top:2px}
+.pb2-stake{display:flex;align-items:center;gap:8px;margin-top:11px}
+.pb2-stake label{font-size:12px;letter-spacing:1px;color:#9AA1AE;font-weight:800}
+.pb2-stake input{flex:1;background:#1D2029;border:1px solid #2A2E3A;border-radius:10px;padding:10px 11px;font-size:15px;color:#fff;font-family:inherit}
+.pb2-game{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.pb2-match{font-size:14.5px;color:#fff;font-weight:700;line-height:1.35}
+.pb2-when{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:2px}
+.pb2-legrow{display:flex;align-items:center;gap:10px;padding:9px 0 0;margin-top:9px;border-top:1px solid rgba(42,46,58,.55)}
+.pb2-legrow .who{flex:1;min-width:0}
+.pb2-legrow .team{font-size:14.5px;color:#fff;font-weight:700}
+.pb2-legrow .nums{font-size:12px;color:#9AA1AE;margin-top:1px}
+.pb2-legrow .nums b{color:#1AE099;font-weight:800}
+.pb2-add{flex:0 0 auto;border:1px solid rgba(26,224,153,.55);background:rgba(16,204,135,.07);color:#1AE099;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.pb2-add.on{background:#10CC87;color:#06281B;border-color:#10CC87}
+.pb2-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pb2-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.pb2-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.pb2-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pb2-def:last-child{border-bottom:none;padding-bottom:2px}
+.pb2-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pb2-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.pb2-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.pb2-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
+</style>
+<div class="pb2-wrap">
+  <p class="pb2-kick">RESEARCH · PARLAY BUILDER</p>
+  <span class="pb2-status"><i></i>{% if n_games %}{{ n_games }} games with prices{% else %}Board quiet — no priced games right now{% endif %}</span>
+  <h1 class="pb2-h1">Parlay Builder: build <span>+EV parlays</span></h1>
+  <p class="pb2-sub">Pick legs at their true price, see the edge on the whole ticket before you size it, and keep the stake disciplined. Legs from the same game fight each other — the builder blocks both sides of one game, and correlated legs are on you to avoid.</p>
+
+  <div class="pb2-slip">
+    <h2>Your slip</h2>
+    <div class="pb2-legs" id="pbLegs"><span class="none">No legs yet — add legs from the games below and the price builds itself here.</span></div>
+    <div class="pb2-tiles">
+      <div class="pb2-tile"><div class="nv" id="pbPrice">—</div><div class="nl">COMBINED PRICE</div></div>
+      <div class="pb2-tile"><div class="nv gn" id="pbEdge">—</div><div class="nl">ESTIMATED EDGE</div></div>
+      <div class="pb2-tile"><div class="nv" id="pbFair">—</div><div class="nl">ESTIMATED FAIR</div></div>
+      <div class="pb2-tile"><div class="nv" id="pbPay">—</div><div class="nl">PAYOUT ON STAKE</div></div>
+    </div>
+    <div class="pb2-stake">
+      <label for="pbStake">STAKE $</label>
+      <input id="pbStake" type="number" value="20" min="1" step="1">
+    </div>
+  </div>
+
+  {% if games %}
+  {% for g in games %}
+  <div class="pb2-game">
+    <div class="pb2-match">{{ g.game }}</div>
+    <div class="pb2-when">{{ g.sport }}{% if g.kickoff %} · {{ g.kickoff }}{% endif %}</div>
+    {% for leg in g.legs %}
+    <div class="pb2-legrow">
+      <div class="who">
+        <div class="team">{{ leg.team }}</div>
+        <div class="nums">Price <b style="color:#fff">{{ leg.price_fmt }}</b>{% if leg.fair_odds %} · Fair {{ leg.fair_odds }}{% endif %}{% if leg.edge is not none %} · Edge <b>{{ '+' if leg.edge > 0 }}{{ leg.edge }}%</b>{% endif %}</div>
+      </div>
+      <button type="button" class="pb2-add" data-game="{{ g.id }}" data-team="{{ leg.team }}" data-price="{{ leg.price }}" data-fairprob="{{ leg.fair_prob if leg.fair_prob is not none else '' }}">+ Add</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="pb2-empty">Not posted yet — no priced games are on the board right now, so there is nothing to build with. When the price feed is on, every game lands here with both moneylines, their fair prices and their edges. Nothing is priced from an old slate.</div>
+  {% endif %}
+
+  <div class="pb2-sec">
+    <h2 class="pb2-stitle">About this builder</h2>
+    <p class="pb2-ssub">One book at a time: a parlay lives at a single book, so the legs here are priced off one board, never mixed across books you cannot combine. The estimated edge multiplies the legs' fair chances against the combined price — it assumes the legs are independent, which is exactly why same-game legs stay blocked and why a big edge on paper still loses most days. Size it like a long shot, because it is one.</p>
+  </div>
+
+  <div class="pb2-sec">
+    <h2 class="pb2-stitle">Key terms</h2>
+    <div class="pb2-def"><b>EXAMPLE</b><p>Three legs at −110 each combine to about +596: a $100 stake returns about $696 in total. It also loses about 7 times in 8 — the price is big because the chance is small.</p></div>
+    <div class="pb2-def"><b>FAIR</b><p>The combined no-vig price of the legs — what the ticket should cost if the market were honest.</p></div>
+    <div class="pb2-def"><b>EDGE</b><p>How far the book's combined price sits above fair, in percent. Positive is good on paper; it is not a prediction.</p></div>
+  </div>
+
+  <p class="pb2-note">Proof for review — this page replaces nothing live yet.</p>
+</div>
+<script>
+(function(){
+  var picked = {};  // gameId -> {team, price, fairprob}
+  var legsEl = document.getElementById('pbLegs');
+  var priceEl = document.getElementById('pbPrice');
+  var edgeEl = document.getElementById('pbEdge');
+  var fairEl = document.getElementById('pbFair');
+  var payEl = document.getElementById('pbPay');
+  var stakeEl = document.getElementById('pbStake');
+  function dec(p){ return p > 0 ? 1 + p/100 : 1 + 100/Math.abs(p); }
+  function fmtAm(d){
+    if (d >= 2) return '+' + Math.round((d - 1) * 100);
+    return '' + Math.round(-100 / (d - 1));
+  }
+  function money(v){ return '$' + v.toFixed(2); }
+  function render(){
+    var keys = Object.keys(picked);
+    document.querySelectorAll('.pb2-add').forEach(function(b){
+      var on = picked[b.getAttribute('data-game')] && picked[b.getAttribute('data-game')].team === b.getAttribute('data-team');
+      b.classList.toggle('on', !!on);
+      b.textContent = on ? 'Added ✓' : '+ Add';
+    });
+    if (!keys.length){
+      legsEl.innerHTML = '<span class="none">No legs yet — add legs from the games below and the price builds itself here.</span>';
+      priceEl.textContent = '—'; edgeEl.textContent = '—'; fairEl.textContent = '—'; payEl.textContent = '—';
+      return;
+    }
+    var names = [], dAll = 1, fairAll = 1, edgeOk = true;
+    keys.forEach(function(k){
+      var L = picked[k];
+      names.push(L.team + ' (' + (L.price > 0 ? '+' + L.price : L.price) + ')');
+      dAll *= dec(L.price);
+      if (L.fairprob) { fairAll *= (100 / L.fairprob); } else { edgeOk = false; }
+    });
+    legsEl.textContent = names.join('  ·  ');
+    priceEl.textContent = fmtAm(dAll);
+    var stake = parseFloat(stakeEl.value || '0');
+    payEl.textContent = stake > 0 ? money(stake * dAll) : '—';
+    if (edgeOk){
+      fairEl.textContent = fmtAm(fairAll);
+      var edge = (dAll / fairAll - 1) * 100;
+      edgeEl.textContent = (edge > 0 ? '+' : '') + edge.toFixed(1) + '%';
+    } else {
+      fairEl.textContent = '—'; edgeEl.textContent = '—';
+    }
+  }
+  document.querySelectorAll('.pb2-add').forEach(function(b){
+    b.addEventListener('click', function(){
+      var gid = b.getAttribute('data-game');
+      var team = b.getAttribute('data-team');
+      if (picked[gid] && picked[gid].team === team){ delete picked[gid]; }
+      else {
+        picked[gid] = { team: team, price: parseFloat(b.getAttribute('data-price')), fairprob: parseFloat(b.getAttribute('data-fairprob') || '0') || null };
+      }
+      render();
+    });
+  });
+  if (stakeEl) stakeEl.addEventListener('input', render);
+  render();
+})();
+</script>
+{% endblock %}
