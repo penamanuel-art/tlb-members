@@ -10074,6 +10074,48 @@ def previa_ev_board():
         snap=snap,
     )
 
+
+
+@app.route("/previa-props")
+@login_required
+def previa_props():
+    """Prueba (solo Alex): el interior de Player Props en la forma de
+    la referencia — kicker RESEARCH · PLAYER PROPS, status con la
+    frescura real del snapshot, H1, parrafo propio, pills de deporte
+    con conteo, busqueda de jugador, filtros de edge y las filas
+    PLAYER · MARKET | BEST | FAIR (la linea verdadera sin vig) |
+    ESTIMATED EDGE | BOOKS con el detalle por casa — alimentado SOLO
+    con el board real que ya alimenta /player-props
+    (load_props_board). Si el snapshot es viejo, el status lo dice
+    («Last good data · <fecha>»): nada se disfraza de vivo."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    board = load_props_board() or {}
+    props = [p for p in (board.get("props") or []) if isinstance(p, dict)]
+    upd_label = ""
+    fresh = False
+    try:
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+        fresh = (datetime.now(TZ) - _u.astimezone(TZ)).total_seconds() < 3600
+    except (ValueError, TypeError):
+        upd_label = ""
+    counts = {}
+    games = set()
+    for p in props:
+        sp = (p.get("sport") or "").upper()
+        if sp:
+            counts[sp] = counts.get(sp, 0) + 1
+        if p.get("game"):
+            games.add(p.get("game"))
+    sports = sorted(counts.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "previa_props.html",
+        props=props[:25], sports=sports, n_props=len(props),
+        n_games=len(games), upd_label=upd_label, fresh=fresh,
+    )
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
