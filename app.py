@@ -13403,6 +13403,8 @@ def _payment_intent_pago(pi_id, user):
     except Exception:
         return None
     if (pi.get("status") or "") not in ("succeeded", "processing"):
+        print("[desbloquear] vuelta pi sin exito: pi=%s status=%s"
+              % (pi_id, pi.get("status")), flush=True)
         return None
     try:
         propio = bool(pi.get("customer")) and (
@@ -13410,6 +13412,13 @@ def _payment_intent_pago(pi_id, user):
     except (KeyError, IndexError, TypeError):
         propio = False
     if not propio:
+        try:
+            _guardado = (user["stripe_customer_id"] or "")
+        except Exception:
+            _guardado = ""
+        print("[desbloquear] vuelta pi de otro cliente: pi=%s "
+              "pi_customer=%s cuenta=%s"
+              % (pi_id, pi.get("customer"), _guardado), flush=True)
         return None
     try:
         monto = (pi.get("amount_received") or pi.get("amount") or 0) / 100.0
@@ -13494,6 +13503,17 @@ def desbloquear_platinum():
                 fb_purchase_eid = "purchase_" + (
                     _pago_pi["invoice"]
                     or request.args.get("payment_intent") or "")
+        elif (request.args.get("redirect_status") or "") == "succeeded":
+            # Stripe devolvió al miembro con el pago marcado
+            # succeeded pero la verificación del intent no confirmó
+            # en ese instante (carrera con el webhook o el intent
+            # aún asentándose — caso Alex 2026-11-29 19:20 ET: pagó,
+            # el webhook activó su Platinum, y la página le enseñó
+            # el formulario otra vez en vez de la confirmación). Se
+            # pinta la confirmación igual: es SOLO la pantalla — la
+            # activación la hace únicamente el webhook — y el
+            # intento NO se limpia por esta vía.
+            checkout_ok = True
         elif session.get("pe_attempt"):
             # Volvió del redirect de Stripe (p. ej. 3-D Secure) SIN
             # pago confirmado: el intento de esta sesión se limpia
