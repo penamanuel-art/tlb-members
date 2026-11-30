@@ -52,8 +52,8 @@
     <div class="pb2-legs" id="pbLegs"><span class="none">No legs yet — add legs from the games below and the price builds itself here.</span></div>
     <div class="pb2-tiles">
       <div class="pb2-tile"><div class="nv" id="pbPrice">—</div><div class="nl">COMBINED PRICE</div></div>
-      <div class="pb2-tile"><div class="nv gn" id="pbEdge">—</div><div class="nl">ESTIMATED EDGE</div></div>
-      <div class="pb2-tile"><div class="nv" id="pbFair">—</div><div class="nl">ESTIMATED FAIR</div></div>
+      <div class="pb2-tile"><div class="nv gn" id="pbEdge">{{ '—' if show_edge else 'MEMBERS' }}</div><div class="nl">ESTIMATED EDGE</div></div>
+      <div class="pb2-tile"><div class="nv" id="pbFair">{{ '—' if show_edge else 'MEMBERS' }}</div><div class="nl">ESTIMATED FAIR</div></div>
       <div class="pb2-tile"><div class="nv" id="pbPay">—</div><div class="nl">PAYOUT ON STAKE</div></div>
     </div>
     <div class="pb2-stake">
@@ -96,6 +96,7 @@
 </div>
 <script>
 (function(){
+  window.__showEdge = {{ 'true' if show_edge else 'false' }};
   var picked = {};  // gameId -> {team, price, fairprob}
   var legsEl = document.getElementById('pbLegs');
   var priceEl = document.getElementById('pbPrice');
@@ -132,7 +133,8 @@
     priceEl.textContent = fmtAm(dAll);
     var stake = parseFloat(stakeEl.value || '0');
     payEl.textContent = stake > 0 ? money(stake * dAll) : '—';
-    if (edgeOk){
+    if (!window.__showEdge){ fairEl.textContent = 'MEMBERS'; edgeEl.textContent = 'MEMBERS'; }
+    else if (edgeOk){
       fairEl.textContent = fmtAm(fairAll);
       var edge = (dAll / fairAll - 1) * 100;
       edgeEl.textContent = (edge > 0 ? '+' : '') + edge.toFixed(1) + '%';
