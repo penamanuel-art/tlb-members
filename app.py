@@ -9212,6 +9212,123 @@ def previa_calculators():
     return render_template("previa_calculators.html")
 
 
+@app.route("/previa-tracker")
+@login_required
+def previa_tracker():
+    """Prueba (solo Alex): el interior del Bet Tracker en la forma de la
+    referencia — tarjetas de stats, tabs Overview / Open & live /
+    History / Performance / Breakdowns, insights y mejor/peor spot —
+    alimentado SOLO con datos reales por la MISMA ruta de /tracker
+    (_tracker_context: tracked_plays del usuario + own_bets). Ningun
+    numero fijo: todo se calcula de las filas al momento del request.
+    Si una metrica no se puede calcular (p. ej. CLV sin cierres), la
+    tarjeta lo dice («Pending») o la seccion sale sin ella."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _tracker_context(user)
+    rows = [dict(r, source="official") for r in ctx["rows"]] + \
+        [dict(r, source="own") for r in ctx.get("own_rows", [])]
+    for _r in rows:
+        _r.setdefault("clv_pts", None)
+        _r.setdefault("liga", "")
+        _r.setdefault("juego", "")
+        _r.setdefault("casa", "")
+    rows.sort(key=lambda r: (r["fecha"], r["id"]), reverse=True)
+    stats = _stats_from_rows(rows)
+    if stats.get("clv_avg") is None:
+        stats["clv_avg"] = (ctx.get("stats") or {}).get("clv_avg")
+    graded = [r for r in rows if r.get("resultado") in ("W", "L", "P")]
+    open_rows = [r for r in rows
+                 if r.get("resultado") not in ("W", "L", "P")]
+    at_risk = sum(float(r.get("stake_monto") or 0) for r in open_rows)
+
+    def _mtxt(v):
+        return ("+$" if v >= 0 else "-$") + f"{abs(v):,.2f}"
+
+    for _r in rows:
+        _r["stake_txt"] = f"${float(_r.get('stake_monto') or 0):,.2f}"
+        _r["profit_txt"] = (
+            _mtxt(float(_r.get("profit") or 0))
+            if _r.get("resultado") in ("W", "L", "P") else "")
+    # Rendimiento: mejor racha de victorias (orden cronologico), cuota
+    # promedio de las liquidadas y mayor ganancia/perdida individual.
+    _cron = sorted(graded, key=lambda r: (r["fecha"], r["id"]))
+    _run = _best_run = 0
+    for _r in _cron:
+        if _r["resultado"] == "W":
+            _run += 1
+            _best_run = max(_best_run, _run)
+        elif _r["resultado"] == "L":
+            _run = 0
+    _odds = []
+    for _r in graded:
+        try:
+            _odds.append(float(_r.get("cuota")))
+        except (TypeError, ValueError):
+            pass
+    _profits = [float(r.get("profit") or 0) for r in graded]
+    perf = {
+        "best_run": _best_run,
+        "avg_odds_txt": (fmt_odds(round(sum(_odds) / len(_odds)))
+                         if _odds else None),
+        "big_win_txt": _mtxt(max(_profits)) if _profits else None,
+        "big_loss_txt": _mtxt(min(_profits)) if _profits else None,
+    }
+    bd = _mybets_breakdowns(rows)
+    for _lst in (bd["level"], bd["league"]):
+        for _k, _d in _lst:
+            _d["profit_txt"] = _mtxt(_d["profit"])
+            _d["record_txt"] = f"{_d['w']}-{_d['l']}"
+            _d["n_settled"] = _d["w"] + _d["l"] + _d["p"]
+    # Mejor / peor spot por liga: solo ligas con 3+ liquidadas W/L.
+    _spots = [(k, d) for k, d in bd["league"] if (d["w"] + d["l"]) >= 3]
+    best_spot = (max(_spots, key=lambda kv: kv[1]["profit"])
+                 if _spots else None)
+    worst_spot = (min(_spots, key=lambda kv: kv[1]["profit"])
+                  if _spots else None)
+    if best_spot and worst_spot and best_spot[0] == worst_spot[0]:
+        worst_spot = None
+    # Insights: SOLO lineas literalmente ciertas de los numeros.
+    insights = []
+    for _k, _d in bd["level"]:
+        if _d["n_settled"]:
+            insights.append(
+                f"You're {_d['w']}-{_d['l']} on {_k.title()} "
+                f"({_d['n_settled']} settled bet"
+                f"{'s' if _d['n_settled'] != 1 else ''}), "
+                f"{_d['profit_txt']} so far.")
+    if stats.get("clv_avg") is not None:
+        if stats["clv_avg"] > 0:
+            insights.append(
+                f"You beat the closing line by {stats['clv_avg']:+.2f} "
+                "points on average across your graded bets — the "
+                "clearest sign the prices you take are good ones.")
+        elif stats["clv_avg"] < 0:
+            insights.append(
+                f"Your prices close better than you take them "
+                f"({stats['clv_avg']:+.2f} pts on average). Shopping "
+                "one more book before you bet would fix most of that.")
+    if best_spot:
+        _k, _d = best_spot
+        insights.append(
+            f"Your best spot is {_k}: {_d['w']}-{_d['l']} "
+            f"for {_d['profit_txt']}.")
+    return render_template(
+        "previa_tracker.html",
+        pt_stats=stats,
+        pt_net_txt=_mtxt(stats["net_dollars"]),
+        pt_net_units=stats["net_dollars"] / 100.0,
+        pt_ror_txt=f"{stats['roi']:+.1f}%",
+        pt_risked_txt=f"${stats['risked']:,.2f}",
+        pt_at_risk_txt=f"${at_risk:,.2f}",
+        pt_open=open_rows, pt_history=graded,
+        pt_perf=perf, pt_levels=bd["level"], pt_leagues=bd["league"],
+        pt_best_spot=best_spot, pt_worst_spot=worst_spot,
+        pt_insights=insights[:4], pt_curve=ctx.get("curve_all"),
+    )
+
+
 @app.route("/previa-odds")
 @login_required
 def previa_odds():
