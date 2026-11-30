@@ -42,21 +42,91 @@
    del Tracker bloqueado (_tracker_sales_body) lleva a esta ruta para
    miembros con sesión. #}
 
-{% if ya_desbloqueada and not past_due %}
+{% if checkout_ok %}
+{# CONFIRMACIÓN POST-PAGO (2026-11-30, tras el caso de Alex del
+   2026-11-29: pagó, se cobró, y la pantalla no le presentó NADA):
+   todo pago exitoso aterriza aquí con DOS estados visibles y
+   profesionales — «Confirming your payment…» con polling activo al
+   estado real (endpoint de solo lectura /api/desbloquear/estado) y,
+   en cuanto el webhook invoice.paid activa la cuenta, el panel de
+   éxito «You're Platinum!». Si el webhook tarda más de la cuenta,
+   el estado de espera muestra su propio aviso digno con salida al
+   Dashboard: NUNCA pantalla en blanco ni el formulario otra vez.
+   La activación sigue siendo SOLO del webhook; esto es pantalla. #}
+<style>
+.upl-done{max-width:520px;margin:26px auto 34px;background:#1D2029;border:1px solid rgba(26,224,153,.35);border-radius:16px;padding:26px 20px 22px;text-align:center;color:#f2f5fb}
+.upl-done-kick{margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#1AE099}
+.upl-done-h{margin:10px 0 0;font-size:26px;line-height:1.2;font-weight:800;color:#fff}
+.upl-done-sub{margin:10px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:#9AA1AE}
+.upl-done-slow{margin:12px auto 0;max-width:420px;font-size:13px;line-height:1.6;color:#f2f5fb;background:rgba(26,224,153,.07);border:1px solid rgba(26,224,153,.35);border-radius:10px;padding:9px 11px;text-align:left}
+.upl-done-price{margin:10px 0 0;font-size:15px;font-weight:700;color:#fff}
+.upl-done-inc{list-style:none;margin:16px auto 0;padding:12px 0 0;border-top:1px solid #2A2E3A;max-width:420px;text-align:left}
+.upl-done-inc li{font-size:13.5px;line-height:1.5;color:#f2f5fb;padding:5px 0}
+.upl-done-inc .ck{color:#1AE099;font-weight:900}
+.upl-done-btn{display:block;margin:20px auto 0;max-width:420px;background:#10CC87;color:#0C0F16!important;text-align:center;font-size:16px;font-weight:900;padding:14px 12px;border-radius:12px;text-decoration:none}
+.upl-done-check{width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:rgba(16,204,135,.15);border:2px solid #1AE099;color:#1AE099;font-size:30px;line-height:58px;font-weight:900}
+.upl-done-spin{width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #2A2E3A;border-top-color:#1AE099;animation:uplspin .9s linear infinite}
+@keyframes uplspin{to{transform:rotate(360deg)}}
+</style>
+<div class="upl-done" id="upl-done" data-activa="{{ 1 if (ya_desbloqueada and not past_due) else 0 }}" data-sim="{{ sim_estado or '' }}">
+  <div id="upl-done-wait"{% if ya_desbloqueada and not past_due %} style="display:none"{% endif %}>
+    <div class="upl-done-spin" aria-hidden="true"></div>
+    <p class="upl-done-kick">PLATINUM MEMBERSHIP</p>
+    <h2 class="upl-done-h">Confirming your payment…</h2>
+    <p class="upl-done-sub">Your payment went through — we're turning on your Platinum access right now. This usually takes a few seconds, and this screen updates itself. You don't need to do anything.</p>
+    <p class="upl-done-slow" id="upl-done-slow" style="display:none">It's taking a little longer than usual — your payment was received and your access turns on automatically. You can head to your Dashboard now; Platinum will be on when it clears.</p>
+    <a class="upl-done-btn" href="{{ url_for('home') }}">Go to your Dashboard</a>
+  </div>
+  <div id="upl-done-ok"{% if not (ya_desbloqueada and not past_due) %} style="display:none"{% endif %}>
+    <div class="upl-done-check" aria-hidden="true">✓</div>
+    <p class="upl-done-kick">PLATINUM MEMBERSHIP</p>
+    <h2 class="upl-done-h">You're Platinum!</h2>
+    <p class="upl-done-price">${{ fb_purchase or ('1.00' if entrada_1 else '15.99') }} charged today · then $15.99/week — cancel anytime</p>
+    <ul class="upl-done-inc">
+      <li><span class="ck">✓</span> Every Platinum play — plus the Gold plays, all on one card</li>
+      <li><span class="ck">✓</span> The Sharp Edge Play — our highest-conviction play, Platinum only</li>
+      <li><span class="ck">✓</span> The real ticket on every play, posted before game time</li>
+      <li><span class="ck">✓</span> Every board and tool unlocked — +EV Board, Props, Line Moves, Sharp Money</li>
+    </ul>
+    <a class="upl-done-btn" href="{{ url_for('home') }}">Go to your Dashboard</a>
+  </div>
+</div>
+{% if fb_purchase %}<script>fbq('track', 'Purchase', {value: {{ fb_purchase }}, currency: 'USD'}{% if fb_purchase_eid %}, {eventID: '{{ fb_purchase_eid }}'}{% endif %});</script>{% endif %}
+<script>
+(function(){
+  var box=document.getElementById('upl-done');
+  if(!box){return;}
+  if(box.getAttribute('data-activa')==='1'){return;}
+  if(box.getAttribute('data-sim')){return;}
+  var wait=document.getElementById('upl-done-wait'),
+      ok=document.getElementById('upl-done-ok'),
+      slow=document.getElementById('upl-done-slow'),
+      url="{{ url_for('desbloquear_estado') }}",
+      tries=0;
+  function poll(){
+    tries++;
+    fetch(url,{credentials:"same-origin",headers:{"Accept":"application/json"}}).then(function(r){return r.json();}).then(function(d){
+      if(d&&d.platinum){
+        if(wait){wait.style.display='none';}
+        if(ok){ok.style.display='block';}
+        return;
+      }
+      seguir();
+    }).catch(seguir);
+  }
+  function seguir(){
+    if(tries===10&&slow){slow.style.display='block';}
+    if(tries<40){setTimeout(poll,3000);}
+  }
+  setTimeout(poll,2500);
+})();
+</script>
+{% elif ya_desbloqueada and not past_due %}
 <div class="v2-upsell-done">
   <p class="v2-upsell-kicker">PLATINUM MEMBERSHIP</p>
   <h2 class="v2-sec-title">Your Platinum access is active ✓</h2>
   <p class="v2-upsell-sub">The day's top play appears unlocked on your card.</p>
   <a class="v2-upsell-cta" href="{{ url_for('home') }}">View my plays →</a>
-</div>
-{% elif checkout_ok %}
-<div class="v2-upsell-done">
-  <p class="v2-upsell-kicker">PLATINUM MEMBERSHIP</p>
-  <h2 class="v2-sec-title">You're in — Platinum is activating ✓</h2>
-  <p class="v2-upsell-sub">Your Platinum is on and your access turns on automatically. If your plays don't look unlocked yet, give it a few seconds — this page reloads itself.</p>
-  <a class="v2-upsell-cta" href="{{ url_for('home') }}">Go to my Dashboard →</a>
-  {% if fb_purchase %}<script>fbq('track', 'Purchase', {value: {{ fb_purchase }}, currency: 'USD'}{% if fb_purchase_eid %}, {eventID: '{{ fb_purchase_eid }}'}{% endif %});</script>{% endif %}
-  <script>setTimeout(function(){window.location.replace("{{ url_for('desbloquear_platinum') }}");},10000);</script>
 </div>
 {% else %}
 <style>
@@ -647,6 +717,53 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t">{% if entrada_1 %}<b>$1 first week</b> · then $15.99/week{% else %}<b>$15.99/week</b> · cancel anytime{% endif %}</span><a class="upl-sticky-btn" href="#upl-buy">Unlock Platinum →</a></div></div>
   {% endif %}
 </div>
+
+<script>
+(function(){
+  // RED DE SEGURIDAD DE LA CONFIRMACIÓN (2026-11-30): si el
+  // navegador volvió del pago con la marca de éxito en la URL
+  // (checkout=pi + redirect_status succeeded/processing) pero el
+  // servidor pintó el formulario — la verificación del intent se
+  // cruzó con el webhook y ningún panel de confirmación salió —,
+  // el miembro NO se queda frente al formulario sin explicación:
+  // se le monta el estado «Confirming your payment…» sobre la
+  // página y se consulta su estado real hasta que el webhook
+  // activa Platinum; entonces se pinta el éxito en el mismo sitio.
+  // Solo presentación: la activación sigue siendo del webhook.
+  try{
+    var q=new URLSearchParams(window.location.search),
+        rs=q.get("redirect_status");
+    if(q.get("checkout")!=="pi"||(rs!=="succeeded"&&rs!=="processing")){return;}
+    var wrap=document.querySelector(".upl-wrap");
+    if(!wrap||document.getElementById("upl-done")){return;}
+    var card=document.createElement("div");
+    card.id="upl-done-net";
+    card.setAttribute("style","max-width:520px;margin:26px auto 10px;background:#1D2029;border:1px solid rgba(26,224,153,.35);border-radius:16px;padding:26px 20px 22px;text-align:center;color:#f2f5fb");
+    card.innerHTML='<div style="width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #2A2E3A;border-top-color:#1AE099;animation:uplspin .9s linear infinite"></div>'
+      +'<p style="margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#1AE099">PLATINUM MEMBERSHIP</p>'
+      +'<h2 style="margin:10px 0 0;font-size:26px;line-height:1.2;font-weight:800;color:#fff">Confirming your payment\u2026</h2>'
+      +'<p style="margin:10px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:#9AA1AE">Your payment went through \u2014 we are turning on your Platinum access right now. This screen updates itself; you do not need to do anything.</p>'
+      +'<style>@keyframes uplspin{to{transform:rotate(360deg)}}</style>';
+    wrap.insertBefore(card,wrap.firstChild);
+    var url="{{ url_for('desbloquear_estado') }}",tries=0;
+    function poll(){
+      tries++;
+      fetch(url,{credentials:"same-origin",headers:{"Accept":"application/json"}}).then(function(r){return r.json();}).then(function(d){
+        if(d&&d.platinum){
+          card.innerHTML='<div style="width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:rgba(16,204,135,.15);border:2px solid #1AE099;color:#1AE099;font-size:30px;line-height:58px;font-weight:900">\u2713</div>'
+            +'<p style="margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#1AE099">PLATINUM MEMBERSHIP</p>'
+            +'<h2 style="margin:10px 0 0;font-size:26px;line-height:1.2;font-weight:800;color:#fff">You are Platinum!</h2>'
+            +'<p style="margin:10px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:#9AA1AE">Your Platinum access is on \u2014 every play, board and tool is unlocked.</p>'
+            +'<a href="{{ url_for('home') }}" style="display:block;margin:20px auto 0;max-width:420px;background:#10CC87;color:#0C0F16;text-align:center;font-size:16px;font-weight:900;padding:14px 12px;border-radius:12px;text-decoration:none">Go to your Dashboard</a>';
+          return;
+        }
+        if(tries<40){setTimeout(poll,3000);}
+      }).catch(function(){if(tries<40){setTimeout(poll,3000);}});
+    }
+    setTimeout(poll,2500);
+  }catch(e){}
+})();
+</script>
 
 {# Rediseño 2026-11-11 (orden de Alex): densidad y estructura de la página «Owner's Selection» de WGT aplicada a ESTA página interna — logo oficial sharp-team-header.jpg, titular con el precio semanal, chips de prueba (incl. la única cifra pública aprobada «20-10 in the last 30»), tarjeta PLATINUM · WEEKLY PLAN, caja de disclosure de cobro recurrente y checkout incrustado INTACTO. Sin testimonios (no hay aprobados en el repo) y sin récord de carrera (regla de las 500 jugadas).
    Corrección 2026-11-11 (orden de Alex tras ver la previa): en las variantes con sesión SIN Platinum no queda NADA de «free»/«free month» — todo habla de $15.99/semana («Sharp Free» pasa a «Gold plays» con sesión); la variante anónima conserva intacta su copia del mes gratis. Las pruebas del hero van en tarjeticas 2×2 (.upl-chips en grid, mismo alto) y el encabezado va pulido: logo centrado con aire, resplandor dorado sutil y jerarquía limpia.
