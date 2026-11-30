@@ -23446,6 +23446,70 @@ def props():
         props=props[:25], sports=sports, n_props=len(props),
         n_games=len(games), upd_label=upd_label, fresh=fresh,
     )
+
+def _mis_follows(db, user_id):
+    """Juegos seguidos por el usuario (Game Center Follow, 2026-10-23)."""
+    try:
+        return db.execute(
+            "SELECT * FROM game_follows WHERE user_id = ? ORDER BY created_at",
+            (user_id,),
+        ).fetchall()
+    except Exception:
+        return []
+
+
+def _odds_profit100(price):
+    """Profit de una apuesta de $100 a cuota americana (para comparar
+    mejor vs peor precio como hace la pantalla Odds)."""
+    if price is None:
+        return None
+    if price > 0:
+        return float(price)
+    if price < 0:
+        return 10000.0 / abs(price)
+    return 0.0
+
+
+def _odds_sides(g, h):
+    """Lados de un juego para la pantalla Odds: mejor precio con su casa,
+    las siguientes casas, diferencia en $ contra el peor precio ($100),
+    edge contra la línea justa y precio justo."""
+    books = h.get("books") or []
+    best = h.get("best") or {}
+    fair = h.get("fair") or {}
+    edge = h.get("edge") or {}
+    sides = []
+    for side, team in (("a", g.get("away", "")), ("b", g.get("home", ""))):
+        key = side + "_price"
+        priced = [(bk.get("book", ""), bk.get(key)) for bk in books
+                  if bk.get(key) is not None]
+        priced.sort(key=lambda x: x[1], reverse=True)
+        bbest = best.get(side) or {}
+        chips = [{"book": _GC_SHORT.get(b, ""), "price": _gc_fmt(p)}
+                 for b, p in priced if b != bbest.get("book", "")][:3]
+        diff = None
+        if len(priced) >= 2 and bbest.get("price") is not None:
+            d = _odds_profit100(bbest["price"]) - _odds_profit100(priced[-1][1])
+            if d >= 1:
+                diff = int(round(d))
+        e = edge.get(side)
+        sides.append({
+            "team": team,
+            "best_book": _GC_SHORT.get(bbest.get("book", ""), ""),
+            "best_price": _gc_fmt(bbest.get("price")),
+            "chips": chips,
+            "diff": diff,
+            "edge": e if isinstance(e, (int, float)) else None,
+            "fair": fair.get(side + "_price") or "",
+        })
+    return sides
+
+
+def _tool_data_response(loader):
+    if not platinum_unlocked_for(current_user()):
+        return redirect(url_for("desbloquear_platinum"))
+    return jsonify(loader())
+
 @app.route("/odds")
 @login_required
 def game_center():
