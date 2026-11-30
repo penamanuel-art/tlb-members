@@ -9494,6 +9494,164 @@ def previa_sharp():
     )
 
 
+@app.route("/previa-splits-board")
+@login_required
+def previa_splits_board():
+    """Prueba (solo Alex): el interior de Betting Splits en la forma de
+    la referencia — kicker, status, H1, intro dinamica (el lado mas
+    publico del dia), controles (deporte / busqueda / mercado / fuente
+    / orden / dia), 4 tiles calculados (juegos con splits N/M, banderas
+    Sharp, banderas Big money, brecha mayor), panel «How to read
+    this», tarjetas «Top signals now» y la lista por juego (GAME |
+    TICKETS AND MONEY | THE READ | BEST PRICE) — alimentado SOLO con
+    nuestros splits reales: load_splits(), el mismo overlay data-board
+    de las jugadas publicadas que usa /previa-sharp. Por lado se toma
+    la mejor lectura entre casas (brecha = dinero% − tickets%); Sharp
+    con brecha >= 8 y Big money con dinero >= 65% y brecha >= 5. Las
+    pills de fuente salen SOLO de las casas presentes en los datos.
+    Los splits NO traen precios: BEST PRICE queda en «—», nunca se
+    inventa una cifra. Sin splits, estado vacio honesto."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    splits = load_splits() or {}
+    _program, plays = load_data()
+    by_id = {}
+    for p in plays:
+        by_id[p.get("id")] = p
+    market_txt = {"moneyline": "Moneyline", "spread": "Spread",
+                  "total": "Total"}
+    games = []
+    sports = {}
+    source_names = []
+    sharp_flags = 0
+    big_flags = 0
+    biggest_gap = None
+    biggest_public = None
+    for pid, entry in splits.items():
+        if not isinstance(entry, dict):
+            continue
+        books = entry.get("books") or []
+        if not books:
+            continue
+        play = by_id.get(pid) or {}
+        liga = (play.get("liga") or "").upper()
+        team = play.get("team_name") or ""
+        opp = play.get("opp_name") or ""
+        if not team or not opp:
+            t0 = books[0].get("teams") or []
+            if len(t0) >= 2:
+                team = team or t0[0].get("full") or ""
+                opp = opp or t0[1].get("full") or ""
+        game = (team + " @ " + opp) if team and opp else (team or opp)
+        _mraw = (entry.get("market") or "").lower()
+        if "spread" in _mraw:
+            market = "spread"
+        elif "total" in _mraw or "over" in _mraw or "under" in _mraw:
+            market = "total"
+        else:
+            market = "moneyline"
+        # Mejor lectura por lado: la brecha mas grande entre las casas.
+        best = {}
+        order = []
+        srcs = []
+        for b in books:
+            bn = b.get("name") or ""
+            if bn:
+                if bn not in srcs:
+                    srcs.append(bn)
+                if bn not in source_names:
+                    source_names.append(bn)
+            for t in b.get("teams") or []:
+                tk = t.get("tickets")
+                mn = t.get("money")
+                if tk is None or mn is None:
+                    continue
+                gap = mn - tk
+                key = t.get("full")
+                if key not in best:
+                    order.append(key)
+                cur = best.get(key)
+                if cur is None or gap > cur["gap"]:
+                    best[key] = {
+                        "side": t.get("name") or t.get("full") or "",
+                        "full": key, "tickets": tk, "money": mn,
+                        "gap": gap, "book": bn}
+        sides = []
+        for key in order:
+            r = best[key]
+            r["sharp"] = r["gap"] >= 8
+            r["big"] = r["money"] >= 65 and r["gap"] >= 5
+            if r["sharp"]:
+                sharp_flags += 1
+            if r["big"]:
+                big_flags += 1
+            if biggest_gap is None or r["gap"] > biggest_gap:
+                biggest_gap = r["gap"]
+            if biggest_public is None or r["tickets"] > biggest_public["tickets"]:
+                biggest_public = {"side": r["side"],
+                                  "tickets": r["tickets"], "game": game}
+            sides.append(r)
+        if not sides:
+            continue
+        if liga:
+            sports[liga] = sports.get(liga, 0) + 1
+        top = max(sides, key=lambda s: s["gap"])
+        if top["sharp"]:
+            read = ("The money is %d points ahead of the tickets on %s "
+                    "— the bigger bets are not following the crowd "
+                    "here." % (top["gap"], top["side"]))
+        elif top["big"]:
+            read = ("%s holds %d%% of the money on %d%% of the tickets "
+                    "— one side is carrying the handle."
+                    % (top["side"], top["money"], top["tickets"]))
+        elif top["gap"] > 0:
+            read = ("A small lean: the money sits %d points ahead of "
+                    "the tickets on %s, below the flag line."
+                    % (top["gap"], top["side"]))
+        elif top["gap"] < 0:
+            read = ("The tickets are ahead of the money on both sides "
+                    "— the crowd is louder than the handle here.")
+        else:
+            read = ("Tickets and money are level on both sides "
+                    "— nothing stands out yet.")
+        hora = play.get("game_time_et") or play.get("hora") or ""
+        tmin = 9999
+        _tm = re.search(r"(\d{1,2}):(\d{2})\s*([AP]M)", hora or "", re.I)
+        if _tm:
+            _hh = int(_tm.group(1)) % 12
+            if _tm.group(3).upper() == "PM":
+                _hh += 12
+            tmin = _hh * 60 + int(_tm.group(2))
+        games.append({
+            "game": game, "liga": liga, "hora": hora, "tmin": tmin,
+            "market": market_txt.get(market, market.title()),
+            "market_key": market, "sides": sides, "read": read,
+            "sources": srcs, "max_gap": top["gap"],
+        })
+    games.sort(key=lambda g: -g["max_gap"])
+    signals = []
+    for g in games:
+        for s in g["sides"]:
+            if s["sharp"] or s["big"]:
+                signals.append({
+                    "game": g["game"], "hora": g["hora"],
+                    "liga": g["liga"], "market": g["market"],
+                    "market_key": g["market_key"], "side": s["side"],
+                    "tickets": s["tickets"], "money": s["money"],
+                    "gap": s["gap"], "sharp": s["sharp"], "big": s["big"]})
+    signals.sort(key=lambda s: -s["gap"])
+    sports_list = sorted(sports.items(), key=lambda kv: -kv[1])
+    return render_template(
+        "previa_splits_board.html",
+        games=games, sports=sports_list, signals=signals,
+        source_names=source_names,
+        games_with=len(games), total_games=len(plays),
+        sharp_flags=sharp_flags, big_flags=big_flags,
+        biggest_gap=biggest_gap, biggest_public=biggest_public,
+    )
+
+
 @app.route("/previa-odds")
 @login_required
 def previa_odds():
