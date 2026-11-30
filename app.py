@@ -10222,6 +10222,80 @@ def previa_line_movement():
                            n_games=len(board.get("games") or []),
                            upd_label=upd_label)
 
+
+
+@app.route("/previa-game-detail")
+@login_required
+def previa_game_detail():
+    """Prueba (solo Alex): el DETALLE de un juego en la forma de la
+    referencia — header del juego y secciones Prices / Money /
+    Moves / Props / Context, cada una SOLO con los datos reales que
+    ya tenemos de ese juego: precios y movimiento del sharp board
+    (primera vista -> ahora), el dinero de los splits si el juego es
+    una jugada publicada, y los props del tablero de props. Sin
+    gamecenter (tablero de precios por casa apagado) no hay tabla
+    por casa y la seccion lo dice; nada se rellena."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    board = load_sharp_board() or {}
+    games = board.get("games") or []
+    gid = request.args.get("g") or ""
+    game = next((g for g in games if str(g.get("id")) == gid), None)
+    if game is None and games:
+        game = games[0]
+    chips = [{"id": g.get("id"), "game": g.get("game") or "",
+              "sport": (g.get("sport") or "").upper()}
+             for g in games[:12]]
+    detail = None
+    if game:
+        line = game.get("line") or {}
+        prices = []
+        for key in ("away", "home"):
+            s = line.get(key) or {}
+            prices.append({
+                "team": game.get(key) or "",
+                "first": s.get("first"), "now": s.get("now"),
+                "first_fmt": _ai_fmt_odds(s.get("first"))
+                             if s.get("first") is not None else "—",
+                "now_fmt": _ai_fmt_odds(s.get("now"))
+                           if s.get("now") is not None else "—",
+                "moved": s.get("first") is not None
+                         and s.get("now") is not None
+                         and s.get("first") != s.get("now"),
+            })
+        away = (game.get("away") or "").lower()
+        home = (game.get("home") or "").lower()
+        money = None
+        for e in (load_splits().get("games") or {}).values():
+            blob = ((e.get("game") or "") + " " + (e.get("pick") or "")
+                    ).lower()
+            teams_blob = " ".join(
+                (t.get("full") or t.get("name") or "").lower()
+                for b in (e.get("books") or [])
+                for t in (b.get("teams") or []))
+            if (away and away in (blob + " " + teams_blob)) or \
+               (home and home in (blob + " " + teams_blob)):
+                money = e
+                break
+        props = []
+        for p in (load_props_board().get("props") or []):
+            pg = (p.get("game") or "").lower()
+            if (away and away in pg) or (home and home in pg):
+                props.append(p)
+        detail = {
+            "game": game.get("game") or "",
+            "sport": (game.get("sport") or "").upper(),
+            "kickoff": game.get("kickoff_et") or "",
+            "books": game.get("books"),
+            "prices": prices,
+            "signal": game.get("signal_move") or "",
+            "money": money, "props": props[:8],
+        }
+    return render_template("previa_game_detail.html", detail=detail,
+                           chips=chips,
+                           active_id=str(game.get("id")) if game else "")
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
