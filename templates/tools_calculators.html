@@ -1,793 +1,729 @@
 {% extends "base.html" %}
-{% block title %}Free Betting Calculators — The Sharp Team{% endblock %}
+{% block title %}Calculators — The Sharp Team{% endblock %}
 {% block content %}
 <style>
-.tc-wrap{max-width:640px;margin:0 auto;color:#fff}
-.tc-wrap .kicker{font-size:11px;font-weight:700;letter-spacing:2px;color:#FBBF24;margin:6px 0 4px}
-.tc-wrap h2{font-size:25px;font-weight:600;margin:0 0 6px;letter-spacing:-.3px}
-.tc-wrap .muted{color:#9AA1AE;font-size:14px;font-weight:300;margin:0 0 16px;line-height:1.55}
-.tc-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
-.tc-tab{background:#0C0F16;border:1px solid #2A2E3A;color:#9AA1AE;border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer}
-.tc-tab.active{border-color:#FBBF24;color:#FBBF24;background:#231a02}
-.tc-panel{display:none}
-.tc-panel.active{display:block}
-.tc-card{background:linear-gradient(155deg,#1D2029,#1D2029 60%,#0C0F16);border:1px solid #1D2029;border-radius:14px;padding:16px;margin:0 0 12px}
-.tc-card h3{font-size:16px;font-weight:600;margin:0 0 4px}
-.tc-card .how{color:#9AA1AE;font-size:13px;font-weight:300;line-height:1.55;margin:0 0 14px}
-.tc-field{margin:0 0 12px}
-.tc-field label{display:block;font-size:12.5px;font-weight:600;color:#9AA1AE;margin:0 0 6px;letter-spacing:.3px}
-.tc-field input{width:100%;background:#0C0F16;border:1px solid #2A2E3A;color:#fff;border-radius:10px;padding:12px;font-size:17px;font-weight:600;box-sizing:border-box}
-.tc-field input:focus{outline:none;border-color:#FBBF24}
-.tc-field input.bad{border-color:#f87171}
-.tc-2col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tc-results{background:linear-gradient(155deg,#1D2029,#1D2029 60%,#0C0F16);border:1px solid #FBBF24;border-radius:16px;padding:16px;margin:0 0 12px}
-.tc-results.hidden{display:none}
-.tc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tc-stat{background:#0C0F16;border:1px solid #1D2029;border-radius:12px;padding:12px}
-.tc-stat .v{font-size:19px;font-weight:700;color:#1AE099}
-.tc-stat .v.gold{color:#FBBF24}
-.tc-stat .v.red{color:#f87171}
-.tc-stat .l{font-size:11.5px;color:#9AA1AE;margin-top:2px;line-height:1.4}
-.tc-msg{font-size:13.5px;line-height:1.55;color:#f2f5fb;background:#0C0F16;border:1px solid #1D2029;border-radius:12px;padding:12px;margin:0 0 12px}
-.tc-msg.hidden{display:none}
-.tc-leg{background:linear-gradient(155deg,#1D2029,#1D2029 60%,#0C0F16);border:1px solid #1D2029;border-radius:14px;padding:14px;margin:0 0 10px}
-.tc-leg-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.tc-leg-title{font-weight:600;font-size:14.5px}
-.tc-remove{background:transparent;border:1px solid #2A2E3A;color:#9AA1AE;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
-.tc-remove:disabled{opacity:.35;cursor:default}
-.tc-odds{width:100%;background:#0C0F16;border:1px solid #2A2E3A;color:#fff;border-radius:10px;padding:12px;font-size:17px;font-weight:600;box-sizing:border-box}
-.tc-odds:focus{outline:none;border-color:#FBBF24}
-.tc-odds.bad{border-color:#f87171}
-.tc-add{width:100%;background:#1D2029;border:1.5px dashed #2A2E3A;color:#f2f5fb;font-weight:600;font-size:14.5px;border-radius:12px;padding:12px;cursor:pointer;margin:0 0 12px}
-.tc-add:disabled{opacity:.35;cursor:default}
-.tc-err{color:#f87171;font-size:13px;font-weight:600;margin:0 0 10px}
-.tc-cta{display:block;background:linear-gradient(165deg,#1D2029,#0C0F16);border:1px solid rgba(251,191,36,.45);border-radius:16px;padding:16px;margin:18px 0 8px;color:#fff;text-decoration:none}
-.tc-cta b{font-size:15.5px;font-weight:600;display:block;margin:0 0 3px}
-.tc-cta span{font-size:13px;font-weight:300;color:#9AA1AE;line-height:1.5;display:block}
-.tc-cta .go{color:#FBBF24;font-weight:600}
-.tc-note{color:#9AA1AE;font-size:12px;text-align:center;line-height:1.6;margin:14px 0 0}
-.tc-checks{display:flex;gap:8px;flex-wrap:wrap}
-.tc-check{display:inline-flex;align-items:center;gap:7px;background:#0C0F16;border:1px solid #2A2E3A;color:#9AA1AE;border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:600;cursor:pointer}
-.tc-check input{accent-color:#FBBF24;width:16px;height:16px;padding:0;margin:0;cursor:pointer}
-.tc-check.off{opacity:.35}
+.pc-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pc-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pc-badge{display:inline-block;font-size:10px;font-weight:700;color:#C7CDD6;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.06);border-radius:999px;padding:4px 9px;margin-left:8px;letter-spacing:.4px;vertical-align:2px}
+.pc-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pc-h1 span{color:#1AE099}
+.pc-sub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0 0 14px}
+.pc-pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.pc-pills::-webkit-scrollbar{display:none}
+.pc-pill{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;text-decoration:none}
+.pc-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:16px 0 0;scroll-margin-top:12px}
+.pc-skick{font-size:10px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:0 0 5px}
+.pc-stitle{font-size:20px;font-weight:700;color:#fff;margin:0 0 4px;line-height:1.25}
+.pc-sintro{font-size:14px;color:#9AA1AE;line-height:1.55;margin:0 0 13px}
+.pc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pc-grid .full{grid-column:1/-1}
+.pc-lab{display:block;font-size:10.5px;letter-spacing:1.4px;color:#9AA1AE;font-weight:700;margin:0 0 6px}
+.pc-inp{width:100%;box-sizing:border-box;background:#0F1118;border:1px solid #2A2E3A;border-radius:10px;color:#EDF0F5;font-size:15px;padding:10px 11px;font-family:inherit}
+.pc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.pc-chip{border:1px solid #2A2E3A;background:#14161D;color:#C7CDD6;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.pc-chip.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.pc-res{margin-top:14px;background:rgba(16,204,135,.05);border:1px solid rgba(26,224,153,.28);border-radius:14px;padding:12px 11px}
+.pc-rlab{font-size:9.5px;letter-spacing:1.8px;color:#1AE099;font-weight:800;margin:0 0 5px}
+.pc-big{font-size:31px;font-weight:800;color:#1AE099;line-height:1.15;margin:0}
+.pc-big.bad{color:#F28B82}
+.pc-rsec{font-size:14px;color:#C7CDD6;margin:6px 0 0;line-height:1.5}
+.pc-means{font-size:14px;color:#9AA1AE;line-height:1.6;margin:10px 0 0}
+.pc-means b{color:#C7CDD6}
+.pc-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.pc-tiles.four{grid-template-columns:1fr 1fr 1fr 1fr}
+.pc-tile{background:#14161D;border:1px solid #2A2E3A;border-radius:12px;padding:9px 10px;min-width:0}
+.pc-tval{font-size:17.5px;font-weight:800;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-tiles.four .pc-tval{font-size:15px}
+.pc-tlab{font-size:9px;letter-spacing:1.2px;color:#1AE099;font-weight:800;margin-top:3px}
+.pc-add{width:100%;margin-top:4px;border:1px dashed #2A2E3A;background:transparent;color:#1AE099;border-radius:10px;padding:9px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.pc-legrow{display:grid;grid-template-columns:24px 1fr 1fr 30px;gap:8px;align-items:end;margin-bottom:8px}
+.pc-legn{font-size:12px;color:#9AA1AE;font-weight:700;padding-bottom:11px}
+.pc-rm{border:1px solid #2A2E3A;background:#14161D;color:#9AA1AE;border-radius:9px;height:38px;font-size:15px;cursor:pointer;font-family:inherit}
+.pc-check{font-size:13px;color:#1AE099;font-weight:700;margin:8px 0 0}
+.pc-warn{font-size:13px;color:#F28B82;font-weight:700;margin:8px 0 0}
+.pc-ctab{width:100%;border-collapse:collapse;margin-top:12px;font-size:12.5px}
+.pc-ctab th{font-size:9.5px;letter-spacing:1.2px;color:#1AE099;font-weight:800;text-align:left;padding:5px 6px;border-bottom:1px solid #2A2E3A}
+.pc-ctab td{color:#C7CDD6;padding:5px 6px;border-bottom:1px solid rgba(42,46,58,.55)}
+.pc-tog{display:flex;align-items:center;gap:8px;font-size:13px;color:#C7CDD6;font-weight:600;cursor:pointer;margin:2px 0 10px}
+.pc-tog input{width:17px;height:17px;accent-color:#10CC87}
+.pc-note{font-size:11.5px;color:#75808F;line-height:1.55;margin:12px 2px 0}
 </style>
-
-<div class="tc-wrap">
-  <p class="kicker">FREE TOOLS</p>
-  <h2>Betting Calculators</h2>
-  <p class="muted">Nine pro calculators, free forever — no account needed. The same math our model runs on every play: fair prices, true probabilities and disciplined stake sizing.</p>
-
-  <div class="tc-tabs" role="tablist">
-    <button class="tc-tab active" type="button" data-tab="converter">Odds Converter</button>
-    <button class="tc-tab" type="button" data-tab="novig">No-Vig</button>
-    <button class="tc-tab" type="button" data-tab="kelly">Kelly</button>
-    <button class="tc-tab" type="button" data-tab="hedge">Hedge</button>
-    <button class="tc-tab" type="button" data-tab="parlay">Parlay</button>
-    <button class="tc-tab" type="button" data-tab="arbitrage">Arbitrage</button>
-    <button class="tc-tab" type="button" data-tab="middle">Middle</button>
-    <button class="tc-tab" type="button" data-tab="roundrobin">Round Robin</button>
-    <button class="tc-tab" type="button" data-tab="clv">CLV</button>
+<div class="pc-wrap">
+  <p class="pc-kick">FREE TOOL · CALCULATORS<span class="pc-badge">No signup · math runs on this device</span></p>
+  <h1 class="pc-h1">Betting <span>Calculators</span></h1>
+  <p class="pc-sub">Ten free calculators for the numbers behind every bet — prices, payouts, hedges and stakes. Type your numbers and every result updates as you go.</p>
+  <div class="pc-pills">
+    <a class="pc-pill" href="#converter">Odds Converter</a>
+    <a class="pc-pill" href="#payout">Bet Payout</a>
+    <a class="pc-pill" href="#parlay">Parlay</a>
+    <a class="pc-pill" href="#novig">No-Vig Fair Odds</a>
+    <a class="pc-pill" href="#hedge">Hedge</a>
+    <a class="pc-pill" href="#arbitrage">Arbitrage</a>
+    <a class="pc-pill" href="#middle">Middle</a>
+    <a class="pc-pill" href="#kelly">EV &amp; Kelly</a>
+    <a class="pc-pill" href="#roundrobin">Round Robin</a>
+    <a class="pc-pill" href="#clv">Closing Line Value</a>
   </div>
 
-  <!-- ============ CONVERTER ============ -->
-  <section class="tc-panel active" id="panel-converter">
-    <div class="tc-card">
-      <h3>Odds Converter</h3>
-      <p class="how">Type in one format and get the rest. The implied probability is how often a bet needs to win just to break even at that price.</p>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="cvAm">AMERICAN ODDS</label>
-          <input id="cvAm" type="text" inputmode="numeric" value="+150" aria-label="American odds">
-        </div>
-        <div class="tc-field">
-          <label for="cvDec">DECIMAL ODDS</label>
-          <input id="cvDec" type="text" inputmode="decimal" value="2.50" aria-label="Decimal odds">
+  <!-- 1 · ODDS CONVERTER -->
+  <section class="pc-sec" id="converter">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Odds Converter</h2>
+    <p class="pc-sintro">One price, every format — see what a line really pays and what it says about the chance of winning.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-c-format">FORMAT</label>
+        <select class="pc-inp" id="pc-c-format">
+          <option value="am" selected>American</option>
+          <option value="dec">Decimal</option>
+          <option value="frac">Fractional</option>
+          <option value="imp">Implied %</option>
+        </select>
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-c-odds">ODDS</label>
+        <input class="pc-inp" id="pc-c-odds" type="text" inputmode="text" value="-110">
+      </div>
+      <div class="full">
+        <label class="pc-lab" for="pc-c-stake">STAKE ($)</label>
+        <input class="pc-inp" id="pc-c-stake" type="text" inputmode="decimal" value="100">
+        <div class="pc-chips">
+          <button type="button" class="pc-chip" onclick="pcChip('pc-c-odds','-110','pc-c-format')">−110</button>
+          <button type="button" class="pc-chip" onclick="pcChip('pc-c-odds','-105','pc-c-format')">−105</button>
+          <button type="button" class="pc-chip" onclick="pcChip('pc-c-odds','+100','pc-c-format')">+100</button>
+          <button type="button" class="pc-chip" onclick="pcChip('pc-c-odds','+150','pc-c-format')">+150</button>
+          <button type="button" class="pc-chip" onclick="pcChip('pc-c-odds','+200','pc-c-format')">+200</button>
         </div>
       </div>
     </div>
-    <div class="tc-results" id="cvResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v gold" id="cvFrac">—</div><div class="l">Fractional odds</div></div>
-        <div class="tc-stat"><div class="v" id="cvProb">—</div><div class="l">Implied probability (break-even)</div></div>
-        <div class="tc-stat"><div class="v gold" id="cvAmOut">—</div><div class="l">American</div></div>
-        <div class="tc-stat"><div class="v gold" id="cvDecOut">—</div><div class="l">Decimal</div></div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-c-big">—</p>
+      <p class="pc-rsec" id="pc-c-sec">—</p>
+      <p class="pc-means" id="pc-c-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-c-t1">—</div><div class="pc-tlab">AMERICAN</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-c-t2">—</div><div class="pc-tlab">DECIMAL</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-c-t3">—</div><div class="pc-tlab">FRACTIONAL</div></div>
+      </div>
+      <table class="pc-ctab" id="pc-c-table"></table>
+    </div>
+  </section>
+
+  <!-- 2 · BET PAYOUT -->
+  <section class="pc-sec" id="payout">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Bet Payout</h2>
+    <p class="pc-sintro">What a bet pays before you place it — profit, total back and the win chance the price is really offering.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-p-stake">STAKE ($)</label>
+        <input class="pc-inp" id="pc-p-stake" type="text" inputmode="decimal" value="100">
+        <div class="pc-chips">
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-stake','10')">10</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-stake','25')">25</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-stake','50')">50</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-stake','100')">100</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-stake','500')">500</button>
+        </div>
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-p-odds">ODDS (AMERICAN)</label>
+        <input class="pc-inp" id="pc-p-odds" type="text" inputmode="text" value="+150">
+        <div class="pc-chips">
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-odds','-110')">−110</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-odds','+100')">+100</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-odds','+150')">+150</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-p-odds','+250')">+250</button>
+        </div>
+      </div>
+    </div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-p-big">—</p>
+      <p class="pc-rsec" id="pc-p-sec">—</p>
+      <p class="pc-means" id="pc-p-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-p-t1">—</div><div class="pc-tlab">TOTAL PAYOUT</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-p-t2">—</div><div class="pc-tlab">IMPLIED WIN %</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-p-t3">—</div><div class="pc-tlab">DECIMAL</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ NO-VIG ============ -->
-  <section class="tc-panel" id="panel-novig">
-    <div class="tc-card">
-      <h3>No-Vig Fair Odds</h3>
-      <p class="how">Every price includes the bookmaker's cut (the vig). Enter both sides of a market and we strip the vig out, so you can see the true fair price — the number our +EV board grades every play against.</p>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="nvA">SIDE A ODDS</label>
-          <input id="nvA" type="text" inputmode="numeric" value="-110" aria-label="Side A odds">
-        </div>
-        <div class="tc-field">
-          <label for="nvB">SIDE B ODDS</label>
-          <input id="nvB" type="text" inputmode="numeric" value="-110" aria-label="Side B odds">
-        </div>
+  <!-- 3 · PARLAY -->
+  <section class="pc-sec" id="parlay">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Parlay</h2>
+    <p class="pc-sintro">Stack legs and see the real combined price, the win rate you need to break even, and the value at your own estimate.</p>
+    <div class="pc-grid">
+      <div class="full">
+        <label class="pc-lab" for="pc-pa-stake">STAKE ($)</label>
+        <input class="pc-inp" id="pc-pa-stake" type="text" inputmode="decimal" value="10">
       </div>
     </div>
-    <div class="tc-results hidden" id="nvResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v" id="nvFairA">—</div><div class="l">Fair odds — Side A</div></div>
-        <div class="tc-stat"><div class="v" id="nvFairB">—</div><div class="l">Fair odds — Side B</div></div>
-        <div class="tc-stat"><div class="v gold" id="nvProbA">—</div><div class="l">True probability — Side A</div></div>
-        <div class="tc-stat"><div class="v gold" id="nvProbB">—</div><div class="l">True probability — Side B</div></div>
-        <div class="tc-stat"><div class="v red" id="nvVig">—</div><div class="l">Vig in this market</div></div>
-        <div class="tc-stat"><div class="v gold" id="nvOver">—</div><div class="l">Total implied (with vig)</div></div>
+    <div style="margin-top:12px" id="pc-pa-legs"></div>
+    <button type="button" class="pc-add" onclick="pcParlayAdd()">+ Add a leg</button>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-pa-big">—</p>
+      <p class="pc-rsec" id="pc-pa-sec">—</p>
+      <p class="pc-means" id="pc-pa-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-pa-t1">—</div><div class="pc-tlab">COMBINED ODDS</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-pa-t2">—</div><div class="pc-tlab">BREAK-EVEN</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-pa-t3">—</div><div class="pc-tlab">EV AT YOUR WIN %</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ KELLY ============ -->
-  <section class="tc-panel" id="panel-kelly">
-    <div class="tc-card">
-      <h3>Kelly Stake Calculator</h3>
-      <p class="how">The Kelly formula sizes a bet by your edge: your estimated win probability versus the price. Most pros bet half or quarter Kelly to smooth the swings — full Kelly is aggressive.</p>
-      <div class="tc-field">
-        <label for="kBank">YOUR BANKROLL ($)</label>
-        <input id="kBank" type="number" min="0" step="any" value="1000" inputmode="decimal" aria-label="Bankroll">
+  <!-- 4 · NO-VIG FAIR ODDS -->
+  <section class="pc-sec" id="novig">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">No-Vig Fair Odds</h2>
+    <p class="pc-sintro">Strip the bookmaker's cut out of a price to find the fair line underneath — the number every edge is measured against.</p>
+    <label class="pc-tog"><input type="checkbox" id="pc-n-3way"> Three-way market (with a draw)</label>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-n-a">SIDE A ODDS</label>
+        <input class="pc-inp" id="pc-n-a" type="text" inputmode="text" value="-110">
       </div>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="kOdds">BET ODDS (AMERICAN)</label>
-          <input id="kOdds" type="text" inputmode="numeric" value="+120" aria-label="Bet odds">
-        </div>
-        <div class="tc-field">
-          <label for="kProb">YOUR WIN PROBABILITY (%)</label>
-          <input id="kProb" type="number" min="0" max="100" step="any" value="50" inputmode="decimal" aria-label="Your estimated win probability">
-        </div>
+      <div>
+        <label class="pc-lab" for="pc-n-b">SIDE B ODDS</label>
+        <input class="pc-inp" id="pc-n-b" type="text" inputmode="text" value="-110">
+      </div>
+      <div id="pc-n-cwrap" style="display:none">
+        <label class="pc-lab" for="pc-n-c">DRAW ODDS</label>
+        <input class="pc-inp" id="pc-n-c" type="text" inputmode="text" value="+250">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-n-alt">A BETTER PRICE YOU FOUND (OPTIONAL)</label>
+        <input class="pc-inp" id="pc-n-alt" type="text" inputmode="text" value="" placeholder="e.g. +105">
       </div>
     </div>
-    <p class="tc-msg hidden" id="kMsg"></p>
-    <div class="tc-results hidden" id="kResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v" id="kEdge">—</div><div class="l">Your edge vs the price</div></div>
-        <div class="tc-stat"><div class="v gold" id="kFull">—</div><div class="l">Full Kelly stake</div></div>
-        <div class="tc-stat"><div class="v" id="kHalf">—</div><div class="l">Half Kelly stake (pro standard)</div></div>
-        <div class="tc-stat"><div class="v" id="kQuarter">—</div><div class="l">Quarter Kelly stake (conservative)</div></div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-n-big">—</p>
+      <p class="pc-rsec" id="pc-n-sec">—</p>
+      <p class="pc-means" id="pc-n-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-n-t1">—</div><div class="pc-tlab">FAIR A</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-n-t2">—</div><div class="pc-tlab">FAIR B</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-n-t3">—</div><div class="pc-tlab">OVERROUND</div></div>
+      </div>
+    </div>
+    <p class="pc-note">Fair odds here use the multiplicative method: each side's implied chance is scaled down in proportion until the market adds up to exactly 100%. Additive and power methods exist and land close — multiplicative is the standard first read.</p>
+  </section>
+
+  <!-- 5 · HEDGE -->
+  <section class="pc-sec" id="hedge">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Hedge</h2>
+    <p class="pc-sintro">Already holding a bet? Size the other side to lock the same result either way, cover your stake, or guarantee a target profit.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-h-s">ORIGINAL STAKE ($)</label>
+        <input class="pc-inp" id="pc-h-s" type="text" inputmode="decimal" value="100">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-h-o">ORIGINAL ODDS</label>
+        <input class="pc-inp" id="pc-h-o" type="text" inputmode="text" value="+200">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-h-ho">HEDGE ODDS (OTHER SIDE)</label>
+        <input class="pc-inp" id="pc-h-ho" type="text" inputmode="text" value="-130">
+      </div>
+      <div>
+        <label class="pc-lab">GOAL</label>
+        <div class="pc-chips" style="margin-top:0">
+          <button type="button" class="pc-chip on" data-hgoal="same" onclick="pcHedgeGoal(this)">Same result</button>
+          <button type="button" class="pc-chip" data-hgoal="cover" onclick="pcHedgeGoal(this)">Cover my stake</button>
+          <button type="button" class="pc-chip" data-hgoal="own" onclick="pcHedgeGoal(this)">My own amount</button>
+        </div>
+      </div>
+      <div class="full" id="pc-h-ownwrap" style="display:none">
+        <label class="pc-lab" for="pc-h-own">PROFIT TO LOCK IN IF THE HEDGE WINS ($)</label>
+        <input class="pc-inp" id="pc-h-own" type="text" inputmode="decimal" value="25">
+      </div>
+    </div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-h-big">—</p>
+      <p class="pc-rsec" id="pc-h-sec">—</p>
+      <p class="pc-means" id="pc-h-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-h-t1">—</div><div class="pc-tlab">HEDGE STAKE</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-h-t2">—</div><div class="pc-tlab">IF ORIGINAL WINS</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-h-t3">—</div><div class="pc-tlab">IF HEDGE WINS</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ HEDGE ============ -->
-  <section class="tc-panel" id="panel-hedge">
-    <div class="tc-card">
-      <h3>Hedge Calculator</h3>
-      <p class="how">Already holding a ticket? Enter your original bet and the current price on the other side. We calculate the exact hedge stake that locks in the same profit no matter who wins.</p>
-      <div class="tc-field">
-        <label for="hStake">ORIGINAL STAKE ($)</label>
-        <input id="hStake" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="Original stake">
+  <!-- 6 · ARBITRAGE -->
+  <section class="pc-sec" id="arbitrage">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Arbitrage</h2>
+    <p class="pc-sintro">When two books disagree enough, both sides can be bet so the worst case is still a profit. This splits the stake for you.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-a-a">SIDE A ODDS</label>
+        <input class="pc-inp" id="pc-a-a" type="text" inputmode="text" value="+110">
       </div>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="hOrig">ORIGINAL ODDS (AMERICAN)</label>
-          <input id="hOrig" type="text" inputmode="numeric" value="+150" aria-label="Original odds">
-        </div>
-        <div class="tc-field">
-          <label for="hHedge">HEDGE ODDS (AMERICAN)</label>
-          <input id="hHedge" type="text" inputmode="numeric" value="-130" aria-label="Hedge odds">
-        </div>
+      <div>
+        <label class="pc-lab" for="pc-a-b">SIDE B ODDS</label>
+        <input class="pc-inp" id="pc-a-b" type="text" inputmode="text" value="+105">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-a-fa">SIDE A FEE % (EXCHANGES)</label>
+        <input class="pc-inp" id="pc-a-fa" type="text" inputmode="decimal" value="0">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-a-fb">SIDE B FEE % (EXCHANGES)</label>
+        <input class="pc-inp" id="pc-a-fb" type="text" inputmode="decimal" value="0">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-a-total">TOTAL STAKE ($)</label>
+        <input class="pc-inp" id="pc-a-total" type="text" inputmode="decimal" value="100">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-a-round">ROUND STAKES TO</label>
+        <select class="pc-inp" id="pc-a-round">
+          <option value="0" selected>Exact</option>
+          <option value="1">$1</option>
+          <option value="5">$5</option>
+        </select>
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-a-maxa">MAX BET SIDE A (OPTIONAL)</label>
+        <input class="pc-inp" id="pc-a-maxa" type="text" inputmode="decimal" value="" placeholder="No limit">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-a-maxb">MAX BET SIDE B (OPTIONAL)</label>
+        <input class="pc-inp" id="pc-a-maxb" type="text" inputmode="decimal" value="" placeholder="No limit">
       </div>
     </div>
-    <div class="tc-results hidden" id="hResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v gold" id="hAmt">—</div><div class="l">Hedge stake (bet the other side)</div></div>
-        <div class="tc-stat"><div class="v" id="hProfit">—</div><div class="l">Guaranteed profit, win either way</div></div>
-        <div class="tc-stat"><div class="v gold" id="hTotal">—</div><div class="l">Total wagered (both bets)</div></div>
-        <div class="tc-stat"><div class="v gold" id="hReturn">—</div><div class="l">Total returned, win either way</div></div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-a-big">—</p>
+      <p class="pc-rsec" id="pc-a-sec">—</p>
+      <p class="pc-means" id="pc-a-means"></p>
+      <p id="pc-a-flag"></p>
+      <div class="pc-tiles four">
+        <div class="pc-tile"><div class="pc-tval" id="pc-a-t1">—</div><div class="pc-tlab">STAKE A</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-a-t2">—</div><div class="pc-tlab">STAKE B</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-a-t3">—</div><div class="pc-tlab">IF A WINS</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-a-t4">—</div><div class="pc-tlab">IF B WINS</div></div>
+      </div>
+    </div>
+    <p class="pc-note">A posted price is not an accepted bet: books can move, limit or void a line, and both legs have to stand for the worst case above to hold.</p>
+  </section>
+
+  <!-- 7 · MIDDLE -->
+  <section class="pc-sec" id="middle">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Middle</h2>
+    <p class="pc-sintro">Two books, two lines on the same game. If the result lands between them, both bets win — this shows the window and what it costs when it misses.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-m-market">MARKET</label>
+        <select class="pc-inp" id="pc-m-market">
+          <option value="total" selected>Total (Over / Under)</option>
+          <option value="spread">Spread (Dog / Favorite)</option>
+        </select>
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-m-total">TOTAL STAKE ($)</label>
+        <input class="pc-inp" id="pc-m-total" type="text" inputmode="decimal" value="200">
+      </div>
+      <div>
+        <label class="pc-lab" id="pc-m-lalab" for="pc-m-la">LEG A LINE — OVER</label>
+        <input class="pc-inp" id="pc-m-la" type="text" inputmode="decimal" value="210.5">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-m-oa">LEG A ODDS</label>
+        <input class="pc-inp" id="pc-m-oa" type="text" inputmode="text" value="-110">
+      </div>
+      <div>
+        <label class="pc-lab" id="pc-m-lblab" for="pc-m-lb">LEG B LINE — UNDER</label>
+        <input class="pc-inp" id="pc-m-lb" type="text" inputmode="decimal" value="213.5">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-m-ob">LEG B ODDS</label>
+        <input class="pc-inp" id="pc-m-ob" type="text" inputmode="text" value="-110">
+      </div>
+      <div class="full">
+        <label class="pc-lab" for="pc-m-hit">YOUR ESTIMATED HIT RATE % (OPTIONAL)</label>
+        <input class="pc-inp" id="pc-m-hit" type="text" inputmode="decimal" value="" placeholder="e.g. 8">
+      </div>
+    </div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-m-big">—</p>
+      <p class="pc-rsec" id="pc-m-sec">—</p>
+      <p class="pc-means" id="pc-m-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-m-t1">—</div><div class="pc-tlab">STAKE A</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-m-t2">—</div><div class="pc-tlab">STAKE B</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-m-t3">—</div><div class="pc-tlab">BREAK-EVEN HIT RATE</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ PARLAY ============ -->
-  <section class="tc-panel" id="panel-parlay">
-    <div class="tc-card">
-      <h3>Parlay Calculator</h3>
-      <p class="how">Add 2 to 10 legs with American odds. See the combined odds, implied probability and payout for your stake.</p>
-      <div id="pLegs"></div>
-      <button id="pAdd" class="tc-add" type="button">+ Add leg</button>
-      <div class="tc-field" style="margin:0">
-        <label for="pStake">STAKE ($)</label>
-        <input id="pStake" type="number" min="0" step="any" value="10" inputmode="decimal" aria-label="Parlay stake">
+  <!-- 8 · EV AND KELLY -->
+  <section class="pc-sec" id="kelly">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">EV and Kelly</h2>
+    <p class="pc-sintro">Your honest win estimate against the price: the expected value of the bet, and the stake the Kelly formula points to.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-k-odds">ODDS (AMERICAN)</label>
+        <input class="pc-inp" id="pc-k-odds" type="text" inputmode="text" value="+150">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-k-win">YOUR ESTIMATED WIN %</label>
+        <input class="pc-inp" id="pc-k-win" type="text" inputmode="decimal" value="45">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-k-push">PUSH % (OPTIONAL)</label>
+        <input class="pc-inp" id="pc-k-push" type="text" inputmode="decimal" value="0">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-k-bank">BANKROLL ($)</label>
+        <input class="pc-inp" id="pc-k-bank" type="text" inputmode="decimal" value="10000">
+      </div>
+      <div>
+        <label class="pc-lab">KELLY FRACTION</label>
+        <div class="pc-chips" style="margin-top:0">
+          <button type="button" class="pc-chip on" data-kfrac="0.125" onclick="pcKellyFrac(this)">1/8</button>
+          <button type="button" class="pc-chip" data-kfrac="0.25" onclick="pcKellyFrac(this)">1/4</button>
+          <button type="button" class="pc-chip" data-kfrac="0.5" onclick="pcKellyFrac(this)">1/2</button>
+          <button type="button" class="pc-chip" data-kfrac="1" onclick="pcKellyFrac(this)">Full</button>
+        </div>
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-k-max">MAX STAKE $ (OPTIONAL)</label>
+        <input class="pc-inp" id="pc-k-max" type="text" inputmode="decimal" value="" placeholder="No cap">
       </div>
     </div>
-    <p id="pErr" class="tc-err" hidden></p>
-    <div class="tc-results hidden" id="pResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v gold" id="pOdds">—</div><div class="l">Combined odds</div></div>
-        <div class="tc-stat"><div class="v" id="pProb">—</div><div class="l">Implied probability</div></div>
-        <div class="tc-stat"><div class="v" id="pPayout">—</div><div class="l">Total payout</div></div>
-        <div class="tc-stat"><div class="v" id="pProfit">—</div><div class="l">Profit</div></div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-k-big">—</p>
+      <p class="pc-rsec" id="pc-k-sec">—</p>
+      <p class="pc-means" id="pc-k-means"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-k-t1">—</div><div class="pc-tlab">EV PER $100</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-k-t2">—</div><div class="pc-tlab">ESTIMATED EDGE</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-k-t3">—</div><div class="pc-tlab">FULL KELLY</div></div>
+      </div>
+    </div>
+    <p class="pc-note">Kelly assumes each bet stands alone. Bets that rise and fall together — same game, same team, same story — are correlated, and correlated bets call for a smaller total stake than the single-bet number.</p>
+  </section>
+
+  <!-- 9 · ROUND ROBIN -->
+  <section class="pc-sec" id="roundrobin">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Round Robin</h2>
+    <p class="pc-sintro">One set of picks, every small parlay inside it — so a single loss does not kill the whole ticket.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab">PARLAY SIZE</label>
+        <div class="pc-chips" style="margin-top:0">
+          <button type="button" class="pc-chip on" data-rsize="2" onclick="pcRRSize(this)">By 2s</button>
+          <button type="button" class="pc-chip" data-rsize="3" onclick="pcRRSize(this)">By 3s</button>
+          <button type="button" class="pc-chip" data-rsize="4" onclick="pcRRSize(this)">By 4s</button>
+          <button type="button" class="pc-chip" data-rsize="5" onclick="pcRRSize(this)">By 5s</button>
+          <button type="button" class="pc-chip" data-rsize="6" onclick="pcRRSize(this)">By 6s</button>
+        </div>
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-r-stake">STAKE PER PARLAY ($)</label>
+        <input class="pc-inp" id="pc-r-stake" type="text" inputmode="decimal" value="10">
+      </div>
+    </div>
+    <div style="margin-top:12px" id="pc-r-sels"></div>
+    <button type="button" class="pc-add" onclick="pcRRAdd()">+ Add a selection</button>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-r-big">—</p>
+      <p class="pc-rsec" id="pc-r-sec">—</p>
+      <p class="pc-means" id="pc-r-means"></p>
+      <p id="pc-r-flag"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-r-t1">—</div><div class="pc-tlab">PARLAYS</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-r-t2">—</div><div class="pc-tlab">TOTAL STAKE</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-r-t3">—</div><div class="pc-tlab">IF ONE PICK LOSES</div></div>
       </div>
     </div>
   </section>
 
-  <!-- ============ ARBITRAGE ============ -->
-  <section class="tc-panel" id="panel-arbitrage">
-    <div class="tc-card">
-      <h3>Arbitrage Calculator</h3>
-      <p class="how">Two books disagree on a game? Enter both prices and your total stake. If the combined implied probability is under 100%, we split your money so you lock in the same profit no matter who wins.</p>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="arbA">SIDE A ODDS</label>
-          <input id="arbA" type="text" inputmode="numeric" value="+110" aria-label="Side A odds">
-        </div>
-        <div class="tc-field">
-          <label for="arbB">SIDE B ODDS</label>
-          <input id="arbB" type="text" inputmode="numeric" value="+110" aria-label="Side B odds">
+  <!-- 10 · CLOSING LINE VALUE -->
+  <section class="pc-sec" id="clv">
+    <p class="pc-skick">FREE TOOL · CALCULATORS</p>
+    <h2 class="pc-stitle">Closing Line Value</h2>
+    <p class="pc-sintro">The market's final word is the closing line. If your price beat it, you bought value — this measures by how much.</p>
+    <div class="pc-grid">
+      <div>
+        <label class="pc-lab" for="pc-v-yours">YOUR ODDS</label>
+        <input class="pc-inp" id="pc-v-yours" type="text" inputmode="text" value="-105">
+      </div>
+      <div>
+        <label class="pc-lab" for="pc-v-close">CLOSING ODDS — SAME SIDE</label>
+        <input class="pc-inp" id="pc-v-close" type="text" inputmode="text" value="-120">
+        <div class="pc-chips">
+          <button type="button" class="pc-chip" onclick="pcSet('pc-v-close','-110')">Closed −110</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-v-close','-105')">Closed −105</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-v-close','+100')">Closed +100</button>
+          <button type="button" class="pc-chip" onclick="pcSet('pc-v-close','+105')">Closed +105</button>
         </div>
       </div>
-      <div class="tc-field" style="margin:0">
-        <label for="arbTotal">TOTAL STAKE ($)</label>
-        <input id="arbTotal" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="Total stake">
+      <div class="full">
+        <label class="pc-lab" for="pc-v-other">CLOSING ODDS — OTHER SIDE (OPTIONAL, FOR THE FAIR CLOSE)</label>
+        <input class="pc-inp" id="pc-v-other" type="text" inputmode="text" value="" placeholder="e.g. -125">
       </div>
     </div>
-    <p class="tc-msg hidden" id="arbMsg"></p>
-    <div class="tc-results hidden" id="arbResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v gold" id="arbStakeA">—</div><div class="l">Bet on Side A</div></div>
-        <div class="tc-stat"><div class="v gold" id="arbStakeB">—</div><div class="l">Bet on Side B</div></div>
-        <div class="tc-stat"><div class="v" id="arbProfit">—</div><div class="l">Guaranteed profit, win either way</div></div>
-        <div class="tc-stat"><div class="v" id="arbRoi">—</div><div class="l">Return on total stake (ROI)</div></div>
+    <div class="pc-res">
+      <p class="pc-rlab">RESULT · UPDATES AS YOU TYPE</p>
+      <p class="pc-big" id="pc-v-big">—</p>
+      <p class="pc-rsec" id="pc-v-sec">—</p>
+      <p class="pc-means" id="pc-v-means"></p>
+      <p id="pc-v-flag"></p>
+      <div class="pc-tiles">
+        <div class="pc-tile"><div class="pc-tval" id="pc-v-t1">—</div><div class="pc-tlab">PROBABILITY POINTS</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-v-t2">—</div><div class="pc-tlab">RELATIVE %</div></div>
+        <div class="pc-tile"><div class="pc-tval" id="pc-v-t3">—</div><div class="pc-tlab">PRICE DIFFERENCE</div></div>
       </div>
     </div>
+    <p class="pc-note">One bet beating the close proves nothing on its own. Beating it across hundreds of bets is the clearest sign a price was genuinely read well.</p>
   </section>
 
-  <!-- ============ MIDDLE ============ -->
-  <section class="tc-panel" id="panel-middle">
-    <div class="tc-card">
-      <h3>Middle Calculator</h3>
-      <p class="how">A middle is two bets on opposite sides of the same game at different lines — if the result lands between the lines, both bets win. Enter spread lines as the book shows them (e.g. -3.5 and +4.5). For totals, enter the Over line as a negative and the Under line as a positive (e.g. -47.5 and +49.5).</p>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="midLA">SIDE A LINE</label>
-          <input id="midLA" type="number" step="any" value="-3.5" inputmode="decimal" aria-label="Side A line">
-        </div>
-        <div class="tc-field">
-          <label for="midLB">SIDE B LINE</label>
-          <input id="midLB" type="number" step="any" value="4.5" inputmode="decimal" aria-label="Side B line">
-        </div>
-      </div>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="midOA">SIDE A ODDS</label>
-          <input id="midOA" type="text" inputmode="numeric" value="-110" aria-label="Side A odds">
-        </div>
-        <div class="tc-field">
-          <label for="midOB">SIDE B ODDS</label>
-          <input id="midOB" type="text" inputmode="numeric" value="-110" aria-label="Side B odds">
-        </div>
-      </div>
-      <div class="tc-2col">
-        <div class="tc-field" style="margin:0">
-          <label for="midSA">SIDE A STAKE ($)</label>
-          <input id="midSA" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="Side A stake">
-        </div>
-        <div class="tc-field" style="margin:0">
-          <label for="midSB">SIDE B STAKE ($)</label>
-          <input id="midSB" type="number" min="0" step="any" value="100" inputmode="decimal" aria-label="Side B stake">
-        </div>
-      </div>
-    </div>
-    <p class="tc-msg hidden" id="midMsg"></p>
-    <div class="tc-results hidden" id="midResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v gold" id="midWindow">—</div><div class="l">Middle window</div></div>
-        <div class="tc-stat"><div class="v" id="midBoth">—</div><div class="l">Net if the middle hits (both win)</div></div>
-        <div class="tc-stat"><div class="v" id="midAOnly">—</div><div class="l">Net if only Side A wins</div></div>
-        <div class="tc-stat"><div class="v" id="midBOnly">—</div><div class="l">Net if only Side B wins</div></div>
-        <div class="tc-stat" id="midPushAStat" style="display:none"><div class="v" id="midPushA">—</div><div class="l">Net if it lands exactly on A's line (A pushes, B wins)</div></div>
-        <div class="tc-stat" id="midPushBStat" style="display:none"><div class="v" id="midPushB">—</div><div class="l">Net if it lands exactly on B's line (B pushes, A wins)</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ ROUND ROBIN ============ -->
-  <section class="tc-panel" id="panel-roundrobin">
-    <div class="tc-card">
-      <h3>Round Robin Calculator</h3>
-      <p class="how">A round robin turns 3 to 6 picks into a set of smaller parlays, so one loss doesn't kill the whole ticket. Enter your legs, pick the parlay sizes and your stake per parlay.</p>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="rrL1">LEG 1 ODDS</label>
-          <input id="rrL1" type="text" inputmode="numeric" value="-110" aria-label="Leg 1 odds">
-        </div>
-        <div class="tc-field">
-          <label for="rrL2">LEG 2 ODDS</label>
-          <input id="rrL2" type="text" inputmode="numeric" value="+120" aria-label="Leg 2 odds">
-        </div>
-      </div>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="rrL3">LEG 3 ODDS</label>
-          <input id="rrL3" type="text" inputmode="numeric" value="+150" aria-label="Leg 3 odds">
-        </div>
-        <div class="tc-field">
-          <label for="rrL4">LEG 4 ODDS (OPTIONAL)</label>
-          <input id="rrL4" type="text" inputmode="numeric" value="" placeholder="+150" aria-label="Leg 4 odds">
-        </div>
-      </div>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="rrL5">LEG 5 ODDS (OPTIONAL)</label>
-          <input id="rrL5" type="text" inputmode="numeric" value="" placeholder="+150" aria-label="Leg 5 odds">
-        </div>
-        <div class="tc-field">
-          <label for="rrL6">LEG 6 ODDS (OPTIONAL)</label>
-          <input id="rrL6" type="text" inputmode="numeric" value="" placeholder="+150" aria-label="Leg 6 odds">
-        </div>
-      </div>
-      <div class="tc-field">
-        <label>PARLAY SIZES</label>
-        <div class="tc-checks">
-          <label class="tc-check"><input type="checkbox" id="rrS2" checked> 2s</label>
-          <label class="tc-check"><input type="checkbox" id="rrS3" checked> 3s</label>
-          <label class="tc-check"><input type="checkbox" id="rrS4"> 4s</label>
-          <label class="tc-check"><input type="checkbox" id="rrS5"> 5s</label>
-        </div>
-      </div>
-      <div class="tc-field" style="margin:0">
-        <label for="rrStake">STAKE PER PARLAY ($)</label>
-        <input id="rrStake" type="number" min="0" step="any" value="10" inputmode="decimal" aria-label="Stake per parlay">
-      </div>
-    </div>
-    <p id="rrErr" class="tc-err" hidden></p>
-    <div class="tc-results hidden" id="rrResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v gold" id="rrCount">—</div><div class="l">Parlays generated</div></div>
-        <div class="tc-stat"><div class="v gold" id="rrCost">—</div><div class="l">Total cost</div></div>
-        <div class="tc-stat"><div class="v" id="rrPayout">—</div><div class="l">Max payout if every leg wins</div></div>
-        <div class="tc-stat"><div class="v" id="rrProfit">—</div><div class="l">Max profit if every leg wins</div></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CLV ============ -->
-  <section class="tc-panel" id="panel-clv">
-    <div class="tc-card">
-      <h3>Closing Line Value (CLV) Calculator</h3>
-      <p class="how">CLV measures the price you got against the closing line — the market's final word. Beat the close consistently and you are betting at better prices than the market settled on, which is the clearest sign of a real edge.</p>
-      <div class="tc-2col">
-        <div class="tc-field">
-          <label for="clvBet">ODDS YOU BET</label>
-          <input id="clvBet" type="text" inputmode="numeric" value="+110" aria-label="Odds you bet">
-        </div>
-        <div class="tc-field">
-          <label for="clvClose">CLOSING ODDS</label>
-          <input id="clvClose" type="text" inputmode="numeric" value="-105" aria-label="Closing odds">
-        </div>
-      </div>
-    </div>
-    <p class="tc-msg hidden" id="clvMsg"></p>
-    <div class="tc-results hidden" id="clvResults">
-      <div class="tc-grid">
-        <div class="tc-stat"><div class="v" id="clvVal">—</div><div class="l">Closing line value</div></div>
-        <div class="tc-stat"><div class="v gold" id="clvYourProb">—</div><div class="l">Implied probability — your price</div></div>
-        <div class="tc-stat"><div class="v gold" id="clvCloseProb">—</div><div class="l">Implied probability — closing price</div></div>
-      </div>
-    </div>
-  </section>
-
-  <a class="tc-cta" href="/free">
-    <b>Want the math already done for you?</b>
-    <span>Our model runs these numbers on every game, every day — and posts one free play daily. <span class="go">See today's free play →</span></span>
-  </a>
-
-  <p class="tc-note">For education only. Always verify the final odds at your sportsbook before placing a bet.<br>Play responsibly · 21+ · 1-800-GAMBLER</p>
+  <p class="pc-note">Every calculator on this page runs on your device — the numbers you type never leave your phone.</p>
 </div>
 
 <script>
-(function(){
-  "use strict";
-  /* ---------- shared math ---------- */
-  function parseAm(v){
-    v = parseFloat(String(v).trim().replace('+',''));
-    if(!isFinite(v) || v === 0 || (v > -100 && v < 100)) return NaN;
-    return v;
-  }
-  function amToDec(a){ return a > 0 ? 1 + a/100 : 1 + 100/Math.abs(a); }
-  function decToAmStr(d){
-    if(!isFinite(d) || d <= 1) return '—';
-    if(d >= 2) return '+' + Math.round((d - 1) * 100);
-    return '-' + Math.round(100 / (d - 1));
-  }
-  function probToAm(p){
-    if(!isFinite(p) || p <= 0 || p >= 1) return NaN;
-    var d = 1 / p;
-    return d >= 2 ? Math.round((d - 1) * 100) : -Math.round(100 / (d - 1));
-  }
-  function amStr(a){ return (a > 0 ? '+' : '') + Math.round(a); }
-  function gcd(a,b){ return b ? gcd(b, a % b) : a; }
-  function decToFrac(d){
-    var x = d - 1;
-    if(!isFinite(x) || x <= 0) return '—';
-    var bn = 1, bd = 1, be = 1e9;
-    for(var den = 1; den <= 100; den++){
-      var num = Math.round(x * den);
-      if(num < 1) continue;
-      var err = Math.abs(num/den - x);
-      if(err < be){ be = err; bn = num; bd = den; }
-    }
-    var g = gcd(bn, bd);
-    return (bn/g) + '/' + (bd/g);
-  }
-  function money(x){
-    var s = '$' + Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
-    return x < 0 ? '-' + s : s;
-  }
-  function pct(x, dec){ return (x * 100).toFixed(dec == null ? 1 : dec) + '%'; }
+function $(i){return document.getElementById(i)}
+function rawv(i){var e=$(i);return e?e.value.trim():''}
+function pnum(i,d){var v=parseFloat(rawv(i).replace(/[^0-9.\-]/g,''));return isNaN(v)?d:v}
+function pam(i,d){var v=parseFloat(rawv(i).replace(/[^0-9.\-]/g,''));return (isNaN(v)||v===0)?d:v}
+function optnum(i){var v=parseFloat(rawv(i).replace(/[^0-9.\-]/g,''));return isNaN(v)?null:v}
+function amToDec(a){return a>0?1+a/100:1+100/Math.abs(a)}
+function decToAm(d){if(!isFinite(d)||d<=1)return 0;return d>=2?Math.round((d-1)*100):-Math.round(100/(d-1))}
+function amToImp(a){return a>0?100/(a+100)*100:Math.abs(a)/(Math.abs(a)+100)*100}
+function impToAm(p){if(p<=0||p>=100)return 0;return decToAm(100/p)}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a||1}
+function decToFrac(d){var x=d-1;if(x<=0)return '0';var h1=1,h2=0,k1=0,k2=1,b=x,aux,a;do{a=Math.floor(b);aux=h1;h1=a*h1+h2;h2=aux;aux=k1;k1=a*k1+k2;k2=aux;b=1/(b-a)}while(Math.abs(x-h1/k1)>x*0.000001&&k1<10000);return h1+'/'+k1}
+function money(x){var neg=x<0;x=Math.abs(x);return (neg?'-':'')+'$'+x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function money0(x){var s=money(x);return s.slice(-3)==='.00'?s.slice(0,-3):s}
+function smoney(x){return (x<0?'-':'+')+money(Math.abs(x))}
+function amFmt(a){a=Math.round(a);return (a>0?'+':'')+a}
+function f2(x){return x.toFixed(2)}
+function setBig(id,txt,bad){var e=$(id);if(e){e.textContent=txt;e.className='pc-big'+(bad?' bad':'')}}
+function setT(id,txt){var e=$(id);if(e)e.textContent=txt}
+function pcSet(id,val){$(id).value=val;pcAll()}
+function pcChip(oddsId,val,fmtId){$(fmtId).value='am';$(oddsId).value=val;pcAll()}
 
-  /* ---------- tabs ---------- */
-  var tabs = document.querySelectorAll('.tc-tab');
-  function openTab(name){
-    tabs.forEach(function(t){ t.classList.toggle('active', t.getAttribute('data-tab') === name); });
-    document.querySelectorAll('.tc-panel').forEach(function(p){
-      p.classList.toggle('active', p.id === 'panel-' + name);
-    });
-  }
-  tabs.forEach(function(t){
-    t.addEventListener('click', function(){
-      openTab(t.getAttribute('data-tab'));
-      try{ history.replaceState(null, '', '#' + t.getAttribute('data-tab')); }catch(e){}
-    });
-  });
-  var h = (location.hash || '').replace('#','');
-  if(['converter','novig','kelly','hedge','parlay','arbitrage','middle','roundrobin','clv'].indexOf(h) >= 0) openTab(h);
+/* ---------- 1 · CONVERTER ---------- */
+function convDec(){
+  var f=$('pc-c-format').value, v=rawv('pc-c-odds'), x;
+  if(f==='am'){x=parseFloat(v.replace(/[^0-9.\-]/g,''));if(isNaN(x)||x===0)return null;return amToDec(x)}
+  if(f==='dec'){x=parseFloat(v.replace(/[^0-9.\-]/g,''));if(isNaN(x)||x<=1)return null;return x}
+  if(f==='frac'){var m=v.split('/');if(m.length===2){var n=parseFloat(m[0]),dn=parseFloat(m[1]);if(!isNaN(n)&&!isNaN(dn)&&dn!==0&&n>0)return 1+n/dn}return null}
+  if(f==='imp'){x=parseFloat(v.replace(/[^0-9.\-]/g,''));if(isNaN(x)||x<=0||x>=100)return null;return 100/x}
+  return null}
+function calcConv(){
+  var dec=convDec(), stake=pnum('pc-c-stake',100);
+  if(!dec){setBig('pc-c-big','—');setT('pc-c-sec','Type a valid price to see the conversion.');setT('pc-c-means','');setT('pc-c-t1','—');setT('pc-c-t2','—');setT('pc-c-t3','—');return}
+  var am=decToAm(dec), imp=100/dec, profit=stake*(dec-1);
+  setBig('pc-c-big','TO WIN ON A '+money0(stake)+' BET '+smoney(profit));
+  setT('pc-c-sec','Total payout '+money(stake*dec)+' · the price implies a '+f2(imp)+'% win chance.');
+  setT('pc-c-means','At '+amFmt(am)+' the book is pricing this side like a '+f2(imp)+'% shot. Win more often than that over the long run and the price was working for you; win less often and the same bet bleeds slowly, no matter how it feels tonight.');
+  setT('pc-c-t1',amFmt(am));setT('pc-c-t2',(Math.round(dec*1000)/1000).toString());setT('pc-c-t3',decToFrac(dec))}
+function convTable(){
+  var rows=[-300,-200,-150,-120,-110,-105,100,110,120,150,200,300,500],h='<tr><th>PRICE</th><th>DECIMAL</th><th>FRACTIONAL</th><th>IMPLIED %</th></tr>';
+  rows.forEach(function(a){var d=amToDec(a);h+='<tr><td>'+amFmt(a)+'</td><td>'+(Math.round(d*1000)/1000)+'</td><td>'+decToFrac(d)+'</td><td>'+f2(100/d)+'%</td></tr>'});
+  $('pc-c-table').innerHTML=h}
 
-  /* ---------- converter ---------- */
-  var cvAm = document.getElementById('cvAm'), cvDec = document.getElementById('cvDec');
-  function cvShow(dec){
-    document.getElementById('cvFrac').textContent = decToFrac(dec);
-    document.getElementById('cvProb').textContent = pct(1/dec);
-    document.getElementById('cvAmOut').textContent = decToAmStr(dec);
-    document.getElementById('cvDecOut').textContent = dec.toFixed(3).replace(/0+$/,'').replace(/\.$/,'.0');
-  }
-  function cvFromAm(){
-    var a = parseAm(cvAm.value);
-    if(!isFinite(a)){ cvAm.classList.add('bad'); return; }
-    cvAm.classList.remove('bad');
-    var dec = amToDec(a);
-    cvDec.value = dec.toFixed(3).replace(/0+$/,'').replace(/\.$/,'.0');
-    cvShow(dec);
-  }
-  function cvFromDec(){
-    var dec = parseFloat(cvDec.value);
-    if(!isFinite(dec) || dec <= 1){ cvDec.classList.add('bad'); return; }
-    cvDec.classList.remove('bad');
-    var a = probToAm(1/dec);
-    cvAm.value = amStr(a);
-    cvShow(dec);
-  }
-  cvAm.addEventListener('input', cvFromAm);
-  cvDec.addEventListener('input', cvFromDec);
-  cvFromAm();
+/* ---------- 2 · BET PAYOUT ---------- */
+function calcPay(){
+  var stake=pnum('pc-p-stake',100), am=pam('pc-p-odds',150), dec=amToDec(am), imp=100/dec, profit=stake*(dec-1);
+  setBig('pc-p-big',money0(stake)+' AT '+amFmt(am)+' WINS '+smoney(profit));
+  setT('pc-p-sec','You get '+money(stake*dec)+' back in total — your '+money0(stake)+' stake plus '+money(profit)+' profit.');
+  setT('pc-p-means','A price of '+amFmt(am)+' breaks even when this side wins '+f2(imp)+'% of the time. Rate it above that and the payout is real value; rate it below and the big number is just decoration.');
+  setT('pc-p-t1',money(stake*dec));setT('pc-p-t2',f2(imp)+'%');setT('pc-p-t3',(Math.round(dec*100)/100).toString())}
 
-  /* ---------- no-vig ---------- */
-  var nvA = document.getElementById('nvA'), nvB = document.getElementById('nvB');
-  var nvRes = document.getElementById('nvResults');
-  function nvCalc(){
-    var a = parseAm(nvA.value), b = parseAm(nvB.value);
-    nvA.classList.toggle('bad', !isFinite(a));
-    nvB.classList.toggle('bad', !isFinite(b));
-    if(!isFinite(a) || !isFinite(b)){ nvRes.classList.add('hidden'); return; }
-    var pa = 1 / amToDec(a), pb = 1 / amToDec(b), tot = pa + pb;
-    var fa = pa / tot, fb = pb / tot;
-    document.getElementById('nvFairA').textContent = amStr(probToAm(fa));
-    document.getElementById('nvFairB').textContent = amStr(probToAm(fb));
-    document.getElementById('nvProbA').textContent = pct(fa);
-    document.getElementById('nvProbB').textContent = pct(fb);
-    document.getElementById('nvVig').textContent = pct(tot - 1, 2);
-    document.getElementById('nvOver').textContent = pct(tot, 2);
-    nvRes.classList.remove('hidden');
-  }
-  nvA.addEventListener('input', nvCalc);
-  nvB.addEventListener('input', nvCalc);
-  nvCalc();
+/* ---------- 3 · PARLAY ---------- */
+function pcParlayAdd(o,w){
+  var c=$('pc-pa-legs'),row=document.createElement('div');row.className='pc-legrow';
+  row.innerHTML='<span class="pc-legn"></span><div><label class="pc-lab">ODDS</label><input class="pc-inp pc-pa-odds" type="text" inputmode="text" value="'+(o||'-110')+'"></div><div><label class="pc-lab">WIN % (OPT.)</label><input class="pc-inp pc-pa-win" type="text" inputmode="decimal" placeholder="—" value="'+(w||'')+'"></div><button type="button" class="pc-rm" title="Remove leg">×</button>';
+  row.querySelector('.pc-rm').onclick=function(){if(c.children.length>1){row.remove();pcRenumber();pcAll()}};
+  c.appendChild(row);pcRenumber()}
+function pcRenumber(){var c=$('pc-pa-legs');for(var i=0;i<c.children.length;i++)c.children[i].querySelector('.pc-legn').textContent=(i+1)}
+function calcParlay(){
+  var rows=$('pc-pa-legs').children, stake=pnum('pc-pa-stake',10), dec=1, ok=true, allWin=true, tp=1;
+  for(var i=0;i<rows.length;i++){
+    var ov=rows[i].querySelector('.pc-pa-odds').value, a=parseFloat((ov||'').replace(/[^0-9.\-]/g,''));
+    if(isNaN(a)||a===0){ok=false;break}
+    dec*=amToDec(a);
+    var wv=rows[i].querySelector('.pc-pa-win').value, w=parseFloat((wv||'').replace(/[^0-9.\-]/g,''));
+    if(isNaN(w)){allWin=false}else{tp*=w/100}}
+  var n=rows.length;
+  if(!ok){setBig('pc-pa-big','—');setT('pc-pa-sec','Every leg needs a valid price.');setT('pc-pa-means','');setT('pc-pa-t1','—');setT('pc-pa-t2','—');setT('pc-pa-t3','—');return}
+  var payout=stake*dec, be=100/dec;
+  setBig('pc-pa-big',n+'-LEG PARLAY PAYS '+money(payout));
+  setT('pc-pa-sec','Profit '+money(payout-stake)+' on a '+money0(stake)+' stake — if every leg lands.');
+  setT('pc-pa-t1',amFmt(decToAm(dec)));setT('pc-pa-t2',f2(be)+'%');
+  if(allWin){var ev=tp*dec-1;setT('pc-pa-t3',(ev>=0?'+':'')+f2(ev*100)+'%');
+    setT('pc-pa-means','At your win rates this ticket is really a '+f2(tp*100)+'% shot, so its expected value is '+smoney(stake*ev)+' on your '+money0(stake)+'. The combined price needs '+f2(be)+'% just to break even — your numbers say '+(ev>=0?'it clears that bar.':'it does not clear that bar.'))}
+  else{setT('pc-pa-t3','—');
+    setT('pc-pa-means','This ticket has to land '+f2(be)+'% of the time just to break even, and every added leg multiplies the price and the difficulty together. Add a win % to each leg and we will price what it is actually worth at your numbers.')}}
 
-  /* ---------- kelly ---------- */
-  var kBank = document.getElementById('kBank'), kOdds = document.getElementById('kOdds'),
-      kProb = document.getElementById('kProb'), kRes = document.getElementById('kResults'),
-      kMsg = document.getElementById('kMsg');
-  function kCalc(){
-    var bank = parseFloat(kBank.value), a = parseAm(kOdds.value), p = parseFloat(kProb.value) / 100;
-    kOdds.classList.toggle('bad', !isFinite(a));
-    if(!isFinite(bank) || bank <= 0 || !isFinite(a) || !isFinite(p) || p <= 0 || p >= 1){
-      kRes.classList.add('hidden'); kMsg.classList.add('hidden'); return;
-    }
-    var dec = amToDec(a), b = dec - 1, q = 1 - p;
-    var edge = p - 1/dec;
-    var f = (b * p - q) / b;
-    if(f <= 0){
-      kRes.classList.add('hidden');
-      kMsg.textContent = 'No edge at your numbers: at ' + pct(p) + ' the price ' + amStr(a) +
-        ' implies ' + pct(1/dec) + '. Kelly says bet $0 — pass the game or find a better price.';
-      kMsg.classList.remove('hidden');
-      return;
-    }
-    kMsg.classList.add('hidden');
-    document.getElementById('kEdge').textContent = '+' + pct(edge);
-    document.getElementById('kFull').textContent = money(bank * f) + ' (' + pct(f) + ')';
-    document.getElementById('kHalf').textContent = money(bank * f / 2);
-    document.getElementById('kQuarter').textContent = money(bank * f / 4);
-    kRes.classList.remove('hidden');
-  }
-  [kBank, kOdds, kProb].forEach(function(el){ el.addEventListener('input', kCalc); });
-  kCalc();
+/* ---------- 4 · NO-VIG ---------- */
+function calcNovig(){
+  var a=pam('pc-n-a',-110), b=pam('pc-n-b',-110), three=$('pc-n-3way').checked;
+  $('pc-n-cwrap').style.display=three?'':'none';
+  var imps=[amToImp(a),amToImp(b)];
+  if(three)imps.push(amToImp(pam('pc-n-c',250)));
+  var sum=imps.reduce(function(x,y){return x+y},0), fairs=imps.map(function(x){return x/sum*100}), fam=fairs.map(impToAm), over=sum-100;
+  setBig('pc-n-big','SIDE A ESTIMATED FAIR ODDS '+amFmt(fam[0]));
+  setT('pc-n-sec','Side B fair '+amFmt(fam[1])+(three?' · Draw fair '+amFmt(fam[2]):'')+' · together the prices imply '+f2(sum)+'% — the extra '+f2(over)+'% is the bookmaker\u2019s cut.');
+  var m='Priced at '+amFmt(a)+', Side A is being sold as a '+f2(imps[0])+'% chance. With the cut removed it is really '+f2(fairs[0])+'%, which is why the fair price is '+amFmt(fam[0])+'. Any book offering better than fair is handing you the edge instead of taking it.';
+  var alt=optnum('pc-n-alt');
+  if(alt!==null&&alt!==0){var edge=fairs[0]/100*amToDec(alt)-1;m+=' The '+amFmt(alt)+' you found works out to an estimated edge of '+(edge>=0?'+':'')+f2(edge*100)+'% over fair.'}
+  setT('pc-n-means',m);
+  setT('pc-n-t1',amFmt(fam[0]));setT('pc-n-t2',amFmt(fam[1]));setT('pc-n-t3',f2(over)+'%')}
 
-  /* ---------- hedge ---------- */
-  var hStake = document.getElementById('hStake'), hOrig = document.getElementById('hOrig'),
-      hHedge = document.getElementById('hHedge'), hRes = document.getElementById('hResults');
-  function hCalc(){
-    var s = parseFloat(hStake.value), a1 = parseAm(hOrig.value), a2 = parseAm(hHedge.value);
-    hOrig.classList.toggle('bad', !isFinite(a1));
-    hHedge.classList.toggle('bad', !isFinite(a2));
-    if(!isFinite(s) || s <= 0 || !isFinite(a1) || !isFinite(a2)){ hRes.classList.add('hidden'); return; }
-    var d1 = amToDec(a1), d2 = amToDec(a2);
-    var hedge = s * d1 / d2;
-    var profit = s * (d1 - 1) - hedge;
-    var profEl = document.getElementById('hProfit');
-    document.getElementById('hAmt').textContent = money(hedge);
-    profEl.textContent = money(profit) + (profit < 0 ? ' (locks in a loss at these prices)' : '');
-    profEl.classList.toggle('red', profit < 0);
-    document.getElementById('hTotal').textContent = money(s + hedge);
-    document.getElementById('hReturn').textContent = money(s + hedge + profit);
-    hRes.classList.remove('hidden');
-  }
-  [hStake, hOrig, hHedge].forEach(function(el){ el.addEventListener('input', hCalc); });
-  hCalc();
+/* ---------- 5 · HEDGE ---------- */
+var pcHGoal='same';
+function pcHedgeGoal(btn){
+  pcHGoal=btn.getAttribute('data-hgoal');
+  var bs=document.querySelectorAll('[data-hgoal]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===btn);
+  $('pc-h-ownwrap').style.display=pcHGoal==='own'?'':'none';pcAll()}
+function calcHedge(){
+  var S=pnum('pc-h-s',100), o=pam('pc-h-o',200), ho=pam('pc-h-ho',-130), d1=amToDec(o), d2=amToDec(ho), H, rO, rH;
+  if(pcHGoal==='same'){H=S*d1/d2;rO=S*(d1-1)-H;rH=H*(d2-1)-S;
+    setBig('pc-h-big','SAME RESULT EITHER WAY '+smoney(rO));
+    setT('pc-h-sec','Bet '+money(H)+' on the other side at '+amFmt(ho)+' and the final result stops mattering.')}
+  else if(pcHGoal==='cover'){H=S/(d2-1);rH=H*(d2-1)-S;rO=S*(d1-1)-H;
+    setBig('pc-h-big','YOUR STAKE IS COVERED — HEDGE '+money(H));
+    setT('pc-h-sec','If the hedge side wins, your '+money0(S)+' comes back whole. If the original bet wins, you keep '+money(rO)+' after paying for the cover.')}
+  else{var T=pnum('pc-h-own',25);H=(S+T)/(d2-1);rH=H*(d2-1)-S;rO=S*(d1-1)-H;
+    setBig('pc-h-big','LOCK IN '+smoney(T)+' IF THE HEDGE WINS');
+    setT('pc-h-sec','A hedge of '+money(H)+' at '+amFmt(ho)+' guarantees '+money(T)+' of profit if that side wins.')}
+  setT('pc-h-means','Hedging always costs something: you trade part of the win for certainty. Left alone, the original bet profits '+money(S*(d1-1))+' when it lands and loses '+money0(S)+' when it does not. This hedge caps the win at '+money(rO)+' and takes the loss off the table.');
+  setT('pc-h-t1',money(H));setT('pc-h-t2',smoney(rO));setT('pc-h-t3',smoney(rH))}
+</script>
 
-  /* ---------- parlay ---------- */
-  var pLegs = document.getElementById('pLegs'), pAdd = document.getElementById('pAdd'),
-      pStake = document.getElementById('pStake'), pErr = document.getElementById('pErr'),
-      pRes = document.getElementById('pResults');
-  var MAX_LEGS = 10, MIN_LEGS = 2;
-  function pCount(){ return pLegs.querySelectorAll('.tc-leg').length; }
-  function pRenumber(){
-    var rows = pLegs.querySelectorAll('.tc-leg');
-    rows.forEach(function(r, i){
-      r.querySelector('.tc-leg-title').textContent = 'Leg ' + (i + 1);
-      r.querySelector('.tc-remove').disabled = rows.length <= MIN_LEGS;
-    });
-    pAdd.disabled = rows.length >= MAX_LEGS;
-  }
-  function pCalc(){
-    var inputs = pLegs.querySelectorAll('.tc-odds');
-    var dec = 1, ok = true;
-    inputs.forEach(function(inp){
-      var a = parseAm(inp.value);
-      if(!isFinite(a)){ ok = false; inp.classList.add('bad'); }
-      else { inp.classList.remove('bad'); dec *= amToDec(a); }
-    });
-    var stake = parseFloat(pStake.value);
-    if(!isFinite(stake) || stake <= 0) ok = false;
-    if(!ok){
-      pRes.classList.add('hidden');
-      var bad = false;
-      inputs.forEach(function(inp){ if(inp.classList.contains('bad')) bad = true; });
-      pErr.hidden = false;
-      pErr.textContent = bad ? 'Check the highlighted odds — use American format like +150 or -110.'
-                             : 'Enter a stake greater than 0.';
-      return;
-    }
-    pErr.hidden = true;
-    document.getElementById('pOdds').textContent = decToAmStr(dec);
-    document.getElementById('pProb').textContent = pct(1 / dec);
-    document.getElementById('pPayout').textContent = money(stake * dec);
-    document.getElementById('pProfit').textContent = money(stake * dec - stake);
-    pRes.classList.remove('hidden');
-  }
-  function pAddLeg(value){
-    if(pCount() >= MAX_LEGS) return;
-    var div = document.createElement('div');
-    div.className = 'tc-leg';
-    div.innerHTML = '<div class="tc-leg-head"><span class="tc-leg-title">Leg</span>' +
-      '<button class="tc-remove" type="button">Remove</button></div>' +
-      '<input class="tc-odds" type="text" inputmode="numeric" placeholder="American odds, e.g. +150 or -110" value="' +
-      (value || '') + '">';
-    div.querySelector('.tc-remove').addEventListener('click', function(){
-      if(pCount() > MIN_LEGS){ div.remove(); pRenumber(); pCalc(); }
-    });
-    div.querySelector('.tc-odds').addEventListener('input', pCalc);
-    pLegs.appendChild(div);
-    pRenumber(); pCalc();
-  }
-  pAdd.addEventListener('click', function(){ pAddLeg(''); });
-  pStake.addEventListener('input', pCalc);
-  pAddLeg('-110'); pAddLeg('-110');
+<script>
+/* ---------- 6 · ARBITRAGE ---------- */
+function calcArb(){
+  var a=pam('pc-a-a',110), b=pam('pc-a-b',105), fa=pnum('pc-a-fa',0)/100, fb=pnum('pc-a-fb',0)/100;
+  var T=pnum('pc-a-total',100), rnd=parseFloat($('pc-a-round').value)||0;
+  var decA=1+(amToDec(a)-1)*(1-fa), decB=1+(amToDec(b)-1)*(1-fb);
+  var sA=T*decB/(decA+decB), sB=T-sA;
+  var maxA=optnum('pc-a-maxa'), maxB=optnum('pc-a-maxb');
+  if(maxA!==null&&sA>maxA){sA=maxA;sB=T-sA}
+  if(maxB!==null&&sB>maxB){sB=maxB;sA=T-sB}
+  if(rnd>0){sA=Math.round(sA/rnd)*rnd;sB=T-sA;if(sB<0){sB=0;sA=T}}
+  var tot=sA+sB, outA=sA*decA-tot, outB=sB*decB-tot, worst=Math.min(outA,outB);
+  setBig('pc-a-big','WORST RESULT IF BOTH BETS STAND '+smoney(worst),worst<=0);
+  setT('pc-a-sec','Split '+money(sA)+' on Side A and '+money(sB)+' on Side B.');
+  $('pc-a-flag').innerHTML=worst>0?'<p class="pc-check">✓ These prices cross — the worst case is still a profit.</p>':'<p class="pc-warn">These prices do not cross after fees — there is no arbitrage here.</p>';
+  setT('pc-a-means','The split is weighted so each side returns almost the same whichever one wins. Together the two prices imply '+f2((1/decA+1/decB)*100)+'% — whenever that total sits under 100%, the gap between the books is where the profit lives.');
+  setT('pc-a-t1',money(sA));setT('pc-a-t2',money(sB));setT('pc-a-t3',smoney(outA));setT('pc-a-t4',smoney(outB))}
 
-  /* ---------- arbitrage ---------- */
-  var arbA = document.getElementById('arbA'), arbB = document.getElementById('arbB'),
-      arbTotal = document.getElementById('arbTotal'), arbRes = document.getElementById('arbResults'),
-      arbMsg = document.getElementById('arbMsg');
-  function arbCalc(){
-    var a = parseAm(arbA.value), b = parseAm(arbB.value), tot = parseFloat(arbTotal.value);
-    arbA.classList.toggle('bad', !isFinite(a));
-    arbB.classList.toggle('bad', !isFinite(b));
-    if(!isFinite(a) || !isFinite(b) || !isFinite(tot) || tot <= 0){
-      arbRes.classList.add('hidden'); arbMsg.classList.add('hidden'); return;
-    }
-    var pa = 1 / amToDec(a), pb = 1 / amToDec(b), sum = pa + pb;
-    if(sum >= 1){
-      arbRes.classList.add('hidden');
-      arbMsg.textContent = 'No arbitrage at these prices: the two sides imply ' + pct(sum, 2) +
-        ' combined. You need the total under 100% to guarantee a profit \u2014 shop for a better price on one side.';
-      arbMsg.classList.remove('hidden');
-      return;
-    }
-    arbMsg.classList.add('hidden');
-    var sa = tot * pa / sum, sb = tot * pb / sum;
-    var profit = tot / sum - tot;
-    document.getElementById('arbStakeA').textContent = money(sa);
-    document.getElementById('arbStakeB').textContent = money(sb);
-    document.getElementById('arbProfit').textContent = money(profit);
-    document.getElementById('arbRoi').textContent = '+' + pct(profit / tot, 2);
-    arbRes.classList.remove('hidden');
-  }
-  [arbA, arbB, arbTotal].forEach(function(el){ el.addEventListener('input', arbCalc); });
-  arbCalc();
+/* ---------- 7 · MIDDLE ---------- */
+function calcMiddle(){
+  var mkt=$('pc-m-market').value;
+  $('pc-m-lalab').textContent=mkt==='total'?'LEG A LINE — OVER':'LEG A LINE — UNDERDOG (+)';
+  $('pc-m-lblab').textContent=mkt==='total'?'LEG B LINE — UNDER':'LEG B LINE — FAVORITE (−)';
+  var la=pnum('pc-m-la',210.5), lb=pnum('pc-m-lb',213.5), oa=pam('pc-m-oa',-110), ob=pam('pc-m-ob',-110), T=pnum('pc-m-total',200);
+  var decA=amToDec(oa), decB=amToDec(ob);
+  var sA=T*decB/(decA+decB), sB=T-sA;
+  var hitP=sA*(decA-1)+sB*(decB-1), missP=sA*decA-T;
+  var lo=Math.min(la,lb), hi=Math.max(la,lb), win=[];
+  for(var n=Math.floor(lo)+1;n<=Math.ceil(hi)-1;n++)win.push(n);
+  setBig('pc-m-big','IF THE MIDDLE HITS '+smoney(hitP));
+  if(win.length){
+    var be=-missP/(hitP-missP)*100;
+    setT('pc-m-sec','Winning window: '+(mkt==='total'?'final totals of ':'winning margins of ')+win.join(', ')+' · a miss costs '+money(-missP)+'.');
+    setT('pc-m-t3',f2(be)+'%');
+    var m='You are paying '+money(-missP)+' a try for a shot at '+money(hitP)+'. The window only has to catch the result '+f2(be)+'% of the time for the play to pay for itself in the long run.';
+    var hit=optnum('pc-m-hit');
+    if(hit!==null){var ev=hit/100*hitP+(1-hit/100)*missP;m+=' At your '+hit+'% estimate, each try is worth '+smoney(ev)+' on average.'}
+    setT('pc-m-means',m)}
+  else{
+    setT('pc-m-sec','No final '+(mkt==='total'?'total':'margin')+' lands strictly between these two lines, so both legs cannot win together — at best one wins and the other pushes or loses.');
+    setT('pc-m-t3','—');setT('pc-m-means','A middle needs daylight between the lines: whole numbers that can actually land in the gap. Widen one side and the window opens.')}
+  setT('pc-m-t1',money(sA));setT('pc-m-t2',money(sB))}
 
-  /* ---------- middle ---------- */
-  function stakeProfit(am, stake){ return stake * (amToDec(am) - 1); }
-  var midLA = document.getElementById('midLA'), midLB = document.getElementById('midLB'),
-      midOA = document.getElementById('midOA'), midOB = document.getElementById('midOB'),
-      midSA = document.getElementById('midSA'), midSB = document.getElementById('midSB'),
-      midRes = document.getElementById('midResults'), midMsg = document.getElementById('midMsg');
-  function midSetNet(id, x){
-    var el = document.getElementById(id);
-    el.textContent = money(x);
-    el.classList.toggle('red', x < 0);
-  }
-  function midCalc(){
-    var la = parseFloat(midLA.value), lb = parseFloat(midLB.value);
-    var oa = parseAm(midOA.value), ob = parseAm(midOB.value);
-    var sa = parseFloat(midSA.value), sb = parseFloat(midSB.value);
-    midOA.classList.toggle('bad', !isFinite(oa));
-    midOB.classList.toggle('bad', !isFinite(ob));
-    if(!isFinite(la) || !isFinite(lb) || !isFinite(oa) || !isFinite(ob) ||
-       !isFinite(sa) || sa <= 0 || !isFinite(sb) || sb <= 0){
-      midRes.classList.add('hidden'); midMsg.classList.add('hidden'); return;
-    }
-    var pa = stakeProfit(oa, sa), pb = stakeProfit(ob, sb);
-    var tA = -la, tB = lb, w = tB - tA;
-    var winEl = document.getElementById('midWindow');
-    var bothEl = document.getElementById('midBoth');
-    var pushAStat = document.getElementById('midPushAStat'), pushBStat = document.getElementById('midPushBStat');
-    midSetNet('midAOnly', pa - sb);
-    midSetNet('midBOnly', pb - sa);
-    pushAStat.style.display = 'none';
-    pushBStat.style.display = 'none';
-    if(w <= 0){
-      winEl.textContent = 'No middle';
-      bothEl.textContent = '\u2014';
-      bothEl.classList.remove('red');
-      midMsg.textContent = 'These lines don\'t create a middle \u2014 they overlap, so both bets can never win together. Widen the gap between the two lines to open a middle window.';
-      midMsg.classList.remove('hidden');
-    } else {
-      winEl.textContent = (Math.round(w * 10) / 10) + ' pts';
-      var bothPossible = (Math.floor(tA) + 1) < tB - 1e-9;
-      if(bothPossible){
-        midSetNet('midBoth', pa + pb);
-        midMsg.classList.add('hidden');
-      } else {
-        bothEl.textContent = '\u2014';
-        bothEl.classList.remove('red');
-        midMsg.textContent = 'The window is ' + (Math.round(w * 10) / 10) +
-          ' pts wide, but no whole-number result lands strictly inside it \u2014 both bets can\'t win together. The best case is a push on one side with the other side winning.';
-        midMsg.classList.remove('hidden');
-      }
-      if(Math.abs(tA % 1) < 1e-9){
-        midSetNet('midPushA', pb);
-        pushAStat.style.display = '';
-      }
-      if(Math.abs(tB % 1) < 1e-9){
-        midSetNet('midPushB', pa);
-        pushBStat.style.display = '';
-      }
-    }
-    midRes.classList.remove('hidden');
-  }
-  [midLA, midLB, midOA, midOB, midSA, midSB].forEach(function(el){ el.addEventListener('input', midCalc); });
-  midCalc();
+/* ---------- 8 · EV AND KELLY ---------- */
+var pcKF=0.125, pcKFLabel='1/8';
+function pcKellyFrac(btn){
+  pcKF=parseFloat(btn.getAttribute('data-kfrac'));pcKFLabel=btn.textContent.trim();
+  var bs=document.querySelectorAll('[data-kfrac]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===btn);pcAll()}
+function calcKelly(){
+  var am=pam('pc-k-odds',150), win=pnum('pc-k-win',45)/100, push=pnum('pc-k-push',0)/100, bank=pnum('pc-k-bank',10000);
+  var dec=amToDec(am), b=dec-1, q=1-win-push;
+  var fullF=(win*b-q)/b;if(fullF<0)fullF=0;
+  var ev100=(win*dec+push-1)*100;
+  var stake=bank*fullF*pcKF, max=optnum('pc-k-max');
+  if(max!==null&&stake>max)stake=max;
+  if(fullF<=0){setBig('pc-k-big','NO BET — NO EDGE AT YOUR NUMBERS',true);
+    setT('pc-k-sec','At a '+f2(win*100)+'% win rate, '+amFmt(am)+' does not pay enough to be worth any stake at all.')}
+  else{setBig('pc-k-big',pcKFLabel.toUpperCase()+' KELLY STAKE '+money(stake));
+    setT('pc-k-sec','Full Kelly points to '+money(bank*fullF)+' — '+f2(fullF*100)+'% of your bankroll. The '+pcKFLabel+' fraction trims that to '+money(stake)+'.')}
+  setT('pc-k-means','Expected value at your estimate is '+smoney(ev100)+' per $100 bet. Kelly sizes for long-run growth, not for comfort — even the mathematically right stake swings hard, which is why most disciplined bettors play a fraction of it.');
+  setT('pc-k-t1',smoney(ev100));setT('pc-k-t2',(ev100>=0?'+':'')+f2(ev100)+'%');setT('pc-k-t3',money(bank*fullF))}
 
-  /* ---------- round robin ---------- */
-  var rrLegIds = ['rrL1', 'rrL2', 'rrL3', 'rrL4', 'rrL5', 'rrL6'];
-  var rrLegs = rrLegIds.map(function(id){ return document.getElementById(id); });
-  var rrSizeIds = [2, 3, 4, 5];
-  var rrSizes = rrSizeIds.map(function(k){ return document.getElementById('rrS' + k); });
-  var rrStake = document.getElementById('rrStake'), rrErr = document.getElementById('rrErr'),
-      rrRes = document.getElementById('rrResults');
-  function combos(arr, k){
-    var out = [];
-    (function rec(start, cur){
-      if(cur.length === k){ out.push(cur.slice()); return; }
-      for(var i = start; i < arr.length; i++){ cur.push(arr[i]); rec(i + 1, cur); cur.pop(); }
-    })(0, []);
-    return out;
-  }
-  function rrCalc(){
-    var decs = [], legOk = true;
-    rrLegs.forEach(function(inp){
-      var v = String(inp.value).trim();
-      if(v === ''){ inp.classList.remove('bad'); return; }
-      var a = parseAm(v);
-      if(!isFinite(a)){ legOk = false; inp.classList.add('bad'); }
-      else { inp.classList.remove('bad'); decs.push(amToDec(a)); }
-    });
-    var n = decs.length;
-    rrSizes.forEach(function(box, i){
-      var dis = !(legOk && n >= 3 && rrSizeIds[i] <= n - 1);
-      box.disabled = dis;
-      box.parentNode.classList.toggle('off', dis);
-    });
-    var stake = parseFloat(rrStake.value), err = '';
-    if(!legOk) err = 'Check the highlighted odds \u2014 use American format like +150 or -110.';
-    else if(n < 3) err = 'Enter at least 3 legs to build a round robin.';
-    else if(!isFinite(stake) || stake <= 0) err = 'Enter a stake per parlay greater than 0.';
-    var chosen = [];
-    rrSizes.forEach(function(box, i){ if(!box.disabled && box.checked) chosen.push(rrSizeIds[i]); });
-    if(!err && chosen.length === 0) err = 'Select at least one parlay size.';
-    if(err){
-      rrRes.classList.add('hidden');
-      rrErr.hidden = false;
-      rrErr.textContent = err;
-      return;
-    }
-    rrErr.hidden = true;
-    var count = 0, payout = 0;
-    chosen.forEach(function(k){
-      combos(decs, k).forEach(function(c){
-        var d = 1;
-        c.forEach(function(x){ d *= x; });
-        count++;
-        payout += stake * d;
-      });
-    });
-    var cost = count * stake;
-    document.getElementById('rrCount').textContent = count;
-    document.getElementById('rrCost').textContent = money(cost);
-    document.getElementById('rrPayout').textContent = money(payout);
-    document.getElementById('rrProfit').textContent = money(payout - cost);
-    rrRes.classList.remove('hidden');
-  }
-  rrLegs.forEach(function(el){ el.addEventListener('input', rrCalc); });
-  rrSizes.forEach(function(el){ el.addEventListener('change', rrCalc); });
-  rrStake.addEventListener('input', rrCalc);
-  rrCalc();
+/* ---------- 9 · ROUND ROBIN ---------- */
+var pcRK=2;
+function pcRRSize(btn){
+  pcRK=parseInt(btn.getAttribute('data-rsize'),10);
+  var bs=document.querySelectorAll('[data-rsize]');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i]===btn);pcAll()}
+function pcRRAdd(o){
+  var c=$('pc-r-sels'),row=document.createElement('div');row.className='pc-legrow';
+  row.innerHTML='<span class="pc-legn"></span><div><label class="pc-lab">ODDS</label><input class="pc-inp pc-r-odds" type="text" inputmode="text" value="'+(o||'-110')+'"></div><div></div><button type="button" class="pc-rm" title="Remove selection">×</button>';
+  row.querySelector('.pc-rm').onclick=function(){if(c.children.length>2){row.remove();pcRRNum();pcAll()}};
+  c.appendChild(row);pcRRNum()}
+function pcRRNum(){var c=$('pc-r-sels');for(var i=0;i<c.children.length;i++)c.children[i].querySelector('.pc-legn').textContent=(i+1)}
+function combosIdx(n,k){var out=[];function rec(s,cur){if(cur.length===k){out.push(cur.slice());return}for(var i=s;i<n;i++){cur.push(i);rec(i+1,cur);cur.pop()}}rec(0,[]);return out}
+function calcRR(){
+  var rows=$('pc-r-sels').children, decs=[], ok=true;
+  for(var i=0;i<rows.length;i++){var v=rows[i].querySelector('.pc-r-odds').value, a=parseFloat((v||'').replace(/[^0-9.\-]/g,''));if(isNaN(a)||a===0){ok=false;break}decs.push(amToDec(a))}
+  var n=decs.length, per=pnum('pc-r-stake',10);
+  if(!ok){setBig('pc-r-big','—');setT('pc-r-sec','Every selection needs a valid price.');setT('pc-r-means','');$('pc-r-flag').innerHTML='';setT('pc-r-t1','—');setT('pc-r-t2','—');setT('pc-r-t3','—');return}
+  if(pcRK>n){setBig('pc-r-big','BY '+pcRK+'S NEEDS AT LEAST '+pcRK+' PICKS',true);setT('pc-r-sec','You have '+n+' selections — add more or drop the parlay size.');setT('pc-r-means','');$('pc-r-flag').innerHTML='';setT('pc-r-t1','—');setT('pc-r-t2','—');setT('pc-r-t3','—');return}
+  var cs=combosIdx(n,pcRK), cnt=cs.length, total=cnt*per, allWin=0;
+  cs.forEach(function(cb){var p=per;cb.forEach(function(ix){p*=decs[ix]});allWin+=p});
+  var worst=Infinity;
+  for(var j=0;j<n;j++){var ret=0;cs.forEach(function(cb){if(cb.indexOf(j)<0){var p=per;cb.forEach(function(ix){p*=decs[ix]});ret+=p}});if(ret<worst)worst=ret}
+  setBig('pc-r-big',cnt+' PARLAYS BY '+pcRK+'S COST '+money(total)+' — '+money(allWin)+' BACK IF ALL HIT');
+  setT('pc-r-sec','Every combination of '+pcRK+' from your '+n+' picks, '+money0(per)+' on each.');
+  $('pc-r-flag').innerHTML=worst>total?'<p class="pc-check">✓ You still profit even if one pick loses.</p>':'';
+  setT('pc-r-means','One straight '+n+'-leg parlay dies with a single loss. Spread across '+cnt+' smaller tickets, the same picks still return '+money(worst)+' on the worst single loss — that insurance is paid for with upside when everything hits.');
+  setT('pc-r-t1',cnt);setT('pc-r-t2',money(total));setT('pc-r-t3',money(worst))}
 
-  /* ---------- clv ---------- */
-  var clvBet = document.getElementById('clvBet'), clvClose = document.getElementById('clvClose'),
-      clvRes = document.getElementById('clvResults'), clvMsg = document.getElementById('clvMsg');
-  function clvCalc(){
-    var a = parseAm(clvBet.value), c = parseAm(clvClose.value);
-    clvBet.classList.toggle('bad', !isFinite(a));
-    clvClose.classList.toggle('bad', !isFinite(c));
-    if(!isFinite(a) || !isFinite(c)){ clvRes.classList.add('hidden'); clvMsg.classList.add('hidden'); return; }
-    var dBet = amToDec(a), dClose = amToDec(c);
-    var clv = (dBet / dClose - 1) * 100;
-    var valEl = document.getElementById('clvVal');
-    valEl.textContent = (clv >= 0 ? '+' : '') + clv.toFixed(2) + '%';
-    valEl.classList.toggle('red', clv < 0);
-    document.getElementById('clvYourProb').textContent = pct(1 / dBet);
-    document.getElementById('clvCloseProb').textContent = pct(1 / dClose);
-    if(clv > 0){
-      clvMsg.textContent = 'You beat the close: your price of ' + amStr(a) + ' was better than the closing ' +
-        amStr(c) + ' \u2014 positive CLV of ' + clv.toFixed(2) + '%. Do that consistently and the math is on your side.';
-    } else if(clv < 0){
-      clvMsg.textContent = 'The line moved against you: you took ' + amStr(a) + ' and it closed ' + amStr(c) +
-        ' \u2014 negative CLV of ' + clv.toFixed(2) + '%. Betting earlier or shopping more books usually fixes this.';
-    } else {
-      clvMsg.textContent = 'Dead even: you bet at exactly the closing price \u2014 0.00% CLV.';
-    }
-    clvMsg.classList.remove('hidden');
-    clvRes.classList.remove('hidden');
-  }
-  [clvBet, clvClose].forEach(function(el){ el.addEventListener('input', clvCalc); });
-  clvCalc();
-})();
+/* ---------- 10 · CLV ---------- */
+function calcCLV(){
+  var yours=pam('pc-v-yours',-105), close=pam('pc-v-close',-120);
+  var impY=amToImp(yours), impC=amToImp(close), basis=impC, fair=false;
+  var other=optnum('pc-v-other');
+  if(other!==null&&other!==0){var io=amToImp(other);basis=impC/(impC+io)*100;fair=true}
+  var pts=basis-impY, rel=pts/impY*100;
+  var diff;
+  if((yours>0)===(close>0))diff=amFmt(yours-close);else{var dd=amToDec(yours)-amToDec(close);diff=(dd>=0?'+':'')+dd.toFixed(2)}
+  setBig('pc-v-big','CLV IN PROBABILITY POINTS '+(pts>=0?'+':'')+f2(pts)+' pts',pts<0);
+  setT('pc-v-sec','Your '+amFmt(yours)+' implied '+f2(impY)+'% · the close'+(fair?' with the vig removed':'')+' implied '+f2(basis)+'%.');
+  $('pc-v-flag').innerHTML=pts>0?'<p class="pc-check">✓ You beat the close.</p>':(pts<0?'<p class="pc-warn">The close moved against this one — the market disagreed with the price you took.</p>':'');
+  setT('pc-v-means','Beating the close means the market ended up agreeing with your side after you bet it. It does not rescue this one bet, win or lose — it is the habit underneath it that pays, repeated across hundreds of bets.');
+  setT('pc-v-t1',(pts>=0?'+':'')+f2(pts)+' pts');setT('pc-v-t2',(rel>=0?'+':'')+f2(rel)+'%');setT('pc-v-t3',diff)}
+
+/* ---------- INIT ---------- */
+function pcAll(){calcConv();calcPay();calcParlay();calcNovig();calcHedge();calcArb();calcMiddle();calcKelly();calcRR();calcCLV()}
+convTable();
+pcParlayAdd('-110','52.4');pcParlayAdd('-110','52.4');pcParlayAdd('-110','52.4');
+pcRRAdd('-110');pcRRAdd('-110');pcRRAdd('-110');pcRRAdd('-110');
+document.addEventListener('input',pcAll);
+document.addEventListener('change',pcAll);
+pcAll();
 </script>
 {% endblock %}
