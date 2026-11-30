@@ -9136,8 +9136,12 @@ def previa_dashboard_limpio():
     en dos tonos · píldora Watch how it works · caja de estado con
     check verde y los conteos REALES del día por nivel), «Your plays»
     + Refresh, las tarjetas de hoy con los MISMOS parciales del home
-    en vivo y la sección fija «Your channels». Nada más regado: sin
-    Hot Right Now, sin parrilla de herramientas, sin tarjetas extra.
+    en vivo y la sección fija «Your channels». VERSIÓN COMPLETA
+    (2026-11-29, Alex: «Le faltan las tareas… todas las que estaban
+    antes»): la plantilla es el home ENTERO con la tarjeta limpia
+    arriba y el tema azul suavizado («está demasiado áspero todo» →
+    bordes #20203C, sombras difusas, esquinas +4px); la ruta pasa el
+    contexto completo del home (ver el bloque «Contexto COMPLETO»).
     Candado: _admin_o_cuenta_alex; cualquier otro recibe 404. NO toca
     el home en vivo (diseno_nuevo.html). Los datos salen de los mismos
     helpers del home: load_data / card_publicada_hoy /
@@ -9222,15 +9226,164 @@ def previa_dashboard_limpio():
         _nombre = ""
     if not _nombre:
         _nombre = primer_nombre(session.get("nombre", ""))
+
+    # ===== Contexto COMPLETO del home (2026-11-29, Alex: «Todas las
+    # que estaban antes»): la previa monta la plantilla del home
+    # entero, así que su ruta pasa las MISMAS variables que home() —
+    # Hot Right Now, Yesterday, Performance/record por liga, panel de
+    # días recientes, tirita de racha y la tira de récord. Los bloques
+    # de tira/ayer/días son copia fiel de los de home(); ante cualquier
+    # fallo quedan en su valor vacío, igual que en el home. =====
+    program_ = program
+    try:
+        stats = _diseno_stats(plays)
+    except Exception:
+        stats = {}
+    try:
+        hot_home = hot_home_cards()
+    except Exception:
+        hot_home = []
+    try:
+        tirita10_ = tirita_record10()
+    except Exception:
+        tirita10_ = None
+    try:
+        card_sig_ = _card_sig()
+    except Exception:
+        card_sig_ = ""
+    recientes = recientes_oficiales(6)
+    recientes_dias = []
+    for _r in recientes:
+        if recientes_dias and recientes_dias[-1]["fecha"] == _r.get("fecha"):
+            recientes_dias[-1]["plays"].append(_r)
+        else:
+            recientes_dias.append({"fecha": _r.get("fecha", ""),
+                                   "fecha_iso": _r.get("fecha_iso", ""),
+                                   "plays": [_r]})
+    tira_home = None
+    try:
+        _dias_arch = load_archive()
+        _ultimo_dia = None
+        _plat_streak = 0
+        _plat_ultimo_gane = None
+        _plat_cerrada = False
+        for _d in _dias_arch:
+            _jug = [j for j in (_d.get("jugadas") or [])
+                    if j.get("resultado") in ("WON", "LOST")
+                    and not j.get("bloqueada")]
+            if _jug and _ultimo_dia is None:
+                _ultimo_dia = _d.get("fecha")
+            if not _plat_cerrada:
+                for _j in _jug:
+                    if (_j.get("nivel") or "").upper() in ("ELITE", "PLATINUM"):
+                        if _j["resultado"] == "WON":
+                            _plat_streak += 1
+                            if _plat_ultimo_gane is None:
+                                _plat_ultimo_gane = _d.get("fecha")
+                        else:
+                            _plat_cerrada = True
+                            break
+        _dias_streak = 0
+        for _d in _dias_arch:
+            _jug = [j for j in (_d.get("jugadas") or [])
+                    if j.get("resultado") in ("WON", "LOST")
+                    and not j.get("bloqueada")]
+            if not _jug:
+                continue
+            if sum(float(j.get("profit") or 0) for j in _jug) > 0:
+                _dias_streak += 1
+            else:
+                break
+        if _plat_streak >= 2 and _plat_ultimo_gane:
+            tira_home = {"tipo": "plat", "n": _plat_streak}
+        elif _dias_streak >= 2:
+            tira_home = {"tipo": "dias", "n": _dias_streak}
+    except Exception:
+        tira_home = None
+    _ayer = None
+    try:
+        _hoy_iso2 = datetime.now(TZ).strftime("%Y-%m-%d")
+        _MAP_NIVEL_Y = {"ELITE": "PLATINUM", "PLATINUM": "PLATINUM",
+                        "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "SHARP EDGE"}
+        _ORDEN_NIVEL_Y = ["PLATINUM", "GOLD", "SHARP EDGE"]
+        for _d in load_archive():
+            _f = _d.get("fecha") or ""
+            if not _f or _f >= _hoy_iso2:
+                continue
+            _grad = [j for j in (_d.get("jugadas") or [])
+                     if j.get("resultado") in ("WON", "LOST")
+                     and not j.get("bloqueada") and j.get("pick")]
+            if not _grad:
+                continue
+            _grupos_y = {}
+            for _j in _grad:
+                _nv = _MAP_NIVEL_Y.get((_j.get("nivel") or "").upper())
+                if not _nv:
+                    continue
+                _pr = float(_j.get("profit") or 0)
+                _g = _grupos_y.setdefault(
+                    _nv, {"nivel": _nv, "w": 0, "l": 0, "profit": 0.0,
+                          "plays": []})
+                if _j["resultado"] == "WON":
+                    _g["w"] += 1
+                else:
+                    _g["l"] += 1
+                _g["profit"] += _pr
+                _sep = " @ " if " @ " in (_j.get("marcador") or "") else " vs "
+                _match = ""
+                if _j.get("team_name") and _j.get("opp_name"):
+                    _match = f"{_j['team_name']}{_sep}{_j['opp_name']}"
+                _u = round(_pr / 100.0, 2)
+                _g["plays"].append({
+                    "nivel": _nv,
+                    "liga": _j.get("liga") or "",
+                    "pick": _j.get("pick") or "",
+                    "matchup": _match,
+                    "resultado": _j["resultado"],
+                    "profit": _pr,
+                    "unidades": _u,
+                    "unidades_txt": (("+" if _u >= 0 else "−")
+                                     + f"{abs(_u):.2f}u"),
+                    "comprobante": _j.get("comprobante") or "",
+                    "abbr": _j.get("abbr") or "",
+                })
+            _barras_y = []
+            for _nv in _ORDEN_NIVEL_Y:
+                if _nv in _grupos_y:
+                    _g = _grupos_y[_nv]
+                    _gu = round(_g["profit"] / 100.0, 2)
+                    _g["unidades"] = _gu
+                    _g["unidades_txt"] = (("+" if _gu >= 0 else "−")
+                                          + f"{abs(_gu):.2f}u")
+                    _g["n"] = _g["w"] + _g["l"]
+                    _barras_y.append(_g)
+            if _barras_y:
+                _fd_y = datetime.strptime(_f, "%Y-%m-%d")
+                _ayer = {
+                    "fecha": _f,
+                    "fecha_txt": f"{MONTHS_EN[_fd_y.month - 1][:3]} {_fd_y.day}",
+                    "barras": _barras_y,
+                }
+            break
+    except Exception:
+        _ayer = None
     return render_template(
         "previa_dashboard_limpio.html",
         plays=plays,
+        program=program_,
         tracked_ids=tracked_ids,
         miembro_platinum=platinum_unlocked_for(user),
         saludo=saludo_hoy(),
         fecha=fecha_larga(),
         dn_nombre=_nombre,
         estado=estado,
+        stats=stats,
+        dias=recientes_dias,
+        ayer=_ayer,
+        tira_home=tira_home,
+        tirita_record10=tirita10_,
+        hot_home=hot_home,
+        card_sig=card_sig_,
     )
 
 
