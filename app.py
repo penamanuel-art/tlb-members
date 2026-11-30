@@ -10376,8 +10376,6 @@ def sharp_money():
     splits, la tabla muestra el estado vacio honesto."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
     splits = load_splits() or {}
     _program, plays = load_data()
     by_id = {}
@@ -10494,8 +10492,6 @@ def betting_splits():
     inventa una cifra. Sin splits, estado vacio honesto."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
     splits = load_splits() or {}
     _program, plays = load_data()
     by_id = {}
@@ -11026,8 +11022,6 @@ def best_line():
     inventa ni se rellena."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
     board = load_gamecenter() or {}
     games_raw = board.get("games") or []
 
@@ -22856,8 +22850,7 @@ def ev_board():
     2026-11-02 (sin record simulado, sin trackeo del board)."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
+    show_edge = platinum_unlocked_for(current_user())
     board = dict(load_ev_board() or {})
     edges = board.get("edges") or []
     fresh = [e for e in edges if isinstance(e, dict) and not e.get("stale")]
@@ -22905,7 +22898,7 @@ def ev_board():
         "ev_board.html",
         rows=rows[:15], n_fresh=len(fresh), stale_n=stale_n,
         best_edge=best_edge, updated_at=upd_label,
-        snap=snap,
+        snap=snap, show_edge=show_edge,
     )
 @app.route("/ev-board/results")
 @login_required
@@ -22928,14 +22921,11 @@ def sharp():
 @app.route("/parlay-builder")
 @login_required
 def parlay_builder():
-    """Parlay Builder — Platinum members only. Free members see the upsell."""
+    """Parlay Builder — abierto a todo miembro; el precio justo y la
+    ventaja combinada son de membresia (espejo de la referencia)."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return render_template(
-            "parlay_builder_locked.html",
-            upsell_cta_url=url_for("desbloquear_platinum"),
-        )
+    show_edge = platinum_unlocked_for(current_user())
     _sb = load_sharp_board() or {}
     upd_label = ""
     try:
@@ -22960,9 +22950,10 @@ def parlay_builder():
                 "price": price,
                 "price_fmt": _ai_fmt_odds(price) if price is not None
                              else "—",
-                "fair_odds": g.get(side + "_fair_odds"),
-                "fair_prob": fp,
-                "edge": edge,
+                "fair_odds": g.get(side + "_fair_odds") if show_edge
+                             else None,
+                "fair_prob": fp if show_edge else None,
+                "edge": edge if show_edge else None,
             })
         games.append({
             "id": g.get("id"), "game": g.get("game") or "",
@@ -22970,7 +22961,8 @@ def parlay_builder():
             "kickoff": g.get("kickoff") or "", "legs": legs,
         })
     return render_template("parlay_builder.html", games=games,
-                           n_games=len(games), upd_label=upd_label)
+                           n_games=len(games), upd_label=upd_label,
+                           show_edge=show_edge)
 
 
 # ----------------------------- AI Assistant (Platinum only) -----------------------------
@@ -23420,8 +23412,7 @@ def props():
     («Last good data · <fecha>»): nada se disfraza de vivo."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
+    show_edge = platinum_unlocked_for(current_user())
     board = load_props_board() or {}
     props = [p for p in (board.get("props") or []) if isinstance(p, dict)]
     upd_label = ""
@@ -23445,6 +23436,7 @@ def props():
         "props.html",
         props=props[:25], sports=sports, n_props=len(props),
         n_games=len(games), upd_label=upd_label, fresh=fresh,
+        show_edge=show_edge,
     )
 
 def _mis_follows(db, user_id):
@@ -23520,8 +23512,6 @@ def game_center():
     detalle «Compare all books» por juego."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
     board = load_gamecenter()
     games = board.get("games") or []
     order = ["NBA", "NHL", "NFL", "NCAAF", "MLB"]
@@ -23596,7 +23586,8 @@ def game_center():
                            total_games=len(games),
                            updated_label=_gc_updated(board),
                            total_books=total_books, follows=follows,
-                           counts=counts, my_books=my_books, ejemplo=False)
+                           counts=counts, my_books=my_books, ejemplo=False,
+                           show_edge=platinum_unlocked_for(current_user()))
 
 
 @app.route("/game-center")
@@ -23699,7 +23690,7 @@ def game_center_follow(event_id):
 # condición elegida. Las vigila hidden_files/price-alerts-check.py cada
 # 15 min contra el gamecenter.json fresco. Toda alerta muere al empezar
 # el partido; el miembro puede detenerla antes desde /alertas.
-PA_LIMIT_FREE = 0
+PA_LIMIT_FREE = 10
 PA_LIMIT_PLATINUM = 25
 _PA_CONDICIONES = ("target", "price_moves", "number_moves", "book_best")
 _PA_MERCADOS = ("h2h", "spreads", "totals")
@@ -24067,8 +24058,6 @@ def tools_line_moves():
     inventan filas."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if not platinum_unlocked_for(current_user()):
-        return redirect(url_for("desbloquear_platinum"))
     board = load_sharp_board() or {}
     upd_label = ""
     try:
