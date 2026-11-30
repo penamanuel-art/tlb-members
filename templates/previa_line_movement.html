@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Line Movement — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.lm-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.lm-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.lm-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.lm-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.lm-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.lm-h1 span{color:#1AE099}
+.lm-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 4px}
+.lm-move{background:#1D2029;border:1px solid #2A2E3A;border-left:3px solid #10CC87;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.lm-game{font-size:15px;color:#fff;font-weight:700;line-height:1.35}
+.lm-when{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:2px}
+.lm-flow{font-size:14px;color:#C7CDD6;line-height:1.55;margin-top:8px}
+.lm-flow b{color:#fff;font-weight:800}
+.lm-flow .to{color:#1AE099;font-weight:800}
+.lm-sig{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin-top:5px}
+.lm-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.lm-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.lm-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.lm-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.lm-def:last-child{border-bottom:none;padding-bottom:2px}
+.lm-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.lm-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.lm-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.lm-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
+</style>
+<div class="lm-wrap">
+  <p class="lm-kick">MARKET DATA · LINE MOVEMENT</p>
+  <span class="lm-status"><i></i>{% if n_moves %}{{ n_moves }} moves detected · board of {{ upd_label }}{% else %}No moves on the current board{% endif %}</span>
+  <h1 class="lm-h1">Line Movement: <span>what moved, and toward who</span></h1>
+  <p class="lm-sub">Every moneyline on the board is stamped the first time it is seen and compared with the price now. When a price shortens, money is moving toward that side; when it drifts, the money went the other way. {{ n_moves }} detected moves across {{ n_games }} games on the current board, biggest first.</p>
+
+  {% if moves %}
+  {% for m in moves %}
+  <div class="lm-move">
+    <div class="lm-game">{{ m.game }}</div>
+    <div class="lm-when">{{ m.sport }}{% if m.kickoff %} · {{ m.kickoff }}{% endif %} · Moneyline</div>
+    <p class="lm-flow">{{ m.team }}: <b>{{ m.first_fmt }} → {{ m.now_fmt }}</b>{% if m.pp %} ({{ m.pp }} pts of win chance){% endif %} · moved toward <span class="to">{{ m.toward }}</span></p>
+    {% if m.signal %}<p class="lm-sig">Signal on this game: {{ m.signal }}</p>{% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <div class="lm-empty">No moves detected — on the current board every moneyline is sitting where it was first seen. When a price starts to run, the move lands here with its first price, its current price and the side the money is moving toward. Quiet boards are real too; nothing is backfilled.</div>
+  {% endif %}
+
+  <div class="lm-sec">
+    <h2 class="lm-stitle">How to read a move</h2>
+    <p class="lm-ssub">A shorter price is a stronger opinion: the book needs less reward to sell that side because money is already coming in on it. A move on its own is not a pick — it tells you where the pressure is, and the splits tell you whose money it is. The two together are the read; either one alone is half the story.</p>
+  </div>
+
+  <div class="lm-sec">
+    <h2 class="lm-stitle">Key terms</h2>
+    <div class="lm-def"><b>STEAM</b><p>The same side moving at several books inside a few minutes — the median move, not one book twitching. Fast, broad and hard to fake.</p></div>
+    <div class="lm-def"><b>FIRST SEEN</b><p>The first price this board stamped for the game today. Every move here is measured from that stamp, never from memory.</p></div>
+    <div class="lm-def"><b>TOWARD</b><p>The side the money is pushing toward: the side whose price shortened, or the opponent of a side whose price drifted.</p></div>
+  </div>
+
+  <p class="lm-note">Scope, stated plainly: this board tracks moneylines from first sight. Spread and total movement needs a longer price history, and it is not reconstructed here from a single snapshot. Proof for review — this page replaces nothing live yet.</p>
+</div>
+{% endblock %}
