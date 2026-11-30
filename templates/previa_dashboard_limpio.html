@@ -2474,6 +2474,12 @@ function dnHotClose(){
 .dn-tb{border-radius:20px}
 .dn-chan-card{border-radius:26px!important;box-shadow:0 16px 38px rgba(2,3,14,.40)}
 body .v5m{box-shadow:0 16px 38px rgba(2,3,14,.40)}
+/* Linea verde de las tarjetas de jugada A LA IZQUIERDA, no arriba
+   (orden de Alex al aprobar, 2026-11-30 ~00:06: «a las tarjetas de
+   las jugadas la linea verde que va en el lado izquierdo — no
+   arriba»): el borde superior vuelve al borde normal de la tarjeta
+   y el verde pasa al borde izquierdo. */
+body .v5m{border-top:1px solid #2A2E3A!important;border-left:3px solid #10CC87!important}
 </style>
 </body>
 </html>
