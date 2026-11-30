@@ -9130,6 +9130,18 @@ def previa_desbloquear():
 PREVIA_ODDS_SNAPSHOT_URL = "https://raw.githubusercontent.com/penamanuel-art/tlb-members/bf869142612379f31bb623b92d78f46e756559f4/data/gamecenter.json"
 
 
+def _po_short(name, league=""):
+    """Nombre corto pa' los titulos de la pantalla Odds: team_short() y,
+    si devuelve el nombre entero en una liga pro, la mascota (la ultima
+    palabra): «Cincinnati Bengals» -> «Bengals»."""
+    corto = team_short(name)
+    if corto == (name or "") and league in ("NFL", "NBA", "NHL", "MLB"):
+        partes = (name or "").split()
+        if len(partes) >= 2:
+            return partes[-1]
+    return corto
+
+
 def _previa_odds_sides(g, mk, es_spread):
     """Lados pa' la previa de Odds (forma de la foto de Alex, 2026-11-30):
     titulo con la linea (spread), mejor precio con su casa, top 3 casas
@@ -9156,7 +9168,7 @@ def _previa_odds_sides(g, mk, es_spread):
             d = _odds_profit100(bbest["price"]) - _odds_profit100(priced[-1][1])
             if d >= 1:
                 diff = "%.2f" % d
-        titulo = team_short(team)
+        titulo = _po_short(team, g.get("league", ""))
         if es_spread and pt is not None:
             titulo = titulo + " " + _gc_pt_signed(pt if side == "a" else -pt)
         e = edge.get(side)
@@ -9225,8 +9237,8 @@ def previa_odds():
             continue
         g = dict(g)
         g["po_sides"] = _previa_odds_sides(g, mk, esp)
-        g["po_away_short"] = team_short(g.get("away", ""))
-        g["po_home_short"] = team_short(g.get("home", ""))
+        g["po_away_short"] = _po_short(g.get("away", ""), g.get("league", ""))
+        g["po_home_short"] = _po_short(g.get("home", ""), g.get("league", ""))
         g["po_away_logo"] = equipo_logo_info((g.get("away") or "") + " ML")[1]
         g["po_home_logo"] = equipo_logo_info((g.get("home") or "") + " ML")[1]
         _v = mk.get("vig")
@@ -21311,10 +21323,47 @@ def game_center():
                          if g else ""),
                 "live": bool(g.get("live")) if g else False,
             })
+    # Forma aprobada por Alex (2026-11-30, previa /previa-odds): los
+    # campos po_* alimentan la plantilla nueva de /odds.
+    orden_po = ["NFL", "NCAAF", "NBA", "NHL", "MLB"]
+    groups.sort(key=lambda par: orden_po.index(par[0])
+                if par[0] in orden_po else 99)
+    counts = {}
+    for lg, gs in groups:
+        counts[lg] = len(gs)
+        for g in gs:
+            m = g.get("markets") or {}
+            sp = m.get("spreads") or {}
+            hh = m.get("h2h") or {}
+            if sp.get("books"):
+                mk, esp = sp, True
+            elif hh.get("books"):
+                mk, esp = hh, False
+            else:
+                continue
+            g["po_sides"] = _previa_odds_sides(g, mk, esp)
+            g["po_away_short"] = _po_short(g.get("away", ""), lg)
+            g["po_home_short"] = _po_short(g.get("home", ""), lg)
+            g["po_away_logo"] = equipo_logo_info(
+                (g.get("away") or "") + " ML")[1]
+            g["po_home_logo"] = equipo_logo_info(
+                (g.get("home") or "") + " ML")[1]
+            _v2 = mk.get("vig")
+            g["po_vig"] = ("%.1f%%" % _v2) if isinstance(_v2, (int, float)) else ""
+    my_books = []
+    try:
+        rows = db.execute(
+            "SELECT DISTINCT book_name FROM book_balances WHERE user_id = ?",
+            (session["user_id"],)).fetchall()
+        my_books = [r["book_name"] if isinstance(r, dict) or hasattr(r, "keys")
+                    else r[0] for r in rows]
+    except Exception:
+        my_books = []
     return render_template("odds.html", groups=groups,
                            total_games=len(games),
                            updated_label=_gc_updated(board),
-                           total_books=total_books, follows=follows)
+                           total_books=total_books, follows=follows,
+                           counts=counts, my_books=my_books, ejemplo=False)
 
 
 @app.route("/game-center")
