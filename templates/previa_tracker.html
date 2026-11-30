@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+{% block title %}Bet Tracker — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.pt-wrap{max-width:560px;margin:0 auto;padding:12px 10px 34px;color:#EDF0F5}
+.pt-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pt-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.pt-h1 span{color:#1AE099}
+.pt-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 6px}
+.pt-unit{font-size:12.5px;color:#9AA1AE;margin:0 0 14px}
+.pt-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pt-stat{background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:12px 11px;min-width:0}
+.pt-stat.full{grid-column:1/-1}
+.pt-slab{font-size:9.5px;letter-spacing:1.6px;color:#1AE099;font-weight:800;margin:0 0 4px}
+.pt-sval{margin:0;font-size:17.5px;font-weight:800;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-ssub{font-size:12.5px;color:#9AA1AE;margin:0;margin-top:3px;line-height:1.45}
+.pt-pos{color:#1AE099}
+.pt-neg{color:#F28B82}
+.pt-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;margin-top:16px;scrollbar-width:none}
+.pt-tabs::-webkit-scrollbar{display:none}
+.pt-tab{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pt-tab.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.pt-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:12px 0 0}
+.pt-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 4px;line-height:1.25}
+.pt-sintro{font-size:14px;color:#9AA1AE;line-height:1.55;margin:0 0 8px}
+.pt-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pt-row:last-child{border-bottom:none;padding-bottom:2px}
+.pt-pick{margin:0;font-size:14px;color:#EDF0F5;font-weight:600;line-height:1.4}
+.pt-meta{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:0;margin-top:2px}
+.pt-r{text-align:right;flex:0 0 auto}
+.pt-res{margin:0;font-size:14px;font-weight:800}
+.pt-chip{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.8px;border-radius:999px;padding:3px 8px;border:1px solid rgba(26,224,153,.35);color:#1AE099;background:rgba(16,204,135,.06)}
+.pt-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.pt-table th{font-size:9.5px;letter-spacing:1.2px;color:#1AE099;font-weight:800;text-align:left;padding:5px 6px;border-bottom:1px solid #2A2E3A}
+.pt-table th.r,.pt-table td.r{text-align:right}
+.pt-table td{color:#C7CDD6;padding:6px;border-bottom:1px solid rgba(42,46,58,.55)}
+.pt-table tr:last-child td{border-bottom:none}
+.pt-insight{margin:0;font-size:14px;color:#C7CDD6;line-height:1.6;padding:8px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.pt-insight:first-child{padding-top:2px}
+.pt-insight:last-child{border-bottom:none;padding-bottom:2px}
+.pt-empty{font-size:14px;color:#9AA1AE;line-height:1.6;margin:0}
+.pt-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pt-tile{background:#14161D;border:1px solid #2A2E3A;border-radius:12px;padding:9px 10px;min-width:0}
+.pt-tval{margin:0;font-size:17.5px;font-weight:800;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-tlab{font-size:9px;letter-spacing:1.2px;color:#1AE099;font-weight:800;margin:0;margin-top:3px}
+.pt-curve{width:100%;height:90px;display:block;margin-top:6px}
+</style>
+<div class="pt-wrap">
+  <p class="pt-kick">MY TOOLS · BET TRACKER</p>
+  <h1 class="pt-h1">Bet <span>Tracker</span></h1>
+  <p class="pt-sub">Every play you track, graded as it settles — your real record, your profit, and how the prices you took compare with the close.</p>
+  <p class="pt-unit">1u = $100 · today's unit</p>
+
+  <div class="pt-stats">
+    <div class="pt-stat full">
+      <p class="pt-slab">NET PROFIT</p>
+      <p class="pt-sval {{ 'pt-pos' if pt_stats.net_dollars >= 0 else 'pt-neg' }}">{{ pt_net_txt }}</p>
+      <p class="pt-ssub">{{ "%+.2f"|format(pt_net_units) }}u · {{ pt_stats.record }} record · {{ pt_stats.wins + pt_stats.losses + pt_stats.pushes }} settled</p>
+    </div>
+    <div class="pt-stat">
+      <p class="pt-slab">RETURN ON RISK</p>
+      <p class="pt-sval">{{ pt_ror_txt }}</p>
+      <p class="pt-ssub">{{ pt_risked_txt }} risked</p>
+    </div>
+    <div class="pt-stat">
+      <p class="pt-slab">RECORD</p>
+      <p class="pt-sval">{{ pt_stats.record }}</p>
+      <p class="pt-ssub">{{ "%.1f"|format(pt_stats.win_rate) }}% win rate{% if pt_stats.pushes %} · {{ pt_stats.pushes }} push{{ 'es' if pt_stats.pushes != 1 else '' }}{% endif %}</p>
+    </div>
+    <div class="pt-stat">
+      <p class="pt-slab">AT RISK NOW</p>
+      <p class="pt-sval">{{ pt_at_risk_txt }}</p>
+      <p class="pt-ssub">{{ pt_open|length }} open bet{{ 's' if pt_open|length != 1 else '' }}</p>
+    </div>
+    <div class="pt-stat">
+      <p class="pt-slab">BEAT THE CLOSE</p>
+      {% if pt_stats.clv_avg is not none %}
+      <p class="pt-sval">{{ "%+.2f"|format(pt_stats.clv_avg) }} pts</p>
+      <p class="pt-ssub">average vs the closing price</p>
+      {% else %}
+      <p class="pt-sval">Pending</p>
+      <p class="pt-ssub">no closing prices graded yet</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="pt-tabs">
+    <button type="button" class="pt-tab on" data-pane="overview">Overview</button>
+    <button type="button" class="pt-tab" data-pane="open">Open &amp; live</button>
+    <button type="button" class="pt-tab" data-pane="history">History</button>
+    <button type="button" class="pt-tab" data-pane="performance">Performance</button>
+    <button type="button" class="pt-tab" data-pane="breakdowns">Breakdowns</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <section class="pt-sec pt-pane" id="pane-overview">
+    <h2 class="pt-stitle">What's working</h2>
+    {% if pt_levels %}
+    {% for k, d in pt_levels %}
+    <div class="pt-row">
+      <div>
+        <p class="pt-pick">{{ k.title() }}</p>
+        <p class="pt-meta">{{ d.record_txt }}{% if d.p %} · {{ d.p }} push{{ 'es' if d.p != 1 else '' }}{% endif %} · {{ d.n_settled }} settled</p>
+      </div>
+      <div class="pt-r">
+        <p class="pt-res {{ 'pt-pos' if d.profit >= 0 else 'pt-neg' }}">{{ d.profit_txt }}</p>
+        <p class="pt-meta">ROI {{ "%+.1f"|format(d.roi) }}%</p>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="pt-empty">No settled program plays yet — your levels show up here as bets grade.</p>
+    {% endif %}
+    {% if pt_curve %}
+    <svg class="pt-curve" viewBox="0 0 {{ pt_curve.w }} {{ pt_curve.h }}" preserveAspectRatio="none">
+      <path d="{{ pt_curve.area }}" fill="{{ 'rgba(26,224,153,.15)' if pt_curve.up else 'rgba(242,139,130,.15)' }}"></path>
+      <path d="{{ pt_curve.line }}" fill="none" stroke="{{ '#1AE099' if pt_curve.up else '#F28B82' }}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+    </svg>
+    <p class="pt-meta">Profit over time, in the order your bets settled.</p>
+    {% endif %}
+    {% if pt_best_spot or pt_worst_spot %}
+    <h2 class="pt-stitle" style="margin-top:14px">Best and worst spots</h2>
+    {% if pt_best_spot %}
+    <div class="pt-row">
+      <div>
+        <p class="pt-pick">{{ pt_best_spot[0] }}</p>
+        <p class="pt-meta">best · {{ pt_best_spot[1].record_txt }} in {{ pt_best_spot[1].w + pt_best_spot[1].l }} bets</p>
+      </div>
+      <div class="pt-r"><p class="pt-res {{ 'pt-pos' if pt_best_spot[1].profit >= 0 else 'pt-neg' }}">{{ pt_best_spot[1].profit_txt }}</p></div>
+    </div>
+    {% endif %}
+    {% if pt_worst_spot %}
+    <div class="pt-row">
+      <div>
+        <p class="pt-pick">{{ pt_worst_spot[0] }}</p>
+        <p class="pt-meta">worst · {{ pt_worst_spot[1].record_txt }} in {{ pt_worst_spot[1].w + pt_worst_spot[1].l }} bets</p>
+      </div>
+      <div class="pt-r"><p class="pt-res {{ 'pt-pos' if pt_worst_spot[1].profit >= 0 else 'pt-neg' }}">{{ pt_worst_spot[1].profit_txt }}</p></div>
+    </div>
+    {% endif %}
+    {% endif %}
+    {% if pt_insights %}
+    <h2 class="pt-stitle" style="margin-top:14px">Insights</h2>
+    {% for line in pt_insights %}
+    <p class="pt-insight">{{ line }}</p>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  <!-- OPEN & LIVE -->
+  <section class="pt-sec pt-pane" id="pane-open" style="display:none">
+    <h2 class="pt-stitle">Open &amp; live</h2>
+    {% if pt_open %}
+    {% for r in pt_open %}
+    <div class="pt-row">
+      <div>
+        <p class="pt-pick">{{ r.pick }}</p>
+        <p class="pt-meta">{{ r.fecha_corta }}{% if r.juego %} · {{ r.juego }}{% endif %}{% if r.liga %} · {{ r.liga }}{% endif %}</p>
+        <p class="pt-meta">{{ r.cuota_txt }} · {{ r.stake_txt }}{% if r.casa %} · {{ r.casa }}{% endif %}</p>
+      </div>
+      <div class="pt-r">
+        {% if r.nivel %}<span class="pt-chip">{{ nivel_display(r.nivel) }}</span>{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="pt-empty">Nothing open right now. Plays you track appear here until they settle.</p>
+    {% endif %}
+  </section>
+
+  <!-- HISTORY -->
+  <section class="pt-sec pt-pane" id="pane-history" style="display:none">
+    <h2 class="pt-stitle">History</h2>
+    {% if pt_history %}
+    {% for r in pt_history %}
+    <div class="pt-row">
+      <div>
+        <p class="pt-pick">{{ r.pick }}</p>
+        <p class="pt-meta">{{ r.fecha_corta }}{% if r.nivel %} · {{ nivel_display(r.nivel) }}{% endif %}{% if r.liga %} · {{ r.liga }}{% endif %}</p>
+        <p class="pt-meta">{{ r.cuota_txt }} · {{ r.stake_txt }}{% if r.casa %} · {{ r.casa }}{% endif %}</p>
+      </div>
+      <div class="pt-r">
+        <p class="pt-res {{ 'pt-pos' if r.resultado == 'W' else ('pt-neg' if r.resultado == 'L' else '') }}">{{ r.resultado }}</p>
+        <p class="pt-meta {{ 'pt-pos' if r.profit >= 0 else 'pt-neg' }}">{{ r.profit_txt }}</p>
+      </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="pt-empty">No settled bets yet — graded plays land here, newest first.</p>
+    {% endif %}
+  </section>
+
+  <!-- PERFORMANCE -->
+  <section class="pt-sec pt-pane" id="pane-performance" style="display:none">
+    <h2 class="pt-stitle">Performance</h2>
+    <p class="pt-sintro">The runs and the extremes, read straight from your graded bets.</p>
+    <div class="pt-tiles">
+      {% if pt_perf.best_run %}
+      <div class="pt-tile">
+        <p class="pt-tval">W{{ pt_perf.best_run }}</p>
+        <p class="pt-tlab">BEST WIN RUN</p>
+      </div>
+      {% endif %}
+      {% if pt_stats.streak != "—" %}
+      <div class="pt-tile">
+        <p class="pt-tval">{{ pt_stats.streak }}</p>
+        <p class="pt-tlab">CURRENT RUN</p>
+      </div>
+      {% endif %}
+      {% if pt_perf.avg_odds_txt %}
+      <div class="pt-tile">
+        <p class="pt-tval">{{ pt_perf.avg_odds_txt }}</p>
+        <p class="pt-tlab">AVERAGE ODDS</p>
+      </div>
+      {% endif %}
+      {% if pt_perf.big_win_txt %}
+      <div class="pt-tile">
+        <p class="pt-tval pt-pos">{{ pt_perf.big_win_txt }}</p>
+        <p class="pt-tlab">BIGGEST WIN</p>
+      </div>
+      {% endif %}
+      {% if pt_perf.big_loss_txt %}
+      <div class="pt-tile">
+        <p class="pt-tval pt-neg">{{ pt_perf.big_loss_txt }}</p>
+        <p class="pt-tlab">BIGGEST LOSS</p>
+      </div>
+      {% endif %}
+      <div class="pt-tile">
+        <p class="pt-tval">{{ pt_stats.pushes }}</p>
+        <p class="pt-tlab">PUSHES</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BREAKDOWNS -->
+  <section class="pt-sec pt-pane" id="pane-breakdowns" style="display:none">
+    <h2 class="pt-stitle">By level</h2>
+    {% if pt_levels %}
+    <table class="pt-table">
+      <tr><th>LEVEL</th><th>W-L</th><th>BETS</th><th class="r">PROFIT</th><th class="r">ROI</th></tr>
+      {% for k, d in pt_levels %}
+      <tr>
+        <td>{{ k.title() }}</td>
+        <td>{{ d.record_txt }}</td>
+        <td>{{ d.n }}</td>
+        <td class="r {{ 'pt-pos' if d.profit >= 0 else 'pt-neg' }}">{{ d.profit_txt }}</td>
+        <td class="r">{{ "%+.1f"|format(d.roi) }}%</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="pt-empty">No program plays tracked yet.</p>
+    {% endif %}
+    <h2 class="pt-stitle" style="margin-top:16px">By league</h2>
+    {% if pt_leagues %}
+    <table class="pt-table">
+      <tr><th>LEAGUE</th><th>W-L</th><th>BETS</th><th class="r">PROFIT</th><th class="r">ROI</th></tr>
+      {% for k, d in pt_leagues %}
+      <tr>
+        <td>{{ k }}</td>
+        <td>{{ d.record_txt }}</td>
+        <td>{{ d.n }}</td>
+        <td class="r {{ 'pt-pos' if d.profit >= 0 else 'pt-neg' }}">{{ d.profit_txt }}</td>
+        <td class="r">{{ "%+.1f"|format(d.roi) }}%</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="pt-empty">No league data yet — leagues appear once tracked plays carry one.</p>
+    {% endif %}
+  </section>
+</div>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('.pt-tab'), panes=document.querySelectorAll('.pt-pane');
+  tabs.forEach(function(t){
+    t.addEventListener('click',function(){
+      tabs.forEach(function(x){x.classList.remove('on');});
+      t.classList.add('on');
+      panes.forEach(function(p){ p.style.display = (p.id === 'pane-' + t.dataset.pane) ? '' : 'none'; });
+    });
+  });
+})();
+</script>
+{% endblock %}
