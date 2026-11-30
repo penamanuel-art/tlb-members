@@ -10299,6 +10299,68 @@ def previa_game_detail():
                            chips=chips,
                            active_id=str(game.get("id")) if game else "")
 
+
+
+@app.route("/previa-tutorials")
+@login_required
+def previa_tutorials():
+    """Prueba (solo Alex): la pagina de Tutorials en la forma de la
+    referencia — H1, filtros por categoria con conteos, tarjetas por
+    seccion (Start here / Tools / Calculators) y la lista de guias
+    escritas. LOS VIDEOS NO EXISTEN TODAVIA: son la excepcion que
+    Alex mismo puso (el los paga/produce), asi que cada tarjeta trae
+    su catalogo real (titulo, descripcion, la herramienta viva a la
+    que lleva) con el thumb marcado VIDEO COMING — nada de
+    duraciones ni miniaturas falsas. Las guias escritas SI son
+    reales y enlazan a las paginas vivas."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    cards = [
+        {"cat": "start", "title": "Reading a price: American odds without fear",
+         "desc": "What -150 and +130 really pay, in plain words, before anything else.",
+         "href": "/guides/american-odds", "cta": "Read the guide"},
+        {"cat": "start", "title": "The Masterclass: one lesson a day",
+         "desc": "The daily lesson series — bankroll, prices and discipline, one day at a time.",
+         "href": "/masterclass", "cta": "Open Masterclass"},
+        {"cat": "tools", "title": "Odds Screen walkthrough",
+         "desc": "Every price at every book for a game, and how to spot the best one fast.",
+         "href": "/odds", "cta": "Open Odds Screen"},
+        {"cat": "tools", "title": "+EV Board walkthrough",
+         "desc": "Prices sitting above their fair price, ranked by the size of the edge.",
+         "href": "/ev-board", "cta": "Open +EV Board"},
+        {"cat": "tools", "title": "Player Props walkthrough",
+         "desc": "Each prop with its best price, its true line and its edge.",
+         "href": "/props", "cta": "Open Player Props"},
+        {"cat": "tools", "title": "Parlay Builder walkthrough",
+         "desc": "Build a ticket leg by leg and watch the combined price and edge build with it.",
+         "href": "/parlay-builder", "cta": "Open Parlay Builder"},
+        {"cat": "tools", "title": "Price Alerts walkthrough",
+         "desc": "Tell the board the price you want; get a push the moment a book posts it.",
+         "href": "/alertas", "cta": "Open Alerts"},
+        {"cat": "tools", "title": "Bet Tracker walkthrough",
+         "desc": "Your bets, your record and your units — settled on their own as games end.",
+         "href": "/tracker", "cta": "Open Bet Tracker"},
+        {"cat": "tools", "title": "Full Record walkthrough",
+         "desc": "The program's complete history, every play we have ever posted.",
+         "href": "/records", "cta": "Open Full Record"},
+        {"cat": "calc", "title": "Odds Converter & Bet Payout",
+         "desc": "Turn any price into any format, and see exactly what a stake pays.",
+         "href": "/tools/calculators", "cta": "Open calculators"},
+        {"cat": "calc", "title": "Parlay & Hedge calculators",
+         "desc": "What a ticket pays before you build it — and how to lock a result in.",
+         "href": "/tools/calculators", "cta": "Open calculators"},
+        {"cat": "calc", "title": "No-Vig, CLV & the rest",
+         "desc": "The fair price with the juice stripped out, and whether you beat the close.",
+         "href": "/tools/calculators", "cta": "Open calculators"},
+    ]
+    counts = {"all": len(cards),
+              "start": sum(1 for c in cards if c["cat"] == "start"),
+              "tools": sum(1 for c in cards if c["cat"] == "tools"),
+              "calc": sum(1 for c in cards if c["cat"] == "calc")}
+    return render_template("previa_tutorials.html", cards=cards,
+                           counts=counts)
+
 @app.route("/previa-rlm")
 @login_required
 def previa_rlm():
