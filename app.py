@@ -25650,6 +25650,7 @@ TUTORIALS = [
      "url": "/tutorial/set-up-your-notifications",
      "video": "/static/video/notifications-tutorial.mp4",
      "thumb": "/static/video/notifications-poster.jpg",
+     "thumb169": "/static/video/notifications-thumb169.jpg",
      "duration": "1:56",
      "question": "How do I turn them on?",
      "qanswer": "Open App settings from your Dashboard, then Notification settings, and turn on the alerts you want. On an iPhone, add The Sharp Team to your home screen first — notifications only work from there.",
