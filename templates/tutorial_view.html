@@ -3,49 +3,83 @@
 {% block content %}
 <style>
 .tv-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
-.tv-crumb{font-size:12px;color:#9AA1AE;margin:0 0 8px}
+.tv-crumb{font-size:12px;color:#9AA1AE;margin:0 0 10px}
 .tv-crumb a{color:#9AA1AE;text-decoration:none}
 .tv-crumb b{color:#C7CDD6;font-weight:600}
+.tv-eye{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0 0 8px}
+.tv-title{font-size:26px;font-weight:800;color:#fff;line-height:1.22;margin:0 0 14px}
+.tv-qcard{background:#1D2029;border:1px solid #2A2E3A;border-left:3px solid #10CC87;border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.tv-q{font-size:16.5px;font-weight:800;color:#fff;margin:0 0 6px;line-height:1.35}
+.tv-qa{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0}
+.tv-intro{font-size:13.5px;color:#9AA1AE;line-height:1.55;margin:0 0 14px}
 .tv-vidbox{background:#000;border:1px solid #2A2E3A;border-radius:18px;overflow:hidden;line-height:0}
 .tv-vidbox video{width:100%;height:auto;display:block;background:#000}
-.tv-title{font-size:23px;font-weight:800;color:#fff;line-height:1.25;margin:16px 0 6px}
-.tv-desc{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 16px}
-.tv-sec{font-size:11px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:20px 0 10px}
+.tv-btns{display:flex;gap:9px;margin-top:14px}
+.tv-btn{flex:1;text-align:center;border-radius:13px;padding:13px 10px;font-size:14.5px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
+.tv-btn-ghost{background:#1D2029;border:1px solid #2A2E3A;color:#EDF0F5}
+.tv-btn-mint{background:#10CC87;border:1px solid #10CC87;color:#06281B}
+.tv-sec{font-size:11px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:24px 0 10px}
+.tv-chaps{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:6px 16px}
+.tv-chap{display:flex;gap:12px;align-items:baseline;width:100%;background:none;border:none;border-bottom:1px solid #232733;padding:11px 0;font-size:14px;color:#EDF0F5;cursor:pointer;font-family:inherit;text-align:left}
+.tv-chap:last-child{border-bottom:none}
+.tv-ctime{flex:0 0 auto;color:#1AE099;font-weight:800;font-size:13px;min-width:38px}
 .tv-steps{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:6px 16px}
 .tv-step{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid #232733;font-size:14px;line-height:1.55;color:#EDF0F5}
 .tv-step:last-child{border-bottom:none}
 .tv-n{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:rgba(16,204,135,.12);border:1px solid rgba(26,224,153,.4);color:#1AE099;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
-.tv-btns{display:flex;gap:9px;margin-top:20px}
-.tv-btn{flex:1;text-align:center;border-radius:13px;padding:13px 10px;font-size:14.5px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit}
-.tv-btn-ghost{background:#1D2029;border:1px solid #2A2E3A;color:#EDF0F5}
-.tv-btn-mint{background:#10CC87;border:1px solid #10CC87;color:#06281B}
-.tv-transcript{display:none;background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:16px;margin-top:12px}
 .tv-transcript p{font-size:14px;line-height:1.7;color:#C7CDD6;margin:0 0 12px}
-.tv-transcript p:last-child{margin-bottom:0}
+.tv-faq{background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:13px 16px;margin:0 0 9px}
+.tv-faq-q{font-size:14.5px;font-weight:800;color:#fff;margin:0 0 5px;line-height:1.4}
+.tv-faq-a{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
 </style>
 <div class="tv-wrap">
-  <p class="tv-crumb"><a href="/tutorials">Tutorials</a> / <b>{{ v.title }}</b></p>
+  <p class="tv-crumb"><a href="/home">Home</a> / <a href="/tutorials">Tutorials</a> / <b>{{ v.title }}</b></p>
+  <p class="tv-eye">TUTORIAL{% if v.duration %} · {{ v.duration }}{% endif %}</p>
+  <h1 class="tv-title">{{ v.title }}</h1>
+  {% if v.question %}
+  <div class="tv-qcard">
+    <p class="tv-q">{{ v.question }}</p>
+    {% if v.qanswer %}<p class="tv-qa">{{ v.qanswer }}</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if v.intro %}<p class="tv-intro">{{ v.intro }}</p>{% endif %}
   <div class="tv-vidbox">
     <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.thumb }}" src="{{ v.video }}"></video>
   </div>
-  <h1 class="tv-title">{{ v.title }}</h1>
-  {% if v.desc %}<p class="tv-desc">{{ v.desc }}</p>{% endif %}
+  <div class="tv-btns">
+    {% if v.open_url %}<a class="tv-btn tv-btn-mint" href="{{ v.open_url }}">{{ v.open_label }} →</a>{% endif %}
+    <a class="tv-btn tv-btn-ghost" href="/tutorials">All tutorials</a>
+  </div>
+  {% if v.chapters %}
+  <p class="tv-sec">CHAPTERS</p>
+  <div class="tv-chaps">
+    {% for c in v.chapters %}
+    <button type="button" class="tv-chap" onclick="tvSeek({{ c[0] }})"><span class="tv-ctime">{{ '%d:%02d' % (c[0] // 60, c[0] % 60) }}</span><span>{{ c[1] }}</span></button>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% if v.steps %}
-  <p class="tv-sec">IN THIS VIDEO</p>
+  <p class="tv-sec">STEP BY STEP</p>
   <div class="tv-steps">
     {% for s in v.steps %}
     <div class="tv-step"><span class="tv-n">{{ loop.index }}</span><span>{{ s }}</span></div>
     {% endfor %}
   </div>
   {% endif %}
-  <div class="tv-btns">
-    {% if v.transcript %}<button type="button" class="tv-btn tv-btn-ghost" onclick="tvToggleTranscript()">Read the transcript</button>{% endif %}
-    <a class="tv-btn tv-btn-mint" href="/tutorials">Done</a>
-  </div>
   {% if v.transcript %}
-  <div class="tv-transcript" id="tvTranscript">
+  <p class="tv-sec">TRANSCRIPT</p>
+  <div class="tv-transcript">
     {% for p in v.transcript %}<p>{{ p }}</p>{% endfor %}
   </div>
+  {% endif %}
+  {% if v.faqs %}
+  <p class="tv-sec">FREQUENTLY ASKED QUESTIONS</p>
+  {% for f in v.faqs %}
+  <div class="tv-faq">
+    <p class="tv-faq-q">{{ f[0] }}</p>
+    <p class="tv-faq-a">{{ f[1] }}</p>
+  </div>
+  {% endfor %}
   {% endif %}
 </div>
 <script>
@@ -57,9 +91,12 @@ try {
   rec.unshift({n: 'Tutorials', h: '/tutorials', i: '🎬'});
   localStorage.setItem('tst_recents', JSON.stringify(rec.slice(0, 8)));
 } catch (e) {}
-function tvToggleTranscript(){
-  var t = document.getElementById('tvTranscript');
-  if (t) t.style.display = (t.style.display === 'block') ? 'none' : 'block';
+function tvSeek(s){
+  var v = document.getElementById('tvVideo');
+  if (!v) return;
+  v.currentTime = s;
+  v.play();
+  v.scrollIntoView({behavior: 'smooth', block: 'center'});
 }
 </script>
 {% endblock %}
