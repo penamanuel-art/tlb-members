@@ -18934,6 +18934,61 @@ def admin_api_tracked_set_personal():
                     "stake_personal": round(monto, 2)})
 
 
+@app.route("/admin/api/tracked-restake-alex", methods=["POST"])
+def admin_api_tracked_restake_alex():
+    """Re-monta el tracker personal de Alex a montos planos por nivel
+    (orden de Alex 2026-12-01: Platinum $100, Gold $50, todo el historial).
+    Solo toca las filas tracked de SU cuenta de miembro: stake_monto y
+    stake_personal quedan en el monto plano del nivel (ELITE/PLATINUM
+    $100, GOLD/FREE $50, VAULT $100) y stake_unidades = monto/100.
+    No toca cuota, resultado ni el record oficial. Auth: sesion admin O
+    X-Admin-Key. Tambien fija stake_fijo_elite/stake_fijo_gold en su
+    usuario pa' que las jugadas nuevas le salgan con sus montos."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+
+    def _amt(key, default):
+        try:
+            v = float(data.get(key, default))
+        except (TypeError, ValueError):
+            v = float(default)
+        return v if v > 0 else float(default)
+
+    m_platinum = _amt("platinum", 100)
+    m_gold = _amt("gold", 50)
+    m_vault = _amt("vault", 100)
+    mapa = {"ELITE": m_platinum, "PLATINUM": m_platinum,
+            "GOLD": m_gold, "FREE": m_gold, "VAULT": m_vault}
+    db = get_db()
+    u = db.execute("SELECT id FROM users WHERE LOWER(email) = ?",
+                   (ALEX_MEMBER_EMAIL.lower(),)).fetchone()
+    if not u:
+        return jsonify({"error": "user not found"}), 404
+    uid = u["id"] if isinstance(u, dict) or hasattr(u, "keys") else u[0]
+    rows = db.execute(
+        "SELECT id, nivel FROM tracked_plays WHERE user_id = ?", (uid,)
+    ).fetchall()
+    conteo = {}
+    for r in rows:
+        niv = (r["nivel"] or "").strip().upper()
+        monto = mapa.get(niv)
+        if monto is None:
+            continue
+        db.execute(
+            "UPDATE tracked_plays SET stake_monto = ?, stake_personal = ?, "
+            "stake_unidades = ? WHERE id = ?",
+            (monto, monto, round(monto / 100.0, 4), r["id"]))
+        conteo[niv] = conteo.get(niv, 0) + 1
+    db.execute(
+        "UPDATE users SET stake_fijo_elite = ?, stake_fijo_gold = ? "
+        "WHERE id = ?", (m_platinum, m_gold, uid))
+    db.commit()
+    return jsonify({"ok": True, "actualizadas": conteo,
+                    "montos": {"platinum": m_platinum, "gold": m_gold,
+                               "vault": m_vault}})
+
+
 @app.route("/admin/api/past-due-cutoff", methods=["POST"])
 def admin_api_past_due_cutoff():
     """Corte por falta de pago a los 10 días (regla de Alex, 2026-11-03):
