@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Tutorials — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.tu-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
+.tu-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.tu-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.tu-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.tu-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.tu-h1 span{color:#1AE099}
+.tu-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 4px}
+.tu-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.tu-shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
+.tu-stitle{font-size:17px;font-weight:700;color:#fff;margin:0;line-height:1.25}
+.tu-count{font-size:11px;letter-spacing:1.2px;color:#9AA1AE;font-weight:800;white-space:nowrap}
+.tu-soon{border:1px dashed #2A2E3A;border-radius:14px;padding:20px 14px;text-align:center;margin-top:8px}
+.tu-playico{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.06);display:flex;align-items:center;justify-content:center}
+.tu-soon-t{font-size:14.5px;font-weight:800;color:#fff;letter-spacing:1.5px;margin:0 0 5px}
+.tu-soon-p{font-size:13px;color:#9AA1AE;line-height:1.55;margin:0}
+.tu-card{display:block;background:#14161D;border:1px solid #2A2E3A;border-radius:14px;padding:11px;margin:10px 0 0;text-decoration:none}
+.tu-thumb{position:relative;border-radius:10px;overflow:hidden;background:#0C0F16;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.tu-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tu-thumb .tu-playico{position:relative;margin:0;width:52px;height:52px;background:rgba(12,15,22,.55)}
+.tu-dur{position:absolute;right:8px;bottom:8px;background:rgba(12,15,22,.85);color:#EDF0F5;font-size:11px;font-weight:700;border-radius:6px;padding:2.5px 7px}
+.tu-embed{position:relative;border-radius:10px;overflow:hidden;background:#0C0F16;aspect-ratio:16/9}
+.tu-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tu-vtitle{font-size:15px;font-weight:800;color:#fff;line-height:1.3;margin:10px 2px 3px}
+.tu-vdesc{font-size:12.5px;color:#9AA1AE;line-height:1.5;margin:0 2px 2px}
+.tu-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
+</style>
+<div class="tu-wrap">
+  <p class="tu-kick">LEARN &middot; TUTORIALS</p>
+  <div><span class="tu-status"><i></i>{% if total_tutorials %}Video library &middot; {{ total_tutorials }} lesson{{ 's' if total_tutorials != 1 }}{% else %}Video library &middot; first lessons on the way{% endif %}</span></div>
+  <h1 class="tu-h1">Tutorials <span>&mdash; watch &amp; learn</span></h1>
+  <p class="tu-sub">Short video walkthroughs of the Dashboard and every tool, in plain words &mdash; how to read a play, work the boards and track your bets like the program does.</p>
+
+  {% for c in categories %}
+  <div class="tu-sec">
+    <div class="tu-shead">
+      <h2 class="tu-stitle">{{ c.name }}</h2>
+      <span class="tu-count">{% if c.videos %}{{ c.videos|length }} LESSON{{ 'S' if c.videos|length != 1 }}{% else %}COMING SOON{% endif %}</span>
+    </div>
+    {% if c.videos %}
+      {% for v in c.videos %}
+      {% if v.embed_url %}
+      <div class="tu-card">
+        <div class="tu-embed"><iframe src="{{ v.embed_url }}" title="{{ v.title }}" loading="lazy" allowfullscreen></iframe></div>
+        <p class="tu-vtitle">{{ v.title }}</p>
+        {% if v.desc %}<p class="tu-vdesc">{{ v.desc }}</p>{% endif %}
+      </div>
+      {% else %}
+      <a class="tu-card" href="{{ v.url }}">
+        <span class="tu-thumb">
+          {% if v.thumb %}<img src="{{ v.thumb }}" alt="">{% endif %}
+          <span class="tu-playico"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6c0 .8.9 1.3 1.6.9l8.4-5.8c.6-.4.6-1.4 0-1.8L5.6 1.3C4.9.9 4 1.4 4 2.2z" fill="#1AE099"/></svg></span>
+          {% if v.duration %}<span class="tu-dur">{{ v.duration }}</span>{% endif %}
+        </span>
+        <p class="tu-vtitle">{{ v.title }}</p>
+        {% if v.desc %}<p class="tu-vdesc">{{ v.desc }}</p>{% endif %}
+      </a>
+      {% endif %}
+      {% endfor %}
+    {% else %}
+    <div class="tu-soon">
+      <div class="tu-playico"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6c0 .8.9 1.3 1.6.9l8.4-5.8c.6-.4.6-1.4 0-1.8L5.6 1.3C4.9.9 4 1.4 4 2.2z" fill="#1AE099"/></svg></div>
+      <p class="tu-soon-t">COMING SOON</p>
+      <p class="tu-soon-p">The first {{ c.name }} lessons are in production. The moment a video is ready, it lands right here &mdash; recorded on the real Dashboard, with real plays.</p>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <p class="tu-note">New lessons are added as they&rsquo;re produced &mdash; when a new tool lands, its walkthrough follows here.</p>
+</div>
+{% endblock %}
