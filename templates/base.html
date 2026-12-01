@@ -428,7 +428,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
       Odds<span class="dn-pip"></span>
     </a>
-    <a class="dn-tab{% if request.endpoint in ['tools','odds_board','ev_board_results','tools_calculators','tools_line_moves'] %} on{% endif %}" href="{{ url_for('tools') }}">
+    <a class="dn-tab{% if request.endpoint in ['tools','odds_board','ev_board_results','tools_calculators','tools_line_moves'] %} on{% endif %}" href="{{ url_for('tools') }}" onclick="if(window.tstOpenSheet){tstOpenSheet();return false;}">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
       Tools<span class="dn-pip"></span>
     </a>
@@ -669,5 +669,6 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
   ov.addEventListener('click', function(e){ if(e.target===ov) closeOv(); });
 })();
 </script>
+{% if session.get('user_id') %}{% include "_tools_sheet.html" %}{% endif %}
 </body>
 </html>
