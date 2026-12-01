@@ -21,7 +21,8 @@
 .pt-tabs::-webkit-scrollbar{display:none}
 .pt-tab{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
 .pt-tab.on{background:#10CC87;border-color:#10CC87;color:#06281B}
-.pt-group{font-size:11px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:20px 0 10px}
+.pt-group{font-size:11px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:20px 0 10px;display:flex;justify-content:space-between;align-items:baseline}
+.pt-group span{color:#5C6470;letter-spacing:0;font-size:12px}
 .pt-card{display:flex;align-items:center;gap:12px;background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:13px 14px;margin:0 0 9px;text-decoration:none}
 .pt-ico{width:42px;height:42px;flex:0 0 auto;border-radius:12px;background:rgba(16,204,135,.10);border:1px solid rgba(26,224,153,.25);display:flex;align-items:center;justify-content:center;font-size:19px}
 .pt-mid{flex:1;min-width:0}
@@ -33,11 +34,10 @@
 .pt-chev{color:#5C6470;font-size:20px;flex:0 0 auto}
 .pt-none{display:none;text-align:center;color:#9AA1AE;font-size:13.5px;border:1px dashed #2A2E3A;border-radius:14px;padding:20px;margin-top:6px}
 .pt-reclab{font-size:11px;letter-spacing:2px;color:#9AA1AE;font-weight:800;margin:2px 0 9px}
-.pt-reclab span{letter-spacing:0;color:#5C6470;font-weight:600;margin-left:6px}
 .pt-recs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 .pt-recs::-webkit-scrollbar{display:none}
-.pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1px solid #2A2E3A;background:#1D2029;color:#EDF0F5;border-radius:999px;padding:9px 15px 9px 11px;font-size:13.5px;font-weight:700;text-decoration:none}
-.pt-chip i{font-style:normal;font-size:15px}
+.pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #2A2E3A;background:#1D2029;color:#EDF0F5;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;text-decoration:none}
+.pt-chip i{font-style:normal;font-size:14px}
 .pt-track{height:3px;background:#232733;border-radius:2px;margin:0 0 14px;overflow:hidden}
 .pt-fill{height:100%;background:#10CC87;border-radius:2px;width:40%}
 </style>
@@ -56,28 +56,20 @@
   <div id="ptBack"></div>
   <input class="pt-search" id="ptSearch" type="text" placeholder="Find a tool" oninput="ptFilter()">
   <div class="pt-recwrap" id="ptRecWrap" style="display:none">
-    <p class="pt-reclab">RECENT <span>on this device</span></p>
+    <p class="pt-reclab">RECENT</p>
     <div class="pt-recs" id="ptRecs"></div>
     <div class="pt-track"><div class="pt-fill" id="ptFill"></div></div>
   </div>
-  <div class="pt-tabs" id="ptTabs">
-    <button type="button" class="pt-tab on" data-g="all" onclick="ptTab(this)">All 29</button>
-    <button type="button" class="pt-tab" data-g="learn" onclick="ptTab(this)">Learn 3</button>
-    <button type="button" class="pt-tab" data-g="research" onclick="ptTab(this)">Research 8</button>
-    <button type="button" class="pt-tab" data-g="market" onclick="ptTab(this)">Market data 6</button>
-    <button type="button" class="pt-tab" data-g="mytools" onclick="ptTab(this)">My tools 3</button>
-    <button type="button" class="pt-tab" data-g="calc" onclick="ptTab(this)">Calculators 9</button>
-  </div>
 
   <div class="pt-gwrap" data-group="learn">
-    <p class="pt-group">LEARN</p>
+    <p class="pt-group">LEARN <span>3</span></p>
     <a class="pt-card" href="/masterclass" data-name="academy masterclass"><span class="pt-ico">🎓</span><span class="pt-mid"><span class="pt-name">Academy</span><span class="pt-desc" style="display:block">The 30-day Masterclass, one lesson a day.</span><span class="pt-stat"><i></i>30 days · step by step</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/guides/american-odds" data-name="guides betting guides"><span class="pt-ico">📖</span><span class="pt-mid"><span class="pt-name">Guides</span><span class="pt-desc" style="display:block">American odds, moneyline, spread, total and the vig — explained plain.</span><span class="pt-stat"><i></i>7 quick guides</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/tutorials" data-name="tutorials videos walkthroughs"><span class="pt-ico">🎬</span><span class="pt-mid"><span class="pt-name">Tutorials</span><span class="pt-desc" style="display:block">Short video walkthroughs of the Dashboard and every tool.</span><span class="pt-stat"><i></i>New lessons as they're produced</span></span><span class="pt-chev">›</span></a>
   </div>
 
   <div class="pt-gwrap" data-group="research">
-    <p class="pt-group">RESEARCH</p>
+    <p class="pt-group">RESEARCH <span>8</span></p>
     <a class="pt-card" href="/odds" data-name="odds screen line shopping"><span class="pt-ico">📊</span><span class="pt-mid"><span class="pt-name">Odds Screen</span><span class="pt-desc" style="display:block">One bet, every book we track: line shopping side by side, with the fair price.</span><span class="pt-stat"><i></i>Best price highlighted on every market</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/parlay-builder" data-name="parlay builder"><span class="pt-ico">🧩</span><span class="pt-mid"><span class="pt-name">Parlay Builder <span class="pt-badge">MEMBERS</span></span><span class="pt-desc" style="display:block">Parlays built from +EV legs, with the combined price.</span><span class="pt-stat"><i></i>Built from today's best edges</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/reverse-line-movement" data-name="reverse line movement rlm"><span class="pt-ico">↩️</span><span class="pt-mid"><span class="pt-name">Reverse Line Movement</span><span class="pt-desc" style="display:block">When the line runs against the crowd — what it means and how we detect it.</span><span class="pt-stat"><i></i>The explainer plus today's scan</span></span><span class="pt-chev">›</span></a>
@@ -89,7 +81,7 @@
   </div>
 
   <div class="pt-gwrap" data-group="market">
-    <p class="pt-group">MARKET DATA</p>
+    <p class="pt-group">MARKET DATA <span>6</span></p>
     <a class="pt-card" href="/ev-board" data-name="ev board plus ev"><span class="pt-ico">⚡</span><span class="pt-mid"><span class="pt-name">+EV Board <span class="pt-badge">MEMBERS</span></span><span class="pt-desc" style="display:block">Prices above the fair line, ranked by edge.</span><span class="pt-stat"><i></i>Ranked by edge over fair</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/props" data-name="player props"><span class="pt-ico">🎯</span><span class="pt-mid"><span class="pt-name">Player Props <span class="pt-badge">MEMBERS</span></span><span class="pt-desc" style="display:block">Player markets with the best price and the edge.</span><span class="pt-stat"><i></i>Best price on every prop</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/tools/line-moves" data-name="line movement line moves"><span class="pt-ico">📈</span><span class="pt-mid"><span class="pt-name">Line Movement</span><span class="pt-desc" style="display:block">Opening vs current prices, tracked all day.</span><span class="pt-stat"><i></i>Every move, as it happens</span></span><span class="pt-chev">›</span></a>
@@ -99,14 +91,14 @@
   </div>
 
   <div class="pt-gwrap" data-group="mytools">
-    <p class="pt-group">MY TOOLS</p>
+    <p class="pt-group">MY TOOLS <span>3</span></p>
     <a class="pt-card" href="/tracker" data-name="bet tracker my bets"><span class="pt-ico">📒</span><span class="pt-mid"><span class="pt-name">Bet Tracker</span><span class="pt-desc" style="display:block">Your bets, your record — profit, ROI and CLV.</span><span class="pt-stat"><i></i>Profit, ROI and CLV</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/alertas" data-name="alerts notifications"><span class="pt-ico">🔔</span><span class="pt-mid"><span class="pt-name">Alerts</span><span class="pt-desc" style="display:block">Plays, results and line moves — you choose what reaches you.</span><span class="pt-stat"><i></i>Push, email and Telegram</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/records" data-name="full record official tracker"><span class="pt-ico">🏆</span><span class="pt-mid"><span class="pt-name">Full Record</span><span class="pt-desc" style="display:block">Every official play the program has posted, graded.</span><span class="pt-stat"><i></i>89-70 all time</span></span><span class="pt-chev">›</span></a>
   </div>
 
   <div class="pt-gwrap" data-group="calc">
-    <p class="pt-group">CALCULATORS</p>
+    <p class="pt-group">CALCULATORS <span>9</span></p>
     <a class="pt-card" href="/tools/calculators#converter" data-name="odds converter calculator"><span class="pt-ico">🔄</span><span class="pt-mid"><span class="pt-name">Odds Converter</span><span class="pt-desc" style="display:block">Every format</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/tools/calculators#parlay" data-name="parlay calculator"><span class="pt-ico">🎲</span><span class="pt-mid"><span class="pt-name">Parlay</span><span class="pt-desc" style="display:block">Odds and payout</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/tools/calculators#hedge" data-name="hedge calculator"><span class="pt-ico">🛡️</span><span class="pt-mid"><span class="pt-name">Hedge</span><span class="pt-desc" style="display:block">Even out a result</span></span><span class="pt-chev">›</span></a>
