@@ -576,10 +576,19 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
       }).then(function(d){
         if(!d.clientSecret){console.error("[upl-pe] endpoint sin clientSecret");throw new Error("We could not start your payment. Please try again.");}
         clientSecret=d.clientSecret;
+        // El formulario no recoge nombre ni email (fields billingDetails
+        // en "never", pa' que el form quede corto) — Stripe EXIGE el
+        // nombre al confirmar cuando ese campo está en "never": sin
+        // pasarlo aquí, confirmPayment rebota con el error «You
+        // specified "never" for fields.billing_details.name…» y el
+        // pago NO pasa (lo cazó Alex en vivo, 2026-12-01). Se pasa el
+        // nombre y el email de la cuenta del miembro.
+        var pmName=({{ (user_nombre or "")|tojson }}||"").trim()||({{ (user_email or "")|tojson }}||"").split("@")[0]||"Member";
         return stripe.confirmPayment({
           elements:elements,
           clientSecret:clientSecret,
-          confirmParams:{return_url:window.location.origin+pagoUrl+"?checkout=pi"},
+          confirmParams:{return_url:window.location.origin+pagoUrl+"?checkout=pi",
+            payment_method_data:{billing_details:{name:pmName,email:{{ (user_email or "")|tojson }}}}},
           redirect:"if_required"
         });
       }).then(function(res){
