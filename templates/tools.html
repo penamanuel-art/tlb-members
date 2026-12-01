@@ -3,25 +3,11 @@
 {% block content %}
 <style>
 .pt-wrap{max-width:560px;margin:0 auto;padding:14px 4px 30px;color:#EDF0F5}
-.pt-crumb{font-size:12px;color:#9AA1AE;margin:0 0 8px}
-.pt-crumb b{color:#C7CDD6;font-weight:600}
-.pt-h1{font-size:26px;font-weight:800;line-height:1.2;color:#fff;margin:0 0 9px}
-.pt-h1 span{color:#1AE099}
-.pt-sub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0 0 18px}
-.pt-feat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:0 0 20px}
-.pt-fcard{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:13px 12px;text-decoration:none;display:block}
-.pt-fstat{font-size:21px;font-weight:800;color:#fff;line-height:1.1}
-.pt-flab{font-size:9.5px;letter-spacing:1.2px;color:#1AE099;font-weight:800;margin-top:4px}
-.pt-fname{font-size:12.5px;font-weight:700;color:#C7CDD6;margin-top:7px}
-.pt-sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 11px}
-.pt-sec-t b{font-size:19px;font-weight:800;color:#fff}
-.pt-sec-t span{font-size:12px;color:#9AA1AE}
+.pt-h1{font-size:27px;font-weight:800;line-height:1.22;color:#fff;margin:0 0 9px}
+.pt-sub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0 0 20px}
+.pt-region{font-size:19px;font-weight:800;color:#fff;margin:0 0 12px}
 .pt-search{flex:1;box-sizing:border-box;background:transparent;border:none;color:#EDF0F5;font-size:15px;padding:0;font-family:inherit;outline:none}
-.pt-searchrow{display:flex;align-items:center;gap:10px;border-top:1px solid #232733;border-bottom:1px solid #232733;padding:12px 2px;margin:0 0 14px}
-.pt-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;margin:0 0 14px;scrollbar-width:none}
-.pt-tabs::-webkit-scrollbar{display:none}
-.pt-tab{flex:0 0 auto;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
-.pt-tab.on{background:#10CC87;border-color:#10CC87;color:#06281B}
+.pt-searchrow{display:flex;align-items:center;gap:10px;border-top:1px solid #232733;border-bottom:1px solid #232733;padding:12px 2px;margin:0 0 6px}
 .pt-group{font-size:11px;letter-spacing:2px;color:#9AA1AE;font-weight:800;margin:20px 0 10px}
 .pt-group span{color:#7C8494;letter-spacing:0;margin-left:7px}
 .pt-gwrap a.pt-card{margin:0;border-radius:0;border-top:none;border-bottom:1px solid #232733}
@@ -37,140 +23,95 @@
 .pt-stat i{width:7px;height:7px;border-radius:50%;background:#10CC87;flex:0 0 auto}
 .pt-chev{color:#5C6470;font-size:20px;flex:0 0 auto}
 .pt-none{display:none;text-align:center;color:#9AA1AE;font-size:13.5px;border:1px dashed #2A2E3A;border-radius:14px;padding:20px;margin-top:6px}
-.pt-reclab{font-size:11px;letter-spacing:2px;color:#9AA1AE;font-weight:800;margin:2px 0 9px}
-.pt-reclab span{letter-spacing:0;color:#5C6470;font-weight:600;margin-left:6px;text-transform:none}
-.pt-recs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
-.pt-recs::-webkit-scrollbar{display:none}
-.pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #2A2E3A;background:#1D2029;color:#EDF0F5;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;text-decoration:none}
-.pt-chip i{font-style:normal;font-size:14px}
-.pt-track{height:3px;background:#232733;border-radius:2px;margin:0 0 14px;overflow:hidden}
-.pt-fill{height:100%;background:#399BFE;border-radius:2px;width:40%}
+.pt-sec{margin:26px 0 0}
+.pt-sec-t{font-size:19px;font-weight:800;color:#fff;margin:0 0 11px}
+.pt-box{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:15px 16px}
+.pt-kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #232733;font-size:13.5px}
+.pt-kv:last-child{border-bottom:none}
+.pt-kv b{color:#fff;font-weight:700;text-align:right}
+.pt-kv span{color:#9AA1AE}
+.pt-rec-link{display:block;padding:7px 0;border-bottom:1px solid #232733;font-size:13.5px;color:#EDF0F5;text-decoration:none}
+.pt-rec-link:last-child{border-bottom:none}
+.pt-rec-link small{color:#5C6470;margin-left:7px}
+.pt-btn{display:block;text-align:center;background:#10CC87;color:#06281B;font-weight:800;font-size:14.5px;border-radius:12px;padding:12px;margin-top:13px;text-decoration:none}
+.pt-btn.ghost{background:transparent;border:1px solid #2A2E3A;color:#EDF0F5}
+.pt-big{font-size:22px;font-weight:800;color:#fff;line-height:1.25}
+.pt-big span{color:#1AE099}
 </style>
 <div class="pt-wrap">
-  <h1 class="pt-h1">All tools</h1>
-  <p class="pt-sub">20 tools and 9 calculators. Tap one to open it.</p>
-  <div id="ptBack"></div>
+  <h1 class="pt-h1">Sports Betting Tools &amp; Calculators</h1>
+  <p class="pt-sub">Every tool the program runs on, in one place — line shopping, market data, your tracker and the calculators. The boards marked MEMBERS come with Platinum.</p>
+
+  <p class="pt-region">All tools — 20 tools and 9 calculators</p>
   <div class="pt-searchrow"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="#9AA1AE" stroke-width="2"/><path d="M20 20l-3.8-3.8" stroke="#9AA1AE" stroke-width="2" stroke-linecap="round"/></svg><input class="pt-search" id="ptSearch" type="text" placeholder="Search tools" oninput="ptFilter()"></div>
-  <div class="pt-recwrap" id="ptRecWrap" style="display:none">
-    <p class="pt-reclab">RECENT <span>on this device</span></p>
-    <div class="pt-recs" id="ptRecs"></div>
-    <div class="pt-track"><div class="pt-fill" id="ptFill"></div></div>
-  </div>
 
-  <div class="pt-gwrap" data-group="learn">
-    <p class="pt-group">LEARN <span>3</span></p>
-    <a class="pt-card" href="/masterclass" data-name="academy masterclass"><span class="pt-ico">🎓</span><span class="pt-mid"><span class="pt-name">Academy</span><span class="pt-desc" style="display:block">The 30-day Masterclass, one lesson a day.</span><span class="pt-stat"><i></i>30 days · step by step</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/guides/american-odds" data-name="guides betting guides"><span class="pt-ico">📖</span><span class="pt-mid"><span class="pt-name">Guides</span><span class="pt-desc" style="display:block">American odds, moneyline, spread, total and the vig — explained plain.</span><span class="pt-stat"><i></i>7 quick guides</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tutorials" data-name="tutorials videos walkthroughs"><span class="pt-ico">🎬</span><span class="pt-mid"><span class="pt-name">Tutorials</span><span class="pt-desc" style="display:block">Short video walkthroughs of the Dashboard and every tool.</span><span class="pt-stat"><i></i>New lessons as they're produced</span></span><span class="pt-chev">›</span></a>
-  </div>
-
-  <div class="pt-gwrap" data-group="research">
-    <p class="pt-group">RESEARCH <span>8</span></p>
-    <a class="pt-card" href="/odds" data-name="odds screen line shopping"><span class="pt-ico">📊</span><span class="pt-mid"><span class="pt-name">Odds Screen</span><span class="pt-desc" style="display:block">One bet, every book we track: line shopping side by side, with the fair price.</span><span class="pt-stat"><i></i>Best price highlighted on every market</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/parlay-builder" data-name="parlay builder"><span class="pt-ico">🧩</span><span class="pt-mid"><span class="pt-name">Parlay Builder <span class="pt-badge">MEMBERS</span></span><span class="pt-desc" style="display:block">Parlays built from +EV legs, with the combined price.</span><span class="pt-stat"><i></i>Built from today's best edges</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/reverse-line-movement" data-name="reverse line movement rlm"><span class="pt-ico">↩️</span><span class="pt-mid"><span class="pt-name">Reverse Line Movement</span><span class="pt-desc" style="display:block">When the line runs against the crowd — what it means and how we detect it.</span><span class="pt-stat"><i></i>The explainer plus today's scan</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/public-betting-report" data-name="public betting report"><span class="pt-ico">🗳️</span><span class="pt-mid"><span class="pt-name">Public Betting Report</span><span class="pt-desc" style="display:block">The most public and the most sharp sides of the day, in one matrix.</span><span class="pt-stat"><i></i>From today's posted splits</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/market-report" data-name="market report"><span class="pt-ico">📰</span><span class="pt-mid"><span class="pt-name">Market Report</span><span class="pt-desc" style="display:block">Yesterday's card, graded, with the program's running record.</span><span class="pt-stat"><i></i>Updated every morning</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/game-detail" data-name="game center detail game page"><span class="pt-ico">🏟️</span><span class="pt-mid"><span class="pt-name">Game Center</span><span class="pt-desc" style="display:block">One game, everything on it: prices, moves, props and context.</span><span class="pt-stat"><i></i>Every game on the board</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/futures" data-name="futures board season markets"><span class="pt-ico">🔮</span><span class="pt-mid"><span class="pt-name">Futures</span><span class="pt-desc" style="display:block">Season-long markets: champions, win totals and awards, by league.</span><span class="pt-stat"><i></i>Every league, one board</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/ai-coach" data-name="ai coach assistant chat"><span class="pt-ico">🤖</span><span class="pt-mid"><span class="pt-name">AI Coach</span><span class="pt-desc" style="display:block">Ask about today's plays, the record, units and Sharp Edge — answered from real program data.</span><span class="pt-stat"><i></i>Program data only · no guesses</span></span><span class="pt-chev">›</span></a>
-  </div>
-
-  <div class="pt-gwrap" data-group="market">
-    <p class="pt-group">MARKET DATA <span>6</span></p>
-    <a class="pt-card" href="/ev-board" data-name="ev board plus ev"><span class="pt-ico">⚡</span><span class="pt-mid"><span class="pt-name">+EV Board <span class="pt-badge">MEMBERS</span></span><span class="pt-desc" style="display:block">Prices above the fair line, ranked by edge.</span><span class="pt-stat"><i></i>Ranked by edge over fair</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/props" data-name="player props"><span class="pt-ico">🎯</span><span class="pt-mid"><span class="pt-name">Player Props <span class="pt-badge">MEMBERS</span></span><span class="pt-desc" style="display:block">Player markets with the best price and the edge.</span><span class="pt-stat"><i></i>Best price on every prop</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/line-moves" data-name="line movement line moves"><span class="pt-ico">📈</span><span class="pt-mid"><span class="pt-name">Line Movement</span><span class="pt-desc" style="display:block">Opening vs current prices, tracked all day.</span><span class="pt-stat"><i></i>Every move, as it happens</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/sharp-money" data-name="sharp money"><span class="pt-ico">🦈</span><span class="pt-mid"><span class="pt-name">Sharp Money</span><span class="pt-desc" style="display:block">Where the money share runs far ahead of the ticket share.</span><span class="pt-stat"><i></i>Ranked by the money gap</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/betting-splits" data-name="betting splits"><span class="pt-ico">📊</span><span class="pt-mid"><span class="pt-name">Betting Splits</span><span class="pt-desc" style="display:block">Tickets vs money on every posted game, book by book.</span><span class="pt-stat"><i></i>Every game with a split</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/best-line" data-name="best line"><span class="pt-ico">🏷️</span><span class="pt-mid"><span class="pt-name">Best Line</span><span class="pt-desc" style="display:block">The best price for every game and market, and the book holding it.</span><span class="pt-stat"><i></i>Best price first</span></span><span class="pt-chev">›</span></a>
-  </div>
-
-  <div class="pt-gwrap" data-group="mytools">
-    <p class="pt-group">MY TOOLS <span>3</span></p>
-    <a class="pt-card" href="/tracker" data-name="bet tracker my bets"><span class="pt-ico">📒</span><span class="pt-mid"><span class="pt-name">Bet Tracker</span><span class="pt-desc" style="display:block">Your bets, your record — profit, ROI and CLV.</span><span class="pt-stat"><i></i>Profit, ROI and CLV</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/alertas" data-name="alerts notifications"><span class="pt-ico">🔔</span><span class="pt-mid"><span class="pt-name">Alerts</span><span class="pt-desc" style="display:block">Plays, results and line moves — you choose what reaches you.</span><span class="pt-stat"><i></i>Push, email and Telegram</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/records" data-name="full record official tracker"><span class="pt-ico">🏆</span><span class="pt-mid"><span class="pt-name">Full Record</span><span class="pt-desc" style="display:block">Every official play the program has posted, graded.</span><span class="pt-stat"><i></i>89-70 all time</span></span><span class="pt-chev">›</span></a>
-  </div>
-
-  <div class="pt-gwrap" data-group="calc">
-    <p class="pt-group">CALCULATORS <span>9</span></p>
-    <a class="pt-card" href="/tools/calculators#converter" data-name="odds converter calculator"><span class="pt-ico">🔄</span><span class="pt-mid"><span class="pt-name">Odds Converter</span><span class="pt-desc" style="display:block">Every format</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#parlay" data-name="parlay calculator"><span class="pt-ico">🎲</span><span class="pt-mid"><span class="pt-name">Parlay</span><span class="pt-desc" style="display:block">Odds and payout</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#hedge" data-name="hedge calculator"><span class="pt-ico">🛡️</span><span class="pt-mid"><span class="pt-name">Hedge</span><span class="pt-desc" style="display:block">Even out a result</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#novig" data-name="no vig fair odds calculator"><span class="pt-ico">⚖️</span><span class="pt-mid"><span class="pt-name">No-Vig Fair Odds</span><span class="pt-desc" style="display:block">Remove the vig</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#kelly" data-name="ev kelly calculator"><span class="pt-ico">📐</span><span class="pt-mid"><span class="pt-name">EV and Kelly</span><span class="pt-desc" style="display:block">Edge and stake</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#arbitrage" data-name="arbitrage calculator"><span class="pt-ico">🔀</span><span class="pt-mid"><span class="pt-name">Arbitrage</span><span class="pt-desc" style="display:block">Stake split</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#middle" data-name="middle calculator"><span class="pt-ico">🎯</span><span class="pt-mid"><span class="pt-name">Middle</span><span class="pt-desc" style="display:block">Payoff by result</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#roundrobin" data-name="round robin calculator"><span class="pt-ico">🔁</span><span class="pt-mid"><span class="pt-name">Round Robin</span><span class="pt-desc" style="display:block">Every combination</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/tools/calculators#clv" data-name="closing line value clv calculator"><span class="pt-ico">📏</span><span class="pt-mid"><span class="pt-name">Closing Line Value</span><span class="pt-desc" style="display:block">Beat the close</span></span><span class="pt-chev">›</span></a>
-  </div>
+  {% include "_tools_groups.html" %}
 
   <p class="pt-none" id="ptNone">No tools match your search.</p>
+
+  <div class="pt-sec">
+    <p class="pt-sec-t">Your workspace</p>
+    <div class="pt-box">
+      <div class="pt-kv"><span>Your program</span><b>{% if miembro_platinum %}Platinum{% else %}Free — Gold plays{% endif %}</b></div>
+      <div id="ptWsRec">
+        <div class="pt-kv"><span>Recent tools on this device</span><b>None yet</b></div>
+      </div>
+      <a class="pt-btn ghost" href="/tracker">Open Bet Tracker</a>
+    </div>
+  </div>
+
+  <div class="pt-sec">
+    <p class="pt-sec-t">The record behind the tools</p>
+    <div class="pt-box">
+      <p class="pt-big">Official plays: <span>89-70</span> all time · 56% win rate</p>
+      <p class="pt-desc" style="margin-top:6px">Every official play the program has posted, graded in public — win or lose.</p>
+      <a class="pt-btn ghost" href="/records">See the Full Record</a>
+    </div>
+  </div>
+
+  {% if not miembro_platinum %}
+  <div class="pt-sec">
+    <p class="pt-sec-t">Platinum</p>
+    <div class="pt-box">
+      <p class="pt-big">Every MEMBERS tool, <span>unlocked</span></p>
+      <p class="pt-desc" style="margin-top:6px">Plus the Platinum plays, posted every day. $1 for your first week, then $15.99/week. Cancel anytime.</p>
+      <a class="pt-btn" href="/desbloquear-platinum">Start your $1 week</a>
+    </div>
+  </div>
+  {% endif %}
 </div>
 <script>
-var PT_G = 'all';
-function ptTab(btn){
-  document.querySelectorAll('.pt-tab').forEach(function(b){ b.classList.remove('on'); });
-  btn.classList.add('on'); PT_G = btn.getAttribute('data-g'); ptFilter();
-}
 function ptFilter(){
   var q = (document.getElementById('ptSearch').value || '').toLowerCase().trim();
   var any = false;
-  document.querySelectorAll('.pt-gwrap').forEach(function(w){
-    var g = w.getAttribute('data-group');
-    var showW = (PT_G === 'all' || PT_G === g);
+  document.querySelectorAll('.pt-wrap .pt-gwrap').forEach(function(w){
     var anyC = false;
     w.querySelectorAll('.pt-card').forEach(function(c){
-      var ok = showW && (!q || (c.getAttribute('data-name') || '').indexOf(q) >= 0);
+      var ok = !q || (c.getAttribute('data-name') || '').indexOf(q) >= 0;
       c.style.display = ok ? '' : 'none'; if (ok) anyC = true;
     });
     w.style.display = anyC ? '' : 'none'; if (anyC) any = true;
   });
   document.getElementById('ptNone').style.display = any ? 'none' : 'block';
 }
-function ptBack(){
-  var last = null;
-  try { last = JSON.parse(localStorage.getItem('tst_tut_last') || 'null'); } catch(e){}
-  if (!last || !last.url) return;
-  var host = document.getElementById('ptBack');
-  if (!host) return;
-  var a = document.createElement('a');
-  a.className = 'pt-card'; a.href = last.url; a.style.borderColor = 'rgba(26,224,153,.45)';
-  a.innerHTML = '<span class="pt-ico"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#1AE099" stroke-width="1.8"/><path d="M10.2 8.6v6.8c0 .5.6.9 1 .6l5.2-3.4c.4-.3.4-.9 0-1.2l-5.2-3.4c-.4-.3-1 .1-1 .6z" fill="#1AE099"/></svg></span><span class="pt-mid"><span class="pt-name">Back to Tutorials</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
-  host.appendChild(a);
-}
-function ptFillUpd(){
-  var box = document.getElementById('ptRecs'), f = document.getElementById('ptFill');
-  if (!box || !f) return;
-  var max = box.scrollWidth - box.clientWidth;
-  var frac = max > 0 ? (box.clientWidth / box.scrollWidth) : 1;
-  f.style.width = (frac * 100) + '%';
-  f.style.marginLeft = max > 0 ? ((box.scrollLeft / box.scrollWidth) * 100) + '%' : '0';
-}
-function ptRecents(){
+function ptWsRecents(){
   var rec = [];
   try { rec = JSON.parse(localStorage.getItem('tst_recents') || '[]'); } catch(e){}
-  var wrap = document.getElementById('ptRecWrap'), box = document.getElementById('ptRecs');
-  if (!rec.length || !wrap || !box) return;
-  box.innerHTML = '';
-  rec.forEach(function(r){
+  var host = document.getElementById('ptWsRec');
+  if (!host || !rec.length) return;
+  host.innerHTML = '';
+  var lab = document.createElement('div');
+  lab.className = 'pt-kv'; lab.style.borderBottom = 'none'; lab.style.paddingBottom = '0';
+  lab.innerHTML = '<span>Recent tools on this device</span>';
+  host.appendChild(lab);
+  rec.slice(0, 5).forEach(function(r){
     var a = document.createElement('a');
-    a.className = 'pt-chip'; a.href = r.h;
-    var ic = document.createElement('i');
-    if (r.h === '/tutorials') {
-      ic.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9" fill="none" stroke="#1AE099" stroke-width="1.8"/><path d="M10.2 8.6v6.8c0 .5.6.9 1 .6l5.2-3.4c.4-.3.4-.9 0-1.2l-5.2-3.4c-.4-.3-1 .1-1 .6z" fill="#1AE099"/></svg>';
-    } else {
-      ic.textContent = r.i || '•';
-    }
-    var sp = document.createElement('span'); sp.textContent = r.n || r.h;
-    a.appendChild(ic); a.appendChild(sp);
-    box.appendChild(a);
+    a.className = 'pt-rec-link'; a.href = r.h;
+    a.textContent = r.n || r.h;
+    host.appendChild(a);
   });
-  wrap.style.display = '';
-  ptFillUpd();
 }
-document.querySelectorAll('.pt-card').forEach(function(c){
+document.querySelectorAll('.pt-wrap .pt-card').forEach(function(c){
   c.addEventListener('click', function(){
     try {
       var nameEl = c.querySelector('.pt-name');
@@ -186,8 +127,6 @@ document.querySelectorAll('.pt-card').forEach(function(c){
     } catch(e){}
   });
 });
-var ptRecsBox = document.getElementById('ptRecs');
-if (ptRecsBox) ptRecsBox.addEventListener('scroll', ptFillUpd);
-ptBack(); ptRecents();
+ptWsRecents();
 </script>
 {% endblock %}
