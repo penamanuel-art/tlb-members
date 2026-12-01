@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}AI Coach — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.ac2-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
+.ac2-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.ac2-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.ac2-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.ac2-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.ac2-h1 span{color:#1AE099}
+.ac2-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
+.ac2-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}
+.ac2-pill{border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.ac2-pill:active{border-color:rgba(26,224,153,.6);color:#1AE099}
+.ac2-chat{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.ac2-log{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow-y:auto}
+.ac2-msg{max-width:88%;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.55;white-space:pre-line;word-wrap:break-word}
+.ac2-msg.bot{align-self:flex-start;background:#12151D;border:1px solid #2A2E3A;color:#EDF0F5;border-bottom-left-radius:6px}
+.ac2-msg.me{align-self:flex-end;background:#10CC87;color:#06281B;font-weight:600;border-bottom-right-radius:6px}
+.ac2-msg.wait{color:#9AA1AE}
+.ac2-form{display:flex;gap:8px;margin-top:12px}
+.ac2-in{flex:1;min-width:0;box-sizing:border-box;background:#12151D;border:1px solid #2A2E3A;border-radius:12px;padding:11px 12px;font-size:14px;color:#EDF0F5;font-family:inherit}
+.ac2-in::placeholder{color:#9AA1AE}
+.ac2-send{flex:0 0 auto;background:#10CC87;color:#06281B;border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+.ac2-send:disabled{opacity:.55;cursor:default}
+.ac2-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.ac2-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.ac2-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.ac2-def:last-child{border-bottom:none;padding-bottom:2px}
+.ac2-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.ac2-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+.ac2-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
+</style>
+<div class="ac2-wrap">
+  <p class="ac2-kick">TOOLS · AI COACH</p>
+  <span class="ac2-status"><i></i>Answers from real program data only</span>
+  <h1 class="ac2-h1">AI Coach: <span>ask about the program</span></h1>
+  <p class="ac2-sub">A straight answer, straight from the record. The Coach reads today's official card and the program's graded history — nothing else, nothing invented. Ask about the plays, the record, units, or how tracking works.</p>
+
+  <div class="ac2-pills" id="acChips">
+    <button type="button" class="ac2-pill" data-q="What are today's plays?">Today's plays</button>
+    <button type="button" class="ac2-pill" data-q="What's the program record?">Program record</button>
+    <button type="button" class="ac2-pill" data-q="Record by level">Record by level</button>
+    <button type="button" class="ac2-pill" data-q="How do units work?">How units work</button>
+    <button type="button" class="ac2-pill" data-q="What is Sharp Edge?">Sharp Edge</button>
+    <button type="button" class="ac2-pill" data-q="How do I track a play?">Track a play</button>
+  </div>
+
+  <div class="ac2-chat">
+    <div class="ac2-log" id="acLog">
+      <div class="ac2-msg bot">I'm your AI Coach. I answer only from the program's real data — today's card and the official record. Ask me about today's plays, the record, units, Sharp Edge, or how tracking works.</div>
+    </div>
+    <div class="ac2-form">
+      <input class="ac2-in" id="acIn" type="text" maxlength="500" placeholder="Ask the Coach…" autocomplete="off">
+      <button class="ac2-send" id="acSend" type="button">Send</button>
+    </div>
+  </div>
+
+  <div class="ac2-sec">
+    <h2 class="ac2-stitle">What the Coach covers</h2>
+    <div class="ac2-def"><b>TODAY</b><p>The official card as posted — plays, prices, leagues and start times, read live from the Dashboard.</p></div>
+    <div class="ac2-def"><b>RECORD</b><p>The program's graded record, overall and by level, at program stakes. The same numbers as the Full Record page.</p></div>
+    <div class="ac2-def"><b>UNITS</b><p>How sizing works: 1u = $100, Platinum $100, Gold $60, and how to size your own tracked plays.</p></div>
+    <div class="ac2-def"><b>LIMITS</b><p>The Coach only covers the program. It doesn't price outside games, guess at lines, or invent numbers — if it isn't in the record, it says so.</p></div>
+  </div>
+
+  <p class="ac2-note">Answers are information from the program's own record, not a promise about any game. Always check the card on your Dashboard before you bet.</p>
+</div>
+<script>
+(function(){
+  var log = document.getElementById('acLog');
+  var inp = document.getElementById('acIn');
+  var btn = document.getElementById('acSend');
+  var chips = document.getElementById('acChips');
+  var busy = false;
+  function add(text, cls){
+    var d = document.createElement('div');
+    d.className = 'ac2-msg ' + cls;
+    d.textContent = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  }
+  function ask(q){
+    q = (q || '').trim();
+    if (!q || busy) return;
+    busy = true;
+    btn.disabled = true;
+    add(q, 'me');
+    inp.value = '';
+    var wait = add('One moment…', 'bot wait');
+    fetch('/api/ai-coach', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question: q})
+    }).then(function(r){ return r.json(); }).then(function(j){
+      wait.remove();
+      add((j && j.answer) ? j.answer : 'No answer came back — try again.', 'bot');
+    }).catch(function(){
+      wait.remove();
+      add('The Coach could not answer just now — check your connection and try again.', 'bot');
+    }).then(function(){
+      busy = false;
+      btn.disabled = false;
+      inp.focus();
+    });
+  }
+  btn.addEventListener('click', function(){ ask(inp.value); });
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); ask(inp.value); } });
+  chips.addEventListener('click', function(e){
+    var b = e.target.closest('[data-q]');
+    if (b) ask(b.getAttribute('data-q'));
+  });
+})();
+</script>
+{% endblock %}
