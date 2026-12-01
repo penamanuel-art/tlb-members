@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Futures — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.fu-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
+.fu-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.fu-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.fu-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.fu-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
+.fu-h1 span{color:#1AE099}
+.fu-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 10px}
+.fu-preview{font-size:13.5px;color:#C7CDD6;line-height:1.55;margin:0 0 4px}
+.fu-preview b{color:#1AE099;font-weight:800}
+.fu-league{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.fu-lname{font-size:17px;font-weight:700;color:#fff;margin:0;line-height:1.25}
+.fu-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.fu-chip{font-size:10.5px;font-weight:800;letter-spacing:.6px;color:#1AE099;border:1px solid rgba(26,224,153,.45);border-radius:999px;padding:4px 9px}
+.fu-none{font-size:13.5px;color:#9AA1AE;line-height:1.55;margin:10px 0 0}
+.fu-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.fu-row:last-child{border-bottom:none;padding-bottom:2px}
+.fu-team{flex:1 1 auto;min-width:0}
+.fu-tname{font-size:15px;color:#fff;font-weight:700;line-height:1.3}
+.fu-mkt{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:2px;line-height:1.4}
+.fu-odds{flex:0 0 auto;text-align:right}
+.fu-odds .ov{font-size:15px;color:#1AE099;font-weight:800;line-height:1.1}
+.fu-odds .ol{font-size:9px;letter-spacing:1.1px;color:#9AA1AE;font-weight:800;margin-top:2px}
+.fu-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.fu-banner{background:rgba(16,204,135,.08);border:1px solid rgba(26,224,153,.4);border-radius:16px;padding:13px 11px;margin:14px 0 0;font-size:14.5px;color:#EDF0F5;line-height:1.55}
+.fu-banner b{color:#1AE099}
+.fu-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.fu-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
+.fu-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.fu-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
+.fu-def:last-child{border-bottom:none;padding-bottom:2px}
+.fu-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.fu-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
+</style>
+<div class="fu-wrap">
+  <p class="fu-kick">RESEARCH · FUTURES</p>
+  <span class="fu-status"><i></i>{% if n_prices %}{{ n_prices }} futures prices on the board{% if updated_at %} · updated {{ updated_at }}{% endif %}{% else %}Futures board is being updated{% endif %}</span>
+  <h1 class="fu-h1">Futures: the <span>long game</span>, priced all season</h1>
+  <p class="fu-sub">A future is a bet on how the season ends — who lifts the trophy, how many games a team wins, who takes the big award. The price you get today is the whole game: shop it early, size it small, and let the season come to you.</p>
+  {% if n_prices %}
+  <p class="fu-preview"><b>{{ n_prices }} prices</b> on the board right now across {{ n_leagues }} leagues. Odds shown are the best posted price we track for each selection.</p>
+  {% endif %}
+
+  {% for lg in leagues %}
+  <div class="fu-league">
+    <h2 class="fu-lname">{{ lg.name }}</h2>
+    {% if lg.markets %}
+    <div class="fu-chips">{% for m in lg.markets %}<span class="fu-chip">{{ m }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if lg.rows %}
+    {% for r in lg.rows %}
+    <div class="fu-row">
+      <div class="fu-team">
+        <div class="fu-tname">{{ r.team }}</div>
+        {% if r.market %}<div class="fu-mkt">{{ r.market }}</div>{% endif %}
+      </div>
+      <div class="fu-odds"><div class="ov">{% if show_edge %}{{ r.odds if r.odds is not none else '—' }}{% else %}MEMBERS{% endif %}</div><div class="ol">BEST PRICE</div></div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <p class="fu-none">No prices posted for this league yet.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  {% if not n_prices %}
+  <div class="fu-empty">Futures board is being updated — the price feed that carries championship, win-total and award markets is off right now, so there are no futures prices to post. Nothing on this page is estimated, carried over from last season or filled in: when the feed is on, every league above fills with the live board, best price first.</div>
+  {% endif %}
+
+  {% if snap and snap.w_all is defined %}
+  <div class="fu-banner">The official plays are the program: <b>{{ snap.w_all }}–{{ snap.l_all }}</b> ({{ snap.win_rate }}%) on every settled play. Futures are a side shelf — the daily card is the card.</div>
+  {% endif %}
+
+  <div class="fu-sec">
+    <h2 class="fu-stitle">About this board</h2>
+    <p class="fu-ssub">Futures tie your money up for months, so the program treats them like a side shelf, never the main card: a small, fixed slice of the bankroll, prices shopped across books before anything is placed, and no chasing a price that already moved. A future that looks cheap in September can be a donation by November — the board shows the price, the discipline decides the size.</p>
+  </div>
+
+  <div class="fu-sec">
+    <h2 class="fu-stitle">Key terms</h2>
+    <div class="fu-def"><b>FUTURE</b><p>A bet settled at the end of a season or event — champion, conference winner, award winner — instead of on one game.</p></div>
+    <div class="fu-def"><b>WIN TOTAL</b><p>A season-long over/under on a team's wins. The number is the bet: over 10.5 wins cashes only if the team wins 11 or more.</p></div>
+    <div class="fu-def"><b>HOLD</b><p>The book's built-in margin on a futures market. Futures hold is far higher than on a single game, which is why the same selection can be +800 in one book and +1200 in another — shopping is not optional here.</p></div>
+    <div class="fu-def"><b>LONGSHOT</b><p>A high-price, low-probability selection. One ticket can pay for a shelf of them, but most expire worthless — size them like it.</p></div>
+  </div>
+</div>
+{% endblock %}
