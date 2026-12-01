@@ -30,11 +30,33 @@
 .tv-faq{background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:13px 16px;margin:0 0 9px}
 .tv-faq-q{font-size:14.5px;font-weight:800;color:#fff;margin:0 0 5px;line-height:1.4}
 .tv-faq-a{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
+.tv-verbtn{display:inline-flex;align-items:center;gap:8px;margin:11px 0 0;background:#1D2029;border:1px solid #2A2E3A;color:#EDF0F5;font-size:14px;font-weight:700;border-radius:999px;padding:9px 16px;cursor:pointer}
 </style>
 <div class="tv-wrap">
   <div class="tv-vidbox">
-    <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.thumb }}" src="{{ v.video }}"></video>
+    <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.poster169 or v.thumb }}" src="{{ v.video169 or v.video }}"{% if v.video169 %} data-wide="{{ v.video169 }}" data-wideposter="{{ v.poster169 or v.thumb }}" data-phone="{{ v.video }}" data-phoneposter="{{ v.thumb }}"{% endif %}></video>
   </div>
+  {% if v.video169 %}
+  <button type="button" class="tv-verbtn" id="tvVerBtn" onclick="tvSwapVersion()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><span id="tvVerLabel">Phone version (vertical)</span></button>
+  <script>
+  function tvSwapVersion(){
+    var vid = document.getElementById('tvVideo');
+    var lbl = document.getElementById('tvVerLabel');
+    var t = vid.currentTime || 0;
+    var wasPlaying = !vid.paused && !vid.ended;
+    var toPhone = lbl.textContent.indexOf('Phone') === 0;
+    vid.poster = toPhone ? vid.dataset.phoneposter : vid.dataset.wideposter;
+    vid.src = toPhone ? vid.dataset.phone : vid.dataset.wide;
+    lbl.textContent = toPhone ? 'Wide version' : 'Phone version (vertical)';
+    vid.addEventListener('loadedmetadata', function h(){
+      vid.removeEventListener('loadedmetadata', h);
+      try { vid.currentTime = t; } catch(e) {}
+      if (wasPlaying) { vid.play(); }
+    });
+    vid.load();
+  }
+  </script>
+  {% endif %}
   <h1 class="tv-title">{{ v.title }}</h1>
   {% if v.duration %}<p class="tv-dur">{{ v.duration }}</p>{% endif %}
   <div class="tv-div"></div>
