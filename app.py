@@ -25613,6 +25613,431 @@ def api_faq_ask():
     return jsonify({"answer": answer, "matched": matched})
 
 
+# ═══════════ MONTA-TODO 2026-12-01: tutorials ═══════════
+# ─────────────────────────────────────────────────────────────────────
+# TUTORIALS — ruta nueva pa' app.py (integración: pegar tal cual en
+# app.py, sugerido justo DESPUÉS de la ruta previa_tutorials o junto a
+# las rutas de tools como sharp_money). NO requiere imports nuevos:
+# usa render_template, login_required, get_db, record_checkin y session,
+# que app.py ya tiene en ese vecindario.
+#
+# La lista TUTORIALS nace VACÍA a propósito: todavía no hay videos
+# reales producidos. Pa' publicar un video, pegar una entrada en la
+# lista de su categoría (forma de cada entrada, ver NOTES.md):
+#
+#   {"title": "Odds Screen walkthrough",
+#    "desc": "Every price at every book, and how to spot the best one.",
+#    "url": "https://…",            # página/visor del video (tarjeta enlace)
+#    "embed_url": "https://…",      # opcional: si viene, se incrusta 16:9
+#    "thumb": "https://…",          # opcional: miniatura de la tarjeta
+#    "duration": "3:24"}            # opcional: texto libre, ej. "3:24"
+#
+# Nada de duraciones ni miniaturas inventadas: si un campo no existe,
+# la tarjeta sale sin él.
+# ─────────────────────────────────────────────────────────────────────
+
+TUTORIAL_CATEGORIES = [
+    ("getting-started", "Getting Started"),
+    ("using-the-tools", "Using the Tools"),
+    ("reading-the-lines", "Reading the Lines"),
+]
+
+TUTORIALS = [
+    # {"cat": "getting-started", "title": "…", "desc": "…", "url": "…"},
+]
+
+
+@app.route("/tutorials")
+@login_required
+def tutorials_page():
+    """Tutorials: la biblioteca de videos del programa, por categoría
+    (Getting Started / Using the Tools / Reading the Lines). Los videos
+    se producen aparte; mientras la lista TUTORIALS esté vacía, cada
+    categoría muestra su estado «Coming soon» — ningún video, duración
+    ni miniatura inventados. Al pegar entradas en TUTORIALS, las
+    tarjetas salen solas en su categoría."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    by_cat = {slug: [] for slug, _name in TUTORIAL_CATEGORIES}
+    for v in TUTORIALS:
+        if v.get("cat") in by_cat:
+            by_cat[v["cat"]].append(v)
+    categories = [
+        {"slug": slug, "name": name, "videos": by_cat[slug]}
+        for slug, name in TUTORIAL_CATEGORIES
+    ]
+    total = sum(len(c["videos"]) for c in categories)
+    return render_template(
+        "tutorials.html",
+        categories=categories, total_tutorials=total,
+    )
+
+# ═══════════ MONTA-TODO 2026-12-01: futures ═══════════
+# ─────────────────────────────────────────────────────────────────────────────
+# FUTURES — ruta lista pa' pegar en app.py (NO pegada todavía: la monta el
+# agente principal). Patrón calcado de /ev-board (mismo gating show_edge,
+# mismo record_checkin, mismo banner de performance_snapshot).
+#
+# DATOS: hoy NO existe load_futures() en app.py ni feed de futuros vivo
+# (la fuente de precios está apagada). La ruta lo intenta de forma
+# defensiva: si algún día existe un loader `load_futures` en el módulo,
+# se usa; si no, el tablero sale con las ligas y el estado honesto
+# «Futures board is being updated». CERO cuotas inventadas.
+#
+# Forma aceptada del loader (flexible):
+#   load_futures() -> {
+#       "updated_at": "<iso>",
+#       "leagues": {
+#           "NFL": {"rows": [{"team": "...", "market": "...", "odds": -110}, ...]},
+#           "NBA": [ {"team": ..., "market": ..., "price": ...}, ... ],
+#           ...
+#       }
+#   }
+# (también acepta el dict de ligas directo, sin la clave "leagues", y
+#  filas con claves team/selection/name y odds/price).
+# ─────────────────────────────────────────────────────────────────────────────
+
+@app.route("/futures")
+@login_required
+def futures_page():
+    """Futures board: tablero por ligas (NFL, NBA, NCAAF, CBB, NHL) con
+    los mercados de temporada (campeón, totales de victorias, premios).
+    Sin feed de futuros vivo, estado vacío honesto — igual que el
+    +EV Board sin precios frescos. Las cuotas, cuando existan, se
+    enmascaran con MEMBERS pa' no-Platinum (mismo show_edge de las
+    tools hermanas)."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    show_edge = platinum_unlocked_for(current_user())
+
+    board = {}
+    _loader = globals().get("load_futures")
+    if callable(_loader):
+        try:
+            board = dict(_loader() or {})
+        except Exception:
+            board = {}
+
+    def _fmt_price(v):
+        if isinstance(v, bool):
+            return None
+        if isinstance(v, (int, float)):
+            return "+%d" % v if v > 0 else "%d" % v
+        return v
+
+    upd_label = ""
+    try:
+        _u = datetime.fromisoformat(str(board.get("updated_at") or ""))
+        upd_label = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+    except (ValueError, TypeError):
+        upd_label = ""
+
+    _LEAGUES = [
+        ("NFL", "NFL", ["Super Bowl Winner", "Conference Winner",
+                        "Division Winner", "Season Win Totals", "MVP"]),
+        ("NBA", "NBA", ["NBA Champion", "Conference Winner",
+                        "Season Win Totals", "MVP"]),
+        ("NCAAF", "College Football", ["National Champion",
+                                       "Conference Winner", "Heisman Trophy"]),
+        ("CBB", "College Basketball", ["National Champion", "Final Four",
+                                       "Conference Winner"]),
+        ("NHL", "NHL", ["Stanley Cup Winner", "Conference Winner",
+                        "Season Point Totals", "Hart Trophy"]),
+    ]
+    raw_leagues = board.get("leagues") or board
+    if not isinstance(raw_leagues, dict):
+        raw_leagues = {}
+
+    leagues = []
+    n_prices = 0
+    for key, name, markets in _LEAGUES:
+        entry = raw_leagues.get(key) or raw_leagues.get(name) or {}
+        if isinstance(entry, list):
+            raw_rows = entry
+        elif isinstance(entry, dict):
+            raw_rows = (entry.get("rows") or entry.get("entries")
+                        or entry.get("prices") or [])
+        else:
+            raw_rows = []
+        rows = []
+        for r in raw_rows:
+            if not isinstance(r, dict):
+                continue
+            team = r.get("team") or r.get("selection") or r.get("name") or ""
+            if not team:
+                continue
+            odds = r.get("odds")
+            if odds is None:
+                odds = r.get("price")
+            rows.append({
+                "team": team,
+                "market": r.get("market") or "",
+                "odds": _fmt_price(odds),
+            })
+        n_prices += len(rows)
+        leagues.append({"key": key, "name": name,
+                        "markets": markets, "rows": rows})
+
+    snap = {}
+    try:
+        snap = performance_snapshot() or {}
+    except Exception:
+        snap = {}
+    return render_template(
+        "futures.html",
+        leagues=leagues, n_prices=n_prices,
+        n_leagues=len([lg for lg in leagues if lg["rows"]]),
+        updated_at=upd_label,
+        snap=snap, show_edge=show_edge,
+    )
+
+# ═══════════ MONTA-TODO 2026-12-01: ai-coach ═══════════
+# ----------------------------- AI Coach (Tools hub) -----------------------------
+# Rule-based coach: answers ONLY from real program data — today's card via
+# load_plays(), the official record via load_archive() / performance_snapshot().
+# No external APIs, no invented numbers. Deterministic keyword intents.
+# Paste-ready: every name used below already exists in app.py's global scope
+# (app, login_required, get_db, record_checkin, session, render_template,
+# request, jsonify, load_plays, load_archive, performance_snapshot,
+# datetime, TZ — all verified by grep against master).
+
+def _coach_level_name(nivel):
+    """Archive/plays nivel -> public level name."""
+    n = (nivel or "").upper()
+    if n in ("ELITE", "PLATINUM"):
+        return "Platinum"
+    if n in ("GOLD", "FREE"):
+        return "Gold"
+    if n == "VAULT":
+        return "Sharp Edge"
+    return "Play"
+
+
+def _coach_fmt_odds(price):
+    try:
+        p = int(float(price))
+    except (TypeError, ValueError):
+        return "—"
+    return f"+{p}" if p > 0 else str(p)
+
+
+def _coach_money(v):
+    try:
+        v = float(v)
+    except (TypeError, ValueError):
+        v = 0.0
+    return f"${v:+,.2f}"
+
+
+def _coach_level_records():
+    """Settled W-L and profit per level, straight from the official archive."""
+    out = {}
+    try:
+        dias = load_archive()
+    except Exception:
+        dias = []
+    for d in dias:
+        for j in d.get("jugadas") or []:
+            if j.get("resultado") not in ("WON", "LOST") or j.get("bloqueada"):
+                continue
+            name = _coach_level_name(j.get("nivel"))
+            r = out.setdefault(name, {"w": 0, "l": 0, "profit": 0.0})
+            if j["resultado"] == "WON":
+                r["w"] += 1
+            else:
+                r["l"] += 1
+            try:
+                r["profit"] += float(j.get("profit") or 0)
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
+def _coach_record_line(name, r):
+    n = r["w"] + r["l"]
+    wr = (100.0 * r["w"] / n) if n else 0.0
+    return f"• {name}: {r['w']}–{r['l']} ({wr:.1f}% win rate) · {_coach_money(r['profit'])}"
+
+
+def _coach_answer(question):
+    """Deterministic Q&A about the program. Returns answer text only."""
+    q = (question or "").strip().lower()
+
+    # ---- greeting / help ----
+    if q in ("hi", "hello", "hey", "hola", "yo", "sup") or "help" in q or "what can you" in q:
+        return ("I'm your AI Coach. I answer only from the program's real data — "
+                "today's card and the official record. Try:\n"
+                "• \"What are today's plays?\"\n"
+                "• \"What's the program record?\"\n"
+                "• \"Platinum record\" or \"record by level\"\n"
+                "• \"How do units work?\"\n"
+                "• \"What is Sharp Edge?\"\n"
+                "• \"How do I track a play?\"")
+
+    # ---- what is Sharp Edge ----
+    if "sharp edge" in q or "vault" in q:
+        lines = ["Sharp Edge is the program's most exclusive level — at most one play "
+                 "a day, and only when a play clears a high bar: the model gives it at "
+                 "least a 55% win probability with real positive expected value. It is "
+                 "never filled just to have one. Sharp Edge plays are sized $100 or $50 "
+                 "by confidence, and they stay locked unless you're Platinum."]
+        rec = _coach_level_records().get("Sharp Edge")
+        if rec and (rec["w"] + rec["l"]):
+            lines.append("Its record so far, at program stakes:")
+            lines.append(_coach_record_line("Sharp Edge", rec))
+        return "\n".join(lines)
+
+    # ---- how to track a play ----
+    if "track" in q or "my bets" in q:
+        return ("To track a play:\n"
+                "1. Open today's card on your Dashboard.\n"
+                "2. Tap + Track on the play. A strip appears with your amount — tap "
+                "Change stake if you want your own size instead of the program's.\n"
+                "3. The play lands in My Bets, locks in, and grades itself when the "
+                "game ends — win or lose, it counts on your personal record there.")
+
+    # ---- units / staking ----
+    if any(k in q for k in ("unit", "1u", "stake", "staking", "how much",
+                            "bankroll", "sizing", "bet size")):
+        return ("How staking works here:\n"
+                "• 1 unit (1u) = $100. The program sizes off a $10,000 reference "
+                "bankroll, so 1u is 1%.\n"
+                "• Platinum plays are $100 (1.0u). Gold plays are $60 (0.6u). "
+                "Sharp Edge plays are $100 or $50, by confidence.\n"
+                "• Your own money, your own size: when you track a play you can set "
+                "any amount with Change stake. A simple rule that keeps you safe — "
+                "keep your 1u near 1% of your own bankroll.")
+
+    levels = _coach_level_records()
+
+    # ---- record by level (one level, or the full breakdown) ----
+    _lvl_hit = None
+    if "platinum" in q:
+        _lvl_hit = "Platinum"
+    elif "gold" in q:
+        _lvl_hit = "Gold"
+    if ("record" in q or "by level" in q or "each level" in q or "per level" in q
+            or "stats" in q or "doing" in q) and (_lvl_hit or "level" in q):
+        order = ["Platinum", "Gold", "Sharp Edge"]
+        if _lvl_hit and "level" not in q:
+            r = levels.get(_lvl_hit)
+            if not r or not (r["w"] + r["l"]):
+                return f"No settled {_lvl_hit} plays in the official record yet."
+            return ("Record at program stakes:\n"
+                    + _coach_record_line(_lvl_hit, r))
+        lines = ["Record by level, at program stakes:"]
+        for name in order:
+            r = levels.get(name)
+            if r and (r["w"] + r["l"]):
+                lines.append(_coach_record_line(name, r))
+        if len(lines) == 1:
+            return "No settled plays in the official record yet."
+        return "\n".join(lines)
+
+    # ---- program record ----
+    if any(k in q for k in ("record", "win rate", "performance", "how are we",
+                            "profit", "roi", "stats", "results", "doing")):
+        try:
+            s = performance_snapshot() or {}
+        except Exception:
+            s = {}
+        if not s or not (s.get("w_all", 0) + s.get("l_all", 0)):
+            return "No settled plays in the official record yet — check the Full Record page."
+        lines = [f"Program record: {s.get('w_all', 0)}–{s.get('l_all', 0)} "
+                 f"({s.get('win_rate', 0)}% win rate) · {s.get('profit_display', '$0')} "
+                 "profit at program stakes.",
+                 f"Last 30 days: {s.get('w30', 0)}–{s.get('l30', 0)}. "
+                 f"Current streak: {s.get('streak_tipo', '—')}{s.get('streak_n', 0)}."]
+        order = ["Platinum", "Gold", "Sharp Edge"]
+        lvl_lines = [_coach_record_line(n, levels[n]) for n in order
+                     if levels.get(n) and (levels[n]["w"] + levels[n]["l"])]
+        if lvl_lines:
+            lines.append("By level:")
+            lines.extend(lvl_lines)
+        return "\n".join(lines)
+
+    # ---- today's card ----
+    if any(k in q for k in ("today", "tonight", "card", "plays", "picks", "official")):
+        try:
+            plays = load_plays() or []
+        except Exception:
+            plays = []
+        if not plays:
+            return ("Today's card isn't posted yet. Official plays drop at 2:00 PM ET "
+                    "on weekdays and 11:00 AM ET on weekends, once the card is live "
+                    "on the Dashboard.")
+        now = datetime.now(TZ)
+        head = f"Today's card — {now.strftime('%A, %B')} {now.day}:"
+        counts = {}
+        lines = [head]
+        for p in plays:
+            lvl = _coach_level_name(p.get("nivel"))
+            counts[lvl] = counts.get(lvl, 0) + 1
+            seg = f"• {lvl} — {p.get('pick', '?')} ({_coach_fmt_odds(p.get('cuota'))})"
+            extra = " · ".join(x for x in [str(p.get("liga") or ""),
+                                           str(p.get("hora") or p.get("game_time_et") or "")] if x)
+            if extra:
+                seg += f" · {extra}"
+            lines.append(seg)
+        parts = [f"{n} {name}" for name, n in
+                 sorted(counts.items(), key=lambda kv: -kv[1])]
+        lines.append(f"{len(plays)} play{'s' if len(plays) != 1 else ''}: "
+                     + ", ".join(parts) + ".")
+        return "\n".join(lines)
+
+    # ---- fallback: honest scope ----
+    return ("That's outside what I cover. I only answer about The Sharp Team "
+            "program: today's plays, the official record (overall or by level), "
+            "how units and staking work, what Sharp Edge is, and how tracking "
+            "works. Try one of those.")
+
+
+@app.route("/ai-coach")
+@login_required
+def ai_coach_page():
+    """AI Coach — Tools hub: a simple chat that answers program questions
+    from real data only (today's card + the official record). Open to every
+    logged-in member; it carries no edges or prices, so there is nothing
+    to gate."""
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    return render_template("ai_coach.html")
+
+
+@app.route("/api/ai-coach", methods=["POST"])
+@login_required
+def api_ai_coach():
+    """JSON Q&A endpoint for the AI Coach. Deterministic, program data only."""
+    data = request.get_json(silent=True) or {}
+    question = str(data.get("question") or data.get("message") or "")[:500]
+    if not question.strip():
+        return jsonify({"answer": "Ask me about today's plays, the program record, "
+                                  "units, Sharp Edge, or how tracking works."})
+    return jsonify({"answer": _coach_answer(question)})
+
+# ═══════════ MONTA-TODO 2026-12-01: clv ═══════════
+# Ruta pública — página Closing Line Value (monta-todo, 2026-12-01)
+# ------------------------------------------------------------------
+# Pegar en app.py junto a las demás rutas públicas de About
+# (/about, /how-to-verify, /faqs, /contact, /testimonials):
+# es una página pública, SIN @login_required, igual que /about.
+# No necesita variables de contexto: la plantilla solo extiende
+# base.html, como about.html.
+#
+# La plantilla ya está subida al repo como
+# templates/closing_line_value.html (commit indicado en NOTES.md).
+
+@app.route("/closing-line-value")
+def closing_line_value_page():
+    """Página pública: qué es el Closing Line Value (CLV), por qué
+    importa y cómo se mide en cada jugada del programa. Sin cifras
+    del programa: el archivo oficial (data/archive.json) solo trae
+    clv_pct/cuota_cierre en 1 de 159 jugadas — no hay dato agregable
+    en servidor, así que la página es explicación + dónde lo ve el
+    miembro (su Bet Tracker promedia el CLV de SUS jugadas)."""
+    return render_template("closing_line_value.html")
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
 
