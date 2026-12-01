@@ -45,12 +45,33 @@
   {% endif %}
   {% if v.intro %}<p class="tv-intro">{{ v.intro }}</p>{% endif %}
   <div class="tv-vidbox">
-    <video id="tvVideo" controls preload="auto" poster="{{ v.thumb }}" src="{{ v.video }}"></video>
+    <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.poster169 or v.thumb }}" src="{{ v.video169 or v.video }}"{% if v.video169 %} data-wide="{{ v.video169 }}" data-wideposter="{{ v.poster169 or v.thumb }}" data-phone="{{ v.video }}" data-phoneposter="{{ v.thumb }}"{% endif %}></video>
   </div>
   <div class="tv-btns">
     {% if v.open_url %}<a class="tv-btn tv-btn-mint" href="{{ v.open_url }}">{{ v.open_label }} &rarr;</a>{% endif %}
+    {% if v.video169 %}<button type="button" class="tv-btn tv-btn-ghost" id="tvVerBtn" onclick="tvSwapVersion()"><span id="tvVerLabel">Phone version (vertical)</span></button>{% endif %}
     <a class="tv-btn tv-btn-ghost" href="/tutorials">All tutorials</a>
   </div>
+  {% if v.video169 %}
+  <script>
+  function tvSwapVersion(){
+    var vid = document.getElementById('tvVideo');
+    var lbl = document.getElementById('tvVerLabel');
+    var t = vid.currentTime || 0;
+    var wasPlaying = !vid.paused && !vid.ended;
+    var toPhone = lbl.textContent.indexOf('Phone') === 0;
+    vid.poster = toPhone ? vid.dataset.phoneposter : vid.dataset.wideposter;
+    vid.src = toPhone ? vid.dataset.phone : vid.dataset.wide;
+    lbl.textContent = toPhone ? 'Wide version' : 'Phone version (vertical)';
+    vid.addEventListener('loadedmetadata', function h(){
+      vid.removeEventListener('loadedmetadata', h);
+      try { vid.currentTime = t; } catch(e) {}
+      if (wasPlaying) { vid.play(); }
+    });
+    vid.load();
+  }
+  </script>
+  {% endif %}
   {% if v.chapters %}
   <p class="tv-sec">CHAPTERS</p>
   <div class="tv-chaps">
