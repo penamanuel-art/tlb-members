@@ -25649,6 +25649,8 @@ TUTORIALS = [
      "desc": "Your alerts, set up once: plays posted, plays graded, price alerts and your own switches — the plays come to you.",
      "url": "/tutorial/set-up-your-notifications",
      "video": "/static/video/notifications-tutorial.mp4",
+     "video169": "/static/video/notifications-tutorial-16x9.mp4",
+     "poster169": "/static/video/notifications-poster-169.jpg",
      "thumb": "/static/video/notifications-poster.jpg",
      "thumb169": "/static/video/notifications-thumb169.jpg",
      "duration": "1:56",
