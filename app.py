@@ -18994,8 +18994,8 @@ def admin_api_tracked_oficial_alex():
     """Devuelve el tracker personal de Alex a los montos OFICIALES del
     programa (los de los tickets publicados), fila por fila (orden de
     Alex 2026-12-01: «pon esos mismos números para mi track personal»).
-    Body: {"stakes": {"<tracked_id>": <monto>, ...}}. Solo toca filas de
-    SU cuenta de miembro cuyo id venga en el mapa: stake_monto y
+    Body: {"stakes": {"<play_id>": <monto>, ...}}. Solo toca filas de
+    SU cuenta de miembro cuyo play_id venga en el mapa: stake_monto y
     stake_personal quedan en el monto oficial y stake_unidades =
     monto/100. No toca cuota, resultado ni el record oficial. Tambien
     restablece su stake_fijo al estandar del programa (Platinum $100,
@@ -19013,18 +19013,17 @@ def admin_api_tracked_oficial_alex():
         return jsonify({"error": "user not found"}), 404
     uid = u["id"] if isinstance(u, dict) or hasattr(u, "keys") else u[0]
     n = 0
-    for rid, monto in stakes.items():
+    for pid, monto in stakes.items():
         try:
-            rid_i = int(rid)
             monto_f = float(monto)
         except (TypeError, ValueError):
             continue
-        if monto_f <= 0:
+        if monto_f <= 0 or not pid:
             continue
         cur = db.execute(
             "UPDATE tracked_plays SET stake_monto = ?, stake_personal = ?, "
-            "stake_unidades = ? WHERE id = ? AND user_id = ?",
-            (monto_f, monto_f, round(monto_f / 100.0, 4), rid_i, uid))
+            "stake_unidades = ? WHERE play_id = ? AND user_id = ?",
+            (monto_f, monto_f, round(monto_f / 100.0, 4), str(pid), uid))
         n += cur.rowcount or 0
     db.execute(
         "UPDATE users SET stake_fijo_elite = 100, stake_fijo_gold = 60 "
