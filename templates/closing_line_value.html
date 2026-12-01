@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Closing Line Value — The Sharp Team{% endblock %}
+{% block content %}
+<style>
+.clv-wrap{max-width:560px;margin:0 auto;padding:14px 4px 30px;color:#EDF0F5}
+.clv-crumb{font-size:12px;color:#9AA1AE;margin:0 0 8px}
+.clv-crumb b{color:#C7CDD6;font-weight:600}
+.clv-h1{font-size:26px;font-weight:800;line-height:1.2;color:#fff;margin:0 0 9px}
+.clv-h1 span{color:#1AE099}
+.clv-sub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0 0 18px}
+.clv-h2{font-size:19px;font-weight:800;color:#fff;margin:22px 0 10px}
+.clv-p{font-size:14.5px;color:#9AA1AE;line-height:1.65;margin:0 0 12px}
+.clv-p strong{color:#fff}
+.clv-card{background:#1D2029;border:1px solid #2A2E3A;border-left:4px solid #10CC87;border-radius:14px;padding:14px 16px;margin:0 0 9px}
+.clv-card h3{color:#fff;font-size:15.5px;margin:0 0 4px}
+.clv-card p{font-size:14px;color:#9AA1AE;line-height:1.55;margin:0}
+.clv-ex{background:#141824;border:1px solid #2A2E3A;border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.clv-ex .clv-ex-t{font-size:11px;letter-spacing:2px;color:#1AE099;font-weight:800;margin:0 0 9px}
+.clv-ex-row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:#C7CDD6;padding:5px 0;border-bottom:1px dashed #2A2E3A}
+.clv-ex-row:last-of-type{border-bottom:none}
+.clv-ex-row b{color:#fff;font-weight:700;white-space:nowrap}
+.clv-ex-note{font-size:12.5px;color:#9AA1AE;line-height:1.5;margin:9px 0 0}
+.clv-cta{margin-top:24px;background:rgba(16,204,135,.08);border:1px solid #10CC87;border-radius:16px;padding:18px;text-align:center}
+.clv-cta h3{color:#fff;margin:0 0 6px;font-size:18px}
+.clv-cta p{font-size:14px;color:#9AA1AE;margin:0 0 14px;line-height:1.55}
+.clv-cta a{display:inline-block;background:#10CC87;color:#06281B;font-weight:700;padding:12px 22px;border-radius:12px;text-decoration:none}
+.about-nav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 4px}
+.about-nav a{color:#9AA1AE;border:1px solid #2A2E3A;border-radius:999px;padding:7px 13px;font-size:13.5px;text-decoration:none}
+.about-nav a.on{color:#06281B;background:#1AE099;border-color:#1AE099;font-weight:700}
+</style>
+<div class="clv-wrap">
+  <p class="clv-crumb">About / <b>Closing Line Value</b></p>
+  <h1 class="clv-h1">Closing Line Value, <span>explained plain</span></h1>
+  <p class="clv-sub">The price you get matters as much as the side you pick. Closing line value — CLV — is how we prove, play by play, that the prices on this program are better than the market's final word.</p>
+
+  <h2 class="clv-h2">What it is</h2>
+  <p class="clv-p">Every bet has two prices: the one available <strong>when the play is posted</strong>, and the <strong>closing price</strong> — the market's last price right before the game starts. The closing price is the sharpest number there is: by then, every injury report, every weather update and every dollar of smart money is already in it.</p>
+  <p class="clv-p"><strong>Closing line value is the difference between the price you took and that closing price.</strong> If you took a better price than the close, you beat the closing line. If the market moved away from you, you didn't.</p>
+
+  <div class="clv-ex">
+    <p class="clv-ex-t">A SIMPLE EXAMPLE</p>
+    <div class="clv-ex-row"><span>Play posted at</span><b>−110</b></div>
+    <div class="clv-ex-row"><span>Same bet at the close</span><b>−125</b></div>
+    <div class="clv-ex-row"><span>Result</span><b style="color:#1AE099">You beat the close</b></div>
+    <p class="clv-ex-note">The market moved toward your side after you were already in at the better price. On a spread it works the same way: taking +3.5 on a game that closes at +3 is half a point of value in your pocket before the ball is even kicked.</p>
+  </div>
+
+  <h2 class="clv-h2">Why it matters</h2>
+  <div class="clv-card"><h3>It judges the bet, not the bounce</h3><p>A good bet can lose — a tipped pass, a garbage-time basket. Results are noisy over a week or a month. Price is not: beating the close, again and again, is the clearest sign that the plays were the right ones at the right number.</p></div>
+  <div class="clv-card"><h3>The market grades us for free</h3><p>We don't get to grade our own homework. The closing line is set by the whole market, with all the information in. If our posted prices keep beating it, the market itself is confirming the work.</p></div>
+  <div class="clv-card"><h3>Small edges compound</h3><p>A few cents of price, saved or gained on every play, is the difference between a program that survives the vig and one that slowly bleeds out. CLV is where that difference shows up first.</p></div>
+
+  <h2 class="clv-h2">How we measure it on every play</h2>
+  <div class="clv-card"><h3>1 · The posted price is locked in</h3><p>Every official play is published on the Dashboard before the game, with its price and its book. That posted price is the one that counts — it can never be edited after the fact.</p></div>
+  <div class="clv-card"><h3>2 · The close is recorded</h3><p>When the game starts, the closing price for the same market is recorded next to the play. Same side, same market, final market price.</p></div>
+  <div class="clv-card"><h3>3 · The difference is the CLV</h3><p>Posted price versus closing price. Positive means our members were in at a better number than the close; negative means the market moved the other way. Win, lose or push, the comparison stands.</p></div>
+
+  <h2 class="clv-h2">Where you see it</h2>
+  <p class="clv-p">Your <strong>Bet Tracker</strong> keeps score for you: it averages the closing line value across your graded bets and tells you in plain words whether you're beating the closing line. That is the honest way to use CLV — <strong>your plays, at the prices you actually got</strong>, not a program-wide marketing number.</p>
+  <p class="clv-p">And because every play here is posted before the game with its real ticket, the comparison can never be rewritten later. The posted price is public from the start.</p>
+
+  <div class="clv-cta">
+    <h3>See today's card</h3>
+    <p>Create your account and check the posted price on every play — then watch what the market does with it.</p>
+    <a href="/registro">Create your account →</a>
+  </div>
+
+  <nav class="about-nav">
+    <a href="/about">About Us</a>
+    <a href="/official-tracker">Results</a>
+    <a href="/official-tracker">Graded Picks Ledger</a>
+    <a href="/how-to-verify">How to Verify a Handicapper</a>
+    <a class="on" href="/closing-line-value">Closing Line Value</a>
+    <a href="/testimonials">Testimonials</a>
+    <a href="/faqs">FAQs</a>
+    <a href="/contact">Contact</a>
+  </nav>
+</div>
+{% endblock %}
