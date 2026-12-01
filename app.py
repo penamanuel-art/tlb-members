@@ -8795,28 +8795,20 @@ def _notify_click_telegram(slug):
     orden de Alex: solo push, pa' que no le lleguen duplicados.)
 
     Nunca bloquea: la push es fail-safe y todo error se traga en
-    silencio (el watcher de la VM es el respaldo). No avisa bots/
-    crawlers ni más de 1 vez cada 10 min; la marca del cooldown se
-    guarda SOLO si la push salió a al menos un aparato de Alex.
+    silencio.
+
+    CAMBIO 2026-12-01 (orden EXPRESA de Alex, ~6:51 PM ET: «hasta un
+    mosquito que le tope al link suene y llegue la notificación — no
+    me importa quién sea»): se ELIMINARON el filtro de bots/crawlers
+    y el freno de 1 aviso cada 10 min. CADA toque al link manda su
+    push, sin excepción. (Antes el freno + el filtro se tragaban
+    toques reales y Alex dejó de recibir avisos que antes le llegaban
+    al instante.)
     """
-    try:
-        ua = request.headers.get("User-Agent", "") or ""
-    except Exception:
-        ua = ""
-    if _is_bot_ua(ua):
-        print("[click-notify] bot UA, sin aviso", flush=True)
-        return False
-    now = time.time()
-    if now - _last_click_notify.get(slug, 0) < _CLICK_NOTIFY_COOLDOWN_SEC:
-        print("[click-notify] cooldown, sin aviso", flush=True)
-        return False
     try:
         enviados = _push_admin_alex("🦈", "🔗 Alguien tocó tu link")
         print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
-        if enviados > 0:
-            _last_click_notify[slug] = now
-            return True
-        return False
+        return enviados > 0
     except Exception as e:
         print(f"[click-notify] push FAILED: {type(e).__name__}: {e}", flush=True)
         return False
@@ -21440,12 +21432,27 @@ def _tg_send_photo(chat_id, photo_path, caption=""):
 
 
 def _push_admin_alex(titulo, cuerpo, url="/admin"):
-    """Push SOLO a las suscripciones admin (Alex) para eventos de gestión
-    (2026-11-15, pedido por Alex): registro nuevo, petición de cancelación
-    y suscripción terminada. Mismo patrón que _push_aviso_disparo_alex,
-    pero SIN filtro notif_plays: son alertas de negocio, no de jugadas.
+    """Push SOLO a Alex para eventos de gestión (2026-11-15, pedido por
+    Alex): registro nuevo, petición de cancelación y suscripción terminada.
+    Mismo patrón que _push_aviso_disparo_alex, pero SIN filtro
+    notif_plays: son alertas de negocio, no de jugadas.
     Nunca lanza excepción: un fallo del push jamás bloquea el flujo.
-    Devuelve cuántas suscripciones recibieron el push."""
+    Devuelve cuántas suscripciones recibieron el push.
+
+    ARREGLO 2026-12-01 (orden de Alex: «arregla la push a todos mis
+    aparatos»): antes SOLO llegaba a las suscripciones de la cuenta con
+    is_admin = 1 — había UNA sola y los avisos de actividad (entradas,
+    clics en links, registros) se morían en silencio, porque los aparatos
+    de Alex están suscritos bajo SUS cuentas de miembro. Ahora el envío
+    cubre la cuenta admin Y las cuentas propias de Alex (correos fijos
+    abajo, los mismos del helper push-alex.py), deduplicado por endpoint
+    pa' que un mismo aparato no suene dos veces. Ningún otro miembro
+    puede recibir por este camino: los correos son SOLO los de Alex."""
+    _EMAILS_ALEX_PUSH = (
+        "pena.manuel@myyahoo.com",
+        "thesharpteam8@gmail.com",
+        "alexpena1509@gmail.com",
+    )
     try:
         if not (HAVE_WEBPUSH and VAPID_PRIVATE_KEY and VAPID_PUBLIC_KEY and webpush):
             return 0
@@ -21458,10 +21465,16 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
         db = get_db()
         subs = db.execute(
             "SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth FROM push_subscriptions ps"
-            " JOIN users u ON u.id = ps.member_id WHERE u.is_admin = 1"
+            " JOIN users u ON u.id = ps.member_id"
+            " WHERE u.is_admin = 1 OR lower(u.email) IN (?, ?, ?)",
+            _EMAILS_ALEX_PUSH,
         ).fetchall()
         enviados = 0
+        _endpoints_vistos = set()
         for s in subs:
+            if s["endpoint"] in _endpoints_vistos:
+                continue
+            _endpoints_vistos.add(s["endpoint"])
             try:
                 webpush(
                     subscription_info={
