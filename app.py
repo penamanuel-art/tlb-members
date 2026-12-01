@@ -25644,11 +25644,31 @@ TUTORIAL_CATEGORIES = [
 
 TUTORIALS = [
     {"cat": "getting-started",
+     "slug": "set-up-your-notifications",
      "title": "Set up your notifications",
      "desc": "Your alerts, set up once: plays posted, plays graded, price alerts and your own switches — the plays come to you.",
-     "url": "/static/video/notifications-tutorial.mp4",
+     "url": "/tutorial/set-up-your-notifications",
+     "video": "/static/video/notifications-tutorial.mp4",
      "thumb": "/static/video/notifications-poster.jpg",
-     "duration": "1:51"},
+     "duration": "1:51",
+     "steps": [
+         "On an iPhone, add The Sharp Team to your home screen first — notifications only work from there.",
+         "Open App settings, then Notification settings, and turn them on.",
+         "Pick your play alerts: plays posted, play graded, live scores and the pre-game reminder.",
+         "Set a price alert from any price on the Odds Screen.",
+         "Choose your switches — keep on only what you want to hear.",
+     ],
+     "transcript": [
+         "These are your notifications — the alerts The Sharp Team sends straight to your phone. A play is posted, a play is graded, a price hits your number: you hear about it the moment it happens, without opening the app. In this video: how to turn them on, your play alerts, your price alerts, and your switches.",
+         "You don't have to keep checking your Dashboard. Turn on your alerts, and The Sharp Team pings you the moment something happens.",
+         "On an iPhone, first put The Sharp Team on your home screen — notifications only work from there. When this box appears, follow its two steps: tap Share, then choose Add to Home Screen. Then tap: I added it.",
+         "Open App settings, then Notifications, and turn them on. On an iPhone, add The Sharp Team to your home screen first — that's what lets the alerts reach your phone.",
+         "Your play alerts: plays posted, the moment today's card goes live. Play graded, win or lose. Live scores as they happen. And a reminder about fifteen minutes before a game you tracked starts. You only get alerts for the levels you have.",
+         "Price alerts are set from any price on the Odds Screen. Pick the number you want, and we push you the moment it gets there. The board is checked every fifteen minutes.",
+         "Everything else is its own switch: plus-EV alerts when a strong edge appears, price moved on today's plays, Sharp Money when the pros move a line, even your daily Masterclass lesson. Keep on only what you want to hear.",
+         "So: turn them on in App settings, pick your play alerts, set a price alert, and choose your switches. The plays come to you — you stop chasing the board.",
+         "Try it: turn on Plays posted, and the next card will ping you by itself. And don't worry — an alert never reveals a locked pick; it only tells you it's posted. That's the tour — now put it to work.",
+     ]},
 ]
 
 
@@ -25676,6 +25696,25 @@ def tutorials_page():
         "tutorials.html",
         categories=categories, total_tutorials=total,
     )
+
+
+@app.route("/tutorial/<slug>")
+@login_required
+def tutorial_view(slug):
+    """Visor de UN tutorial: el video va DENTRO de la página (poster
+    visible al instante y preload — nada de navegar al archivo crudo,
+    que se veía cargando), con sus pasos, su transcripción y el botón
+    Done de vuelta a la biblioteca. Deja marca local (tst_tut_last /
+    tst_recents) pa' la tarjeta «Back to Tutorials» y la tirita de
+    recientes de All tools."""
+    from flask import abort
+    video = next((v for v in TUTORIALS
+                  if v.get("slug") == slug and v.get("video")), None)
+    if not video:
+        abort(404)
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    return render_template("tutorial_view.html", v=video)
 
 # ═══════════ MONTA-TODO 2026-12-01: futures ═══════════
 # ─────────────────────────────────────────────────────────────────────────────
