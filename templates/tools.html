@@ -141,7 +141,7 @@ function ptBack(){
   if (!host) return;
   var a = document.createElement('a');
   a.className = 'pt-card'; a.href = last.url; a.style.borderColor = 'rgba(26,224,153,.45)';
-  a.innerHTML = '<span class="pt-ico">▶</span><span class="pt-mid"><span class="pt-name">Back to Tutorials</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
+  a.innerHTML = '<span class="pt-ico"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6c0 .8.9 1.3 1.6.9l8.4-5.8c.6-.4.6-1.4 0-1.8L5.6 1.3C4.9.9 4 1.4 4 2.2z" fill="#1AE099"/></svg></span><span class="pt-mid"><span class="pt-name">Back to Tutorials</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
   host.appendChild(a);
 }
 function ptFillUpd(){
