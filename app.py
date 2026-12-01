@@ -25643,7 +25643,12 @@ TUTORIAL_CATEGORIES = [
 ]
 
 TUTORIALS = [
-    # {"cat": "getting-started", "title": "…", "desc": "…", "url": "…"},
+    {"cat": "getting-started",
+     "title": "Set up your notifications",
+     "desc": "Your alerts, set up once: plays posted, plays graded, price alerts and your own switches — the plays come to you.",
+     "url": "/static/video/notifications-tutorial.mp4",
+     "thumb": "/static/video/notifications-poster.jpg",
+     "duration": "1:51"},
 ]
 
 
