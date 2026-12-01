@@ -7565,7 +7565,7 @@ def home():
                   "sub": " · ".join(_partes), "live": hay_live, "vacio": False}
     else:
         estado = {"titulo": "Today's plays not posted yet",
-                  "sub": f"Today's card posts at {hora_post} — every play appears here first, with its real ticket.", "live": False, "vacio": True}
+                  "sub": "The board posts by 2:00 PM ET on weekdays and by 11:00 AM ET on weekends.", "live": False, "vacio": True}
     card_fecha_txt = ""
     try:
         _raw = _json_remoto_o_local(PLAYS_RAW_URL, PLAYS_PATH)
@@ -7977,7 +7977,7 @@ def admin_diseno_nuevo():
                   "sub": "Cards post at 2:00 PM ET on weekdays · 11:00 AM ET on weekends.", "vacio": False}
     else:
         estado = {"titulo": "Today's plays not posted yet",
-                  "sub": f"Today's card posts at {hora_post} — every play appears here first, with its real ticket.", "vacio": True}
+                  "sub": "The board posts by 2:00 PM ET on weekdays and by 11:00 AM ET on weekends.", "vacio": True}
     card_fecha_txt = ""
     try:
         _raw = _json_remoto_o_local(PLAYS_RAW_URL, PLAYS_PATH)
@@ -8087,7 +8087,7 @@ def admin_diseno_dos():
                   "sub": "Cards post at 2:00 PM ET on weekdays · 11:00 AM ET on weekends."}
     else:
         estado = {"titulo": "Not posted yet",
-                  "sub": f"Today's card posts at {hora_post} — every play appears here first, with its real ticket."}
+                  "sub": "The board posts by 2:00 PM ET on weekdays and by 11:00 AM ET on weekends."}
     card_fecha_txt = ""
     try:
         _raw = _json_remoto_o_local(PLAYS_RAW_URL, PLAYS_PATH)
