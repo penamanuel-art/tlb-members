@@ -9133,6 +9133,7 @@ def previa_desbloquear():
         anonimo=False,
         user_email=(user["email"] if user else ""),
         user_nombre=(user["nombre"] if user else ""),
+        user_phone=(user["phone"] if (user and "phone" in user.keys()) else ""),
     )
 
 
@@ -16085,6 +16086,7 @@ def desbloquear_platinum():
         anonimo=(user is None),
         user_email=(user["email"] if user else ""),
         user_nombre=(user["nombre"] if user else ""),
+        user_phone=(user["phone"] if (user and "phone" in user.keys()) else ""),
     )
 
 
