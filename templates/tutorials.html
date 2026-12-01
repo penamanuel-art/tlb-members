@@ -9,7 +9,7 @@
 .tu-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
 .tu-h1 span{color:#1AE099}
 .tu-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 4px}
-.tu-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.tu-sec{margin:20px 0 0}
 .tu-shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
 .tu-stitle{font-size:17px;font-weight:700;color:#fff;margin:0;line-height:1.25}
 .tu-count{font-size:11px;letter-spacing:1.2px;color:#9AA1AE;font-weight:800;white-space:nowrap}
@@ -17,15 +17,19 @@
 .tu-playico{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.06);display:flex;align-items:center;justify-content:center}
 .tu-soon-t{font-size:14.5px;font-weight:800;color:#fff;letter-spacing:1.5px;margin:0 0 5px}
 .tu-soon-p{font-size:13px;color:#9AA1AE;line-height:1.55;margin:0}
-.tu-card{display:block;background:#14161D;border:1px solid #2A2E3A;border-radius:14px;padding:11px;margin:10px 0 0;text-decoration:none}
-.tu-thumb{position:relative;border-radius:10px;overflow:hidden;background:#0C0F16;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.tu-card{display:block;background:#151823;border:1px solid #262B38;border-radius:22px;padding:12px 12px 15px;margin:12px 0 0}
+.tu-thumb{position:relative;border-radius:14px;overflow:hidden;background:#0C0F16;aspect-ratio:16/9;display:block}
 .tu-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tu-thumb .tu-playico{position:relative;margin:0;width:52px;height:52px;background:rgba(12,15,22,.55)}
-.tu-dur{position:absolute;right:8px;bottom:8px;background:rgba(12,15,22,.85);color:#EDF0F5;font-size:11px;font-weight:700;border-radius:6px;padding:2.5px 7px}
-.tu-embed{position:relative;border-radius:10px;overflow:hidden;background:#0C0F16;aspect-ratio:16/9}
+.tu-bigplay{position:absolute;left:14px;bottom:0;transform:translateY(38%);width:60px;height:60px;border-radius:50%;background:#10CC87;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.tu-dur{position:absolute;right:10px;bottom:10px;background:rgba(10,12,18,.88);color:#fff;font-size:13px;font-weight:800;border-radius:8px;padding:4px 9px}
+.tu-embed{position:relative;border-radius:14px;overflow:hidden;background:#0C0F16;aspect-ratio:16/9}
 .tu-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.tu-vtitle{font-size:15px;font-weight:800;color:#fff;line-height:1.3;margin:10px 2px 3px}
-.tu-vdesc{font-size:12.5px;color:#9AA1AE;line-height:1.5;margin:0 2px 2px}
+.tu-vtitle{font-size:25px;font-weight:800;color:#fff;line-height:1.2;margin:32px 2px 0}
+.tu-info{display:flex;align-items:center;gap:7px;font-size:14.5px;color:#9AA1AE;margin:9px 2px 0}
+.tu-btns{display:flex;align-items:flex-end;gap:10px;margin:15px 0 0}
+.tu-watch{display:inline-flex;align-items:center;gap:8px;background:#10CC87;color:#06281B;font-size:16px;font-weight:800;border-radius:14px;padding:13px 20px;text-decoration:none}
+.tu-open{display:inline-flex;align-items:center;gap:8px;background:#1D2029;border:1px solid #2A2E3A;color:#EDF0F5;font-size:16px;font-weight:700;border-radius:14px;padding:13px 18px;text-decoration:none}
+.tu-tlink{margin-left:auto;font-size:15px;color:#C7CDD6;text-decoration:underline;text-underline-offset:3px;padding-bottom:12px}
 .tu-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
 </style>
 <div class="tu-wrap">
@@ -49,15 +53,20 @@
         {% if v.desc %}<p class="tu-vdesc">{{ v.desc }}</p>{% endif %}
       </div>
       {% else %}
-      <a class="tu-card" href="{{ v.url }}">
-        <span class="tu-thumb">
-          {% if v.thumb %}<img src="{{ v.thumb }}" alt="">{% endif %}
-          <span class="tu-playico"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6c0 .8.9 1.3 1.6.9l8.4-5.8c.6-.4.6-1.4 0-1.8L5.6 1.3C4.9.9 4 1.4 4 2.2z" fill="#1AE099"/></svg></span>
+      <div class="tu-card">
+        <a class="tu-thumb" href="{{ v.url }}">
+          {% if v.thumb169 %}<img src="{{ v.thumb169 }}" alt="">{% elif v.thumb %}<img src="{{ v.thumb }}" alt="">{% endif %}
+          <span class="tu-bigplay"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.6v10.8c0 .7.8 1.2 1.4.8l8-5.4c.5-.4.5-1.2 0-1.6l-8-5.4c-.6-.4-1.4.1-1.4.8z" fill="#06281B"/></svg></span>
           {% if v.duration %}<span class="tu-dur">{{ v.duration }}</span>{% endif %}
-        </span>
+        </a>
         <p class="tu-vtitle">{{ v.title }}</p>
-        {% if v.desc %}<p class="tu-vdesc">{{ v.desc }}</p>{% endif %}
-      </a>
+        {% if v.duration %}<p class="tu-info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ v.duration }}{% if v.open_label %} &middot; {{ v.open_label|replace('Open ', '') }}{% endif %}</p>{% endif %}
+        <div class="tu-btns">
+          <a class="tu-watch" href="{{ v.url }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>Watch</a>
+          {% if v.open_url %}<a class="tu-open" href="{{ v.open_url }}">{% if v.open_url == '/alertas' %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>{% else %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>{% endif %}{{ v.open_label }}</a>{% endif %}
+          <a class="tu-tlink" href="{{ v.url }}#tvTranscript">Transcript</a>
+        </div>
+      </div>
       {% endif %}
       {% endfor %}
     {% else %}
