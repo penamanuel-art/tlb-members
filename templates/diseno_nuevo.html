@@ -1469,7 +1469,7 @@ function dnHotClose(){
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
       Odds<span class="dn-pip"></span>
     </a>
-    <a class="dn-tab" href="{{ url_for('tools') }}">
+    <a class="dn-tab" href="{{ url_for('tools') }}" onclick="if(window.tstOpenSheet){tstOpenSheet();return false;}">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
       Tools<span class="dn-pip"></span>
     </a>
@@ -2497,5 +2497,6 @@ body .v5m{box-shadow:0 16px 38px rgba(2,3,14,.40)}
    y el verde pasa al borde izquierdo. */
 body .v5m{border-top:1px solid #2A2E3A!important;border-left:3px solid #10CC87!important}
 </style>
+{% if session.get('user_id') %}{% include "_tools_sheet.html" %}{% endif %}
 </body>
 </html>
