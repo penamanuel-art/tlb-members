@@ -179,7 +179,7 @@ html.tst-android .dn-viewpicks{font-size:12px;padding:7px 7px}
    Tools · Picks · My Bets, sin Admin ni Account abajo) ===== */
 .dn-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:var(--bg,#0C0F16);border-top:1px solid var(--line,#2A2E3A);padding-bottom:env(safe-area-inset-bottom);zoom:.85}
 .dn-tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.dn-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 11px;color:#9AA1AE;font-size:13.5px;font-weight:500;text-decoration:none}
+.dn-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 9px;color:#9AA1AE;font-size:13.5px;font-weight:500;text-decoration:none}
 .dn-tab svg{display:block}
 .dn-tab.on{color:var(--acc,#1AE099)}
 .dn-tab .dn-pip{width:4px;height:4px;border-radius:50%;background:transparent}
@@ -421,23 +421,23 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
 <nav class="dn-tabs" aria-label="Primary">
   <div class="dn-tabs-in">
     <a class="dn-tab{% if request.endpoint == 'home' %} on{% endif %}" href="{{ url_for('home') }}">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>
       Today<span class="dn-pip"></span>
     </a>
     <a class="dn-tab{% if request.endpoint in ['game_center','game_center_game'] %} on{% endif %}" href="{{ url_for('game_center') }}">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>
       Odds<span class="dn-pip"></span>
     </a>
     <a class="dn-tab{% if request.endpoint in ['tools','odds_board','ev_board_results','tools_calculators','tools_line_moves'] %} on{% endif %}" href="{{ url_for('tools') }}" onclick="if(window.tstOpenSheet){tstOpenSheet();return false;}">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>
       Tools<span class="dn-pip"></span>
     </a>
     <a class="dn-tab" href="{{ url_for('home') }}">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2.5 2.5 0 0 0 0-5Z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg>
       Picks<span class="dn-pip"></span>
     </a>
     <a class="dn-tab{% if request.endpoint in ['tracker_plays','tracker'] %} on{% endif %}" href="{{ url_for('tracker_plays') }}">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-5 3.5 3L18 7"/></svg>
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M7 14l4-5 3.5 3L18 7"/></svg>
       My Bets<span class="dn-pip"></span>
     </a>
   </div>
