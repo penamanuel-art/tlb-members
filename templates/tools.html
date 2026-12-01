@@ -32,6 +32,14 @@
 .pt-stat i{width:7px;height:7px;border-radius:50%;background:#10CC87;flex:0 0 auto}
 .pt-chev{color:#5C6470;font-size:20px;flex:0 0 auto}
 .pt-none{display:none;text-align:center;color:#9AA1AE;font-size:13.5px;border:1px dashed #2A2E3A;border-radius:14px;padding:20px;margin-top:6px}
+.pt-reclab{font-size:11px;letter-spacing:2px;color:#9AA1AE;font-weight:800;margin:2px 0 9px}
+.pt-reclab span{letter-spacing:0;color:#5C6470;font-weight:600;margin-left:6px}
+.pt-recs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.pt-recs::-webkit-scrollbar{display:none}
+.pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;border:1px solid #2A2E3A;background:#1D2029;color:#EDF0F5;border-radius:999px;padding:9px 15px 9px 11px;font-size:13.5px;font-weight:700;text-decoration:none}
+.pt-chip i{font-style:normal;font-size:15px}
+.pt-track{height:3px;background:#232733;border-radius:2px;margin:0 0 14px;overflow:hidden}
+.pt-fill{height:100%;background:#10CC87;border-radius:2px;width:40%}
 </style>
 <div class="pt-wrap">
   <p class="pt-crumb">Home / <b>Tools</b></p>
@@ -45,7 +53,13 @@
   </div>
 
   <div class="pt-sec-t"><b>All tools</b><span>10 tools and 9 calculators</span></div>
+  <div id="ptBack"></div>
   <input class="pt-search" id="ptSearch" type="text" placeholder="Find a tool" oninput="ptFilter()">
+  <div class="pt-recwrap" id="ptRecWrap" style="display:none">
+    <p class="pt-reclab">RECENT <span>on this device</span></p>
+    <div class="pt-recs" id="ptRecs"></div>
+    <div class="pt-track"><div class="pt-fill" id="ptFill"></div></div>
+  </div>
   <div class="pt-tabs" id="ptTabs">
     <button type="button" class="pt-tab on" data-g="all" onclick="ptTab(this)">All 29</button>
     <button type="button" class="pt-tab" data-g="learn" onclick="ptTab(this)">Learn 3</button>
@@ -127,5 +141,60 @@ function ptFilter(){
   });
   document.getElementById('ptNone').style.display = any ? 'none' : 'block';
 }
+function ptBack(){
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem('tst_tut_last') || 'null'); } catch(e){}
+  if (!last || !last.url) return;
+  var host = document.getElementById('ptBack');
+  if (!host) return;
+  var a = document.createElement('a');
+  a.className = 'pt-card'; a.href = last.url; a.style.borderColor = 'rgba(26,224,153,.45)';
+  a.innerHTML = '<span class="pt-ico">▶</span><span class="pt-mid"><span class="pt-name">Back to Tutorials</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
+  host.appendChild(a);
+}
+function ptFillUpd(){
+  var box = document.getElementById('ptRecs'), f = document.getElementById('ptFill');
+  if (!box || !f) return;
+  var max = box.scrollWidth - box.clientWidth;
+  var frac = max > 0 ? (box.clientWidth / box.scrollWidth) : 1;
+  f.style.width = (frac * 100) + '%';
+  f.style.marginLeft = max > 0 ? ((box.scrollLeft / box.scrollWidth) * 100) + '%' : '0';
+}
+function ptRecents(){
+  var rec = [];
+  try { rec = JSON.parse(localStorage.getItem('tst_recents') || '[]'); } catch(e){}
+  var wrap = document.getElementById('ptRecWrap'), box = document.getElementById('ptRecs');
+  if (!rec.length || !wrap || !box) return;
+  box.innerHTML = '';
+  rec.forEach(function(r){
+    var a = document.createElement('a');
+    a.className = 'pt-chip'; a.href = r.h;
+    var ic = document.createElement('i'); ic.textContent = r.i || '•';
+    var sp = document.createElement('span'); sp.textContent = r.n || r.h;
+    a.appendChild(ic); a.appendChild(sp);
+    box.appendChild(a);
+  });
+  wrap.style.display = '';
+  ptFillUpd();
+}
+document.querySelectorAll('.pt-card').forEach(function(c){
+  c.addEventListener('click', function(){
+    try {
+      var nameEl = c.querySelector('.pt-name');
+      var nm = nameEl ? nameEl.textContent.replace(/MEMBERS/g, '').trim() : '';
+      var ic = c.querySelector('.pt-ico');
+      var href = c.getAttribute('href');
+      if (!href || !nm) return;
+      var rec = [];
+      try { rec = JSON.parse(localStorage.getItem('tst_recents') || '[]'); } catch(e){}
+      rec = rec.filter(function(r){ return r.h !== href; });
+      rec.unshift({n: nm, h: href, i: ic ? ic.textContent.trim() : '•'});
+      localStorage.setItem('tst_recents', JSON.stringify(rec.slice(0, 8)));
+    } catch(e){}
+  });
+});
+var ptRecsBox = document.getElementById('ptRecs');
+if (ptRecsBox) ptRecsBox.addEventListener('scroll', ptFillUpd);
+ptBack(); ptRecents();
 </script>
 {% endblock %}
