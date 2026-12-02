@@ -8122,6 +8122,31 @@ def previa_dashboard_pro():
     )
 
 
+@app.route("/admin/revisar-jugadas")
+def admin_revisar_jugadas():
+    """REVISAR JUGADAS — pagina del Admin nuevo (2026-12-02): el panel
+    nuevo (admin_pro.html) enlazaba directo a admin_aprobar_jugadas,
+    que es SOLO POST (el formulario de aprobacion vivia DENTRO del
+    panel viejo) y el toque con GET rebotaba «Method Not Allowed» —
+    lo vio Alex en su telefono. Esta pagina GET presenta las
+    pendientes (selecciones) con el MISMO formulario POST de siempre
+    (checkboxes play_ids + _play_card_v5.html) y las ya enviadas
+    (plays_hoy), con el mismo contexto que /admin. Candado:
+    _admin_o_cuenta_alex; cualquier otro recibe 404."""
+    from flask import abort
+    if not _admin_o_cuenta_alex(current_user()):
+        abort(404)
+    ctx = _admin_contexto()
+    if not isinstance(ctx, dict):
+        return ctx
+    try:
+        for _k, _v in _datos_previa_admin().items():
+            ctx.setdefault(_k, _v)
+    except Exception:
+        ctx.setdefault("historial", [])
+    return render_template("admin_revisar.html", **ctx)
+
+
 @app.route("/previa-admin-pro")
 def previa_admin_pro():
     """VISTA PREVIA pa' Alex del panel Admin REDISENADO (2026-12-02,
