@@ -95,7 +95,7 @@
     <div class="v">{{ emails_hoy.enviados }}</div>
     <div class="d">{{ emails_hoy.abiertos }} abiertos · {{ emails_hoy.enviados - emails_hoy.abiertos }} no abiertos</div>
   </div>
-{% endif %}
+
   <div class="stat hero">
     <div class="k"><span class="ic">💰</span> Contabilidad</div>
     <div class="v">${{ '%.0f'|format(ing.total|default(0)) }}</div>
