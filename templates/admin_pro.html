@@ -14,14 +14,12 @@
   }
   body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
   a{color:inherit;text-decoration:none}
-  .hd{display:flex;align-items:center;gap:10px;padding:18px 0 14px;border-bottom:1px solid var(--line)}
-  .hd img.coin{width:44px;height:44px}
-  .hd img.letters{height:33px}
-  .hd .adm{font-size:10px;font-weight:800;letter-spacing:.18em;color:#04120B;background:var(--acc);border-radius:6px;padding:4px 8px;margin-left:2px}
-  .hd .out{margin-left:auto;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;color:var(--mut)}
-  .date{margin-top:16px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
-  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
-  .sub{margin-top:4px;font-size:13.5px;color:var(--mut)}
+  .hdcard{position:relative;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 16px 19px;text-align:center}
+  .hdcard .seal{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,185,63,.5)}
+  .hdcard .out{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:var(--inset);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--mut)}
+  .hdcard .adm{display:inline-block;margin-top:11px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#04120B;background:var(--acc);border-radius:6px;padding:4px 9px}
+  .hdcard .t{margin-top:10px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+  .hdcard .s{margin-top:3px;font-size:12.5px;color:var(--mut);line-height:1.45}
   /* stat grid */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 15px 13px;display:block}
@@ -49,16 +47,13 @@
 </head>
 <body>
 
-<header class="hd">
-  <img class="coin" src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt="">
-  <img class="letters" src="{{ url_for('static', filename='img/sharp-letters.png') }}" alt="The Sharp Team">
-  <span class="adm">ADMIN</span>
+<header class="hdcard">
   <a class="out" href="{{ url_for('logout') }}">Salir</a>
+  <img class="seal" src="{{ url_for('static', filename='img/sharp-team-logo.png') }}" alt="The Sharp Team">
+  <br><span class="adm">ADMIN</span>
+  <div class="t">Panel de control</div>
+  <div class="s">El negocio, en números — todo lo importante de un vistazo.</div>
 </header>
-
-<div class="date">Panel de control</div>
-<h1>El negocio, en números</h1>
-<p class="sub">Todo lo importante de un vistazo.</p>
 
 {% set cm = conteo_miembros|default({}, true) %}
 {% set ing = ingresos|default({}, true) %}
