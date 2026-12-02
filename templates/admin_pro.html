@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0F16">
+<title>Admin | The Sharp Team</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0C0F16; --panel:#1D2029; --inset:#141821; --line:#2A2E3A;
+    --txt:#F5F7FA; --mut:#9AA1AE; --mut2:#6E7686;
+    --green:#10CC87; --acc:#1AE099; --gold:#F5B93F; --red:#FF6B6B;
+  }
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
+  a{color:inherit;text-decoration:none}
+  .hd{display:flex;align-items:center;gap:10px;padding:16px 0 4px}
+  .hd img.coin{width:38px;height:38px}
+  .hd .tt{line-height:1.1}
+  .hd .tt .b{font-size:16.5px;font-weight:800;letter-spacing:.04em}
+  .hd .tt .s{font-size:10.5px;font-weight:800;letter-spacing:.22em;color:var(--acc)}
+  .hd .out{margin-left:auto;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;color:var(--mut)}
+  .date{margin-top:16px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
+  .sub{margin-top:4px;font-size:13.5px;color:var(--mut)}
+  /* stat grid */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 15px 13px;display:block}
+  .stat .k{font-size:10.5px;font-weight:800;letter-spacing:.11em;color:var(--mut);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+  .stat .k .ic{font-size:14px}
+  .stat .v{margin-top:7px;font-size:31px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .stat .d{margin-top:6px;font-size:12px;color:var(--mut2);font-weight:600;line-height:1.4}
+  .stat.hero{grid-column:1/-1;border-left:3px solid var(--green)}
+  .stat.hero .v{color:var(--acc)}
+  .stat .v small{font-size:15px;color:var(--mut);font-weight:700}
+  .go{margin-top:9px;display:inline-block;font-size:12px;font-weight:800;color:var(--acc)}
+  /* actions */
+  .sec-t{margin:26px 0 12px;font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+  .act{display:flex;align-items:center;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px 16px;margin-bottom:10px}
+  .act .ic{width:38px;height:38px;border-radius:11px;background:var(--inset);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  .act .tx{line-height:1.25}
+  .act .tx .t{font-size:15px;font-weight:800}
+  .act .tx .s{font-size:12.5px;color:var(--mut)}
+  .act .ch{margin-left:auto;color:var(--mut2);font-size:18px;font-weight:700}
+  .act.primary{background:var(--green);border-color:var(--green);color:#04120B}
+  .act.primary .tx .s{color:rgba(4,18,11,.65)}
+  .act.primary .ch{color:rgba(4,18,11,.55)}
+  .warn{background:rgba(245,185,63,.09);border:1px solid rgba(245,185,63,.35);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--gold);margin-top:16px}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <img class="coin" src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt="">
+  <div class="tt"><div class="b">THE SHARP TEAM</div><div class="s">ADMIN</div></div>
+  <a class="out" href="{{ url_for('logout') }}">Salir</a>
+</header>
+
+<div class="date">Panel de control</div>
+<h1>El negocio, en números</h1>
+<p class="sub">Todo lo importante de un vistazo.</p>
+
+{% set cm = conteo_miembros|default({}, true) %}
+{% set ing = ingresos|default({}, true) %}
+{% set napp = app_instalados|default([], true)|length %}
+{% set nhoys = selecciones|default([], true)|length %}
+
+<div class="grid">
+  <a class="stat" href="{{ url_for('admin_miembros') }}">
+    <div class="k"><span class="ic">👥</span> Miembros</div>
+    <div class="v">{{ cm.total|default(0) }}</div>
+    <div class="d">{{ cm.free|default(0) }} gratis · {{ cm.trial|default(0) }} en prueba</div>
+    <span class="go">Ver miembros →</span>
+  </a>
+  <a class="stat" href="{{ url_for('admin_miembros') }}">
+    <div class="k"><span class="ic">💳</span> Platinum pagando</div>
+    <div class="v">{{ cm.plat|default(0) }}</div>
+    <div class="d">Suscripciones activas cobrando</div>
+    <span class="go">Ver →</span>
+  </a>
+  <div class="stat">
+    <div class="k"><span class="ic">📱</span> Con la app puesta</div>
+    <div class="v">{{ napp }}</div>
+    <div class="d">Miembros con la app instalada</div>
+  </div>
+  <a class="stat" href="{{ url_for('admin_aprobar_jugadas') }}">
+    <div class="k"><span class="ic">🏟️</span> Jugadas de hoy</div>
+    <div class="v">{{ nhoys }}</div>
+    <div class="d">{% if nhoys %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
+    <span class="go">Revisar →</span>
+  </a>
+  <div class="stat hero">
+    <div class="k"><span class="ic">💰</span> Contabilidad</div>
+    <div class="v">${{ '%.0f'|format(ing.total|default(0)) }}</div>
+    <div class="d">Hoy ${{ '%.0f'|format(ing.hoy|default(0)) }} · Semana ${{ '%.0f'|format(ing.semana|default(0)) }} · Mes ${{ '%.0f'|format(ing.mes|default(0)) }}</div>
+  </div>
+</div>
+
+{% if (cm.plat|default(0)) == 0 %}
+<div class="warn">⚠️ Nadie está pagando Platinum todavía. La puerta de pago ya cobra bien — el trabajo es convertir miembros gratis en pagando.</div>
+{% endif %}
+
+<div class="sec-t">Acciones</div>
+
+<a class="act primary" href="{{ url_for('admin_aprobar_jugadas') }}">
+  <span class="ic">✅</span>
+  <span class="tx"><span class="t">Aprobar jugadas</span><br><span class="s">Revisa y publica la card de hoy</span></span>
+  <span class="ch">›</span>
+</a>
+<a class="act" href="{{ url_for('admin_crear_push') }}">
+  <span class="ic">📣</span>
+  <span class="tx"><span class="t">Enviar push</span><br><span class="s">Notificación a los miembros</span></span>
+  <span class="ch">›</span>
+</a>
+<a class="act" href="{{ url_for('admin_miembros') }}">
+  <span class="ic">👥</span>
+  <span class="tx"><span class="t">Miembros</span><br><span class="s">Lista completa y detalle de cada uno</span></span>
+  <span class="ch">›</span>
+</a>
+<a class="act" href="{{ url_for('admin_dashboard') }}">
+  <span class="ic">🛠️</span>
+  <span class="tx"><span class="t">Panel clásico</span><br><span class="s">El panel completo de siempre</span></span>
+  <span class="ch">›</span>
+</a>
+
+</body>
+</html>
