@@ -14,11 +14,10 @@
   }
   body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
   a{color:inherit;text-decoration:none}
-  .hd{display:flex;align-items:center;gap:10px;padding:16px 0 4px}
-  .hd img.coin{width:38px;height:38px}
-  .hd .tt{line-height:1.1}
-  .hd .tt .b{font-size:16.5px;font-weight:800;letter-spacing:.04em}
-  .hd .tt .s{font-size:10.5px;font-weight:800;letter-spacing:.22em;color:var(--acc)}
+  .hd{display:flex;align-items:center;gap:10px;padding:18px 0 14px;border-bottom:1px solid var(--line)}
+  .hd img.coin{width:44px;height:44px}
+  .hd img.letters{height:33px}
+  .hd .adm{font-size:10px;font-weight:800;letter-spacing:.18em;color:#04120B;background:var(--acc);border-radius:6px;padding:4px 8px;margin-left:2px}
   .hd .out{margin-left:auto;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;color:var(--mut)}
   .date{margin-top:16px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
   h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:3px}
@@ -52,7 +51,8 @@
 
 <header class="hd">
   <img class="coin" src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt="">
-  <div class="tt"><div class="b">THE SHARP TEAM</div><div class="s">ADMIN</div></div>
+  <img class="letters" src="{{ url_for('static', filename='img/sharp-letters.png') }}" alt="The Sharp Team">
+  <span class="adm">ADMIN</span>
   <a class="out" href="{{ url_for('logout') }}">Salir</a>
 </header>
 
