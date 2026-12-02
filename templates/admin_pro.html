@@ -166,6 +166,12 @@
     <div class="d">Última revisión: {{ sal.actualizado_corto|default('—', true) }}{% if sal.hace_txt %} · {{ sal.hace_txt }}{% endif %}</div>
     <span class="go">Ver →</span>
   </a>
+  <a class="stat" href="{{ url_for('admin_notificaciones_pagina') }}">
+    <div class="k"><span class="ic">🔔</span> Notificaciones</div>
+    <div class="v" style="font-size:21px;line-height:1.15">Avisos</div>
+    <div class="d">Cosas rotas y reparadas del sistema</div>
+    <span class="go">Ver →</span>
+  </a>
 </div>
 
 {% if (cm.plat|default(0)) == 0 %}
