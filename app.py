@@ -22843,11 +22843,30 @@ def admin_miembros():
                          if m.get("stripe_subscription_id")
                          and (m.get("stripe_subscription_status") or "") == "active"
                          and m["email"].lower() != "pena.manuel@myyahoo.com"]
+    # 📌 CUENTA DE ALEX FIJADA PRIMERO (orden de Alex 2026-11-30,
+    # reafirmada 2026-12-02): su cuenta de miembro va arriba de la
+    # lista siempre, en su propia carpeta fija, fuera de los conteos
+    # de las demas carpetas (la lista principal lo sigue excluyendo
+    # del conteo, como manda la regla de un solo conteo).
+    fijado = None
+    try:
+        fila_alex = db.execute(
+            "SELECT id, nombre, email, platinum_unlocked, is_admin, "
+            "stripe_past_due, tour_status, tour_at "
+            "FROM users WHERE LOWER(email) = ?",
+            (ALEX_MEMBER_EMAIL,)).fetchone()
+        if fila_alex:
+            fijado = dict(fila_alex)
+            (fijado["tour_label"], fijado["tour_cls"],
+             fijado["tour_when"]) = _tour_display(fijado.get("tour_status"),
+                                                  fijado.get("tour_at"))
+    except Exception:
+        fijado = None
     return render_template("admin_miembros.html", miembros=lista,
                            activos=activos, nuevos=nuevos,
                            platinums=platinums, frees=frees,
                            clientes_platinum=clientes_platinum,
-                           ahora_txt=ahora_txt,
+                           ahora_txt=ahora_txt, fijado=fijado,
                            eventos=[dict(e) for e in eventos])
 
 
