@@ -314,6 +314,9 @@ PLAYS_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                  "tlb-members/master/data/plays.json")
 PENDING_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                    "tlb-members/master/data/plays-pending.json")
+EMAIL_STATS_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
+                       "tlb-members/master/data/email-stats.json")
+EMAIL_STATS_PATH = os.path.join(BASE_DIR, "data", "email-stats.json")
 _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
@@ -11964,51 +11967,16 @@ def _datos_previa_admin():
     # ✉️ EMAILS DE JUGADAS DE HOY (2026-12-02, pedido de Alex: cuadrito en
     # el Admin con enviados/abiertos del email de jugadas). Fuente: Resend
     # (lista de emails de hoy ET con los dos asuntos de jugadas).
-    emails_hoy = None
+    emails_hoy = {"enviados": 0, "abiertos": 0}
     try:
-        import urllib.request as _ur
-        _rkey = (os.environ.get("RESEND_API_KEY") or "").strip()
-        if _rkey:
-            from datetime import datetime as _dte, timedelta as _tde, timezone as _tze
-            _ETe = _tze(_tde(hours=-5))
-            _hoy_e = _dte.now(_ETe).strftime("%Y-%m-%d")
-            _asuntos = {"Your Dashboard is ready. Today's plays are in",
-                        "Free plays on the house today"}
-            _env = 0; _abi = 0; _after = None
-            for _pg in range(3):
-                _url = "https://api.resend.com/emails?limit=100"
-                if _after:
-                    _url += "&after=" + _after
-                _req = _ur.Request(_url, headers={
-                    "Authorization": "Bearer " + _rkey,
-                    "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
-                                   "like Mac OS X) AppleWebKit/605.1.15"),
-                    "Accept": "application/json"})
-                with _ur.urlopen(_req, timeout=5) as _r:
-                    _resp = json.loads(_r.read().decode("utf-8", "replace"))
-                _data = _resp.get("data") or []
-                for _e in _data:
-                    if (_e.get("subject") or "") not in _asuntos:
-                        continue
-                    _ca = (_e.get("created_at") or "")[:10]
-                    try:
-                        from datetime import datetime as _dp
-                        _ca = _dp.fromisoformat(
-                            (_e.get("created_at") or "").replace("Z", "+00:00")
-                        ).astimezone(_ETe).strftime("%Y-%m-%d")
-                    except Exception:
-                        pass
-                    if _ca != _hoy_e:
-                        continue
-                    _env += 1
-                    if (_e.get("last_event") or "") in ("opened", "clicked"):
-                        _abi += 1
-                if not _resp.get("has_more") or not _data:
-                    break
-                _after = _data[-1].get("id")
-            emails_hoy = {"enviados": _env, "abiertos": _abi}
+        _es = _json_remoto_o_local(EMAIL_STATS_RAW_URL, EMAIL_STATS_PATH)
+        from datetime import datetime as _dts, timedelta as _tds, timezone as _tzs
+        _hoy_s = _dts.now(_tzs(_tds(hours=-5))).strftime("%Y-%m-%d")
+        if isinstance(_es, dict) and _es.get("fecha") == _hoy_s:
+            emails_hoy = {"enviados": int(_es.get("enviados") or 0),
+                          "abiertos": int(_es.get("abiertos") or 0)}
     except Exception:
-        emails_hoy = None
+        pass
     return {
         "conteo_miembros": conteo_miembros,
         "miembros_lista": miembros_lista,
