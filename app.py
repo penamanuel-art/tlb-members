@@ -12113,6 +12113,24 @@ def _datos_previa_admin():
                      "componentes": _comps}
     except Exception:
         pass
+    # 🏆 RÉCORD POR PROGRAMA (2026-12-02, orden de Alex): las tres
+    # tarjetitas del encabezado — PLATINUM / GOLD / SHARP EDGE — con el
+    # W–L y el neto de cada nivel. Fuente: LA MISMA de siempre,
+    # _diseno_stats([]) (su lista «niveles» es la que suma el total del
+    # panel: ELITE/PLATINUM→PLATINUM, GOLD/FREE→GOLD, VAULT→SHARP EDGE;
+    # las tres suman el total exacto).
+    prog_niveles = {"PLATINUM": {"w": 0, "l": 0, "profit": 0.0},
+                    "GOLD": {"w": 0, "l": 0, "profit": 0.0},
+                    "SHARP EDGE": {"w": 0, "l": 0, "profit": 0.0}}
+    try:
+        _map_nv = {"PLATINUM": "PLATINUM", "GOLD": "GOLD", "VAULT": "SHARP EDGE"}
+        for _x in (_diseno_stats([]).get("niveles") or []):
+            _k_nv = _map_nv.get(_x.get("nivel"))
+            if _k_nv:
+                prog_niveles[_k_nv] = {"w": _x.get("w", 0), "l": _x.get("l", 0),
+                                       "profit": _x.get("profit", 0.0)}
+    except Exception:
+        pass
     # 👀 VISITAS DE HOY (2026-12-02, orden de Alex): miembros ÚNICOS que
     # entraron al Dashboard HOY (ET) — si un miembro entra 100 veces
     # cuenta UNA sola vez; el número es cuántos miembros distintos
@@ -12198,6 +12216,7 @@ def _datos_previa_admin():
         "emails_abrieron": emails_abrieron,
         "intentos_pago": intentos_pago,
         "salud": salud,
+        "prog_niveles": prog_niveles,
     }
 
 
