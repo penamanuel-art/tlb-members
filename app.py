@@ -11961,6 +11961,54 @@ def _datos_previa_admin():
                 break
     except Exception:
         historial = []
+    # ✉️ EMAILS DE JUGADAS DE HOY (2026-12-02, pedido de Alex: cuadrito en
+    # el Admin con enviados/abiertos del email de jugadas). Fuente: Resend
+    # (lista de emails de hoy ET con los dos asuntos de jugadas).
+    emails_hoy = None
+    try:
+        import urllib.request as _ur
+        _rkey = (os.environ.get("RESEND_API_KEY") or "").strip()
+        if _rkey:
+            from datetime import datetime as _dte, timedelta as _tde, timezone as _tze
+            _ETe = _tze(_tde(hours=-5))
+            _hoy_e = _dte.now(_ETe).strftime("%Y-%m-%d")
+            _asuntos = {"Your Dashboard is ready. Today's plays are in",
+                        "Free plays on the house today"}
+            _env = 0; _abi = 0; _after = None
+            for _pg in range(3):
+                _url = "https://api.resend.com/emails?limit=100"
+                if _after:
+                    _url += "&after=" + _after
+                _req = _ur.Request(_url, headers={
+                    "Authorization": "Bearer " + _rkey,
+                    "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
+                                   "like Mac OS X) AppleWebKit/605.1.15"),
+                    "Accept": "application/json"})
+                with _ur.urlopen(_req, timeout=5) as _r:
+                    _resp = json.loads(_r.read().decode("utf-8", "replace"))
+                _data = _resp.get("data") or []
+                for _e in _data:
+                    if (_e.get("subject") or "") not in _asuntos:
+                        continue
+                    _ca = (_e.get("created_at") or "")[:10]
+                    try:
+                        from datetime import datetime as _dp
+                        _ca = _dp.fromisoformat(
+                            (_e.get("created_at") or "").replace("Z", "+00:00")
+                        ).astimezone(_ETe).strftime("%Y-%m-%d")
+                    except Exception:
+                        pass
+                    if _ca != _hoy_e:
+                        continue
+                    _env += 1
+                    if (_e.get("last_event") or "") in ("opened", "clicked"):
+                        _abi += 1
+                if not _resp.get("has_more") or not _data:
+                    break
+                _after = _data[-1].get("id")
+            emails_hoy = {"enviados": _env, "abiertos": _abi}
+    except Exception:
+        emails_hoy = None
     return {
         "conteo_miembros": conteo_miembros,
         "miembros_lista": miembros_lista,
@@ -11969,6 +12017,7 @@ def _datos_previa_admin():
         "ingresos": ingresos,
         "app_instalados": app_instalados,
         "historial": historial,
+        "emails_hoy": emails_hoy,
     }
 
 
