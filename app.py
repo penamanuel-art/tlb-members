@@ -11967,6 +11967,16 @@ def _datos_previa_admin():
     # ✉️ EMAILS DE JUGADAS DE HOY (2026-12-02, pedido de Alex: cuadrito en
     # el Admin con enviados/abiertos del email de jugadas). Fuente: Resend
     # (lista de emails de hoy ET con los dos asuntos de jugadas).
+    # Card de hoy en vivo (pa' el estado del boton de disparo en el Admin)
+    card_en_vivo = 0
+    try:
+        _pj = _json_remoto_o_local(PLAYS_RAW_URL, PLAYS_PATH)
+        from datetime import datetime as _dtv, timedelta as _tdv, timezone as _tzv
+        _hoy_v = _dtv.now(_tzv(_tdv(hours=-5))).strftime("%Y-%m-%d")
+        if isinstance(_pj, dict) and _pj.get("fecha") == _hoy_v:
+            card_en_vivo = len(_pj.get("plays") or [])
+    except Exception:
+        card_en_vivo = 0
     emails_hoy = {"enviados": 0, "abiertos": 0}
     try:
         _es = _json_remoto_o_local(EMAIL_STATS_RAW_URL, EMAIL_STATS_PATH)
@@ -11986,6 +11996,7 @@ def _datos_previa_admin():
         "app_instalados": app_instalados,
         "historial": historial,
         "emails_hoy": emails_hoy,
+        "card_en_vivo": card_en_vivo,
     }
 
 
