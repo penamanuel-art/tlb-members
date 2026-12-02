@@ -55,6 +55,26 @@
     <p class="mx-updated">Updated {{ ahora_txt }} · <a href="{{ url_for('admin_miembros') }}">↻ Refresh</a></p>
   </div>
 </section>
+{% if fijado %}
+<details class="mx-folder" open>
+  <summary>
+    <span class="mx-ft">📌 TU CUENTA</span>
+    <span class="mx-fc">★</span>
+    <span class="mx-chev">›</span>
+  </summary>
+  <div class="mx-body">
+  <a class="mx-item" href="{{ url_for('admin_miembro_detalle', user_id=fijado.id) }}">
+    <span class="mx-av">{{ (fijado.nombre or '?')[:1]|upper }}</span>
+    <span class="mx-nm">{{ fijado.nombre }}</span>
+    {% if fijado.is_admin %}<span class="mx-status adm">ADMIN</span>
+    {% elif fijado.platinum_unlocked %}<span class="mx-status plat">★ PLATINUM</span>
+    {% else %}<span class="mx-status free">FREE</span>{% endif %}
+    <span class="mx-more">Ver más →</span>
+    <span class="tourline"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e8c766" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="flex:none" aria-hidden="true"><path d="M22 9.5 12 4 2 9.5l10 5.5 10-5.5Z"/><path d="M6.5 12.2v4c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4"/><path d="M22 9.5v5"/></svg><span>Tour del Dashboard: <b class="{{ fijado.tour_cls }}">{{ fijado.tour_label }}</b></span><span class="when">{{ fijado.tour_when }}</span></span>
+  </a>
+  </div>
+</details>
+{% endif %}
 
 <details class="mx-folder" open>
   <summary>
