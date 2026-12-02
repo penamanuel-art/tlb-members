@@ -26,7 +26,7 @@
   /* stat grid */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 15px 13px;display:block}
-  .stat .k{font-size:10.5px;font-weight:800;letter-spacing:.11em;color:var(--mut);text-transform:uppercase;display:flex;align-items:center;gap:7px}
+  .stat .k{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--mut);text-transform:uppercase;display:flex;align-items:center;gap:6px;white-space:nowrap}
   .stat .k .ic{font-size:14px}
   .stat .v{margin-top:7px;font-size:31px;font-weight:800;letter-spacing:-.02em;line-height:1}
   .stat .d{margin-top:6px;font-size:12px;color:var(--mut2);font-weight:600;line-height:1.4}
@@ -78,11 +78,12 @@
     <div class="d">Suscripciones activas cobrando</div>
     <span class="go">Ver →</span>
   </a>
-  <div class="stat">
+  <a class="stat" href="{{ url_for('admin_miembros') }}">
     <div class="k"><span class="ic">📱</span> Con la app puesta</div>
     <div class="v">{{ napp }}</div>
     <div class="d">Miembros con la app instalada</div>
-  </div>
+    <span class="go">Revisar →</span>
+  </a>
   <a class="stat" href="{{ url_for('admin_revisar_jugadas') }}">
     <div class="k"><span class="ic">🏟️</span> Jugadas de hoy</div>
     <div class="v">{{ nhoys }}</div>
