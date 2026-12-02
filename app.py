@@ -8166,6 +8166,15 @@ def previa_admin_pro():
             ctx.setdefault(_k, _v)
     except Exception:
         ctx.setdefault("historial", [])
+    try:
+        _ds = _diseno_stats([])
+        _nv = _ds.get("niveles") or []
+        ctx.setdefault("prog", {
+            "w": sum(x.get("w", 0) for x in _nv),
+            "l": sum(x.get("l", 0) for x in _nv),
+            "profit": round(sum(x.get("profit", 0.0) for x in _nv), 2)})
+    except Exception:
+        ctx.setdefault("prog", None)
     return render_template("admin_pro.html", **ctx)
 
 @app.route("/admin/diseno-dos")
@@ -21012,6 +21021,15 @@ def admin_dashboard():
             ctx.setdefault(_k, _v)
     except Exception:
         ctx.setdefault("historial", [])
+    try:
+        _ds = _diseno_stats([])
+        _nv = _ds.get("niveles") or []
+        ctx.setdefault("prog", {
+            "w": sum(x.get("w", 0) for x in _nv),
+            "l": sum(x.get("l", 0) for x in _nv),
+            "profit": round(sum(x.get("profit", 0.0) for x in _nv), 2)})
+    except Exception:
+        ctx.setdefault("prog", None)
     return render_template("admin_pro.html", **ctx)
 
 
