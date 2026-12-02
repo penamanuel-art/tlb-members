@@ -11987,6 +11987,62 @@ def _datos_previa_admin():
                           "abiertos": int(_es.get("abiertos") or 0)}
     except Exception:
         pass
+    # 👀 VISITAS DE HOY (2026-12-02, orden de Alex): miembros ÚNICOS que
+    # entraron al Dashboard HOY (ET) — si un miembro entra 100 veces
+    # cuenta UNA sola vez; el número es cuántos miembros distintos
+    # entraron hoy. Misma fuente y misma vara que
+    # /admin/api/active-members: actividad = MAX(member_activity.
+    # created_at, checkins.fecha, tracked_plays.fecha) por usuario, y
+    # fuera las cuentas de Alex y la casa con el mismo criterio de ese
+    # endpoint (email verificado, sin cancelación pedida).
+    visitas_hoy = 0
+    try:
+        from datetime import datetime as _dtvh
+        from zoneinfo import ZoneInfo as _ZIvh
+        _et_vh = _ZIvh("America/New_York")
+        _hoy_vh = _dtvh.now(_et_vh).date()
+        _act_vh = {}
+        for _tabla_vh, _col_vh in (("member_activity", "created_at"),
+                                   ("checkins", "fecha"),
+                                   ("tracked_plays", "fecha")):
+            try:
+                for _r in db.execute(
+                        f"SELECT user_id, MAX({_col_vh}) AS ult FROM {_tabla_vh} "
+                        "GROUP BY user_id").fetchall():
+                    _uid_vh = _r["user_id"]
+                    _ult_vh = _r["ult"]
+                    if _uid_vh is None or not _ult_vh:
+                        continue
+                    _v_vh = str(_ult_vh)
+                    _clave_vh = _v_vh if len(_v_vh) > 10 else _v_vh + "T00:00:00"
+                    if _uid_vh not in _act_vh or _clave_vh > _act_vh[_uid_vh][0]:
+                        _act_vh[_uid_vh] = (_clave_vh, _v_vh)
+            except Exception:
+                pass
+        _excl_vh = {"pena.manuel@myyahoo.com", "thesharpteam8@gmail.com",
+                    "system@value.local"}
+        for _u in db.execute(
+                "SELECT id, email FROM users WHERE email IS NOT NULL "
+                "AND email != '' AND email_verified = 1 "
+                "AND cancel_requested_at IS NULL").fetchall():
+            _em_vh = (_u["email"] or "").strip().lower()
+            if not _em_vh or _em_vh in _excl_vh:
+                continue
+            _par_vh = _act_vh.get(_u["id"])
+            if not _par_vh:
+                continue
+            _ult_v = _par_vh[1]
+            try:
+                _f_vh = _dtvh.fromisoformat(str(_ult_v).replace("Z", "+00:00"))
+                if _f_vh.tzinfo is None:
+                    _f_vh = _f_vh.replace(tzinfo=_et_vh)
+                _es_hoy_vh = _f_vh.astimezone(_et_vh).date() == _hoy_vh
+            except Exception:
+                _es_hoy_vh = str(_ult_v)[:10] == _hoy_vh.isoformat()
+            if _es_hoy_vh:
+                visitas_hoy += 1
+    except Exception:
+        visitas_hoy = 0
     return {
         "conteo_miembros": conteo_miembros,
         "miembros_lista": miembros_lista,
@@ -11997,6 +12053,7 @@ def _datos_previa_admin():
         "historial": historial,
         "emails_hoy": emails_hoy,
         "card_en_vivo": card_en_vivo,
+        "visitas_hoy": visitas_hoy,
     }
 
 
