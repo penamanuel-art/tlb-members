@@ -12079,16 +12079,24 @@ def _datos_previa_admin():
             _it.pop("_f", None)
     except Exception:
         intentos_pago = []
-    # 🟢 SALUD DEL SISTEMA (2026-12-02, orden de Alex): latido que la VM
-    # escribe cada minuto en data/system-health.json (alertas en vivo,
-    # contador de emails, guardián del contador). Si el archivo tiene
-    # más de 5 minutos, es «sin señal» — el latido mismo está caído.
+    # 🟢 SALUD DEL SISTEMA (2026-12-02, orden de Alex): revisión que la
+    # VM escribe cada minuto en data/system-health.json (alertas en
+    # vivo, contador de emails, guardián del contador). El estado se
+    # DERIVA de números exactos: la marca ISO del archivo
+    # (actualizado_iso, UTC) da la edad real en segundos; fresco es
+    # <= 5 min. La lectura va con cache-buster por minuto porque el CDN
+    # de raw.githubusercontent cachea hasta 5 min y eso hacía ver el
+    # archivo viejo («sin señal» con todo sano — arreglo 2026-12-02).
     salud = {"sin_senal": True, "todo_ok": False, "actualizado": "",
+             "actualizado_corto": "", "hace_min": None, "hace_txt": "",
              "componentes": []}
     try:
-        _sh = _json_remoto_o_local(SYSTEM_HEALTH_RAW_URL, SYSTEM_HEALTH_PATH)
+        _url_sh = SYSTEM_HEALTH_RAW_URL + "?t=" + str(int(time.time()) // 60)
+        _sh = _json_remoto_o_local(_url_sh, SYSTEM_HEALTH_PATH)
         if isinstance(_sh, dict) and _sh.get("componentes"):
             from datetime import datetime as _dtsh, timedelta as _tdsh, timezone as _tzsh
+            from zoneinfo import ZoneInfo as _ZIsh
+            _et_sh = _ZIsh("America/New_York")
             _nombres_sh = {"alertas_vivo": "Alertas en vivo de juegos",
                            "contador_emails": "Contador de emails",
                            "guardian_contador": "Guardián del contador"}
@@ -12101,15 +12109,39 @@ def _datos_previa_admin():
                 _comps.append({"nombre": _nombres_sh.get(_k, _k), "ok": _ok,
                                "detalle": _c.get("detalle") or "",
                                "ultima_ok": _c.get("ultima_ok") or ""})
-            _sin = True
-            try:
-                _act = _dtsh.strptime((_sh.get("actualizado") or "").replace(" ET", ""),
-                                      "%Y-%m-%d %H:%M").replace(tzinfo=_tzsh(_tdsh(hours=-5)))
-                _sin = (_dtsh.now(_tzsh(_tdsh(hours=-5))) - _act).total_seconds() > 300
-            except Exception:
+            _act = None
+            _iso = (_sh.get("actualizado_iso") or "").strip()
+            if _iso:
+                try:
+                    _act = _dtsh.fromisoformat(_iso.replace("Z", "+00:00"))
+                    if _act.tzinfo is None:
+                        _act = _act.replace(tzinfo=_tzsh.utc)
+                except Exception:
+                    _act = None
+            if _act is None:
+                try:
+                    _act = _dtsh.strptime((_sh.get("actualizado") or "").replace(" ET", ""),
+                                          "%Y-%m-%d %H:%M").replace(tzinfo=_et_sh)
+                except Exception:
+                    _act = None
+            if _act is not None:
+                _edad = (_dtsh.now(_tzsh.utc) - _act.astimezone(_tzsh.utc)).total_seconds()
+                _edad = max(0, int(_edad))
+                _hace_min = _edad // 60
+                _sin = _edad > 300
+                _corto = _act.astimezone(_et_sh).strftime("%I:%M %p").lstrip("0")
+                _hace_txt = ("hace menos de 1 min" if _hace_min == 0
+                             else "hace 1 min" if _hace_min == 1
+                             else f"hace {_hace_min} min")
+            else:
                 _sin = True
+                _hace_min = None
+                _corto = ""
+                _hace_txt = ""
             salud = {"sin_senal": _sin, "todo_ok": _todo and not _sin,
                      "actualizado": _sh.get("actualizado") or "",
+                     "actualizado_corto": _corto, "hace_min": _hace_min,
+                     "hace_txt": _hace_txt,
                      "componentes": _comps}
     except Exception:
         pass
@@ -22153,21 +22185,23 @@ def admin_salud_pagina():
               "sub": c.get("detalle") or "",
               "meta": "Última vez bien: " + (str(c.get("ultima_ok") or "—"))}
              for c in (sal.get("componentes") or [])]
+    _hace = sal.get("hace_txt") or ""
+    _cuando = (sal.get("actualizado") or "—") + ((" · " + _hace) if _hace else "")
     if sal.get("sin_senal"):
-        _num = "Sin señal"
-        _det = "El latido no se actualiza desde %s — puede que la VM o el latido estén caídos." % (sal.get("actualizado") or "—")
+        _num = "Sin revisión reciente"
+        _det = "Última revisión: %s. Ya pasó el límite de 5 minutos — puede que la VM o el vigilante estén caídos." % _cuando
     elif sal.get("todo_ok"):
         _num = "Todo vivo"
-        _det = "Último latido: %s · Todo corriendo." % (sal.get("actualizado") or "—")
+        _det = "Última revisión: %s · Todo corriendo." % _cuando
     else:
         _num = "Algo caído"
-        _det = "Último latido: %s · Revisa el componente en rojo." % (sal.get("actualizado") or "—")
+        _det = "Última revisión: %s · Revisa el componente en rojo." % _cuando
     return render_template("admin_destino.html", titulo="Salud del sistema",
                            numero=_num,
                            detalle=_det,
                            filas=filas,
-                           vacio_t="Sin datos del latido todavía",
-                           vacio_s="El latido de la VM escribe cada minuto; si esto sigue vacío, el latido no está corriendo.")
+                           vacio_t="Sin datos de revisión todavía",
+                           vacio_s="La VM revisa el sistema cada minuto; si esto sigue vacío, la revisión no está corriendo.")
 
 
 @app.route("/admin/aprobar-jugadas", methods=["POST"])
