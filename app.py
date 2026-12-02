@@ -8811,7 +8811,7 @@ def _notify_click_telegram(slug):
     # de…») también le quedó MUY corto. Alex le preguntó a Claude,
     # mandó la foto con sus 3 opciones y eligió la primera TAL CUAL,
     # en inglés y sin nombre de red: «Someone just tapped your link!»
-    _texto_click = "Someone just tapped your link!"
+    _texto_click = "Someone just tapped your link! 👆"
     try:
         enviados = _push_admin_alex("🦈", _texto_click)
         print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
