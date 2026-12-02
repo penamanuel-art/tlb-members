@@ -83,7 +83,7 @@
     <div class="v">{{ napp }}</div>
     <div class="d">Miembros con la app instalada</div>
   </div>
-  <a class="stat" href="{{ url_for('admin_aprobar_jugadas') }}">
+  <a class="stat" href="{{ url_for('admin_revisar_jugadas') }}">
     <div class="k"><span class="ic">🏟️</span> Jugadas de hoy</div>
     <div class="v">{{ nhoys }}</div>
     <div class="d">{% if nhoys %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
@@ -102,7 +102,7 @@
 
 <div class="sec-t">Acciones</div>
 
-<a class="act primary" href="{{ url_for('admin_aprobar_jugadas') }}">
+<a class="act primary" href="{{ url_for('admin_revisar_jugadas') }}">
   <span class="ic">✅</span>
   <span class="tx"><span class="t">Aprobar jugadas</span><br><span class="s">Revisa y publica la card de hoy</span></span>
   <span class="ch">›</span>
