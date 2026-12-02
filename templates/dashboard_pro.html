@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C0F16">
+<title>Member Dashboard | The Sharp Team</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#0C0F16; --panel:#1D2029; --inset:#141821; --line:#2A2E3A;
+    --txt:#F5F7FA; --mut:#9AA1AE; --mut2:#6E7686;
+    --green:#10CC87; --acc:#1AE099; --gold:#F5B93F; --violet:#A78BFA; --red:#FF6B6B;
+  }
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 96px}
+  a{color:inherit;text-decoration:none}
+  /* header */
+  .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 0 6px}
+  .logo{display:flex;align-items:center;gap:9px}
+  .logo img.coin{width:36px;height:36px}
+  .logo img.letters{height:27px}
+  .pill{border:1px solid var(--line);background:var(--panel);color:var(--acc);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;white-space:nowrap}
+  /* greeting */
+  .date{margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+  .hello{margin-top:5px;font-size:15px;color:var(--mut)}
+  .hello b{color:var(--txt);font-weight:700}
+  h1{font-size:27px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+  h1 .g{color:var(--acc)}
+  /* status card */
+  .status{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:18px;padding:16px}
+  .status .t{font-size:16.5px;font-weight:800;line-height:1.25}
+  .status .s{margin-top:4px;font-size:13px;color:var(--mut);line-height:1.45}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+  .chip{background:var(--inset);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:700;color:var(--mut)}
+  .chip b{color:var(--txt)}
+  .chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px}
+  .d-plat{background:var(--acc)} .d-gold{background:var(--gold)} .d-vault{background:var(--violet)}
+  /* sections */
+  .sec{margin-top:26px}
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .sec-t{font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+  .sec-a{font-size:12.5px;font-weight:700;color:var(--acc)}
+  /* level headers */
+  .lvl-h{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
+  .lvl-h:first-child{margin-top:0}
+  .tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;padding:4px 9px;border-radius:6px;text-transform:uppercase}
+  .tag-plat{background:rgba(26,224,153,.14);color:var(--acc)}
+  .tag-gold{background:rgba(245,185,63,.14);color:var(--gold)}
+  .tag-vault{background:rgba(167,139,250,.16);color:var(--violet)}
+  .lvl-n{font-size:12px;color:var(--mut2);font-weight:700}
+  /* play card */
+  .play{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+  .play-top{display:flex;align-items:center;gap:8px}
+  .play-top .lg{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+  .play-top .tm{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
+  .pick{margin-top:9px;font-size:17.5px;font-weight:800;line-height:1.28;letter-spacing:-.01em}
+  .why{margin-top:6px;font-size:13.5px;line-height:1.5;color:var(--mut)}
+  .reschip{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:6px}
+  .res-w{background:rgba(26,224,153,.15);color:var(--acc)}
+  .res-l{background:rgba(255,107,107,.13);color:var(--red)}
+  .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+  .cell{background:var(--inset);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+  .cell .k{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut2);text-transform:uppercase}
+  .cell .v{margin-top:3px;font-size:15px;font-weight:800}
+  .cell .v small{font-size:11.5px;color:var(--mut);font-weight:600}
+  .play-ft{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .match{font-size:12.5px;color:var(--mut);font-weight:600}
+  .track{margin-left:auto;background:var(--green);color:#04120B;font-size:13px;font-weight:800;padding:9px 16px;border-radius:999px;border:none}
+  .tracked{background:var(--inset);color:var(--acc);border:1px solid var(--line)}
+  .locked-note{margin-top:10px;font-size:12.5px;color:var(--gold);font-weight:700}
+  .blur{filter:blur(5px);opacity:.75;pointer-events:none;user-select:none}
+  .empty{background:var(--panel);border:1px dashed var(--line);border-radius:18px;padding:20px 16px;text-align:center}
+  .empty .t{font-size:15.5px;font-weight:800}
+  .empty .s{margin-top:4px;font-size:13px;color:var(--mut);line-height:1.45}
+  /* form / yesterday */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .formrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .fdot{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .fdot.w{background:rgba(26,224,153,.15);color:var(--acc)}
+  .fdot.l{background:rgba(255,107,107,.12);color:var(--red)}
+  .formtot{margin-left:auto;text-align:right}
+  .formtot .k{font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mut2);text-transform:uppercase}
+  .formtot .v{font-size:16px;font-weight:800}
+  .pos{color:var(--acc)} .neg{color:var(--red)}
+  .yrow{display:flex;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .yrow:first-child{border-top:none;padding-top:2px}
+  .yrow .n{font-size:13.5px;font-weight:700}
+  .yrow .wl{margin-left:auto;font-size:13px;color:var(--mut);font-weight:600}
+  .yrow .u{width:74px;text-align:right;font-size:14px;font-weight:800}
+  /* channels */
+  .ch{display:flex;gap:9px}
+  .ch a{flex:1;text-align:center;background:var(--inset);border:1px solid var(--line);border-radius:13px;padding:12px 4px;font-size:13px;font-weight:800}
+  .ch a.on{background:var(--green);color:#04120B;border-color:var(--green)}
+  .fineprint{margin-top:14px;font-size:12px;line-height:1.55;color:var(--mut2)}
+  .fineprint a{color:var(--acc);font-weight:700}
+  /* bottom nav */
+  .nav{position:fixed;left:0;right:0;bottom:0;background:rgba(16,19,26,.96);border-top:1px solid var(--line);display:flex;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:50}
+  .nav a{flex:1;text-align:center;font-size:10.5px;font-weight:700;color:var(--mut2);padding-top:2px}
+  .nav a .ic{display:block;font-size:19px;line-height:1.15}
+  .nav a.act{color:var(--acc)}
+</style>
+</head>
+<body>
+
+<header class="hd">
+  <div class="logo">
+    <img class="coin" src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt="">
+    <img class="letters" src="{{ url_for('static', filename='img/sharp-letters.png') }}" alt="The Sharp Team">
+  </div>
+  <a class="pill" href="{{ url_for('records') }}">Full Record →</a>
+</header>
+
+<div class="date">{{ fecha }}</div>
+<div class="hello">{{ saludo }}{% if dn_nombre %}, <b>{{ dn_nombre }}</b>{% endif %}</div>
+<h1>Today's <span class="g">board</span></h1>
+
+<section class="status">
+  <div class="t">{{ estado.titulo }}</div>
+  <div class="s">{{ estado.sub }}</div>
+  {% if plays %}
+  <div class="chips">
+    {% set np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+    {% set ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
+    {% set nv = plays|selectattr('nivel','equalto','VAULT')|list|length %}
+    {% if np %}<span class="chip"><span class="dot d-plat"></span>Platinum <b>{{ np }}</b></span>{% endif %}
+    {% if ng %}<span class="chip"><span class="dot d-gold"></span>Gold <b>{{ ng }}</b></span>{% endif %}
+    {% if nv %}<span class="chip"><span class="dot d-vault"></span>Sharp Edge <b>{{ nv }}</b></span>{% endif %}
+    {% if card_fecha_txt %}<span class="chip">{{ card_fecha_txt }}</span>{% endif %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="sec" id="board">
+  <div class="sec-h"><span class="sec-t">Your plays</span>{% if plays %}<span class="sec-a">{{ plays|length }} today</span>{% endif %}</div>
+
+  {% if not plays %}
+  <div class="empty">
+    <div class="t">The board is not posted yet</div>
+    <div class="s">Your plays show here the moment they are posted.</div>
+  </div>
+  {% else %}
+  {% set grupos = [('PLATINUM', ['ELITE','PLATINUM'], 'plat'), ('GOLD', ['GOLD'], 'gold'), ('SHARP EDGE', ['VAULT'], 'vault')] %}
+  {% for gname, nivs, gcls in grupos %}
+    {% set gplays = plays|selectattr('nivel','in',nivs)|list %}
+    {% if gplays %}
+    <div class="lvl-h"><span class="tag tag-{{ gcls }}">{{ gname }}</span><span class="lvl-n">{{ gplays|length }} play{{ 's' if gplays|length != 1 else '' }}</span></div>
+    {% for p in gplays %}
+    {% set locked = (not miembro_platinum) and (p.nivel in ['ELITE','PLATINUM','VAULT']) %}
+    <article class="play">
+      <div class="play-top">
+        <span class="lg">{{ p.liga or '' }}</span>
+        {% if p.resultado == 'W' %}<span class="reschip res-w">WON{% if p.profit %} +${{ '%.0f'|format(p.profit) }}{% endif %}</span>
+        {% elif p.resultado == 'L' %}<span class="reschip res-l">LOST</span>
+        {% else %}<span class="tm">{{ p.game_time_et or p.hora or '' }} ET</span>{% endif %}
+      </div>
+      <div class="{% if locked %}blur{% endif %}">
+        <div class="pick">{{ p.pick }}</div>
+        {% set wu = p.writeup if p.writeup is mapping else {} %}
+        {% if wu.key_factor %}{% set kf = wu.key_factor %}{% set wi = kf.find('Win Chance') %}{% if wi > 0 %}{% set kf = kf[wi:] %}{% endif %}<p class="why">{{ kf|truncate(160, true, '…') }}</p>{% endif %}
+      </div>
+      {% if locked %}
+      <div class="locked-note">🔒 Members only — <a href="{{ url_for('desbloquear_platinum') }}" style="color:var(--acc)">Unlock Platinum</a></div>
+      {% else %}
+      <div class="grid">
+        <div class="cell"><div class="k">Odds</div><div class="v">{{ p.cuota_texto or p.cuota }}</div></div>
+        <div class="cell"><div class="k">Stake</div><div class="v">{{ p.stake_unidades }}u <small>${{ '%.0f'|format(p.stake_monto or 0) }}</small></div></div>
+        <div class="cell"><div class="k">Win prob</div><div class="v">{% if p.prob_modelo %}{{ '%.0f'|format(p.prob_modelo * 100) }}%{% else %}—{% endif %}</div></div>
+      </div>
+      <div class="play-ft">
+        <span class="match">{{ p.abbr or '' }}{% if p.opp_abbr %} @ {{ p.opp_abbr }}{% endif %}{% if p.casa %} · {{ p.casa }}{% endif %}</span>
+        {% if p.id in tracked_ids %}<span class="track tracked">✓ Tracked</span>{% else %}<a class="track" href="{{ url_for('tracker_plays') }}">Track</a>{% endif %}
+      </div>
+      {% endif %}
+    </article>
+    {% endfor %}
+    {% endif %}
+  {% endfor %}
+  {% endif %}
+
+  <p class="fineprint">Stakes are shown in units and in dollars. One unit is 1% of your bankroll, so your dollar amounts follow the bankroll you set. <a href="{{ url_for('bankroll') }}">Change your unit</a></p>
+</section>
+
+{% if stats and stats.ultimas %}
+<section class="sec">
+  <div class="sec-h"><span class="sec-t">Recent form</span><span class="sec-a">Last {{ stats.ultimas|length }} settled</span></div>
+  <div class="card">
+    <div class="formrow">
+      {% for u in stats.ultimas %}<span class="fdot {{ 'w' if u.r == 'W' else 'l' }}">{{ u.r }}</span>{% endfor %}
+      <div class="formtot"><div class="k">Net units</div><div class="v {{ 'pos' if (stats.ultimas_u or 0) >= 0 else 'neg' }}">{{ '+' if (stats.ultimas_u or 0) >= 0 else '−' }}{{ '%.2f'|format((stats.ultimas_u or 0)|abs) }}u</div></div>
+    </div>
+    {% if stats.plat10 %}<p class="fineprint" style="margin-top:10px">Platinum in its last 10: <b style="color:var(--txt)">{{ stats.plat10.w }}–{{ stats.plat10.l }}</b></p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{% if ayer and ayer.barras %}
+<section class="sec">
+  <div class="sec-h"><span class="sec-t">Yesterday</span><span class="sec-a">{{ ayer.fecha_txt }}</span></div>
+  <div class="card">
+    {% for b in ayer.barras %}
+    <div class="yrow">
+      <span class="n">{{ b.nivel or b.nombre or 'Plays' }}</span>
+      <span class="wl">{{ b.w }}–{{ b.l }}</span>
+      <span class="u {{ 'pos' if (b.unidades or 0) >= 0 else 'neg' }}">{{ b.unidades_txt or '' }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="sec">
+  <div class="sec-h"><span class="sec-t">Your channels</span></div>
+  <div class="card">
+    <div class="ch">
+      <a class="on" href="{{ url_for('cuenta') }}">Push</a>
+      <a href="https://t.me/thesharpteam">Telegram</a>
+      <a href="{{ url_for('cuenta') }}">Alerts</a>
+    </div>
+    <p class="fineprint">Turn on alerts so today's plays and results reach you the moment they post.</p>
+  </div>
+</section>
+
+<nav class="nav">
+  <a class="act" href="{{ url_for('home') }}"><span class="ic">⌂</span>Today</a>
+  <a href="{{ url_for('game_center') }}"><span class="ic">◔</span>Odds</a>
+  <a href="{{ url_for('tools') }}"><span class="ic">⚒</span>Tools</a>
+  <a href="{{ url_for('records') }}"><span class="ic">▦</span>Record</a>
+  <a href="{{ url_for('tracker_plays') }}"><span class="ic">🎟</span>My Bets</a>
+</nav>
+
+</body>
+</html>
