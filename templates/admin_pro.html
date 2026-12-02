@@ -42,6 +42,8 @@
   .act.primary{background:var(--green);border-color:var(--green);color:#04120B}
   .act.primary .tx .s{color:rgba(4,18,11,.65)}
   .act.primary .ch{color:rgba(4,18,11,.55)}
+  .stat.solo{margin-top:11px}
+  .pos{color:var(--acc)} .neg{color:var(--red)}
   .warn{background:rgba(245,185,63,.09);border:1px solid rgba(245,185,63,.35);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--gold);margin-top:16px}
 </style>
 </head>
@@ -91,6 +93,15 @@
     <div class="d">Hoy ${{ '%.0f'|format(ing.hoy|default(0)) }} · Semana ${{ '%.0f'|format(ing.semana|default(0)) }} · Mes ${{ '%.0f'|format(ing.mes|default(0)) }}</div>
   </div>
 </div>
+
+{% if prog %}
+<a class="stat solo" href="{{ url_for('records') }}">
+  <div class="k"><span class="ic">🏆</span> Récord del programa</div>
+  <div class="v">{{ prog.w }}–{{ prog.l }} <small class="{{ 'pos' if prog.profit >= 0 else 'neg' }}">{{ '+' if prog.profit >= 0 else '−' }}${{ '%.2f'|format(prog.profit|abs) }}</small></div>
+  <div class="d">Neto del programa a stakes oficiales</div>
+  <span class="go">Full Record →</span>
+</a>
+{% endif %}
 
 {% if (cm.plat|default(0)) == 0 %}
 <div class="warn">⚠️ Nadie está pagando Platinum todavía. La puerta de pago ya cobra bien — el trabajo es convertir miembros gratis en pagando.</div>
