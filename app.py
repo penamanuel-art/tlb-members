@@ -320,6 +320,9 @@ EMAIL_STATS_PATH = os.path.join(BASE_DIR, "data", "email-stats.json")
 SYSTEM_HEALTH_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                          "tlb-members/master/data/system-health.json")
 SYSTEM_HEALTH_PATH = os.path.join(BASE_DIR, "data", "system-health.json")
+NOTIF_ADMIN_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
+                       "tlb-members/master/data/admin-notificaciones.json")
+NOTIF_ADMIN_PATH = os.path.join(BASE_DIR, "data", "admin-notificaciones.json")
 _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
@@ -22136,6 +22139,30 @@ def admin_emails_pagina():
                            filas=filas,
                            vacio_t="Nadie lo ha abierto todavía",
                            vacio_s="Cuando un miembro abra el email de jugadas, aparece aquí con su nombre.")
+
+
+@app.route("/admin/notificaciones")
+@login_required
+def admin_notificaciones_pagina():
+    """Página PROPIA del botón «🔔 Notificaciones» (2026-12-02, orden de
+    Alex): avisos importantes del sistema — cosas que se rompieron y se
+    repararon, las reporte él o las encuentre Muse buscando. Fuente:
+    data/admin-notificaciones.json (lo llena registrar-notificacion-admin.py
+    y los vigías cuando intervienen solos)."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    datos = _json_remoto_o_local(NOTIF_ADMIN_RAW_URL, NOTIF_ADMIN_PATH) or {}
+    filas = [{"titulo": a.get("titulo") or "—",
+              "sub": a.get("detalle") or "",
+              "meta": ((a.get("cuando") or "") + " · " + (a.get("estado") or "")).strip(" ·")}
+             for a in (datos.get("avisos") or [])]
+    return render_template("admin_destino.html", titulo="Notificaciones",
+                           numero=len(filas),
+                           detalle="Cosas que se rompieron y se repararon — las que tú reportes y las que yo encuentre.",
+                           filas=filas,
+                           vacio_t="Sin avisos todavía",
+                           vacio_s="Cuando algo se rompa y se repare, sale aquí.")
 
 
 @app.route("/admin/intentos-pago")
