@@ -95,6 +95,11 @@
     <div class="v">{{ emails_hoy.enviados }}</div>
     <div class="d">{{ emails_hoy.abiertos }} abiertos · {{ emails_hoy.enviados - emails_hoy.abiertos }} no abiertos</div>
   </div>
+  <div class="stat">
+    <div class="k"><span class="ic">👀</span> Visitas de hoy</div>
+    <div class="v">{{ visitas_hoy|default(0) }}</div>
+    <div class="d">Miembros que entraron hoy al Dashboard</div>
+  </div>
 
   <div class="stat hero">
     <div class="k"><span class="ic">💰</span> Contabilidad</div>
