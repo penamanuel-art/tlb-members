@@ -90,16 +90,18 @@
     <div class="d">{% if nhoys %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
     <span class="go">Revisar →</span>
   </a>
-  <div class="stat">
+  <a class="stat" href="{{ url_for('admin_emails_pagina') }}">
     <div class="k"><span class="ic">✉️</span> Emails de jugadas</div>
     <div class="v">{{ emails_hoy.enviados }}</div>
     <div class="d">{{ emails_hoy.abiertos }} abiertos · {{ emails_hoy.enviados - emails_hoy.abiertos }} no abiertos</div>
-  </div>
-  <div class="stat">
+    <span class="go">Ver →</span>
+  </a>
+  <a class="stat" href="{{ url_for('admin_visitas_pagina') }}">
     <div class="k"><span class="ic">👀</span> Visitas de hoy</div>
     <div class="v">{{ visitas_hoy|default(0) }}</div>
     <div class="d">Miembros que entraron hoy al Dashboard</div>
-  </div>
+    <span class="go">Ver →</span>
+  </a>
 
   <div class="stat hero">
     <div class="k"><span class="ic">💰</span> Contabilidad</div>
