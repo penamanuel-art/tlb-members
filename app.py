@@ -11874,6 +11874,7 @@ def _datos_previa_admin():
             _stripe.api_key = STRIPE_SECRET_KEY
             _ET = _tzi(_tdi(hours=-5))
             _ahora = _dti.now(_ET)
+            _corte = _dti(2026, 12, 2, tzinfo=_ET)  # contabilidad en cero desde hoy (orden de Alex 2026-12-02)
             _hoy_s = _ahora.strftime("%Y-%m-%d")
             _mes_s = _ahora.strftime("%Y-%m")
             _desde30 = _ahora - _tdi(days=30)
@@ -11891,6 +11892,8 @@ def _datos_previa_admin():
                             "thesharpteam8@gmail.com", "system@value.local"):
                         continue
                     _f = _dti.fromtimestamp(_inv.get("created") or 0, _ET)
+                    if _f < _corte:
+                        continue
                     _tot += _amt
                     if _f.strftime("%Y-%m") == _mes_s:
                         _mes += _amt
@@ -20923,6 +20926,7 @@ def _admin_contexto():
             _stripe.api_key = STRIPE_SECRET_KEY
             _ET = _tzi(_tdi(hours=-5))
             _ahora = _dti.now(_ET)
+            _corte = _dti(2026, 12, 2, tzinfo=_ET)  # contabilidad en cero desde hoy (orden de Alex 2026-12-02)
             _hoy_s = _ahora.strftime("%Y-%m-%d")
             _mes_s = _ahora.strftime("%Y-%m")
             _desde30 = _ahora - _tdi(days=30)
@@ -20943,6 +20947,8 @@ def _admin_contexto():
                             "thesharpteam8@gmail.com", "system@value.local"):
                         continue
                     _f = _dti.fromtimestamp(_inv.get("created") or 0, _ET)
+                    if _f < _corte:
+                        continue
                     _tot += _amt
                     if _f.strftime("%Y-%m") == _mes_s:
                         _mes += _amt
