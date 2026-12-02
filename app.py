@@ -29,7 +29,7 @@ from functools import wraps
 
 import bcrypt
 from flask import (
-    Flask, Response, flash, g, jsonify, make_response, redirect,
+    Flask, Response, abort, flash, g, jsonify, make_response, redirect,
     render_template, request, session, url_for,
 )
 from zoneinfo import ZoneInfo
