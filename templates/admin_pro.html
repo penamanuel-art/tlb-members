@@ -71,13 +71,13 @@
     <div class="d">{{ cm.free|default(0) }} gratis · {{ cm.trial|default(0) }} en prueba</div>
     <span class="go">Ver miembros →</span>
   </a>
-  <a class="stat" href="{{ url_for('admin_miembros') }}">
+  <a class="stat" href="{{ url_for('admin_platinum_pagina') }}">
     <div class="k"><span class="ic">💳</span> Platinum pagando</div>
     <div class="v">{{ cm.plat|default(0) }}</div>
     <div class="d">Suscripciones activas cobrando</div>
     <span class="go">Ver →</span>
   </a>
-  <a class="stat" href="{{ url_for('admin_miembros') }}">
+  <a class="stat" href="{{ url_for('admin_app_pagina') }}">
     <div class="k"><span class="ic">📱</span> Con la app puesta</div>
     <div class="v">{{ napp }}</div>
     <div class="d">Miembros con la app instalada</div>
@@ -89,7 +89,6 @@
     <div class="d">{% if nhoys %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
     <span class="go">Revisar →</span>
   </a>
-{% if emails_hoy %}
   <div class="stat">
     <div class="k"><span class="ic">✉️</span> Emails de jugadas</div>
     <div class="v">{{ emails_hoy.enviados }}</div>
@@ -104,7 +103,7 @@
 </div>
 
 {% if prog %}
-<a class="stat solo" href="{{ url_for('records') }}">
+<a class="stat solo" href="{{ url_for('admin_record_pagina') }}">
   <div class="k"><span class="ic">🏆</span> Récord del programa</div>
   <div class="v">{{ prog.w }}–{{ prog.l }} <small class="{{ 'pos' if prog.profit >= 0 else 'neg' }}">{{ '+' if prog.profit >= 0 else '−' }}${{ '%.2f'|format(prog.profit|abs) }}</small></div>
   <div class="d">Neto del programa a stakes oficiales</div>
