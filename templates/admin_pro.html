@@ -149,6 +149,11 @@
     <div class="v">${{ '%.0f'|format(ing.total|default(0)) }}</div>
     <div class="d">Hoy ${{ '%.0f'|format(ing.hoy|default(0)) }} · Semana ${{ '%.0f'|format(ing.semana|default(0)) }} · Mes ${{ '%.0f'|format(ing.mes|default(0)) }}</div>
   </div>
+</div>
+
+<div class="sec-t">Monitoreo del Sistema</div>
+
+<div class="grid">
   <a class="stat" href="{{ url_for('admin_intentos_pago') }}">
     <div class="k"><span class="ic">💳</span> Intentos de pago</div>
     <div class="v">{{ nint }}</div>
