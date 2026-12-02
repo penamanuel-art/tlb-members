@@ -157,8 +157,8 @@
   </a>
   <a class="stat" href="{{ url_for('admin_salud_pagina') }}">
     <div class="k"><span class="ic">{{ '🟢' if sal.todo_ok else '🔴' }}</span> Salud del sistema</div>
-    <div class="v" style="font-size:21px;color:{{ '#34D399' if sal.todo_ok else '#F87171' }}">{{ 'Todo vivo' if sal.todo_ok else ('Sin señal' if sal.sin_senal else 'Algo caído') }}</div>
-    <div class="d">Último latido: {{ sal.actualizado|default('—', true) }}</div>
+    <div class="v" style="font-size:{{ '21px' if not sal.sin_senal else '16.5px' }};line-height:1.15;color:{{ '#34D399' if sal.todo_ok else '#F87171' }}">{{ 'Todo vivo' if sal.todo_ok else ('Sin revisión reciente' if sal.sin_senal else 'Algo caído') }}</div>
+    <div class="d">Última revisión: {{ sal.actualizado_corto|default('—', true) }}{% if sal.hace_txt %} · {{ sal.hace_txt }}{% endif %}</div>
     <span class="go">Ver →</span>
   </a>
 </div>
