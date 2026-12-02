@@ -120,7 +120,7 @@
 
 <a class="act primary" href="{{ url_for('admin_revisar_jugadas') }}">
   <span class="ic">✅</span>
-  <span class="tx"><span class="t">Aprobar jugadas</span><br><span class="s">Revisa y publica la card de hoy</span></span>
+  <span class="tx">{% if card_en_vivo %}<span class="t">Ya fueron aprobadas</span><br><span class="s">Ya fueron enviadas y recibidas · {{ card_en_vivo }} en vivo</span>{% else %}<span class="t">Aprobar jugadas</span><br><span class="s">Revisa y publica la card de hoy</span>{% endif %}</span>
   <span class="ch">›</span>
 </a>
 <a class="act" href="{{ url_for('admin_crear_push') }}">
