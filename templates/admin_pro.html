@@ -62,6 +62,8 @@
 
 {% set cm = conteo_miembros|default({}, true) %}
 {% set ing = ingresos|default({}, true) %}
+{% set sal = salud|default({}, true) %}
+{% set nint = intentos_pago|default([], true)|length %}
 {% set napp = app_instalados|default([], true)|length %}
 {% set nhoys = selecciones|default([], true)|length %}
 
@@ -108,6 +110,18 @@
     <div class="v">${{ '%.0f'|format(ing.total|default(0)) }}</div>
     <div class="d">Hoy ${{ '%.0f'|format(ing.hoy|default(0)) }} · Semana ${{ '%.0f'|format(ing.semana|default(0)) }} · Mes ${{ '%.0f'|format(ing.mes|default(0)) }}</div>
   </div>
+  <a class="stat" href="{{ url_for('admin_intentos_pago') }}">
+    <div class="k"><span class="ic">💳</span> Intentos de pago</div>
+    <div class="v">{{ nint }}</div>
+    <div class="d">Miembros cuyo cobro no pasó (7 días)</div>
+    <span class="go">Ver →</span>
+  </a>
+  <a class="stat" href="{{ url_for('admin_salud_pagina') }}">
+    <div class="k"><span class="ic">{{ '🟢' if sal.todo_ok else '🔴' }}</span> Salud del sistema</div>
+    <div class="v" style="font-size:21px;color:{{ '#34D399' if sal.todo_ok else '#F87171' }}">{{ 'Todo vivo' if sal.todo_ok else ('Sin señal' if sal.sin_senal else 'Algo caído') }}</div>
+    <div class="d">Último latido: {{ sal.actualizado|default('—', true) }}</div>
+    <span class="go">Ver →</span>
+  </a>
 </div>
 
 {% if prog %}
