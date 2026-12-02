@@ -14,13 +14,22 @@
   }
   body{background:#080D2B;background-image:radial-gradient(130% 90% at 50% 0%,#0F1E59 0%,#0B1842 48%,#080D2B 100%);background-attachment:fixed;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
   a{color:inherit;text-decoration:none}
-  .hdcard{position:relative;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 16px 19px;text-align:center}
-  .hdcard .seal{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,185,63,.5)}
+  .hdcard{position:relative;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:15px 14px 14px;text-align:center}
+  .hdcard .seal{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,185,63,.5)}
   .hdcard .ref{position:absolute;top:12px;left:12px;border:1px solid var(--line);background:var(--inset);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--mut);cursor:pointer;font-family:inherit}
   .hdcard .out{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:var(--inset);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--mut)}
-  .hdcard .adm{display:inline-block;margin-top:11px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#04120B;background:var(--acc);border-radius:6px;padding:4px 9px}
-  .hdcard .t{margin-top:10px;font-size:21px;font-weight:800;letter-spacing:-.01em}
-  .hdcard .s{margin-top:3px;font-size:12.5px;color:var(--mut);line-height:1.45}
+  .hdcard .adm{display:inline-block;margin-top:7px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#04120B;background:var(--acc);border-radius:6px;padding:4px 9px}
+  .hdcard .t{margin-top:6px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .hdcard .s{margin-top:2px;font-size:12.5px;color:var(--mut);line-height:1.4}
+  .hdcard .fullrec{display:flex;align-items:baseline;justify-content:center;gap:9px;margin-top:11px;background:var(--inset);border:1px solid var(--line);border-radius:13px;padding:9px 10px}
+  .hdcard .fullrec .frk{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+  .hdcard .fullrec .frv{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1}
+  .hdcard .fullrec .frd{font-size:13px;font-weight:700}
+  .recrow{display:flex;gap:8px;margin-top:11px}
+  .rec{flex:1;background:var(--inset);border:1px solid var(--line);border-radius:13px;padding:9px 3px 8px;display:block;min-width:0}
+  .rec .rk{font-size:9.5px;font-weight:800;letter-spacing:.07em;color:var(--mut);text-transform:uppercase;white-space:nowrap;overflow:hidden}
+  .rec .rv{margin-top:4px;font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1}
+  .rec .rd{margin-top:3px;font-size:11.5px;font-weight:700}
   /* stat grid */
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 15px 13px;display:block}
@@ -51,6 +60,10 @@
 </head>
 <body>
 
+{% set pn = prog_niveles|default({}, true) %}
+{% set ppl = pn.get('PLATINUM') or {'w': 0, 'l': 0, 'profit': 0} %}
+{% set pgo = pn.get('GOLD') or {'w': 0, 'l': 0, 'profit': 0} %}
+{% set pse = pn.get('SHARP EDGE') or {'w': 0, 'l': 0, 'profit': 0} %}
 <header class="hdcard">
   <button class="ref" onclick="location.reload()">↻ Actualizar</button>
   <a class="out" href="{{ url_for('logout') }}">Salir</a>
@@ -58,7 +71,31 @@
   <br><span class="adm">ADMIN</span>
   <div class="t">Panel de control</div>
   <div class="s">El negocio, en números — todo lo importante de un vistazo.</div>
+  {% set pr = prog|default({}, true) %}
+  <a class="fullrec" href="{{ url_for('admin_record_pagina') }}">
+    <span class="frk">Récord del programa</span>
+    <span class="frv">{{ pr.w|default(0) }}–{{ pr.l|default(0) }}</span>
+    <span class="frd {{ 'pos' if (pr.profit|default(0)) >= 0 else 'neg' }}">{{ '+' if (pr.profit|default(0)) >= 0 else '−' }}${{ '%.2f'|format((pr.profit|default(0))|abs) }}</span>
+  </a>
 </header>
+
+<div class="recrow">
+  <a class="rec" href="{{ url_for('admin_record_pagina') }}">
+    <div class="rk">Platinum</div>
+    <div class="rv">{{ ppl.w }}–{{ ppl.l }}</div>
+    <div class="rd {{ 'pos' if ppl.profit >= 0 else 'neg' }}">{{ '+' if ppl.profit >= 0 else '−' }}${{ '%.2f'|format(ppl.profit|abs) }}</div>
+  </a>
+  <a class="rec" href="{{ url_for('admin_record_pagina') }}">
+    <div class="rk">Gold</div>
+    <div class="rv">{{ pgo.w }}–{{ pgo.l }}</div>
+    <div class="rd {{ 'pos' if pgo.profit >= 0 else 'neg' }}">{{ '+' if pgo.profit >= 0 else '−' }}${{ '%.2f'|format(pgo.profit|abs) }}</div>
+  </a>
+  <a class="rec" href="{{ url_for('admin_record_pagina') }}">
+    <div class="rk">Sharp Edge</div>
+    <div class="rv">{{ pse.w }}–{{ pse.l }}</div>
+    <div class="rd {{ 'pos' if pse.profit >= 0 else 'neg' }}">{{ '+' if pse.profit >= 0 else '−' }}${{ '%.2f'|format(pse.profit|abs) }}</div>
+  </a>
+</div>
 
 {% set cm = conteo_miembros|default({}, true) %}
 {% set ing = ingresos|default({}, true) %}
@@ -66,6 +103,8 @@
 {% set nint = intentos_pago|default([], true)|length %}
 {% set napp = app_instalados|default([], true)|length %}
 {% set nhoys = selecciones|default([], true)|length %}
+
+<div class="sec-t">Resumen de hoy</div>
 
 <div class="grid">
   <a class="stat" href="{{ url_for('admin_miembros') }}">
@@ -123,15 +162,6 @@
     <span class="go">Ver →</span>
   </a>
 </div>
-
-{% if prog %}
-<a class="stat solo" href="{{ url_for('admin_record_pagina') }}">
-  <div class="k"><span class="ic">🏆</span> Récord del programa</div>
-  <div class="v">{{ prog.w }}–{{ prog.l }} <small class="{{ 'pos' if prog.profit >= 0 else 'neg' }}">{{ '+' if prog.profit >= 0 else '−' }}${{ '%.2f'|format(prog.profit|abs) }}</small></div>
-  <div class="d">Neto del programa a stakes oficiales</div>
-  <span class="go">Full Record →</span>
-</a>
-{% endif %}
 
 {% if (cm.plat|default(0)) == 0 %}
 <div class="warn">⚠️ Nadie está pagando Platinum todavía. La puerta de pago ya cobra bien — el trabajo es convertir miembros gratis en pagando.</div>
