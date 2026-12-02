@@ -10,7 +10,7 @@
   :root{
     --bg:#05070D; --panel:#0A1220; --inset:#0C1425; --line:rgba(96,165,250,.30);
     --txt:#F2F5FB; --mut:#A3B0C6; --mut2:#75829A;
-    --green:#60A5FA; --acc:#60A5FA; --gold:#FBBF24; --red:#F87171;
+    --green:#60A5FA; --acc:#60A5FA; --verde:#10CC87; --gold:#FBBF24; --red:#F87171;
   }
   body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
   a{color:inherit;text-decoration:none}
@@ -40,7 +40,8 @@
   .act .tx .t{font-size:15px;font-weight:800}
   .act .tx .s{font-size:12.5px;color:var(--mut)}
   .act .ch{margin-left:auto;color:var(--mut2);font-size:18px;font-weight:700}
-  .act.primary{background:var(--green);border-color:var(--green);color:#04120B}
+  .act.primary{background:var(--verde);border-color:var(--verde);color:#04120B}
+  .act.primary.done{background:var(--acc);border-color:var(--acc)}
   .act.primary .tx .s{color:rgba(4,18,11,.65)}
   .act.primary .ch{color:rgba(4,18,11,.55)}
   .stat.solo{margin-top:11px}
@@ -117,7 +118,7 @@
 
 <div class="sec-t">Acciones</div>
 
-<a class="act primary" href="{{ url_for('admin_revisar_jugadas') }}">
+<a class="act primary{% if card_en_vivo %} done{% endif %}" href="{{ url_for('admin_revisar_jugadas') }}">
   <span class="ic">✅</span>
   <span class="tx">{% if card_en_vivo %}<span class="t">Ya fueron aprobadas</span><br><span class="s">Ya fueron enviadas y recibidas · {{ card_en_vivo }} en vivo</span>{% else %}<span class="t">Aprobar jugadas</span><br><span class="s">Revisa y publica la card de hoy</span>{% endif %}</span>
   <span class="ch">›</span>
