@@ -317,6 +317,9 @@ PENDING_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
 EMAIL_STATS_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                        "tlb-members/master/data/email-stats.json")
 EMAIL_STATS_PATH = os.path.join(BASE_DIR, "data", "email-stats.json")
+SYSTEM_HEALTH_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
+                         "tlb-members/master/data/system-health.json")
+SYSTEM_HEALTH_PATH = os.path.join(BASE_DIR, "data", "system-health.json")
 _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
@@ -12012,6 +12015,104 @@ def _datos_previa_admin():
                     emails_abrieron.append({"nombre": _nom_a, "email": _em_a})
     except Exception:
         emails_abrieron = []
+    # 💳 INTENTOS DE PAGO (2026-12-02, orden de Alex): miembros cuyo
+    # cobro NO pasó. Fuente REAL registrada en la DB: eventos
+    # invoice.payment_failed de stripe_events (el webhook los guarda con
+    # email y detalle) de los últimos 7 días + miembros hoy en past_due.
+    # OJO: los intentos que murieron por errores del formulario (la
+    # herida de noviembre) NUNCA llegaron a Stripe ni a la DB — solo
+    # existieron en los logs del servidor; esto mide los cobros que
+    # Stripe sí procesó y no pudo completar. Fuera las cuentas de Alex.
+    intentos_pago = []
+    try:
+        from datetime import datetime as _dtip, timedelta as _tdip, timezone as _tzip
+        from zoneinfo import ZoneInfo as _ZIip
+        _et_ip = _ZIip("America/New_York")
+        _corte_ip = _dtip.now(_tzip.utc) - _tdip(days=7)
+        _excl_ip = {"pena.manuel@myyahoo.com", "alexpena1509@gmail.com",
+                    "thesharpteam8@gmail.com", "system@value.local"}
+        _nom_ip = {(m.get("email") or "").strip().lower(): (m.get("nombre") or "")
+                   for m in miembros_lista}
+        _vistos_ip = {}
+        for r in db.execute(
+                "SELECT email, created_at FROM stripe_events "
+                "WHERE tipo = 'invoice.payment_failed' AND email IS NOT NULL "
+                "AND email != '' ORDER BY created_at DESC").fetchall():
+            _em_ip = (r["email"] or "").strip().lower()
+            if not _em_ip or _em_ip in _excl_ip:
+                continue
+            try:
+                _f_ip = _dtip.fromisoformat(str(r["created_at"]).replace("Z", "+00:00"))
+                if _f_ip.tzinfo is None:
+                    _f_ip = _f_ip.replace(tzinfo=_tzip.utc)
+            except Exception:
+                continue
+            if _f_ip < _corte_ip:
+                continue
+            if _em_ip in _vistos_ip:
+                _vistos_ip[_em_ip]["avisos"] += 1
+                continue
+            _vistos_ip[_em_ip] = {
+                "nombre": _nom_ip.get(_em_ip, ""), "email": _em_ip,
+                "cuando": _f_ip.astimezone(_et_ip).strftime("%b %d"),
+                "hora": _f_ip.astimezone(_et_ip).strftime("%I:%M %p").lstrip("0"),
+                "que": "El cobro de su factura no pasó",
+                "avisos": 1, "_f": _f_ip,
+            }
+        for r in db.execute(
+                "SELECT nombre, email, stripe_past_due_since FROM users "
+                "WHERE stripe_past_due = 1").fetchall():
+            _em_ip = (r["email"] or "").strip().lower()
+            if not _em_ip or _em_ip in _excl_ip or _em_ip in _vistos_ip:
+                continue
+            _vistos_ip[_em_ip] = {
+                "nombre": r["nombre"] or _nom_ip.get(_em_ip, ""), "email": _em_ip,
+                "cuando": str(r["stripe_past_due_since"] or "")[:10],
+                "hora": "",
+                "que": "Su último cobro quedó vencido sin pagar",
+                "avisos": 0, "_f": None,
+            }
+        intentos_pago = sorted(_vistos_ip.values(),
+                               key=lambda x: x["_f"] or _dtip.min.replace(tzinfo=_tzip.utc),
+                               reverse=True)
+        for _it in intentos_pago:
+            _it.pop("_f", None)
+    except Exception:
+        intentos_pago = []
+    # 🟢 SALUD DEL SISTEMA (2026-12-02, orden de Alex): latido que la VM
+    # escribe cada minuto en data/system-health.json (alertas en vivo,
+    # contador de emails, guardián del contador). Si el archivo tiene
+    # más de 5 minutos, es «sin señal» — el latido mismo está caído.
+    salud = {"sin_senal": True, "todo_ok": False, "actualizado": "",
+             "componentes": []}
+    try:
+        _sh = _json_remoto_o_local(SYSTEM_HEALTH_RAW_URL, SYSTEM_HEALTH_PATH)
+        if isinstance(_sh, dict) and _sh.get("componentes"):
+            from datetime import datetime as _dtsh, timedelta as _tdsh, timezone as _tzsh
+            _nombres_sh = {"alertas_vivo": "Alertas en vivo de juegos",
+                           "contador_emails": "Contador de emails",
+                           "guardian_contador": "Guardián del contador"}
+            _comps = []
+            _todo = True
+            for _k in ("alertas_vivo", "contador_emails", "guardian_contador"):
+                _c = (_sh.get("componentes") or {}).get(_k) or {}
+                _ok = bool(_c.get("ok"))
+                _todo = _todo and _ok
+                _comps.append({"nombre": _nombres_sh.get(_k, _k), "ok": _ok,
+                               "detalle": _c.get("detalle") or "",
+                               "ultima_ok": _c.get("ultima_ok") or ""})
+            _sin = True
+            try:
+                _act = _dtsh.strptime((_sh.get("actualizado") or "").replace(" ET", ""),
+                                      "%Y-%m-%d %H:%M").replace(tzinfo=_tzsh(_tdsh(hours=-5)))
+                _sin = (_dtsh.now(_tzsh(_tdsh(hours=-5))) - _act).total_seconds() > 300
+            except Exception:
+                _sin = True
+            salud = {"sin_senal": _sin, "todo_ok": _todo and not _sin,
+                     "actualizado": _sh.get("actualizado") or "",
+                     "componentes": _comps}
+    except Exception:
+        pass
     # 👀 VISITAS DE HOY (2026-12-02, orden de Alex): miembros ÚNICOS que
     # entraron al Dashboard HOY (ET) — si un miembro entra 100 veces
     # cuenta UNA sola vez; el número es cuántos miembros distintos
@@ -12095,6 +12196,8 @@ def _datos_previa_admin():
         "visitas_hoy": visitas_hoy,
         "visitas_lista": visitas_lista,
         "emails_abrieron": emails_abrieron,
+        "intentos_pago": intentos_pago,
+        "salud": salud,
     }
 
 
@@ -21982,6 +22085,70 @@ def admin_emails_pagina():
                            filas=filas,
                            vacio_t="Nadie lo ha abierto todavía",
                            vacio_s="Cuando un miembro abra el email de jugadas, aparece aquí con su nombre.")
+
+
+@app.route("/admin/intentos-pago")
+@login_required
+def admin_intentos_pago():
+    """Página PROPIA del cuadro «Intentos de pago» (2026-12-02, orden de
+    Alex): miembros cuyo cobro NO pasó — eventos invoice.payment_failed
+    registrados por el webhook en stripe_events (últimos 7 días) + los
+    que hoy están en past_due. Etiqueta exacta de lo que la fuente mide:
+    cobros que Stripe procesó y no pudo completar."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    filas = []
+    for it in (ctx.get("intentos_pago") or []):
+        _cuando = str(it.get("cuando") or "")
+        if it.get("hora"):
+            _cuando += " · " + str(it["hora"])
+        _que = str(it.get("que") or "")
+        if (it.get("avisos") or 0) > 1:
+            _que += f" · Stripe avisó {it['avisos']} veces"
+        filas.append({"titulo": it.get("nombre") or it.get("email") or "—",
+                      "sub": it.get("email") or "",
+                      "meta": (_cuando + " — " + _que).strip(" —")})
+    return render_template("admin_destino.html", titulo="Intentos de pago",
+                           numero=len(filas),
+                           detalle="Miembros cuyo cobro no pasó en los últimos 7 días, según los eventos que Stripe registró (pago de factura fallido) y los que hoy están con pago vencido.",
+                           filas=filas,
+                           vacio_t="Sin cobros fallidos en 7 días",
+                           vacio_s="Si a un miembro le falla un cobro, aparece aquí con su nombre y cuándo pasó.")
+
+
+@app.route("/admin/salud")
+@login_required
+def admin_salud_pagina():
+    """Página PROPIA del cuadro «Salud del sistema» (2026-12-02, orden
+    de Alex): el detalle por componente del latido que la VM escribe
+    cada minuto en data/system-health.json, con su última hora buena.
+    Si el latido tiene más de 5 minutos, todo es «sin señal»."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    sal = ctx.get("salud") or {}
+    filas = [{"titulo": ("🟢 " if (c.get("ok") and not sal.get("sin_senal")) else "🔴 ") + str(c.get("nombre") or ""),
+              "sub": c.get("detalle") or "",
+              "meta": "Última vez bien: " + (str(c.get("ultima_ok") or "—"))}
+             for c in (sal.get("componentes") or [])]
+    if sal.get("sin_senal"):
+        _num = "Sin señal"
+        _det = "El latido no se actualiza desde %s — puede que la VM o el latido estén caídos." % (sal.get("actualizado") or "—")
+    elif sal.get("todo_ok"):
+        _num = "Todo vivo"
+        _det = "Último latido: %s · Todo corriendo." % (sal.get("actualizado") or "—")
+    else:
+        _num = "Algo caído"
+        _det = "Último latido: %s · Revisa el componente en rojo." % (sal.get("actualizado") or "—")
+    return render_template("admin_destino.html", titulo="Salud del sistema",
+                           numero=_num,
+                           detalle=_det,
+                           filas=filas,
+                           vacio_t="Sin datos del latido todavía",
+                           vacio_s="El latido de la VM escribe cada minuto; si esto sigue vacío, el latido no está corriendo.")
 
 
 @app.route("/admin/aprobar-jugadas", methods=["POST"])
