@@ -20987,7 +20987,7 @@ def admin_dashboard():
             ctx.setdefault(_k, _v)
     except Exception:
         ctx.setdefault("historial", [])
-    return render_template("admin_dashboard.html", **ctx)
+    return render_template("admin_pro.html", **ctx)
 
 
 @app.route("/admin-clasico")
