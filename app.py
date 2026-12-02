@@ -11987,6 +11987,31 @@ def _datos_previa_admin():
                           "abiertos": int(_es.get("abiertos") or 0)}
     except Exception:
         pass
+    # 📧 NOMBRES DE LOS QUE ABRIERON el email de jugadas de hoy
+    # (2026-12-02, orden de Alex): el script de stats guarda «abrieron»
+    # ([{nombre, email}] leídos de Resend) en email-stats.json; si a un
+    # email le falta el nombre, se cruza con la lista de miembros.
+    emails_abrieron = []
+    try:
+        _es2 = _json_remoto_o_local(EMAIL_STATS_RAW_URL, EMAIL_STATS_PATH)
+        from datetime import datetime as _dta, timedelta as _tdaa, timezone as _tzaa
+        _hoy_a = _dta.now(_tzaa(_tdaa(hours=-5))).strftime("%Y-%m-%d")
+        if isinstance(_es2, dict) and _es2.get("fecha") == _hoy_a:
+            _map_nom = {(m.get("email") or "").strip().lower(): (m.get("nombre") or "")
+                        for m in miembros_lista}
+            for _a in (_es2.get("abrieron") or []):
+                if isinstance(_a, dict):
+                    _em_a = (_a.get("email") or "").strip()
+                    _nom_a = (_a.get("nombre") or "").strip() or _map_nom.get(_em_a.lower(), "")
+                elif isinstance(_a, str):
+                    _em_a = _a.strip()
+                    _nom_a = _map_nom.get(_em_a.lower(), "")
+                else:
+                    continue
+                if _em_a:
+                    emails_abrieron.append({"nombre": _nom_a, "email": _em_a})
+    except Exception:
+        emails_abrieron = []
     # 👀 VISITAS DE HOY (2026-12-02, orden de Alex): miembros ÚNICOS que
     # entraron al Dashboard HOY (ET) — si un miembro entra 100 veces
     # cuenta UNA sola vez; el número es cuántos miembros distintos
@@ -11996,6 +12021,7 @@ def _datos_previa_admin():
     # fuera las cuentas de Alex y la casa con el mismo criterio de ese
     # endpoint (email verificado, sin cancelación pedida).
     visitas_hoy = 0
+    visitas_lista = []
     try:
         from datetime import datetime as _dtvh
         from zoneinfo import ZoneInfo as _ZIvh
@@ -12022,7 +12048,7 @@ def _datos_previa_admin():
         _excl_vh = {"pena.manuel@myyahoo.com", "thesharpteam8@gmail.com",
                     "system@value.local"}
         for _u in db.execute(
-                "SELECT id, email FROM users WHERE email IS NOT NULL "
+                "SELECT id, nombre, email FROM users WHERE email IS NOT NULL "
                 "AND email != '' AND email_verified = 1 "
                 "AND cancel_requested_at IS NULL").fetchall():
             _em_vh = (_u["email"] or "").strip().lower()
@@ -12032,17 +12058,30 @@ def _datos_previa_admin():
             if not _par_vh:
                 continue
             _ult_v = _par_vh[1]
+            _hora_vh = "Hoy"
             try:
                 _f_vh = _dtvh.fromisoformat(str(_ult_v).replace("Z", "+00:00"))
                 if _f_vh.tzinfo is None:
                     _f_vh = _f_vh.replace(tzinfo=_et_vh)
                 _es_hoy_vh = _f_vh.astimezone(_et_vh).date() == _hoy_vh
+                if _es_hoy_vh and len(str(_ult_v)) > 10:
+                    _hora_vh = _f_vh.astimezone(_et_vh).strftime("%I:%M %p").lstrip("0")
             except Exception:
                 _es_hoy_vh = str(_ult_v)[:10] == _hoy_vh.isoformat()
             if _es_hoy_vh:
                 visitas_hoy += 1
+                visitas_lista.append({
+                    "nombre": _u["nombre"] or "—",
+                    "email": _u["email"] or "",
+                    "hora": _hora_vh,
+                    "_clave": _par_vh[0],
+                })
+        visitas_lista.sort(key=lambda v: v["_clave"], reverse=True)
+        for _v in visitas_lista:
+            _v.pop("_clave", None)
     except Exception:
         visitas_hoy = 0
+        visitas_lista = []
     return {
         "conteo_miembros": conteo_miembros,
         "miembros_lista": miembros_lista,
@@ -12054,6 +12093,8 @@ def _datos_previa_admin():
         "emails_hoy": emails_hoy,
         "card_en_vivo": card_en_vivo,
         "visitas_hoy": visitas_hoy,
+        "visitas_lista": visitas_lista,
+        "emails_abrieron": emails_abrieron,
     }
 
 
@@ -21895,6 +21936,52 @@ def admin_record_pagina():
                            filas=filas,
                            vacio_t="Sin días liquidados todavía",
                            vacio_s="Cuando se liquide el primer día, aparece aquí.")
+
+
+@app.route("/admin/visitas")
+@login_required
+def admin_visitas_pagina():
+    """Página PROPIA del cuadro «Visitas de hoy» (2026-12-02, orden de
+    Alex): SOLO los miembros únicos que entraron HOY (ET) al Dashboard,
+    con su nombre y la hora de su última actividad de hoy — la misma
+    fuente y vara del conteo del panel (visitas_lista)."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    filas = [{"titulo": v.get("nombre") or "—", "sub": v.get("email") or "",
+              "meta": "Entró hoy · " + str(v.get("hora") or "Hoy")}
+             for v in (ctx.get("visitas_lista") or [])]
+    return render_template("admin_destino.html", titulo="Visitas de hoy",
+                           numero=ctx.get("visitas_hoy") or len(filas),
+                           detalle="Miembros que entraron hoy al Dashboard — cada miembro cuenta una sola vez, entre las veces que entre.",
+                           filas=filas,
+                           vacio_t="Nadie ha entrado todavía hoy",
+                           vacio_s="Cuando un miembro entre al Dashboard, aparece aquí con su nombre y la hora.")
+
+
+@app.route("/admin/emails")
+@login_required
+def admin_emails_pagina():
+    """Página PROPIA del cuadro «Emails de jugadas» (2026-12-02, orden
+    de Alex): SOLO los NOMBRES de los miembros que ABRIERON el email de
+    jugadas de hoy. Fuente: «abrieron» de data/email-stats.json (lo
+    llena el script de stats desde Resend, cruzado a nombre)."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    eh = ctx.get("emails_hoy") or {}
+    filas = [{"titulo": a.get("nombre") or a.get("email") or "—",
+              "sub": a.get("email") or "",
+              "meta": "Abrió el email de jugadas de hoy"}
+             for a in (ctx.get("emails_abrieron") or [])]
+    return render_template("admin_destino.html", titulo="Abrieron el email",
+                           numero=eh.get("abiertos", len(filas)),
+                           detalle="%s enviados hoy · estos son los que ya abrieron el email de jugadas." % (eh.get("enviados") or 0),
+                           filas=filas,
+                           vacio_t="Nadie lo ha abierto todavía",
+                           vacio_s="Cuando un miembro abra el email de jugadas, aparece aquí con su nombre.")
 
 
 @app.route("/admin/aprobar-jugadas", methods=["POST"])
