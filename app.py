@@ -8805,9 +8805,10 @@ def _notify_click_telegram(slug):
     toques reales y Alex dejó de recibir avisos que antes le llegaban
     al instante.)
     """
-    # Texto NUEVO 2026-12-01 (orden de Alex: el «Alguien tocó tu link»
-    # era muy seco — «ponlo más largo, ponle algo más diferente»): el
-    # aviso dice de qué link vino el toque y qué significa.
+    # Texto FINAL 2026-12-02 (orden de Alex en llamada: el texto del
+    # 2026-12-01 quedó MUY largo — «Movimiento en tu link…» — y pidió
+    # ejemplos antes de cambiarlo; aprobó este, corto): el aviso es
+    # solo el saludo + el toque + de qué link vino.
     _LINK_NOMBRES = {
         "ig": "Instagram",
         "fb": "Facebook",
@@ -8820,11 +8821,7 @@ def _notify_click_telegram(slug):
     }
     _de = _LINK_NOMBRES.get((slug or "").strip().lower())
     _donde = f"tu link de {_de}" if _de else "tu link"
-    _texto_click = (
-        f"🔗 ¡Movimiento en {_donde}! Alguien lo tocó y va en camino "
-        "a la página de registro — puede ser un miembro nuevo "
-        "llegando. 👤🦈"
-    )
+    _texto_click = f"Hola Alex, alguien tocó {_donde}"
     try:
         enviados = _push_admin_alex("🦈", _texto_click)
         print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
