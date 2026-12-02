@@ -21761,6 +21761,85 @@ def _push_aviso_disparo_alex(n_jugadas):
         pass
 
 
+@app.route("/admin/platinum")
+@login_required
+def admin_platinum_pagina():
+    """Página PROPIA del cuadro «Platinum pagando» (2026-12-02, orden de
+    Alex: cada cuadro del Admin abre SU página dentro del Admin, con el
+    número de verdad — la misma fuente del conteo del panel)."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    filas = [{"titulo": m.get("nombre") or "—", "sub": m.get("email") or "",
+              "meta": "Platinum activo"}
+             for m in (ctx.get("miembros_lista") or [])
+             if m.get("platinum") and not m.get("trial")]
+    return render_template("admin_destino.html", titulo="Clientes Platinum",
+                           numero=len(filas),
+                           detalle="Miembros Platinum pagando, sin contar pruebas.",
+                           filas=filas,
+                           vacio_t="Sin clientes Platinum todavía",
+                           vacio_s="Cuando un miembro pague su Platinum, aparece aquí con su nombre.")
+
+
+@app.route("/admin/app")
+@login_required
+def admin_app_pagina():
+    """Página PROPIA del cuadro «Con la app puesta» (2026-12-02, orden de
+    Alex): la lista de miembros con la app instalada, dentro del Admin."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    filas = [{"titulo": a.get("nombre") or "—", "sub": a.get("email") or "",
+              "meta": ("Instalada: " + str(a.get("desde") or "")[:10] +
+                       " · Última vez: " + str(a.get("ultima") or "")[:10] +
+                       " · " + str(a.get("aperturas") or 0) + " aperturas")}
+             for a in (ctx.get("app_instalados") or [])]
+    return render_template("admin_destino.html", titulo="Con la app puesta",
+                           numero=len(filas),
+                           detalle="Miembros con la app instalada en su teléfono.",
+                           filas=filas,
+                           vacio_t="Nadie tiene la app todavía",
+                           vacio_s="Cuando un miembro instale la app, aparece aquí.")
+
+
+@app.route("/admin/record")
+@login_required
+def admin_record_pagina():
+    """Página PROPIA de la tarjetita del récord (2026-12-02, orden de
+    Alex): el récord del programa día por día, DENTRO del Admin — ya no
+    manda a la página de récords de los miembros."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    ctx = _datos_previa_admin()
+    prog = ctx.get("prog") or {}
+    filas = []
+    try:
+        for dia in reversed(sorted(load_archive(), key=lambda x: str(x.get("fecha", "")))):
+            jug = [j for j in (dia.get("jugadas") or []) if isinstance(j, dict)
+                   and str(j.get("resultado") or "").upper() in ("WON", "LOST")
+                   and not j.get("bloqueada")]
+            if not jug:
+                continue
+            w = sum(1 for j in jug if str(j.get("resultado")).upper() == "WON")
+            l = len(jug) - w
+            neto = sum(float(j.get("profit") or 0) for j in jug)
+            filas.append({"titulo": str(dia.get("fecha") or ""),
+                          "sub": " · ".join((j.get("pick") or "—") for j in jug),
+                          "meta": ("%d–%d · %s$%.2f" % (w, l, "+" if neto > 0 else "−" if neto < 0 else "", abs(neto)))})
+    except Exception:
+        filas = []
+    return render_template("admin_destino.html", titulo="Récord del programa",
+                           numero="%s–%s" % (prog.get("w", 0), prog.get("l", 0)),
+                           detalle="Neto del programa a stakes oficiales: $%.2f · Día por día, dentro del Admin." % float(prog.get("neto") or 0),
+                           filas=filas,
+                           vacio_t="Sin días liquidados todavía",
+                           vacio_s="Cuando se liquide el primer día, aparece aquí.")
+
+
 @app.route("/admin/aprobar-jugadas", methods=["POST"])
 @login_required
 def admin_aprobar_jugadas():
