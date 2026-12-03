@@ -12025,14 +12025,17 @@ def _datos_previa_admin():
     # OJO: los intentos que murieron por errores del formulario (la
     # herida de noviembre) NUNCA llegaron a Stripe ni a la DB — solo
     # existieron en los logs del servidor; esto mide los cobros que
-    # Stripe sí procesó y no pudo completar. Fuera las cuentas de Alex.
+    # Stripe sí procesó y no pudo completar. La cuenta de miembro de
+    # Alex SÍ cuenta (orden suya 2026-12-02 9:05 PM: su cobro fallido de
+    # las 7:53 PM no salió en el cuadro y mandó que se cuente); fuera
+    # solo sus otros dos correos y la cuenta de sistema.
     intentos_pago = []
     try:
         from datetime import datetime as _dtip, timedelta as _tdip, timezone as _tzip
         from zoneinfo import ZoneInfo as _ZIip
         _et_ip = _ZIip("America/New_York")
         _corte_ip = _dtip.now(_tzip.utc) - _tdip(days=7)
-        _excl_ip = {"pena.manuel@myyahoo.com", "alexpena1509@gmail.com",
+        _excl_ip = {"alexpena1509@gmail.com",
                     "thesharpteam8@gmail.com", "system@value.local"}
         _nom_ip = {(m.get("email") or "").strip().lower(): (m.get("nombre") or "")
                    for m in miembros_lista}
