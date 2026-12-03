@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#0B1842">
 <title>Admin | The Sharp Team</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   :root{
-    --bg:#17181a; --panel:#222427; --inset:#17181a; --line:#3d4147;
-    --txt:#ffffff; --mut:#9aa0a8; --mut2:#787f89;
-    --green:#ffb547; --acc:#ffb547; --verde:#2ed38a; --gold:#ffb547; --red:#ff6b6b;
+    --bg:#0B1842; --panel:#253464; --inset:#212F5E; --line:#334B93;
+    --txt:#F2F5FB; --mut:#A3B0C6; --mut2:#75829A;
+    --green:#60A5FA; --acc:#60A5FA; --verde:#10CC87; --gold:#FBBF24; --red:#F87171;
   }
-  body{background:#050505;background-image:linear-gradient(180deg,#050505 0%,#17181a 100%);background-attachment:fixed;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
+  body{background:#080D2B;background-image:radial-gradient(130% 90% at 50% 0%,#0F1E59 0%,#0B1842 48%,#080D2B 100%);background-attachment:fixed;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 20px 40px}
   a{color:inherit;text-decoration:none}
   .hdcard{position:relative;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:15px 14px 14px;text-align:center}
-  .hdcard .seal{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #c9a24a}
+  .hdcard .seal{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,185,63,.5)}
   .hdcard .ref{position:absolute;top:12px;left:12px;border:1px solid var(--line);background:var(--inset);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--mut);cursor:pointer;font-family:inherit}
   .hdcard .out{position:absolute;top:12px;right:12px;border:1px solid var(--line);background:var(--inset);font-size:12px;font-weight:700;padding:7px 12px;border-radius:999px;color:var(--mut)}
-  .hdcard .adm{display:inline-block;margin-top:7px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#050505;background:var(--acc);border-radius:6px;padding:4px 9px}
+  .hdcard .adm{display:inline-block;margin-top:7px;font-size:10px;font-weight:800;letter-spacing:.18em;color:#04120B;background:var(--acc);border-radius:6px;padding:4px 9px}
   .hdcard .t{margin-top:6px;font-size:19px;font-weight:800;letter-spacing:-.01em}
   .hdcard .s{margin-top:2px;font-size:12.5px;color:var(--mut);line-height:1.4}
   .hdcard .fullrec{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:11px;background:var(--inset);border:1px solid var(--line);border-radius:13px;padding:12px 10px}
@@ -49,13 +49,13 @@
   .act .tx .t{font-size:15px;font-weight:800}
   .act .tx .s{font-size:12.5px;color:var(--mut)}
   .act .ch{margin-left:auto;color:var(--mut2);font-size:18px;font-weight:700}
-  .act.primary{background:var(--verde);border-color:var(--verde);color:#050505}
+  .act.primary{background:var(--verde);border-color:var(--verde);color:#04120B}
   .act.primary.done{background:var(--acc);border-color:var(--acc)}
-  .act.primary .tx .s{color:rgba(5,5,5,.65)}
-  .act.primary .ch{color:rgba(5,5,5,.55)}
+  .act.primary .tx .s{color:rgba(4,18,11,.65)}
+  .act.primary .ch{color:rgba(4,18,11,.55)}
   .stat.solo{margin-top:11px}
-  .pos{color:#2ed38a} .neg{color:var(--red)}
-  .warn{background:rgba(255,181,71,.09);border:1px solid rgba(255,181,71,.35);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--gold);margin-top:16px}
+  .pos{color:#34D399} .neg{color:var(--red)}
+  .warn{background:rgba(245,185,63,.09);border:1px solid rgba(245,185,63,.35);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.5;color:var(--gold);margin-top:16px}
 </style>
 </head>
 <body>
