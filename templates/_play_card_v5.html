@@ -96,12 +96,12 @@
 {% endif %}
 
 <style>
-.v5c-matched{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:1px;color:#0C0F16;background:#10CC87;padding:4px 9px;border-radius:999px}
-.v5c-btn{flex:1 1 0;min-width:0;text-align:center;font-size:12px;overflow:hidden;font-weight:400;white-space:nowrap;color:#9AA1AE;background:#0C0F16;border:1px solid #2A2E3A;border-radius:12px;padding:9px 4px;text-decoration:none}
-.v5c-tracked{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;color:#9AA1AE;background:#0C0F16;border:1px solid #2A2E3A;border-radius:12px;padding:10px 4px;box-sizing:border-box}
+.v5c-matched{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:1px;color:#0B1842;background:#10CC87;padding:4px 9px;border-radius:999px}
+.v5c-btn{flex:1 1 0;min-width:0;text-align:center;font-size:12px;overflow:hidden;font-weight:400;white-space:nowrap;color:#9AA1AE;background:#0B1842;border:1px solid #334B93;border-radius:12px;padding:9px 4px;text-decoration:none}
+.v5c-tracked{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;white-space:nowrap;color:#9AA1AE;background:#0B1842;border:1px solid #334B93;border-radius:12px;padding:10px 4px;box-sizing:border-box}
 .v5pop{position:fixed;inset:0;background:rgba(29,32,41,.82);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
 .v5pop[hidden]{display:none}
-.v5pop-in{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;max-width:400px;width:100%;max-height:75vh;overflow-y:auto;padding:14px 16px;color:#f2f5fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.v5pop-in{background:#212F5E;border:1px solid #334B93;border-radius:16px;max-width:400px;width:100%;max-height:75vh;overflow-y:auto;padding:14px 16px;color:#f2f5fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .v5pop-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .v5pop-t{font-size:15px;font-weight:600;color:#fff;line-height:1.35}
 .v5pop-x{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#f2f5fb;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
@@ -116,7 +116,7 @@
 .v5pop-st{color:#f87171;font-weight:600}
 .v5pop-note{font-size:12px;color:#9AA1AE;line-height:1.5;margin-top:8px}
 .v5sheet{display:none;position:fixed;inset:0;background:rgba(29,32,41,.92);z-index:99999;align-items:stretch;justify-content:center;box-sizing:border-box;padding:0}
-.v5sheet-in{background:#1D2029;border-radius:0;max-width:520px;width:100%;height:100vh;height:100dvh;overflow:hidden;padding:0;position:relative;color:#f2f5fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;flex-direction:column;box-sizing:border-box}
+.v5sheet-in{background:#212F5E;border-radius:0;max-width:520px;width:100%;height:100vh;height:100dvh;overflow:hidden;padding:0;position:relative;color:#f2f5fb;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;flex-direction:column;box-sizing:border-box}
 /* Scroll iOS + barra fija (2026-11-22): el SCROLLER es .v5sheet-scroll,
    un bloque normal con overflow-y:auto — NUNCA un item flex con alto
    flexible, porque el layout flex resolvia el alto encogiendo el ticket
@@ -126,7 +126,7 @@
    scroll, siempre visible — orden de Alex 18:39 ET: «todo se mueve,
    pero esa ventanita se queda fija»). */
 .v5grab{display:none;width:44px;height:5px;border-radius:999px;background:rgba(255,255,255,.18);margin:0 auto 10px}
-.v5shead{position:static;margin:-12px -16px 2px;padding:12px 16px 6px;background:#1D2029;display:flex;gap:10px;align-items:flex-start}
+.v5shead{position:static;margin:-12px -16px 2px;padding:12px 16px 6px;background:#212F5E;display:flex;gap:10px;align-items:flex-start}
 .v5x{position:static;flex:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#f2f5fb;font-size:17.1px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 .v5kick{font-size:12px;font-weight:700;letter-spacing:2px;color:#1AE099}
 .v5kick.gold{color:#1AE099}
@@ -144,26 +144,26 @@
 .v5wu-row b{color:#fff;font-weight:600}
 .v5wu-p{font-size:13.5px;color:#9AA1AE;line-height:1.55;margin:6px 0 0}
 .v5wu-p b{color:#1AE099;font-weight:600}
-.v5sheet-scroll>.v5timg{margin-top:10px;border-radius:14px;overflow:hidden;position:relative;background:#1D2029}
+.v5sheet-scroll>.v5timg{margin-top:10px;border-radius:14px;overflow:hidden;position:relative;background:#212F5E}
 .v5timg a{display:block}
 .v5timg img{width:100%;height:auto;display:block}
-.v5big-track{display:block;text-align:center;font-size:15px;font-weight:600;color:#9AA1AE;background:#0C0F16;border:1px solid #2A2E3A;border-radius:14px;padding:11px 12px;margin-top:0;text-decoration:none;cursor:pointer}
-.v5big-tracked{display:block;text-align:center;font-size:15px;font-weight:600;color:#9AA1AE;background:#0C0F16;border:1px solid #2A2E3A;border-radius:14px;padding:11px 12px;margin-top:0}
-.v5actions{background:#1D2029;padding:8px 0 0;margin-top:8px;position:static}
+.v5big-track{display:block;text-align:center;font-size:15px;font-weight:600;color:#9AA1AE;background:#0B1842;border:1px solid #334B93;border-radius:14px;padding:11px 12px;margin-top:0;text-decoration:none;cursor:pointer}
+.v5big-tracked{display:block;text-align:center;font-size:15px;font-weight:600;color:#9AA1AE;background:#0B1842;border:1px solid #334B93;border-radius:14px;padding:11px 12px;margin-top:0}
+.v5actions{background:#212F5E;padding:8px 0 0;margin-top:8px;position:static}
 .v5sbtns{display:flex;gap:9px;margin-top:9px}
-.tstc-bubble{position:fixed;z-index:100000;background:#2A2E3A;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:300;line-height:1.45;color:#f2f5fb;text-align:center;width:max-content;max-width:260px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.tstc-bubble:after{content:'';position:absolute;top:100%;left:var(--tstc-tail,50%);transform:translateX(-50%);border:6px solid transparent;border-top-color:#2A2E3A}
-.tstc-bubble.below:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#2A2E3A}
+.tstc-bubble{position:fixed;z-index:100000;background:#334B93;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 11px;font-size:13.5px;font-weight:300;line-height:1.45;color:#f2f5fb;text-align:center;width:max-content;max-width:260px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tstc-bubble:after{content:'';position:absolute;top:100%;left:var(--tstc-tail,50%);transform:translateX(-50%);border:6px solid transparent;border-top-color:#334B93}
+.tstc-bubble.below:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#334B93}
 /* Tira inferior de track (2026-10-31): confirmación con Change stake / My Bets (sin Undo desde el candado del 2026-11-01) */
-.tst-strip{position:fixed;left:10px;right:10px;bottom:86px;z-index:100001;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:10px 12px;display:flex;flex-direction:column;gap:8px;color:#FFFFFF;font-size:15px;box-sizing:border-box}
+.tst-strip{position:fixed;left:10px;right:10px;bottom:86px;z-index:100001;background:#212F5E;border:1px solid #334B93;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:10px 12px;display:flex;flex-direction:column;gap:8px;color:#FFFFFF;font-size:15px;box-sizing:border-box}
 .tst-strip-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tst-strip-txt b{color:#1AE099}
 .tst-strip-btns{display:flex;gap:8px;align-items:center}
-.tst-strip-btn{flex:1;text-align:center;font-size:13.5px;font-weight:600;border-radius:10px;padding:8px 4px;cursor:pointer;text-decoration:none;border:1px solid #2A2E3A;background:#0C0F16;color:#FFFFFF;box-sizing:border-box}
-.tst-strip-btn.gold{background:#10CC87;border-color:#1AE099;color:#1D2029}
+.tst-strip-btn{flex:1;text-align:center;font-size:13.5px;font-weight:600;border-radius:10px;padding:8px 4px;cursor:pointer;text-decoration:none;border:1px solid #334B93;background:#0B1842;color:#FFFFFF;box-sizing:border-box}
+.tst-strip-btn.gold{background:#10CC87;border-color:#1AE099;color:#212F5E}
 .tst-strip-x{flex:0 0 auto;width:34px;font-weight:400;color:#FFFFFF}
 .tst-sheet-ov{position:fixed;inset:0;z-index:100002;background:rgba(4,6,10,.66);display:flex;align-items:flex-start;justify-content:center;padding:12dvh 8px 8px;box-sizing:border-box;overflow-y:auto}
-.tst-sheet{background:#1D2029;border:1px solid rgba(255,255,255,.14);border-radius:20px;width:100%;max-width:430px;padding:24px 20px 26px;color:#f2f5fb;box-sizing:border-box}
+.tst-sheet{background:#212F5E;border:1px solid rgba(255,255,255,.14);border-radius:20px;width:100%;max-width:430px;padding:24px 20px 26px;color:#f2f5fb;box-sizing:border-box}
 .tst-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .tst-sheet h3{margin:0;font-size:24px;font-weight:800}
 .tst-modal-x{flex:none;background:none;border:none;color:#9AA1AE;font-size:24px;line-height:1;cursor:pointer;padding:2px 4px}
@@ -174,26 +174,26 @@
 .tst-modal-units{font-size:15px;font-weight:300;color:#f2f5fb;margin-top:5px}
 .tst-modal-note{font-size:13.5px;font-weight:300;color:#9AA1AE;margin-top:5px;line-height:1.45}
 .tst-modal-label{font-size:15px;font-weight:400;color:#9AA1AE;margin:20px 0 8px}
-.tst-sheet-field{display:flex;align-items:center;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:0 16px}
+.tst-sheet-field{display:flex;align-items:center;background:#212F5E;border:1px solid #334B93;border-radius:14px;padding:0 16px}
 .tst-sheet-field span{font-size:20px;color:#9AA1AE;margin-right:8px}
 .tst-sheet-field input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:20px;font-weight:700;padding:16px 0;min-width:0}
 .tst-modal-btns{display:flex;align-items:center;gap:10px;margin-top:18px}
-.tst-modal-update{flex:1.35;text-align:center;font-size:15px;font-weight:700;border-radius:14px;padding:16px 10px;cursor:pointer;border:none;background:#10CC87;color:#0C0F16}
+.tst-modal-update{flex:1.35;text-align:center;font-size:15px;font-weight:700;border-radius:14px;padding:16px 10px;cursor:pointer;border:none;background:#10CC87;color:#0B1842}
 .tst-modal-cancel{flex:1;text-align:center;font-size:15px;font-weight:500;border-radius:14px;padding:16px 10px;cursor:pointer;border:none;background:transparent;color:#9AA1AE}
 .tst-modal-foot{font-size:13.5px;font-weight:300;color:#9AA1AE;margin:16px 0 0}
 </style>
 <style>
 /* ===== DISENO MINIMAL (2026-11-08; publicado para todos el 2026-11-09) =====
-   Cara nueva de la tarjeta: fondo plano #0C0F16, borde #1D2029, lineas de 1px
+   Cara nueva de la tarjeta: fondo plano #0B1842, borde #212F5E, lineas de 1px
    (sin divisor de muescas ni barra lateral), banda dorada superior con el
-   nivel (grada #1AE099 -> #1AE099 -> #1AE099, texto oscuro #0C0F16) y
+   nivel (grada #1AE099 -> #1AE099 -> #1AE099, texto oscuro #0B1842) y
    tipografia fina de Alex: 800 SOLO en el nombre del equipo; todo lo demas
    en 300-600. Los demas miembros no reciben ninguna de estas reglas. */
 .v5m-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:14px;padding:9px 12px;border:1px solid rgba(26,224,153,0.28);border-radius:10px;background:none;cursor:pointer;font-family:inherit;text-align:left}
 .v5m-strip-t{font-size:13.5px;font-weight:500;letter-spacing:.8px;color:#9AA1AE;white-space:nowrap}
 .v5m-strip-n{font-size:15px;font-weight:400;color:#9AA1AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v5m-strip-hint{font-size:13.5px;font-weight:400;color:#9AA1AE;white-space:nowrap}
-.v5m{position:relative;background:#151922;border:1px solid #2A2E3A;border-top:3px solid #10CC87;border-radius:23px;padding:15px 16px 13px;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#EDEFF3}
+.v5m{position:relative;background:#151922;border:1px solid #334B93;border-top:3px solid #10CC87;border-radius:23px;padding:15px 16px 13px;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#EDEFF3}
 .v5m::before{content:none !important}
 .v5m-r1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
 .v5m-lvl{font-size:11px;font-weight:700;letter-spacing:.14em;color:#9AA1AE;white-space:nowrap}
@@ -205,7 +205,7 @@
 .v5m-title{font-size:19px;font-weight:650;color:#FFFFFF;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v5m-explain{font-size:12px;font-weight:400;color:#9AA1AE;margin-top:3px;line-height:1.4}
 .v5m-pills{display:inline-flex;gap:5px;flex-wrap:wrap;margin-top:7px}
-.v5pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#9AA1AE;background:#1D2029;border:1px solid #2A2E3A;border-radius:999px;padding:3px 8px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.25}
+.v5pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:500;color:#9AA1AE;background:#212F5E;border:1px solid #334B93;border-radius:999px;padding:3px 8px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.25}
 .v5pill-steam{color:#1AE099;border-color:rgba(26,224,153,.55)}
 .v5m-res{display:inline-block;font-size:12px;font-weight:500;letter-spacing:1.4px;padding:4px 10px;border-radius:999px;margin-top:10px}
 .v5m-live{display:inline-flex;align-items:center;gap:4px;color:#FF3B30;font-size:11px;font-weight:600;letter-spacing:.12em;margin-top:10px;animation:v5mBlink 1.1s linear infinite}
@@ -213,7 +213,7 @@
 @keyframes v5mBlink{0%,100%{opacity:1}50%{opacity:.25}}
 .v5m-res.won{color:#1AE099;background:rgba(52,211,153,.12)}
 .v5m-res.lost{color:#f87171;background:rgba(248,113,113,.1)}
-.v5m-rows{border-top:1px solid #2A2E3A;margin-top:11px}
+.v5m-rows{border-top:1px solid #334B93;margin-top:11px}
 .v5m-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #232936;font-size:13px}
 .v5m-row:last-child{border-bottom:none}
 .v5m-k{color:#9AA1AE;flex:none;font-weight:400}
@@ -225,15 +225,15 @@
 .v5m-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:400;color:#9AA1AE;background:none;border:none;padding:2px 0;cursor:pointer;font-family:inherit}
 .v5m-chip-inj{color:#f87171}
 .v5m-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.v5m-btn{flex:1 1 0;min-width:0;text-align:center;font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#EDEFF3;background:#232936;border:1px solid #2A2E3A;border-radius:8px;padding:10px 2px;text-decoration:none;box-sizing:border-box;cursor:pointer;font-family:inherit}
+.v5m-btn{flex:1 1 0;min-width:0;text-align:center;font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#EDEFF3;background:#232936;border:1px solid #334B93;border-radius:8px;padding:10px 2px;text-decoration:none;box-sizing:border-box;cursor:pointer;font-family:inherit}
 .v5m-place{flex:1.3 1 0;background:#10CC87;border:none;color:#06281B;font-weight:700;overflow:visible}
 .v5m-receipt{flex:1 1 0;overflow:visible}
 .v5m-share{flex:0 0 38px;font-size:14px;padding:10px 0}
-.v5m-track{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:400;white-space:nowrap;color:#EDEFF3;background:#232936;border:1px solid #2A2E3A;border-radius:8px;padding:10px 2px;text-decoration:none;box-sizing:border-box;cursor:pointer}
-.v5m-tracked{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:400;white-space:nowrap;color:#9AA1AE;background:#232936;border:1px solid #2A2E3A;border-radius:8px;padding:10px 2px;box-sizing:border-box}
+.v5m-track{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:400;white-space:nowrap;color:#EDEFF3;background:#232936;border:1px solid #334B93;border-radius:8px;padding:10px 2px;text-decoration:none;box-sizing:border-box;cursor:pointer}
+.v5m-tracked{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:400;white-space:nowrap;color:#9AA1AE;background:#232936;border:1px solid #334B93;border-radius:8px;padding:10px 2px;box-sizing:border-box}
 /* Hoja de detalle y popup en la misma familia Minimal, SOLO en la vista de
    Alex: titulo de la hoja = nombre del equipo en 800, resto fino (<=500),
-   fondos #0C0F16. Sin cambios de estructura, ids ni clases JS. */
+   fondos #0B1842. Sin cambios de estructura, ids ni clases JS. */
 .v5stitle{font-weight:800}
 .v5kick{font-weight:500}
 .v5prog{font-weight:500}
@@ -248,9 +248,9 @@
 .v5pop-st{font-weight:500}
 .v5c-matched{font-weight:500}
 .v5c-tracked{font-weight:400;font-size:13.5px;border-radius:10px}
-.v5sheet-in{background:#0C0F16}
-.v5shead{background:#0C0F16}
-.v5actions{background:#0C0F16}
+.v5sheet-in{background:#0B1842}
+.v5shead{background:#0B1842}
+.v5actions{background:#0B1842}
 /* Barra de botones FIJA al fondo de la hoja (Alex 2026-11-22 18:39 ET):
    .v5sheet-scroll es la zona que scrollea (mismo fix iOS: bloque +
    overflow-y:auto + -webkit-overflow-scrolling); .v5sheet-foot vive
@@ -259,17 +259,17 @@
    elemento DENTRO del scroll y la barra ocupa su propio espacio en la
    columna flex: el ticket NUNCA queda tapado por la barra. */
 .v5sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 16px;box-sizing:border-box}
-.v5sheet-foot{flex:none;background:#0C0F16;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+.v5sheet-foot{flex:none;background:#0B1842;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
 .v5foot-note{font-size:13.5px;color:#9AA1AE;line-height:1.5;margin:0}
 .v5sheet-foot .v5actions{background:transparent;padding:8px 0 0;margin-top:0;position:static}
-.v5timg{background:#0C0F16}
-.v5pop-in{background:#0C0F16;border-color:#1D2029}
+.v5timg{background:#0B1842}
+.v5pop-in{background:#0B1842;border-color:#212F5E}
 /* Bloque BETTING SPLITS del detalle (2026-11-22, aprobado por Alex tras la
    previa /previa-splits; correccion de forma del mismo dia: UN SOLO fondo
    plano continuo pa' splits + exchange — nada de cajas dentro de cajas ni
    bordes internos; las fuentes se separan solo con espacio y tipografia).
    Datos: p.splits (overlay data-board, splits-board.py). */
-.v5sp{margin-top:14px;background:#0C0F16;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:13px 14px 11px}
+.v5sp{margin-top:14px;background:#0B1842;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:13px 14px 11px}
 .v5sp-head{display:flex;align-items:baseline;gap:9px}
 .v5sp-title{font-size:15.5px;font-weight:700;color:#f2f5fb}
 .v5sp-market{font-size:12.5px;color:#9AA1AE}
@@ -289,7 +289,7 @@
 /* Detalle reordenado como las fotos de Alex (2026-11-22): info de la jugada
    ARRIBA (panel con rejilla 2x2 y linea opened/now), caja Bet, splits,
    Line and signals, Game context y el TICKET DE ULTIMO. Tema azul octubre. */
-.v5info{margin-top:12px;background:#1D2029;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:14px 14px 12px}
+.v5info{margin-top:12px;background:#212F5E;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:14px 14px 12px}
 .v5info-game{font-size:18px;font-weight:600;letter-spacing:-.2px;color:#fff;line-height:1.2}
 .v5info-starts{font-size:13.5px;font-weight:400;color:#9AA1AE;margin-top:4px}
 .v5info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
@@ -306,7 +306,7 @@
 .v5bet-amt{font-size:14.5px;font-weight:500;color:#1AE099}
 .v5bet-units{font-size:13px;font-weight:400;color:#f2f5fb;margin-top:3px}
 .v5bet-note{font-size:12.5px;color:#9AA1AE;margin-top:3px;line-height:1.45}
-.v5sec{margin-top:14px;background:#0C0F16;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:13px 14px 11px}
+.v5sec{margin-top:14px;background:#0B1842;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:13px 14px 11px}
 .v5sec-head{display:flex;align-items:baseline;gap:9px}
 .v5sec-title{font-size:15.5px;font-weight:700;color:#f2f5fb}
 .v5sec-market{font-size:12.5px;color:#9AA1AE}
@@ -884,7 +884,7 @@
 </script>
 <style>
 /* ===== RECOLOR WGT 2026-11-13: menta unico acento; boton menta = letra oscura ===== */
-.tst-strip-btn.gold,.v5c-matched{color:#0C0F16 !important}
+.tst-strip-btn.gold,.v5c-matched{color:#0B1842 !important}
 .v5m::before{background:#10CC87 !important}
 .v5kick.gold,.v5m-band-t.gold,.v5wu-h,.v5wu-p b{color:#1AE099 !important}
 .v5m-strip{border-color:rgba(26,224,153,0.28) !important}
@@ -892,5 +892,5 @@
 </style>
 <style>
 /* ===== BOTON TRACK ANTES/DESPUES (2026-11-24, fotos de Alex): sin trackear = verde lleno que se destaca; trackeado queda oscuro/atenuado (.v5m-tracked/.v5big-tracked/.v5c-tracked no se tocan) ===== */
-.v5m-track,.v5big-track{background:#10CC87 !important;border-color:#10CC87 !important;color:#0C0F16 !important;font-weight:600}
+.v5m-track,.v5big-track{background:#10CC87 !important;border-color:#10CC87 !important;color:#0B1842 !important;font-weight:600}
 </style>
