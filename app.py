@@ -1671,51 +1671,66 @@ ACTIVATION_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>Activate your The Sharp Team account</title>
+<style>
+  @media (prefers-color-scheme: dark) {
+    .bg { background-color:#0B0E13 !important; }
+    .card { background-color:#10141D !important; border-color:rgba(255,255,255,.06) !important; }
+    .muted { color:#8b93a9 !important; }
+    .addr { color:#2EE6A8 !important; }
+    .kick { color:#e8c766 !important; }
+    .title { color:#ffffff !important; }
+    .greet { color:#e8eaf2 !important; }
+    .body { color:#c3c9e0 !important; }
+    .box { background-color:#12161F !important; border-color:rgba(232,199,102,.40) !important; }
+    .boxtitle { color:#ffffff !important; }
+    .link2 { color:#e8c766 !important; }
+    .foot { background-color:#0B0E13 !important; border-top-color:rgba(255,255,255,.10) !important; }
+    .foottxt { color:#8b93a9 !important; }
+    .qline { color:#E8EAF0 !important; }
+  }
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">
+<body class="bg" style="margin:0;padding:0;background-color:#FFFFFF;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#FFFFFF;">
 <tr>
-<td align="center" style="padding:30.8px 13.2px 39.6px 13.2px;">
+<td align="center" style="padding:24px 12px 32px 12px;">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#10141D;border:1.1px solid rgba(255,255,255,.06);border-radius:17.6px;overflow:hidden;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" class="card" style="width:100%;max-width:640px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:18px;overflow:hidden;">
 
   <!-- HEADER BANNER -->
   <tr>
     <td style="padding:0;line-height:0;">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
+      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;">
     </td>
   </tr>
 
-  <!-- CONTACTS LINE (2026-12-04, orden de Alex): de encabezado,
-       justo debajo del banner — que el cliente nos agregue a sus
-       contactos desde el primer correo (el de activación) pa' que
-       las jugadas nunca caigan en spam. La misma línea va también
-       arriba en el email de jugadas. -->
+  <!-- CONTACTS LINE: de encabezado (orden de Alex 2026-12-04) -->
   <tr>
-    <td style="padding:14px 26.4px 0 26.4px;font-family:Arial,Helvetica,sans-serif;" align="center">
-      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;">Never miss a play &mdash; add <span style="color:#2EE6A8;font-weight:700;">plays@thesharpteam.bet</span> to your contacts so our emails land in your inbox, never in spam.</div>
+    <td style="padding:14px 24px 0 24px;font-family:Arial,Helvetica,sans-serif;" align="center">
+      <div class="muted" style="font-size:12.8px;line-height:18.2px;color:#5F7166;">Never miss a play &mdash; add <span class="addr" style="color:#0E7A4F;font-weight:700;">plays@thesharpteam.bet</span> to your contacts so our emails land in your inbox, never in spam.</div>
     </td>
   </tr>
 
   <!-- TITLE BLOCK -->
   <tr>
-    <td style="padding:22px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:12.8px;line-height:16.9px;font-weight:700;color:#e8c766;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>ONE LAST STEP</div>
-      <div style="font-size:25.4px;line-height:32.7px;font-weight:700;color:#ffffff;letter-spacing:.3px;margin-top:17.6px;">__TITULO__</div>
-      <div style="font-size:16.4px;line-height:24.2px;color:#e8eaf2;margin-top:19.8px;">Hi __NOMBRE__,</div>
-      <div style="font-size:16.4px;line-height:24.2px;color:#c3c9e0;margin-top:8.8px;">__CUERPO__</div>
+    <td style="padding:22px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div class="kick" style="font-size:12.8px;line-height:16.9px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>ONE LAST STEP</div>
+      <div class="title" style="font-size:25.4px;line-height:32.7px;font-weight:700;color:#111111;letter-spacing:.3px;margin-top:16px;">__TITULO__</div>
+      <div class="greet" style="font-size:16.4px;line-height:24.2px;color:#333333;margin-top:18px;">Hi __NOMBRE__,</div>
+      <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:8px;">__CUERPO__</div>
     </td>
   </tr>
 
   <!-- CTA BUTTON -->
   <tr>
-    <td align="center" style="padding:26.4px 26.4px 6.6px 26.4px;font-family:Arial,Helvetica,sans-serif;">
+    <td align="center" style="padding:24px 24px 6px 24px;font-family:Arial,Helvetica,sans-serif;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="center">
-            <a href="__LINK__" style="display:inline-block;background-color:#e8c766;border-radius:1098.9px;padding:13px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.3px;text-align:center;white-space:nowrap;line-height:17px;">__BOTON__</a>
+            <a href="__LINK__" style="display:inline-block;background-color:#e8c766;border-radius:999px;padding:13px 22px;font-family:Arial,Helvetica,sans-serif;font-size:11.5px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.3px;text-align:center;white-space:nowrap;line-height:16px;">__BOTON__</a>
           </td>
         </tr>
       </table>
@@ -1724,38 +1739,39 @@ ACTIVATION_HTML = """<!DOCTYPE html>
 
   <!-- NOT ACTIVE YET -->
   <tr>
-    <td style="padding:24.2px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#12161F;border:1.1px solid rgba(232,199,102,.40);border-radius:17.6px;">
+    <td style="padding:22px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#F7F8FA;border:1.1px solid #E5E7EB;border-radius:16px;">
         <tr>
-          <td style="padding:17.6px 19.8px;">
-            <div style="font-size:18.8px;line-height:25.4px;font-weight:700;color:#ffffff;">Your account is not active yet.</div>
-            <div style="font-size:16.4px;line-height:24.2px;color:#c3c9e0;margin-top:8.8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
-            <div style="font-size:16.4px;line-height:24.2px;color:#c3c9e0;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
+          <td style="padding:17px 19px;">
+            <div class="boxtitle" style="font-size:18.8px;line-height:25.4px;font-weight:700;color:#111111;">Your account is not active yet.</div>
+            <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
+            <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
           </td>
         </tr>
       </table>
-      <div style="font-size:15.2px;line-height:21.8px;color:#8b93a9;margin-top:17.6px;">Or open this link:<br><a href="__LINK__" style="color:#e8c766;text-decoration:underline;word-break:break-all;">__LINK__</a></div>
+      <div class="muted" style="font-size:15.2px;line-height:21.8px;color:#777777;margin-top:16px;">Or open this link:<br><a href="__LINK__" class="link2" style="color:#B8912E;text-decoration:underline;word-break:break-all;">__LINK__</a></div>
     </td>
   </tr>
 
   <!-- FOOTER -->
   <tr>
-    <td style="padding:28.6px 26.4px 35.2px 26.4px;border-top:1.1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">
+    <td class="foot" style="padding:26px 24px 32px 24px;background-color:#F2EFE9;border-top:1.1px solid #E0DACE;font-family:Arial,Helvetica,sans-serif;" align="center">
       <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:242px;max-width:242px;height:auto;border:0;margin:0 auto;">
 
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto 6.6px auto;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;">
         <tr>
-          <td style="padding:0 6.6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
         </tr>
       </table>
 
-      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;margin-top:6.6px;">You are receiving this email because this address was used to sign up for The Sharp Team.</div>
-      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:18.7px;line-height:26.4px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:26.4px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:13.8px;line-height:19.8px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>
+      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:16px;">The Sharp Team &middot; Wallington, NJ</div>
+      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:6px;">You are receiving this email because this address was used to sign up for The Sharp Team.</div>
+      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
+      <div style="font-size:18.7px;line-height:26.4px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:26.4px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div>
+      <div class="qline" style="font-size:13.8px;line-height:19.8px;font-weight:700;color:#14181F;margin-top:18px;">No longer interested in receiving our picks?</div>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:13.8px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
     </td>
   </tr>
