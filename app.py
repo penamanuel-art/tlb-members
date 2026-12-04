@@ -2258,7 +2258,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128142;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Platinum plays</span> &mdash; our top play of the day, unlocked in your Dashboard with its original bet ticket.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Platinum plays</span> &mdash; our top play of the day, unlocked in your Dashboard with its original bet ticket.</td>
               </tr>
             </table>
           </td>
@@ -2269,7 +2269,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128081;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Gold plays</span> &mdash; a second play on the card every day, included.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Gold plays</span> &mdash; a second play on the card every day, included.</td>
               </tr>
             </table>
           </td>
@@ -2280,7 +2280,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9889;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Sharp Edge</span> &mdash; our extra value play when it qualifies, included with your Platinum membership at no extra cost.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Sharp Edge</span> &mdash; our extra value play when it qualifies, included with your Platinum membership at no extra cost.</td>
               </tr>
             </table>
           </td>
@@ -2291,7 +2291,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128202;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Your full Dashboard</span> &mdash; the complete card, the full record and every tool, nothing locked.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Your full Dashboard</span> &mdash; the complete card, the full record and every tool, nothing locked.</td>
               </tr>
             </table>
           </td>
@@ -2302,7 +2302,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9992;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Platinum Telegram channel</span> &mdash; our private channel for Platinum members, linked inside your Dashboard.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Platinum Telegram channel</span> &mdash; our private channel for Platinum members, linked inside your Dashboard.</td>
               </tr>
             </table>
           </td>
@@ -2313,7 +2313,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9874;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Tools &amp; alerts</span> &mdash; the +EV Board, the Game Center, price alerts, and My Bets: your tracker, with its full history untouched.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Tools &amp; alerts</span> &mdash; the +EV Board, the Game Center, price alerts, and My Bets: your tracker, with its full history untouched.</td>
               </tr>
             </table>
           </td>
