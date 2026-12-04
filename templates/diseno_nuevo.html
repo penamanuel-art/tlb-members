@@ -1081,7 +1081,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         <h2>Hot right now</h2>
         <p class="dn-hot-sub">Current winning runs, graded plays only</p>
       </div>
-      <a class="dn-hot-ledger" href="{{ url_for('records') }}">↗ Full Record</a>
     </div>
     <div class="dn-hot-row" id="dnHotRow">
       {% for c in hot_home %}
@@ -1127,7 +1126,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <div class="dn-yest-head">
       <h2>Yesterday</h2>
       <span class="dn-yest-cardlbl">{{ ayer.fecha_txt }} card</span>
-      <a class="dn-hot-ledger" href="{{ url_for('records') }}">↗ Full Record</a>
     </div>
     {% for b in ayer.barras %}
     <div class="dn-yest-bar">
@@ -1191,7 +1189,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <p class="dn-sheet-line" id="dnSheetLine"></p>
     <div id="dnSheetList"></div>
     <button type="button" class="dn-sheet-done" onclick="dnHotClose()">Done</button>
-    <a class="dn-sheet-ledger" href="{{ url_for('records') }}">↗ Full Record</a>
   </div>
 <script>
 var dnHotData = {{ hot_home|tojson }};
