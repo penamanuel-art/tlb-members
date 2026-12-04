@@ -2095,9 +2095,9 @@ def notify_new_member(nombre: str, email: str):
 
 
 # ----------------- Welcome back (re-suscripción, pedido Alex 2026-10-08) ----
-WELCOME_BACK_SUBJECT = "Welcome Back \u2014 You're Platinum Again"
+WELCOME_BACK_SUBJECT = "Welcome back to your Platinum membership"
 
-WELCOME_BACK_TEXT = """Welcome back \u2014 you're Platinum again.
+WELCOME_BACK_TEXT = """Welcome back to your Platinum membership.
 
 Your payment went through and your Platinum access is fully restored. Everything is right where you left it.
 
@@ -2128,7 +2128,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
-<title>Welcome Back — You're Platinum Again — The Sharp Team</title>
+<title>Welcome back to your Platinum membership — The Sharp Team</title>
 </head>
 <body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">
@@ -2152,7 +2152,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
           <td align="center" valign="middle" width="64" height="64" style="width:70.4px;height:70.4px;background-color:rgba(46,230,168,.12);border:2.2px solid #2EE6A8;border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-size:33px;line-height:70.4px;color:#2EE6A8;font-weight:700;">&#10003;</td>
         </tr>
       </table>
-      <div style="font-size:26.4px;line-height:34.1px;font-weight:700;color:#e8c766;letter-spacing:.3px;margin-top:22px;">Welcome Back &#8212; You&#8217;re Platinum Again</div>
+      <div style="font-size:26.4px;line-height:34.1px;font-weight:700;color:#e8c766;letter-spacing:.3px;margin-top:22px;">Welcome back to your Platinum membership</div>
       <div style="font-size:15.4px;line-height:26.4px;color:#c3c9e0;margin-top:15.4px;">Your payment went through and your Platinum access is fully restored. Everything is right where you left it.</div>
     </td>
   </tr>
@@ -13652,7 +13652,7 @@ def cuenta_reactivar():
     # había programado al final del período, se retira.
     if user:
         _stripe_set_cancel_at_period_end(user, False)
-    flash("Welcome back — your membership is active again.", "ok")
+    flash("Welcome back to your Platinum membership.", "ok")
     return redirect(url_for("cuenta"))
 
 
