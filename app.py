@@ -1718,7 +1718,7 @@ ACTIVATION_HTML = """<!DOCTYPE html>
   <tr>
     <td style="padding:22px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
       <div class="kick" style="font-size:12.8px;line-height:16.9px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>ONE LAST STEP</div>
-      <div class="title" style="font-size:25.4px;line-height:32.7px;font-weight:700;color:#111111;letter-spacing:.3px;margin-top:16px;">__TITULO__</div>
+      <div class="title" style="font-size:22px;line-height:28px;font-weight:700;color:#111111;letter-spacing:.3px;margin-top:16px;white-space:nowrap;">__TITULO__</div>
       <div class="greet" style="font-size:16.4px;line-height:24.2px;color:#333333;margin-top:18px;">Hi __NOMBRE__,</div>
       <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:8px;">__CUERPO__</div>
     </td>
