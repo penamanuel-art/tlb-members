@@ -25971,7 +25971,7 @@ def stripe_webhook():
                         _nombre1 = ((row["nombre"] or "A member").strip().split(" ")[0]) or "A member"
                         _push_admin_alex(
                             "🦈",
-                            f"💎 New Platinum member: {_nombre1} just started a subscription")
+                            f"💎 New Platinum member: {_nombre1} just started a subscription 😄")
                 except Exception:
                     pass
             # Pedido Alex 2026-09-30: al pagar le llega el email bonito de
