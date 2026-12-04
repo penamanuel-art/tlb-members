@@ -3635,10 +3635,22 @@ def hot_home_cards():
         for nombre, tag, it in ambitos:
             n_tot = len(it)
             r = _racha(it)
+            # Nombre visible del ámbito (2026-12-04, orden de Alex):
+            # con liga se nombra nivel Y liga («Gold NFL») pa' que el
+            # sub nunca se lea como el total de la liga entera; el
+            # ámbito ALL SPORTS queda como estaba (solo el nivel).
+            _nom = (('Sharp Edge' if nombre == 'Vault' else nombre)
+                    if tag == 'ALL SPORTS' else f"{nombre} {tag}")
             if r >= 3:
                 _rp = it[-r:]
+                _sub_r = f"winning {_nom} plays"
+                if n_tot > r:
+                    # La tarjeta de racha también enseña el récord
+                    # total de su ámbito (2026-12-04, orden de Alex).
+                    _wt, _lt = _rec(it)
+                    _sub_r += f" · {_wt}-{_lt} all time"
                 cands.append({"tag": tag, "num": str(r), "word": "straight",
-                              "sub": f"winning {tag if tag != 'ALL SPORTS' else ('Sharp Edge' if nombre == 'Vault' else nombre)} plays",
+                              "sub": _sub_r,
                               "puntos": r, "score": 100 + r,
                               "ambito": f"{nombre}|{tag}",
                               "seq": [s["res"] for s in _rp],
@@ -3664,7 +3676,7 @@ def hot_home_cards():
                     tiene_30 = True
                 _vn = it[-n:]
                 cands.append({"tag": tag, "num": f"{w}-{l}", "word": None,
-                              "sub": f"in the last {n} {tag if tag != 'ALL SPORTS' else ('Sharp Edge' if nombre == 'Vault' else nombre)} plays",
+                              "sub": f"in the last {n} {_nom} plays",
                               "puntos": w,
                               "score": (w / float(w + l)) * 100 + (w - l),
                               "ambito": f"{nombre}|{tag}",
@@ -3679,7 +3691,7 @@ def hot_home_cards():
                 w, l = _rec(it)
                 if _fuerte(w, l):
                     cands.append({"tag": tag, "num": f"{w}-{l}", "word": None,
-                                  "sub": f"{tag if tag != 'ALL SPORTS' else ('Sharp Edge' if nombre == 'Vault' else nombre)} record · all graded plays",
+                                  "sub": f"{_nom} record · all graded plays",
                                   "puntos": w,
                                   "score": (w / float(w + l)) * 100 + (w - l),
                                   "ambito": f"{nombre}|{tag}",
@@ -3706,6 +3718,16 @@ def hot_home_cards():
                                           "pill", "streak")})
             if len(out) >= 6:
                 break
+        # El sello «🔥 N STRAIGHT WINS» va en UNA sola tarjeta: la
+        # primera que lo traiga (2026-12-04, orden de Alex: dos
+        # tarjetas NFL enseñaban el mismo sello y se veía repetido).
+        _sello_visto = False
+        for _c in out:
+            if _c.get("streak"):
+                if _sello_visto:
+                    _c["streak"] = None
+                else:
+                    _sello_visto = True
         return out
     except Exception:
         return []
@@ -3717,12 +3739,14 @@ def record_por_liga():
     icono por liga). Solo jugadas liquidadas WON/LOST, sin bloqueadas.
     Las jugadas viejas sin campo 'liga' se infieren por el equipo del
     pick, para que el total por liga cuadre con el récord oficial
-    (38-24 hasta 2026-10-25). Orden fijo: MLB, NFL, NBA, NHL, NCAAF.
+    (38-24 hasta 2026-10-25). Orden fijo: MLB, NFL, NBA, NHL, NCAAF,
+    CBB, SOCCER (CBB y SOCCER con su icono desde 2026-12-04).
     Ante cualquier fallo devuelve [] y el home simplemente no muestra
     la sección: nunca rompe la página."""
     try:
         orden = [("MLB", "⚾"), ("NFL", "🏈"), ("NBA", "🏀"),
-                 ("NHL", "🏒"), ("NCAAF", "🏈")]
+                 ("NHL", "🏒"), ("NCAAF", "🏈"), ("CBB", "🏀"),
+                 ("SOCCER", "⚽")]
         _nhl = ("Sharks", "Flames", "Capitals", "Sabres")
         _mlb = ("Braves", "Rays", "Brewers", "Padres", "Guardians",
                 "White Sox", "Dodgers", "Yankees", "Red Sox", "Astros",
@@ -3736,7 +3760,8 @@ def record_por_liga():
 
         def _liga(j):
             lg = (j.get("liga") or "").upper()
-            if lg in ("MLB", "NFL", "NBA", "NHL", "NCAAF"):
+            if lg in ("MLB", "NFL", "NBA", "NHL", "NCAAF", "CBB",
+                      "SOCCER"):
                 return lg
             texto = " ".join(str(j.get(k) or "") for k in
                              ("pick", "team_name"))
@@ -7831,7 +7856,8 @@ def _diseno_stats(plays_card):
     programa: fuera bloqueadas, solo WON/LOST. Devuelve totales, neto,
     Platinum en sus ultimas 10 y record por liga."""
     orden = [("MLB", "⚾"), ("NFL", "🏈"), ("NBA", "🏀"),
-             ("NHL", "🏒"), ("NCAAF", "🏈")]
+             ("NHL", "🏒"), ("NCAAF", "🏈"), ("CBB", "🏀"),
+             ("SOCCER", "⚽")]
     merged = []          # (resultado WON/LOST, nivel, liga, profit)
     ids_arch = set()
     fechas_arch = set()
