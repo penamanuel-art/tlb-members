@@ -1814,7 +1814,7 @@ def send_activation_email(nombre: str, email: str, token: str, lang: str = "en")
               "activate your account. Tap the button and you're in: your "
               "Dashboard opens and your Sharp Free plays go live right "
               "away.")
-    boton = "Open your dashboard"
+    boton = "Confirm my email & open my Dashboard"
     texto = (f"Hi {nombre},\n\n"
              "You just created your The Sharp Team account. One step "
              "left: confirm this email address to activate your account "
@@ -1882,7 +1882,7 @@ def send_activation_reminder_email(nombre: str, email: str, token: str, lang: st
               "inactive. Tap the button to confirm and activate it — "
               "your Dashboard opens and your Sharp Free plays go live "
               "the moment you do.")
-    boton = "Open your dashboard"
+    boton = "Confirm my email & open my Dashboard"
     texto = (f"Hi {nombre},\n\n"
              "You created your The Sharp Team account but haven't "
              "confirmed your email yet, so your account is still "
