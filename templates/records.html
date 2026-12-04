@@ -61,6 +61,34 @@ main.container{max-width:none;padding:0}
 .led-bot .u.plus{color:#1AE099}.led-bot .u.minus{color:#ff6b8a}.led-bot .u.zero{color:#a3a8b3}
 .led-more{display:block;margin:16px auto 0;background:#1D2029;border:1px solid #404555;color:#DDDDDD;font-weight:600;font-size:13px;border-radius:10px;padding:9px 14px;cursor:pointer;font-family:inherit}
 .led-none{color:#a3a8b3;text-align:center;padding:34px 18px;font-size:14px}
+/* Tirita fija de trial al pie del ledger (2026-12-04, orden de Alex con
+   la foto del ledger de la referencia): misma FORMA que la de ellos
+   (botón verde + enlace al lado + ✕), con NUESTROS datos y precios:
+   $1 la primera semana y después $15.99/semana. Solo la ve quien NO es
+   Platinum; se sienta ENCIMA de la barra de pestañas, sin taparla. */
+.led-trialbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:900;background:rgba(11,13,17,.97);border-top:1px solid rgba(26,224,153,.25);display:flex;align-items:center;gap:10px;padding:10px 12px;box-sizing:border-box}
+.led-trialbar .tb-btn{flex:1.5;background:#10CC87;color:#0C0F16;font-weight:800;font-size:16px;text-align:center;text-decoration:none;border-radius:12px;padding:13px 8px;line-height:1.15}
+.led-trialbar .tb-link{flex:1;color:#FBBF24;font-weight:700;font-size:13.5px;text-align:center;text-decoration:underline;line-height:1.25}
+.led-trialbar .tb-x{flex:0 0 auto;background:none;border:0;color:#9AA1AE;font-size:19px;line-height:1;padding:8px 6px;cursor:pointer;font-family:inherit}
+.led-trialbar{flex-wrap:wrap}
+.led-trialbar .tb-line{flex:1 1 100%;color:#EDEEF1;font-size:13px;line-height:1.4}
+.led-trialbar .tb-line b{color:#fff}
+@media (max-width:640px){.led-trialbar .tb-line{display:none}}
+/* Secciones bajo la lista (2026-12-04, orden de Alex: la misma FORMA del
+   cierre del ledger de la referencia — About, cómo chequear un récord,
+   cómo usar el ledger, cómo se califica, preguntas comunes y enlaces —
+   con NUESTROS textos, programas, fechas y números reales.) */
+.led-sec{margin-top:36px;border-top:1px solid rgba(255,255,255,.09);padding-top:22px;text-align:left}
+.led-sec h2{font-size:19px;font-weight:800;color:#fff;margin:0 0 14px;letter-spacing:-.01em}
+.led-qa{margin:0 0 15px}
+.led-qa h3{font-size:14.5px;font-weight:700;color:#EDEEF1;margin:0 0 4px}
+.led-qa p{font-size:13.5px;line-height:1.55;color:#B9BEC9;margin:0}
+.led-sec p.led-p{font-size:13.5px;line-height:1.55;color:#B9BEC9;margin:0 0 12px}
+.led-sec p.led-p b{color:#EDEEF1}
+.led-steps{margin:0 0 6px;padding:0 0 0 20px}
+.led-steps li{font-size:13.5px;line-height:1.55;color:#B9BEC9;margin:0 0 7px}
+.led-links{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px}
+.led-links a{color:#1AE099;font-weight:700;font-size:13.5px;text-decoration:none}
 </style>
 <div class="led">
   <div class="led-crumb"><a href="{{ url_for('home') }}">Home</a><span class="sep">›</span><a href="{{ url_for('records') }}">Records</a><span class="sep">›</span>Graded plays ledger</div>
@@ -130,6 +158,82 @@ main.container{max-width:none;padding:0}
   </div>
   <p class="led-none" id="ledNone" style="display:none">No plays match those filters.</p>
   <button class="led-more" id="ledMore" type="button">Show more</button>
+
+  <div class="led-sec">
+    <h2>About this ledger</h2>
+    <div class="led-qa"><h3>How are the plays graded?</h3><p>Every play is posted in the Dashboard before the game, with its ticket. After the game it is graded against the official final score at the price on the ticket. Wins and losses are shown as they settle; a push returns the stake, and a void returns it too.</p></div>
+    <div class="led-qa"><h3>Why does every row have a ticket photo?</h3><p>The photo is the proof. It shows the book, the line, the odds and the stake exactly as the bet was placed, before the result was known. If a row ever disagrees with its photo, the photo is the record. The plays from the program's first weeks, before ticket photos were archived, are listed at the end without a photo — they are shown, never hidden and never removed.</p></div>
+    <div class="led-qa"><h3>What are the Platinum, Gold and Sharp Edge plays?</h3><p>They are the three levels of the program, each with its own record. Platinum is the members' card, Gold is the free play of the day, and Sharp Edge is the extra value play included with Platinum. All three are graded with the same rules, so their results can be compared.</p></div>
+    <div class="led-qa"><h3>Why does the ledger start on September 22, 2026?</h3><p>That is the day the program's graded record begins. Every official play since that day is listed here, wins and losses alike.</p></div>
+    <div class="led-qa"><h3>Where is the career record?</h3><p>The totals by level and by league are at the top of this page and on the home page. This ledger is the play-by-play detail behind those totals.</p></div>
+    <div class="led-links">
+      <a href="{{ url_for('home') }}">Career record &rarr;</a>
+      <a href="#how-graded">How we grade &rarr;</a>
+      <a href="{{ url_for('desbloquear_platinum') }}">Get the plays &rarr;</a>
+    </div>
+  </div>
+
+  <div class="led-sec">
+    <h2>How do you check a handicapper's record?</h2>
+    <p class="led-p"><b>Definition.</b> A documented record is a public ledger of plays that were recorded before the game and graded afterward against the official final score.</p>
+    <p class="led-p"><b>Worked example.</b> Open any play on this ledger and look at its ticket photo. The photo shows when the bet was placed, which should be before the game started. Then compare the result with the official final score.</p>
+    <ol class="led-steps">
+      <li>Open a play on the ledger and find its ticket photo.</li>
+      <li>Check that the bet was placed before the game began.</li>
+      <li>Compare the stated result with the official final score.</li>
+    </ol>
+  </div>
+
+  <div class="led-sec">
+    <h2>How to use the graded picks ledger</h2>
+    <ol class="led-steps">
+      <li>Pick a level, a sport or a result filter.</li>
+      <li>Read each play: the pick, the price, the stake and the result.</li>
+      <li>Every play is graded win or loss from the official final score. Pushes are shown as pushes.</li>
+      <li>Compare the ledger with the record by level and by league at the top of this page.</li>
+      <li>Check a few plays against the closing line and the final score yourself. The ledger is public so that you can, and the grading section below explains every rule we apply.</li>
+    </ol>
+  </div>
+
+  <div class="led-sec" id="how-graded">
+    <h2>How a play is graded</h2>
+    <p class="led-p">A play posted at -110 for 1 unit wins 0.91 units and loses 1 unit. A push returns the stake. One unit in this program is $100 — the Platinum stake — and the ledger counts the profit from the price on the ticket, not a flat amount per win.</p>
+    <p class="led-p">The ledger lists the price at the time the play was posted, so you can check it against the closing number.</p>
+    <p class="led-p">The numbers above are an illustration of the math, not a prediction or a result.</p>
+  </div>
+
+  <div class="led-sec">
+    <h2>Common questions</h2>
+    <div class="led-qa"><h3>How are picks graded?</h3><p>Against the official final score, using the price on the ticket at the time the play posted. Win, loss or push.</p></div>
+    <div class="led-qa"><h3>What does each row show?</h3><p>The pick, the price, the stake and the graded result — with the ticket photo when one was archived — so you can check it yourself.</p></div>
+    <div class="led-qa"><h3>Where are the grading rules?</h3><p>In the "How a play is graded" section above.</p></div>
+    <div class="led-qa"><h3>How do I check a single play myself?</h3><p>Open the play, note the price and the ticket, then compare the price with the closing number at a sportsbook you use. Look up the final score from the league's official box score and apply the pick to it. A spread or a total is graded against the number we posted; a moneyline against the winner.</p></div>
+    <div class="led-qa"><h3>Why does the ledger show the price and the ticket?</h3><p>A pick means little without the price it was posted at: the same side at -110 and at -130 needs a different win rate to break even. The ticket shows the bet was placed before the result was known. Together they let you check that nothing was added after the fact.</p></div>
+    <div class="led-qa"><h3>What is a unit and how is profit counted?</h3><p>A unit is a fixed stake used to compare plays of different sizes. Here 1 unit is $100. A win at a negative price returns less than a unit and a win at a positive price returns more, so the ledger counts the profit from the posted price, not a flat amount per win. A loss costs the full stake and a push returns it.</p></div>
+    <div class="led-qa"><h3>Can I filter the ledger by level or sport?</h3><p>Yes. Use the filters at the top to see only one level, one sport or one result. The count changes with the filter, so compare like with like: a short list is a small sample and tells you little.</p></div>
+    <div class="led-qa"><h3>What does a pending play mean?</h3><p>A pending play has been posted but not graded yet. It stays pending until the game is final and the official score is confirmed — for a late game, that can be the next morning. A pending play is never counted as a win or a loss, and it never changes the totals until it is graded.</p></div>
+    <div class="led-qa"><h3>What happens to a postponed or cancelled game?</h3><p>The play stays open while the game can still be played. If the game is cancelled, or the league voids the market, the play is graded as void and the stake is returned, the same way a sportsbook settles it. A void is shown as a void — never hidden and never counted as a win.</p></div>
+    <div class="led-qa"><h3>Why do some plays show a different price than the closing line?</h3><p>The ledger shows the price at the time the play posted. Lines move between the post and the start of the game, so the closing number is often different. Comparing the two shows whether the market moved toward the play or away from it. Neither number is edited after the fact.</p></div>
+    <div class="led-qa"><h3>How do I compare two sports or levels fairly?</h3><p>Use the same time window and look at both the count of plays and the units. A level with 20 plays and a level with 100 plays do not carry the same weight, because a short list can swing a long way on a few results. Look at how many plays each filter holds before you read anything into the totals.</p></div>
+    <div class="led-qa"><h3>Does the ledger include every play or only some of them?</h3><p>It lists every official play of the program since September 22, 2026. Plays are not removed after they are graded, and a loss stays on the list with the same detail as a win.</p></div>
+    <div class="led-qa"><h3>What is the difference between this page and the record on the home page?</h3><p>This page is the play-by-play ledger. The home page summarizes the same plays by level and by league. Use the ledger to check a single result and the summary to see the overall picture.</p></div>
+    <div class="led-qa"><h3>How should I use a result in my own decisions?</h3><p>Use it to learn how a program prices and times its plays, not as a promise about the next one. Past results describe what happened. Check the price you can actually get, size every bet for your own budget, and never stake money you cannot afford to lose.</p></div>
+    <div class="led-qa"><h3>What is the best way to read a long list of plays?</h3><p>Start with the filters, then read by date. Pay attention to the price on each row: a run of short prices needs a high win rate to pay, and a run of long prices can look poor while still being profitable. The price and the result only make sense together.</p></div>
+    <div class="led-qa"><h3>Why can a winning list still lose units?</h3><p>Because units depend on the price. A win at -200 returns half a unit, while a loss costs a full unit, so two wins at -200 are cancelled by one loss. The reverse is true for long prices: one win at +200 returns two units and covers two losses. That is why the ledger shows the price next to every result, and why win rate alone is never the whole story.</p></div>
+    <div class="led-qa"><h3>What is closing line value?</h3><p>Closing line value compares the price you took with the final price before the game started. If you took a better number than the close, the market agreed with you. It is a way to judge the quality of a decision without waiting for results. You can run the check yourself with the price on each ticket.</p></div>
+    <div class="led-qa"><h3>Can I use the ledger to build my own tracking sheet?</h3><p>Yes — and you do not have to: the My Bets tracker in this app grades your own plays automatically. If you keep your own sheet, copy the date, the pick, the price and the result, and add your own stake. Your units will differ from ours if you bet a different size or got a different price.</p></div>
+    <div class="led-qa"><h3>Who grades the plays?</h3><p>Every play is graded against the official final score from the league, with the same rules for every play, whether it won or lost — including pushes, ties, overtime and shortened games.</p></div>
+    <div class="led-qa"><h3>How often is the ledger updated?</h3><p>Plays are added when they post and graded after the game is final, once the official score is confirmed. A postponed game stays open until it is played or voided, so a play from last night can still be pending in the morning.</p></div>
+  </div>
+
+  <div class="led-sec">
+    <h2>Keep going</h2>
+    <div class="led-links" style="margin-top:0">
+      <a href="#how-graded">How we grade</a>
+      <a href="{{ url_for('home') }}">Career record</a>
+      <a href="{{ url_for('desbloquear_platinum') }}">Get the plays</a>
+    </div>
+  </div>
 </div>
 <script>
 (function(){
@@ -166,4 +270,25 @@ main.container{max-width:none;padding:0}
   apply();
 })();
 </script>
+{% if not miembro_platinum %}
+<div style="height:78px"></div>
+<div class="led-trialbar" id="ledTrialbar">
+  <div class="tb-line"><b>Every ticket here is a play we actually bet.</b> Get the next ones live in the Dashboard — posted before the game and graded right here, win or lose.</div>
+  <a class="tb-btn" href="{{ url_for('desbloquear_platinum') }}">Start your $1 trial&nbsp;&rarr;</a>
+  <a class="tb-link" href="{{ url_for('desbloquear_platinum') }}">then $15.99/week&nbsp;&rarr;</a>
+  <button class="tb-x" id="ledTrialbarX" type="button" aria-label="Close">&times;</button>
+</div>
+<script>
+(function(){
+  var bar = document.getElementById('ledTrialbar');
+  try{
+    if(localStorage.getItem('tst_trialbar_off') === '1'){ bar.style.display = 'none'; return; }
+  }catch(e){}
+  document.getElementById('ledTrialbarX').addEventListener('click', function(){
+    bar.style.display = 'none';
+    try{ localStorage.setItem('tst_trialbar_off', '1'); }catch(e){}
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}
