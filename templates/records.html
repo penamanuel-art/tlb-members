@@ -66,7 +66,14 @@ main.container{max-width:none;padding:0}
    (botón verde + enlace al lado + ✕), con NUESTROS datos y precios:
    $1 la primera semana y después $15.99/semana. Solo la ve quien NO es
    Platinum; se sienta ENCIMA de la barra de pestañas, sin taparla. */
-.led-trialbar{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:900;background:rgba(11,13,17,.97);border-top:1px solid rgba(26,224,153,.25);display:flex;align-items:center;gap:10px;padding:10px 12px;box-sizing:border-box}
+.led-trialbar{position:fixed;left:0;right:0;bottom:0;z-index:900;background:rgba(11,13,17,.97);border-top:1px solid rgba(26,224,153,.25);display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+/* En ESTA pantalla el menú de abajo se esconde (orden de Alex 2026-12-04:
+   igual que en la página del récord de la referencia dentro de su app,
+   donde al entrar la barra de menú se oculta y la tirita queda pegada
+   al fondo de la pantalla, sin nada debajo). */
+.dn-tabs{display:none!important}
+body.has-bottomnav{padding-bottom:0!important}
+.led{padding-bottom:104px}
 .led-trialbar .tb-btn{flex:1.5;background:#10CC87;color:#0C0F16;font-weight:800;font-size:16px;text-align:center;text-decoration:none;border-radius:12px;padding:13px 8px;line-height:1.15}
 .led-trialbar .tb-link{flex:1;color:#FBBF24;font-weight:700;font-size:13.5px;text-align:center;text-decoration:underline;line-height:1.25}
 .led-trialbar .tb-x{flex:0 0 auto;background:none;border:0;color:#9AA1AE;font-size:19px;line-height:1;padding:8px 6px;cursor:pointer;font-family:inherit}
