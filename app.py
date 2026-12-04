@@ -1695,17 +1695,17 @@ ACTIVATION_HTML = """<!DOCTYPE html>
        arriba en el email de jugadas. -->
   <tr>
     <td style="padding:14px 26.4px 0 26.4px;font-family:Arial,Helvetica,sans-serif;" align="center">
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;">Never miss a play &mdash; add <span style="color:#2EE6A8;font-weight:700;">plays@thesharpteam.bet</span> to your contacts so our emails land in your inbox, never in spam.</div>
+      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;">Never miss a play &mdash; add <span style="color:#2EE6A8;font-weight:700;">plays@thesharpteam.bet</span> to your contacts so our emails land in your inbox, never in spam.</div>
     </td>
   </tr>
 
   <!-- TITLE BLOCK -->
   <tr>
     <td style="padding:22px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#e8c766;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>ONE LAST STEP</div>
-      <div style="font-size:23.1px;line-height:29.7px;font-weight:700;color:#ffffff;letter-spacing:.3px;margin-top:17.6px;">__TITULO__</div>
-      <div style="font-size:14.9px;line-height:22px;color:#e8eaf2;margin-top:19.8px;">Hi __NOMBRE__,</div>
-      <div style="font-size:14.9px;line-height:22px;color:#c3c9e0;margin-top:8.8px;">__CUERPO__</div>
+      <div style="font-size:12.8px;line-height:16.9px;font-weight:700;color:#e8c766;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>ONE LAST STEP</div>
+      <div style="font-size:25.4px;line-height:32.7px;font-weight:700;color:#ffffff;letter-spacing:.3px;margin-top:17.6px;">__TITULO__</div>
+      <div style="font-size:16.4px;line-height:24.2px;color:#e8eaf2;margin-top:19.8px;">Hi __NOMBRE__,</div>
+      <div style="font-size:16.4px;line-height:24.2px;color:#c3c9e0;margin-top:8.8px;">__CUERPO__</div>
     </td>
   </tr>
 
@@ -1715,7 +1715,7 @@ ACTIVATION_HTML = """<!DOCTYPE html>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="center">
-            <a href="__LINK__" style="display:inline-block;background-color:#e8c766;border-radius:1098.9px;padding:13px 30px;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.8px;text-align:center;line-height:20px;">__BOTON__</a>
+            <a href="__LINK__" style="display:inline-block;background-color:#e8c766;border-radius:1098.9px;padding:13px 30px;font-family:Arial,Helvetica,sans-serif;font-size:16.0px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.8px;text-align:center;line-height:22.0px;">__BOTON__</a>
           </td>
         </tr>
       </table>
@@ -1728,13 +1728,13 @@ ACTIVATION_HTML = """<!DOCTYPE html>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#12161F;border:1.1px solid rgba(232,199,102,.40);border-radius:17.6px;">
         <tr>
           <td style="padding:17.6px 19.8px;">
-            <div style="font-size:17.1px;line-height:23.1px;font-weight:700;color:#ffffff;">Your account is not active yet.</div>
-            <div style="font-size:14.9px;line-height:22px;color:#c3c9e0;margin-top:8.8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
-            <div style="font-size:14.9px;line-height:22px;color:#c3c9e0;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
+            <div style="font-size:18.8px;line-height:25.4px;font-weight:700;color:#ffffff;">Your account is not active yet.</div>
+            <div style="font-size:16.4px;line-height:24.2px;color:#c3c9e0;margin-top:8.8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
+            <div style="font-size:16.4px;line-height:24.2px;color:#c3c9e0;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
           </td>
         </tr>
       </table>
-      <div style="font-size:13.8px;line-height:19.8px;color:#8b93a9;margin-top:17.6px;">Or open this link:<br><a href="__LINK__" style="color:#e8c766;text-decoration:underline;word-break:break-all;">__LINK__</a></div>
+      <div style="font-size:15.2px;line-height:21.8px;color:#8b93a9;margin-top:17.6px;">Or open this link:<br><a href="__LINK__" style="color:#e8c766;text-decoration:underline;word-break:break-all;">__LINK__</a></div>
     </td>
   </tr>
 
@@ -1752,11 +1752,11 @@ ACTIVATION_HTML = """<!DOCTYPE html>
         </tr>
       </table>
 
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;margin-top:6.6px;">You are receiving this email because this address was used to sign up for The Sharp Team.</div>
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
+      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
+      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;margin-top:6.6px;">You are receiving this email because this address was used to sign up for The Sharp Team.</div>
+      <div style="font-size:12.8px;line-height:18.2px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
+      <div style="font-size:18.7px;line-height:26.4px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:26.4px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:13.8px;line-height:19.8px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:13.8px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
     </td>
   </tr>
 
