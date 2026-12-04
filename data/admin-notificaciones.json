@@ -2,6 +2,12 @@
  "avisos": [
   {
    "cuando": "2026-12-04 · 2:12 PM",
+   "titulo": "Emails del sistema: el remitente ya sale con nombre (The Sharp Team)",
+   "detalle": "Por orden de Alex tras ver su buzón: los emails del sistema (activación, welcome back, pago rechazado, etc.) salían con la dirección pelada plays@thesharpteam.bet y Yahoo mostraba el email crudo en vez del nombre. En _resend_send (app.py) el remitente ahora lleva SIEMPRE el nombre: «The Sharp Team <plays@thesharpteam.bet>», venga como venga el ajuste del servidor. Commit 595f5f0. El email de jugadas ya salía con nombre (el send.py del conector lo trae por defecto). Prueba nueva enviada solo a Alex (Resend 01a24279) pa' que vea el nombre en su buzón.",
+   "estado": "Reparado"
+  },
+  {
+   "cuando": "2026-12-04 · 2:12 PM",
    "titulo": "Email Welcome Back Platinum: icono de Telegram real (fuera el avion)",
    "detalle": "Por orden de Alex: en la fila «Platinum Telegram channel» del email «Welcome back to your Platinum membership» se quito el avion (&#9992;) y se puso el logo de Telegram de verdad (static/img/icons/telegram.png, el mismo del pie del email). Era el unico avion en el correo. Commit 4febf2c; verificado en master y prueba enviada solo a Alex (Resend 01a24276).",
    "estado": "Reparado"
@@ -350,12 +356,6 @@
   },
   {
    "cuando": "2026-12-03 · 9:19 PM",
-   "titulo": "Contador de emails pegado",
-   "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-03 20:50 ET) y el guardián lo reactivó solo. Ya marca 53 enviados, 5 abiertos.",
-   "estado": "Reparado"
-  },
-  {
-   "cuando": "2026-12-03 · 9:11 PM",
    "titulo": "Contador de emails pegado",
    "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-03 20:50 ET) y el guardián lo reactivó solo. Ya marca 53 enviados, 5 abiertos.",
    "estado": "Reparado"
