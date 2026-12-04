@@ -1,6 +1,12 @@
 {
  "avisos": [
   {
+   "cuando": "2026-12-04 · 4:10 PM",
+   "titulo": "Card 2026-12-04 completa + email corregido a miembros",
+   "detalle": "La card de hoy quedo con las 3 jugadas y sus tickets reales (Platinum Texas Tech @ Utah Under 61.5 $60, Gold Manhattan @ Fairfield Under 143.5 $60, Sharp Edge Wagner @ High Point Over 138.5 $60). La foto del ticket Gold faltaba en el servidor (la data lo referenciaba, devolvia 404): subida y verificada 200 (commit ea15f84). El primer email a miembros (4:00 PM, 53/53) salio SIN la Gold porque su ticket llego despues; por orden expresa de Alex salio el email CORREGIDO a las 4:09 PM a los mismos 53 miembros (53 aceptados, 0 fallos, verificado en Resend: delivered) con la card completa. Push de publicacion: 4 enviados, 0 fallos. Nada mas sale hoy: la fecha quedo registrada en el estado del script.",
+   "estado": "Reparado"
+  },
+  {
    "cuando": "2026-12-04 · 2:12 PM",
    "titulo": "Emails del sistema: el remitente ya sale con nombre (The Sharp Team)",
    "detalle": "Por orden de Alex tras ver su buzón: los emails del sistema (activación, welcome back, pago rechazado, etc.) salían con la dirección pelada plays@thesharpteam.bet y Yahoo mostraba el email crudo en vez del nombre. En _resend_send (app.py) el remitente ahora lleva SIEMPRE el nombre: «The Sharp Team <plays@thesharpteam.bet>», venga como venga el ajuste del servidor. Commit 595f5f0. El email de jugadas ya salía con nombre (el send.py del conector lo trae por defecto). Prueba nueva enviada solo a Alex (Resend 01a24279) pa' que vea el nombre en su buzón.",
@@ -350,12 +356,6 @@
   },
   {
    "cuando": "2026-12-03 · 9:24 PM",
-   "titulo": "Contador de emails pegado",
-   "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-03 20:50 ET) y el guardián lo reactivó solo. Ya marca 53 enviados, 5 abiertos.",
-   "estado": "Reparado"
-  },
-  {
-   "cuando": "2026-12-03 · 9:19 PM",
    "titulo": "Contador de emails pegado",
    "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-03 20:50 ET) y el guardián lo reactivó solo. Ya marca 53 enviados, 5 abiertos.",
    "estado": "Reparado"
