@@ -1743,7 +1743,7 @@ ACTIVATION_HTML = """<!DOCTYPE html>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#F7F8FA;border:1.1px solid #E5E7EB;border-radius:16px;">
         <tr>
           <td style="padding:17px 19px;">
-            <div class="boxtitle" style="font-size:18.8px;line-height:25.4px;font-weight:700;color:#111111;">Your account is not active yet.</div>
+            <div class="boxtitle" style="font-size:15px;line-height:20px;font-weight:700;color:#111111;white-space:nowrap;">Your account is not active yet.</div>
             <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
             <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
           </td>
