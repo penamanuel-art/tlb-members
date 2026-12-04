@@ -1715,7 +1715,7 @@ ACTIVATION_HTML = """<!DOCTYPE html>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="center">
-            <a href="__LINK__" style="display:inline-block;background-color:#e8c766;border-radius:1098.9px;padding:13px 30px;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.8px;white-space:nowrap;">__BOTON__</a>
+            <a href="__LINK__" style="display:inline-block;background-color:#e8c766;border-radius:1098.9px;padding:13px 30px;font-family:Arial,Helvetica,sans-serif;font-size:14.5px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.8px;text-align:center;line-height:20px;">__BOTON__</a>
           </td>
         </tr>
       </table>
