@@ -1737,18 +1737,12 @@ ACTIVATION_HTML = """<!DOCTYPE html>
     </td>
   </tr>
 
-  <!-- NOT ACTIVE YET -->
+  <!-- NOT ACTIVE YET: texto plano, SIN cuadro (orden de Alex 2026-12-04) -->
   <tr>
     <td style="padding:22px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#F7F8FA;border:1.1px solid #E5E7EB;border-radius:16px;">
-        <tr>
-          <td style="padding:17px 19px;">
-            <div class="boxtitle" style="font-size:15px;line-height:20px;font-weight:700;color:#111111;white-space:nowrap;">Your account is not active yet.</div>
-            <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
-            <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
-          </td>
-        </tr>
-      </table>
+      <div class="boxtitle" style="font-size:15px;line-height:20px;font-weight:700;color:#111111;white-space:nowrap;">Your account is not active yet.</div>
+      <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:8px;">Until you confirm, you can't log in and nothing is unlocked &mdash; no Dashboard, no plays.</div>
+      <div class="body" style="font-size:16.4px;line-height:24.2px;color:#444444;margin-top:11px;">Didn't create this account? Just ignore this email &mdash; without confirmation, the account will never be activated.</div>
       <div class="muted" style="font-size:15.2px;line-height:21.8px;color:#777777;margin-top:16px;">Or open this link:<br><a href="__LINK__" class="link2" style="color:#B8912E;text-decoration:underline;word-break:break-all;">__LINK__</a></div>
     </td>
   </tr>
