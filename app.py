@@ -24863,6 +24863,30 @@ def api_price_alerts_end(alert_id):
     return jsonify({"ok": True, "changed": (cur.rowcount or 0) > 0})
 
 
+@app.route("/api/tracked-plays/recent")
+def api_tracked_plays_recent():
+    """Tracks de miembros con id mayor al dado (?since_id=N), con el
+    nombre y el email del dueño (lo consume vigia-track-miembros.py
+    pa' avisarle a Alex cuando un miembro trackea una jugada — orden
+    de Alex 2026-12-04). Protegido con X-Push-Key."""
+    if not _pa_push_key_ok():
+        return jsonify({"error": "forbidden"}), 403
+    try:
+        since_id = int(request.args.get("since_id") or 0)
+    except Exception:
+        since_id = 0
+    db = get_db()
+    rows = db.execute(
+        "SELECT tp.id, tp.play_id, tp.fecha, tp.nivel, tp.pick, tp.cuota,"
+        " tp.created_at, u.nombre AS nombre, u.email AS email,"
+        " u.is_admin AS is_admin"
+        " FROM tracked_plays tp JOIN users u ON u.id = tp.user_id"
+        " WHERE tp.id > ? ORDER BY tp.id ASC LIMIT 100",
+        (since_id,),
+    ).fetchall()
+    return jsonify({"tracks": [dict(r) for r in rows]})
+
+
 # ----------------------------- Free public tools (no login) ----------------
 @app.route("/tools/parlay-calculator")
 def tools_parlay_calculator():
