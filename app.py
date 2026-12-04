@@ -1024,6 +1024,11 @@ def _resend_send(to: str, subject: str, text_body: str, html_body=None) -> tuple
         return False, "falta RESEND_API_KEY"
     from_addr = (os.environ.get("RESEND_FROM")
                  or "The Sharp Team <onboarding@resend.dev>").strip()
+    # Nombre visible del remitente (orden de Alex, 2026-12-04): si la
+    # dirección sale pelada, el buzón del miembro muestra el email crudo
+    # en vez de «The Sharp Team» — el nombre va SIEMPRE.
+    if "<" not in from_addr:
+        from_addr = f"The Sharp Team <{from_addr}>"
     reply_to = (os.environ.get("EMAIL_USER") or "thesharpteam8@gmail.com").strip()
     payload = {"from": from_addr, "to": [to], "subject": subject,
                "reply_to": reply_to, "text": text_body}
