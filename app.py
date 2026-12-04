@@ -2099,32 +2099,48 @@ WELCOME_BACK_SUBJECT = "Welcome back to your Platinum membership"
 
 WELCOME_BACK_TEXT = """Welcome back to your Platinum membership.
 
-Your payment went through and your Platinum access is fully restored. Everything is right where you left it.
+Welcome back, __NOMBRE__ — we saved your seat.
+
+Your payment went through and your Platinum access is fully restored — every play, every tool, right where you left it. Nothing was lost while you were away: your Dashboard, your tracker and your history are exactly as you left them.
 
 YOUR STATUS
-Payment: $15.99 \u2014 confirmed
-Plan: Platinum \u2014 active
+Plan: Platinum — active
+Payment: $15.99 — confirmed
+Rate: $15.99/week
 Dashboard access: Restored
 
 WHAT'S BACK
-- The full card every day \u2014 Platinum, Gold and Free plays with their original tickets.
-- The +EV Board, fully unlocked again.
-- My Bets, with your full history untouched \u2014 exactly as you left it.
+- Platinum plays — our top play of the day, unlocked in your Dashboard with its original bet ticket.
+- Gold plays — a second play on the card every day, included.
+- Sharp Edge — our extra value play when it qualifies, included with your Platinum membership at no extra cost.
+- Your full Dashboard — the complete card, the full record and every tool, nothing locked.
+- The Platinum Telegram channel — our private channel for Platinum members, linked inside your Dashboard.
+- Tools and alerts — the +EV Board, the Game Center, price alerts, and My Bets: your tracker, with its full history untouched.
 
-Open my dashboard:
+Missed a card while you were away? Yesterday's plays and the full record are waiting in your Dashboard.
+
+Open my Dashboard:
 https://www.thesharpteam.bet/home
 
+Manage your account or subscription:
+https://www.thesharpteam.bet/cuenta
+
+Never miss a play — add plays@thesharpteam.bet to your contacts so our emails land in your inbox, never in spam.
+
 Stay sharp. Stay disciplined. Play the long game.
-THE SHARP TEAM \u2014 Data-Driven Sports Betting Picks
+THE SHARP TEAM — Data-Driven Sports Betting Picks
 
-If you have any questions or need anything at all, please text us at (862) 307-0404 \u2014 put us to the test. We're here to help you.
+If you have any questions or need anything at all, please text us at (862) 307-0404 — put us to the test. We're here to help you.
 
-Bet responsibly \u2014 21+ \u2014 Gambling problem? Call 1-800-GAMBLER (1-800-426-2537): free and confidential help, 24/7.
+Bet responsibly — 21+ — Gambling problem? Call 1-800-GAMBLER (1-800-426-2537): free and confidential help, 24/7.
 """
 
 # Modo claro/oscuro segun el modo del telefono (meta color-scheme
 # "light dark" + @media prefers-color-scheme, misma tecnica del
 # email de activacion) — orden de Alex 2026-12-04.
+# Rediseno profesional 2026-12-04 (orden de Alex): contenedor 640px,
+# Georgia, caja de suscripcion, What's Back completo, enlace a la
+# cuenta y linea de contactos bajo el banner.
 WELCOME_BACK_HTML = """<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -2139,11 +2155,14 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
     .bg { background-color:#0B0E13 !important; }
     .card { background-color:#10141D !important; border-color:rgba(255,255,255,.06) !important; }
     .kick { color:#e8c766 !important; }
+    .title { color:#ffffff !important; }
+    .hl { color:#ffffff !important; }
     .body { color:#c3c9e0 !important; }
     .greet { color:#e8eaf2 !important; }
     .muted { color:#8b93a9 !important; }
     .addr { color:#2EE6A8 !important; }
     .chk { color:#2EE6A8 !important; }
+    .link2 { color:#e8c766 !important; }
     .box { background-color:#12161F !important; border-color:rgba(232,199,102,.40) !important; }
     .item { background-color:#12161F !important; border-color:rgba(255,255,255,.06) !important; }
     .rowdiv { border-top-color:rgba(255,255,255,.10) !important; }
@@ -2156,51 +2175,66 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
 </style>
 </head>
 <body class="bg" style="margin:0;padding:0;background-color:#FFFFFF;-webkit-text-size-adjust:100%;">
+<!-- Preheader -->
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Your payment went through — your Platinum plays, tools and Dashboard are fully restored.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#FFFFFF;">
 <tr>
-<td align="center" style="padding:30.8px 13.2px 39.6px 13.2px;">
+<td align="center" style="padding:28px 12px 36px 12px;">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="card" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:17.6px;overflow:hidden;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" class="card" style="width:100%;max-width:640px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:18px;overflow:hidden;">
 
   <!-- HEADER BANNER -->
   <tr>
     <td style="padding:0;line-height:0;">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
+      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;">
+    </td>
+  </tr>
+
+  <!-- CONTACTS LINE -->
+  <tr>
+    <td style="padding:14px 24px 0 24px;font-family:Arial,Helvetica,sans-serif;" align="center">
+      <div class="muted" style="font-size:12.8px;line-height:18.2px;color:#5F7166;">Never miss a play &mdash; add <span class="addr" style="color:#0E7A4F;font-weight:700;">plays@thesharpteam.bet</span> to your contacts so our emails land in your inbox, never in spam.</div>
     </td>
   </tr>
 
   <!-- HERO -->
   <tr>
-    <td align="center" style="padding:39.6px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
+    <td align="center" style="padding:30px 28px 4px 28px;font-family:Arial,Helvetica,sans-serif;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
-          <td align="center" valign="middle" width="64" height="64" class="chk" style="width:70.4px;height:70.4px;background-color:rgba(46,230,168,.12);border:2.2px solid #2EE6A8;border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-size:33px;line-height:70.4px;color:#0E7A4F;font-weight:700;">&#10003;</td>
+          <td align="center" valign="middle" width="64" height="64" class="chk" style="width:64px;height:64px;background-color:rgba(46,230,168,.12);border:2px solid #2EE6A8;border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:64px;color:#0E7A4F;font-weight:700;">&#10003;</td>
         </tr>
       </table>
-      <div class="kick" style="font-size:26.4px;line-height:34.1px;font-weight:700;color:#B8912E;letter-spacing:.3px;margin-top:22px;">Welcome back to your Platinum membership</div>
-      <div class="body" style="font-size:15.4px;line-height:26.4px;color:#444444;margin-top:15.4px;">Your payment went through and your Platinum access is fully restored. Everything is right where you left it.</div>
+      <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.6px;margin-top:20px;">&#128142; PLATINUM MEMBERSHIP &middot; RESTORED</div>
+      <div class="title" style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;font-weight:700;color:#14181F;margin-top:12px;">Welcome back to your Platinum membership</div>
+      <div class="greet" style="font-size:16.4px;line-height:24.2px;color:#333333;margin-top:16px;">Welcome back, __NOMBRE__ &mdash; we saved your seat.</div>
+      <div class="body" style="font-size:15.4px;line-height:25px;color:#444444;margin-top:10px;">Your payment went through and your Platinum access is fully restored &mdash; every play, every tool, right where you left it. Nothing was lost while you were away: your Dashboard, your tracker and your history are exactly as you left them.</div>
     </td>
   </tr>
 
   <!-- STATUS -->
   <tr>
-    <td style="padding:28.6px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#F8F7F3;border:1.1px solid rgba(184,145,46,.45);border-radius:17.6px;">
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#F8F7F3;border:1.1px solid rgba(184,145,46,.45);border-radius:18px;">
         <tr>
-          <td style="padding:19.8px 22px 4.4px 22px;">
-            <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>YOUR STATUS</div>
+          <td style="padding:18px 22px 4px 22px;">
+            <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>YOUR SUBSCRIPTION</div>
           </td>
         </tr>
         <tr>
-          <td style="padding:4.4px 22px 19.8px 22px;">
+          <td style="padding:4px 22px 18px 22px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;">Payment</td>
-                <td align="right" class="addr" style="font-size:14.9px;line-height:22px;color:#0E7A4F;font-weight:700;padding:7.7px 0;">$15.99 &#8212; confirmed</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;">Plan</td>
+                <td align="right" class="kick" style="font-size:14.9px;line-height:22px;color:#B8912E;font-weight:700;padding:7.7px 0;">Platinum &#8212; active</td>
               </tr>
               <tr>
-                <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Plan</td>
-                <td align="right" class="kick rowdiv" style="font-size:14.9px;line-height:22px;color:#B8912E;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Platinum &#8212; active</td>
+                <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Payment</td>
+                <td align="right" class="addr rowdiv" style="font-size:14.9px;line-height:22px;color:#0E7A4F;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">$15.99 &#8212; confirmed</td>
+              </tr>
+              <tr>
+                <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Rate</td>
+                <td align="right" class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">$15.99/week</td>
               </tr>
               <tr>
                 <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Dashboard access</td>
@@ -2215,87 +2249,129 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
 
   <!-- WHAT'S BACK -->
   <tr>
-    <td style="padding:28.6px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
       <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>WHAT&#8217;S BACK</div>
 
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:17.6px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;">
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" class="kick" style="font-size:13.8px;line-height:22px;color:#B8912E;">&#9733;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;">The full card every day &#8212; Platinum, Gold and Free plays with their original tickets.</td>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128142;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Platinum plays</span> &mdash; our top play of the day, unlocked in your Dashboard with its original bet ticket.</td>
               </tr>
             </table>
           </td>
         </tr>
-        <tr><td style="height:15.4px;line-height:15.4px;font-size:0;">&nbsp;</td></tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;">
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" class="kick" style="font-size:13.8px;line-height:22px;color:#B8912E;">&#8599;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;">The +EV Board, fully unlocked again.</td>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128081;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Gold plays</span> &mdash; a second play on the card every day, included.</td>
               </tr>
             </table>
           </td>
         </tr>
-        <tr><td style="height:15.4px;line-height:15.4px;font-size:0;">&nbsp;</td></tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;">
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" class="kick" style="font-size:13.8px;line-height:22px;color:#B8912E;">&#10003;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;">My Bets, with your full history untouched &#8212; exactly as you left it.</td>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9889;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Sharp Edge</span> &mdash; our extra value play when it qualifies, included with your Platinum membership at no extra cost.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128202;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Your full Dashboard</span> &mdash; the complete card, the full record and every tool, nothing locked.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9992;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Platinum Telegram channel</span> &mdash; our private channel for Platinum members, linked inside your Dashboard.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9874;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-weight:700;color:#14181F;">Tools &amp; alerts</span> &mdash; the +EV Board, the Game Center, price alerts, and My Bets: your tracker, with its full history untouched.</td>
               </tr>
             </table>
           </td>
         </tr>
       </table>
+    </td>
+  </tr>
+
+  <!-- MISSED A CARD -->
+  <tr>
+    <td style="padding:22px 24px 0 24px;font-family:Arial,Helvetica,sans-serif;" align="center">
+      <div class="muted" style="font-size:13.8px;line-height:20px;color:#777777;">Missed a card while you were away? Yesterday&#8217;s plays and the full record are waiting in your Dashboard.</div>
     </td>
   </tr>
 
   <!-- CTA BUTTON -->
   <tr>
-    <td align="center" style="padding:28.6px 26.4px 6.6px 26.4px;font-family:Arial,Helvetica,sans-serif;">
+    <td align="center" style="padding:24px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0">
         <tr>
           <td align="center">
-            <a href="https://www.thesharpteam.bet/home" style="display:inline-block;background-color:#e8c766;border-radius:1098.9px;padding:12.1px 28.6px;font-family:Arial,Helvetica,sans-serif;font-size:14.3px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.8px;white-space:nowrap;">OPEN MY DASHBOARD</a>
+            <a href="https://www.thesharpteam.bet/home" style="display:inline-block;background-color:#e8c766;border-radius:999px;padding:14px 34px;font-family:Arial,Helvetica,sans-serif;font-size:15.4px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.4px;white-space:nowrap;">Open my Dashboard</a>
           </td>
         </tr>
       </table>
+      <div style="margin-top:14px;"><a href="https://www.thesharpteam.bet/cuenta" class="link2" style="font-size:13.8px;line-height:19px;color:#B8912E;text-decoration:underline;">Manage your account or subscription</a></div>
     </td>
   </tr>
 
   <!-- SIGNING -->
   <tr>
-    <td style="padding:28.6px 26.4px 33px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <div class="greet" style="font-size:14.9px;line-height:22px;color:#333333;">Stay sharp. Stay disciplined. Play the long game.</div>
-      <div class="kick" style="font-size:13.8px;line-height:18.7px;color:#B8912E;font-weight:700;letter-spacing:1.3px;margin-top:15.4px;">THE SHARP TEAM</div>
-      <div class="muted" style="font-size:12.7px;line-height:16.5px;color:#777777;margin-top:2.2px;">Data-Driven Sports Betting Picks</div>
+    <td style="padding:26px 24px 32px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div class="greet" style="font-family:Georgia,'Times New Roman',serif;font-size:15.4px;line-height:22px;color:#333333;">Stay sharp. Stay disciplined. Play the long game.</div>
+      <div class="kick" style="font-size:13.8px;line-height:18.7px;color:#B8912E;font-weight:700;letter-spacing:1.3px;margin-top:14px;">THE SHARP TEAM</div>
+      <div class="muted" style="font-size:12.7px;line-height:16.5px;color:#777777;margin-top:2px;">Data-Driven Sports Betting Picks</div>
     </td>
   </tr>
 
   <!-- FOOTER -->
   <tr>
-    <td class="foot" style="padding:28.6px 26.4px 35.2px 26.4px;background-color:#F2EFE9;border-top:1.1px solid #E0DACE;font-family:Arial,Helvetica,sans-serif;" align="center">
+    <td class="foot" style="padding:26px 24px 32px 24px;background-color:#F2EFE9;border-top:1.1px solid #E0DACE;font-family:Arial,Helvetica,sans-serif;" align="center">
       <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:242px;max-width:242px;height:auto;border:0;margin:0 auto;">
 
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto 6.6px auto;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;">
         <tr>
-          <td style="padding:0 6.6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img class="xlt" src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"><img class="xdk" src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:none;width:24.2px;height:24.2px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img class="xlt" src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"><img class="xdk" src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
         </tr>
       </table>
 
-      <div class="foottxt" style="font-size:11.6px;line-height:16.5px;color:#4F4C46;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div class="foottxt" style="font-size:11.6px;line-height:16.5px;color:#4F4C46;margin-top:6.6px;">You are receiving this email because you created an account with The Sharp Team.</div>
-      <div class="foottxt" style="font-size:11.6px;line-height:16.5px;color:#4F4C46;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div class="qline" style="font-size:12.5px;line-height:18px;font-weight:700;color:#14181F;margin-top:18px;">No longer interested in receiving our picks?</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
+      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:16px;">The Sharp Team &middot; Wallington, NJ</div>
+      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:6px;">You are receiving this email because you created an account with The Sharp Team.</div>
+      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
+      <div style="font-size:13.8px;line-height:19px;font-weight:700;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:15px;font-weight:800;white-space:nowrap;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div>
+      <div class="qline" style="font-size:13.8px;line-height:19.8px;font-weight:700;color:#14181F;margin-top:18px;">No longer interested in receiving our picks?</div>
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:13.8px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
     </td>
   </tr>
 
