@@ -1688,9 +1688,20 @@ ACTIVATION_HTML = """<!DOCTYPE html>
     </td>
   </tr>
 
+  <!-- CONTACTS LINE (2026-12-04, orden de Alex): de encabezado,
+       justo debajo del banner — que el cliente nos agregue a sus
+       contactos desde el primer correo (el de activación) pa' que
+       las jugadas nunca caigan en spam. La misma línea va también
+       arriba en el email de jugadas. -->
+  <tr>
+    <td style="padding:14px 26.4px 0 26.4px;font-family:Arial,Helvetica,sans-serif;" align="center">
+      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;">Never miss a play &mdash; add <span style="color:#2EE6A8;font-weight:700;">plays@thesharpteam.bet</span> to your contacts so our emails land in your inbox, never in spam.</div>
+    </td>
+  </tr>
+
   <!-- TITLE BLOCK -->
   <tr>
-    <td style="padding:33px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
+    <td style="padding:22px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
       <div style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#e8c766;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>ONE LAST STEP</div>
       <div style="font-size:23.1px;line-height:29.7px;font-weight:700;color:#ffffff;letter-spacing:.3px;margin-top:17.6px;">__TITULO__</div>
       <div style="font-size:14.9px;line-height:22px;color:#e8eaf2;margin-top:19.8px;">Hi __NOMBRE__,</div>
