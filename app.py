@@ -25960,16 +25960,17 @@ def stripe_webhook():
                     threading.Thread(target=_send_platinum_admin, daemon=True).start()
                 # Aviso push a Alex (orden 2026-12-04): la misma
                 # activación NUEVA le cae también por push, en una
-                # línea: «{Nombre} just paid for Platinum from the
-                # dashboard». Nunca pa' las cuentas de la casa.
+                # línea, con el texto que dictó Alex: «Nuevo miembro
+                # Platinum pagando: {Nombre}». Nunca pa' las cuentas
+                # de la casa.
                 try:
                     _casa = {"pena.manuel@myyahoo.com",
                              "thesharpteam8@gmail.com"}
                     if email not in _casa and (row["nombre"] or "") != "Miembro Muse":
-                        _nombre1 = ((row["nombre"] or "A member").strip().split(" ")[0]) or "A member"
+                        _nombre1 = ((row["nombre"] or "Un miembro").strip().split(" ")[0]) or "Un miembro"
                         _push_admin_alex(
                             "🦈",
-                            f"{_nombre1} just paid for Platinum from the dashboard")
+                            f"Nuevo miembro Platinum pagando: {_nombre1}")
                 except Exception:
                     pass
             # Pedido Alex 2026-09-30: al pagar le llega el email bonito de
