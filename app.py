@@ -16064,6 +16064,13 @@ def records():
                 "profit": profit_f, "juego": juego,
             })
     graded.sort(key=lambda r: r["fecha"], reverse=True)
+    # Orden de Alex (2026-12-04): en el récord completo van PRIMERO
+    # las jugadas que tienen foto de ticket (las más recientes
+    # primero) y AL FINAL las que no tienen ticket (también de la
+    # más reciente a la más vieja). Nada se borra ni se esconde:
+    # es solo el orden de la lista; la segunda sort es estable y
+    # conserva el orden por fecha dentro de cada grupo.
+    graded.sort(key=lambda r: 0 if r["comprobante"] else 1)
     _orden = ["NFL", "NBA", "MLB", "NHL", "NCAAF", "CBB", "WNBA"]
     sports = sorted(counts_sport.items(),
                     key=lambda kv: (_orden.index(kv[0]) if kv[0] in _orden else 99, -kv[1]))
