@@ -2301,7 +2301,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
           <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:18px;padding:16px 19px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9992;</td>
+                <td valign="top" width="30" style="font-size:16px;line-height:22px;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="20" height="20" style="display:block;width:20px;height:20px;border:0;"></td>
                 <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Platinum Telegram channel</span> &mdash; our private channel for Platinum members, linked inside your Dashboard.</td>
               </tr>
             </table>
