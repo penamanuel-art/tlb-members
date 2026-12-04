@@ -2122,20 +2122,45 @@ If you have any questions or need anything at all, please text us at (862) 307-0
 Bet responsibly \u2014 21+ \u2014 Gambling problem? Call 1-800-GAMBLER (1-800-426-2537): free and confidential help, 24/7.
 """
 
+# Modo claro/oscuro segun el modo del telefono (meta color-scheme
+# "light dark" + @media prefers-color-scheme, misma tecnica del
+# email de activacion) — orden de Alex 2026-12-04.
 WELCOME_BACK_HTML = """<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>Welcome back to your Platinum membership — The Sharp Team</title>
+<style>
+  :root { color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .bg { background-color:#0B0E13 !important; }
+    .card { background-color:#10141D !important; border-color:rgba(255,255,255,.06) !important; }
+    .kick { color:#e8c766 !important; }
+    .body { color:#c3c9e0 !important; }
+    .greet { color:#e8eaf2 !important; }
+    .muted { color:#8b93a9 !important; }
+    .addr { color:#2EE6A8 !important; }
+    .chk { color:#2EE6A8 !important; }
+    .box { background-color:#12161F !important; border-color:rgba(232,199,102,.40) !important; }
+    .item { background-color:#12161F !important; border-color:rgba(255,255,255,.06) !important; }
+    .rowdiv { border-top-color:rgba(255,255,255,.10) !important; }
+    .foot { background-color:#0B0E13 !important; border-top-color:rgba(255,255,255,.10) !important; }
+    .foottxt { color:#8b93a9 !important; }
+    .qline { color:#E8EAF0 !important; }
+    .xlt { display:none !important; }
+    .xdk { display:block !important; }
+  }
+</style>
 </head>
-<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">
+<body class="bg" style="margin:0;padding:0;background-color:#FFFFFF;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#FFFFFF;">
 <tr>
 <td align="center" style="padding:30.8px 13.2px 39.6px 13.2px;">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#10141D;border:1.1px solid rgba(255,255,255,.06);border-radius:17.6px;overflow:hidden;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" class="card" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:17.6px;overflow:hidden;">
 
   <!-- HEADER BANNER -->
   <tr>
@@ -2149,37 +2174,37 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
     <td align="center" style="padding:39.6px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
         <tr>
-          <td align="center" valign="middle" width="64" height="64" style="width:70.4px;height:70.4px;background-color:rgba(46,230,168,.12);border:2.2px solid #2EE6A8;border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-size:33px;line-height:70.4px;color:#2EE6A8;font-weight:700;">&#10003;</td>
+          <td align="center" valign="middle" width="64" height="64" class="chk" style="width:70.4px;height:70.4px;background-color:rgba(46,230,168,.12);border:2.2px solid #2EE6A8;border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-size:33px;line-height:70.4px;color:#0E7A4F;font-weight:700;">&#10003;</td>
         </tr>
       </table>
-      <div style="font-size:26.4px;line-height:34.1px;font-weight:700;color:#e8c766;letter-spacing:.3px;margin-top:22px;">Welcome back to your Platinum membership</div>
-      <div style="font-size:15.4px;line-height:26.4px;color:#c3c9e0;margin-top:15.4px;">Your payment went through and your Platinum access is fully restored. Everything is right where you left it.</div>
+      <div class="kick" style="font-size:26.4px;line-height:34.1px;font-weight:700;color:#B8912E;letter-spacing:.3px;margin-top:22px;">Welcome back to your Platinum membership</div>
+      <div class="body" style="font-size:15.4px;line-height:26.4px;color:#444444;margin-top:15.4px;">Your payment went through and your Platinum access is fully restored. Everything is right where you left it.</div>
     </td>
   </tr>
 
   <!-- STATUS -->
   <tr>
     <td style="padding:28.6px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#12161F;border:1.1px solid rgba(232,199,102,.40);border-radius:17.6px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="box" style="background-color:#F8F7F3;border:1.1px solid rgba(184,145,46,.45);border-radius:17.6px;">
         <tr>
           <td style="padding:19.8px 22px 4.4px 22px;">
-            <div style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#e8c766;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>YOUR STATUS</div>
+            <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>YOUR STATUS</div>
           </td>
         </tr>
         <tr>
           <td style="padding:4.4px 22px 19.8px 22px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:14.9px;line-height:22px;color:#c3c9e0;padding:7.7px 0;">Payment</td>
-                <td align="right" style="font-size:14.9px;line-height:22px;color:#2EE6A8;font-weight:700;padding:7.7px 0;">$15.99 &#8212; confirmed</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;">Payment</td>
+                <td align="right" class="addr" style="font-size:14.9px;line-height:22px;color:#0E7A4F;font-weight:700;padding:7.7px 0;">$15.99 &#8212; confirmed</td>
               </tr>
               <tr>
-                <td style="font-size:14.9px;line-height:22px;color:#c3c9e0;padding:7.7px 0;border-top:1.1px solid rgba(255,255,255,.10);">Plan</td>
-                <td align="right" style="font-size:14.9px;line-height:22px;color:#e8c766;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(255,255,255,.10);">Platinum &#8212; active</td>
+                <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Plan</td>
+                <td align="right" class="kick rowdiv" style="font-size:14.9px;line-height:22px;color:#B8912E;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Platinum &#8212; active</td>
               </tr>
               <tr>
-                <td style="font-size:14.9px;line-height:22px;color:#c3c9e0;padding:7.7px 0;border-top:1.1px solid rgba(255,255,255,.10);">Dashboard access</td>
-                <td align="right" style="font-size:14.9px;line-height:22px;color:#2EE6A8;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(255,255,255,.10);">Restored</td>
+                <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Dashboard access</td>
+                <td align="right" class="addr rowdiv" style="font-size:14.9px;line-height:22px;color:#0E7A4F;font-weight:700;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Restored</td>
               </tr>
             </table>
           </td>
@@ -2191,37 +2216,37 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
   <!-- WHAT'S BACK -->
   <tr>
     <td style="padding:28.6px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#e8c766;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>WHAT&#8217;S BACK</div>
+      <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.4px;"><span style="display:inline-block;width:15.4px;height:3.3px;background-color:#2EE6A8;border-radius:2.2px;vertical-align:middle;margin-right:9.9px;font-size:0;line-height:0;">&nbsp;</span>WHAT&#8217;S BACK</div>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:17.6px;">
         <tr>
-          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:17.6px;padding:17.6px 19.8px;">
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:13.8px;line-height:22px;color:#e8c766;">&#9733;</td>
-                <td style="font-size:14.9px;line-height:22px;color:#c3c9e0;">The full card every day &#8212; Platinum, Gold and Free plays with their original tickets.</td>
+                <td valign="top" width="24" class="kick" style="font-size:13.8px;line-height:22px;color:#B8912E;">&#9733;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;">The full card every day &#8212; Platinum, Gold and Free plays with their original tickets.</td>
               </tr>
             </table>
           </td>
         </tr>
         <tr><td style="height:15.4px;line-height:15.4px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:17.6px;padding:17.6px 19.8px;">
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:13.8px;line-height:22px;color:#e8c766;">&#8599;</td>
-                <td style="font-size:14.9px;line-height:22px;color:#c3c9e0;">The +EV Board, fully unlocked again.</td>
+                <td valign="top" width="24" class="kick" style="font-size:13.8px;line-height:22px;color:#B8912E;">&#8599;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;">The +EV Board, fully unlocked again.</td>
               </tr>
             </table>
           </td>
         </tr>
         <tr><td style="height:15.4px;line-height:15.4px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:17.6px;padding:17.6px 19.8px;">
+          <td class="item" style="background-color:#F8FAFC;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:13.8px;line-height:22px;color:#e8c766;">&#10003;</td>
-                <td style="font-size:14.9px;line-height:22px;color:#c3c9e0;">My Bets, with your full history untouched &#8212; exactly as you left it.</td>
+                <td valign="top" width="24" class="kick" style="font-size:13.8px;line-height:22px;color:#B8912E;">&#10003;</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;">My Bets, with your full history untouched &#8212; exactly as you left it.</td>
               </tr>
             </table>
           </td>
@@ -2246,15 +2271,15 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
   <!-- SIGNING -->
   <tr>
     <td style="padding:28.6px 26.4px 33px 26.4px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:14.9px;line-height:22px;color:#e8eaf2;">Stay sharp. Stay disciplined. Play the long game.</div>
-      <div style="font-size:13.8px;line-height:18.7px;color:#e8c766;font-weight:700;letter-spacing:1.3px;margin-top:15.4px;">THE SHARP TEAM</div>
-      <div style="font-size:12.7px;line-height:16.5px;color:#8b93a9;margin-top:2.2px;">Data-Driven Sports Betting Picks</div>
+      <div class="greet" style="font-size:14.9px;line-height:22px;color:#333333;">Stay sharp. Stay disciplined. Play the long game.</div>
+      <div class="kick" style="font-size:13.8px;line-height:18.7px;color:#B8912E;font-weight:700;letter-spacing:1.3px;margin-top:15.4px;">THE SHARP TEAM</div>
+      <div class="muted" style="font-size:12.7px;line-height:16.5px;color:#777777;margin-top:2.2px;">Data-Driven Sports Betting Picks</div>
     </td>
   </tr>
 
   <!-- FOOTER -->
   <tr>
-    <td style="padding:28.6px 26.4px 35.2px 26.4px;border-top:1.1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">
+    <td class="foot" style="padding:28.6px 26.4px 35.2px 26.4px;background-color:#F2EFE9;border-top:1.1px solid #E0DACE;font-family:Arial,Helvetica,sans-serif;" align="center">
       <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:242px;max-width:242px;height:auto;border:0;margin:0 auto;">
 
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto 6.6px auto;">
@@ -2262,14 +2287,14 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
           <td style="padding:0 6.6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
           <td style="padding:0 6.6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
           <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
+          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img class="xlt" src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"><img class="xdk" src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:none;width:24.2px;height:24.2px;border:0;"></a></td>
         </tr>
       </table>
 
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;margin-top:6.6px;">You are receiving this email because you created an account with The Sharp Team.</div>
-      <div style="font-size:11.6px;line-height:16.5px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>
+      <div class="foottxt" style="font-size:11.6px;line-height:16.5px;color:#4F4C46;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
+      <div class="foottxt" style="font-size:11.6px;line-height:16.5px;color:#4F4C46;margin-top:6.6px;">You are receiving this email because you created an account with The Sharp Team.</div>
+      <div class="foottxt" style="font-size:11.6px;line-height:16.5px;color:#4F4C46;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
+      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div class="qline" style="font-size:12.5px;line-height:18px;font-weight:700;color:#14181F;margin-top:18px;">No longer interested in receiving our picks?</div>
       <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
     </td>
   </tr>
