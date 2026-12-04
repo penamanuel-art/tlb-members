@@ -1326,6 +1326,14 @@ function dnHotClose(){
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 8.5 12l3.5 3.5L20.5 7"/><path d="M14.5 7h6v6"/></svg>
         <span>Line Moves</span>
       </a>
+      <a class="dn-tool" href="{{ url_for('alertas') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+        <span>Price Alerts</span>
+      </a>
+      <a class="dn-tool" href="{{ url_for('tools_calculators') }}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 6.5h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>
+        <span>Calculators</span>
+      </a>
     </nav>
   </section>
 
@@ -1421,7 +1429,7 @@ function dnHotClose(){
           <a href="/faqs">FAQs</a>
           <a href="/testimonials">Testimonials</a>
           <a href="/contact">Contact</a>
-          <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum</a>
+          {% if not miembro_platinum %}<a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum</a>{% endif %}
         </div>
         <div class="dn-fsec"><h4>Learn</h4>
           <a href="{{ url_for('masterclass') }}">Masterclass</a>
