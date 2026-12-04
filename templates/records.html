@@ -291,12 +291,12 @@ body.has-bottomnav{padding-bottom:0!important}
   try{
     if(localStorage.getItem('tst_trialbar_off') === '1'){ bar.style.display = 'none'; return; }
   }catch(e){}
-  function fit(){ document.body.style.paddingBottom = (bar.offsetHeight + 14) + 'px'; }
+  function fit(){ document.body.style.setProperty('padding-bottom', (bar.offsetHeight + 14) + 'px', 'important'); }
   fit();
   window.addEventListener('resize', fit);
   document.getElementById('ledTrialbarX').addEventListener('click', function(){
     bar.style.display = 'none';
-    document.body.style.paddingBottom = '';
+    document.body.style.removeProperty('padding-bottom');
     try{ localStorage.setItem('tst_trialbar_off', '1'); }catch(e){}
   });
 })();
