@@ -134,7 +134,7 @@
   <a class="stat" href="{{ url_for('admin_emails_pagina') }}">
     <div class="k"><span class="ic">✉️</span> Emails de jugadas</div>
     <div class="v">{{ emails_hoy.enviados }}</div>
-    <div class="d">{{ emails_hoy.abiertos }} abiertos · {{ emails_hoy.enviados - emails_hoy.abiertos }} no abiertos</div>
+    <div class="d">{{ emails_hoy.abiertos }} abiertos · {{ emails_hoy.no_abiertos | default(0) }} no abiertos</div>
     <span class="go">Ver →</span>
   </a>
   <a class="stat" href="{{ url_for('admin_visitas_pagina') }}">
