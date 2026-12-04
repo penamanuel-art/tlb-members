@@ -7508,7 +7508,13 @@ def home():
         _MAP_NIVEL_Y = {"ELITE": "PLATINUM", "PLATINUM": "PLATINUM",
                         "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "SHARP EDGE"}
         _ORDEN_NIVEL_Y = ["PLATINUM", "GOLD", "SHARP EDGE"]
-        for _d in load_archive():
+        # El archive NO viene ordenado por fecha (las liquidaciones se
+        # agregan al final): hay que recorrerlo del día más reciente al
+        # más viejo, o la sección se queda pegada en el primer día del
+        # archivo (pasó el 2026-12-04: enseñaba Dic 1 en vez de Dic 3).
+        for _d in sorted(load_archive(),
+                         key=lambda d: d.get("fecha") or "",
+                         reverse=True):
             _f = _d.get("fecha") or ""
             if not _f or _f >= _hoy_iso2:
                 continue
@@ -11752,7 +11758,11 @@ def previa_dashboard_limpio():
         _MAP_NIVEL_Y = {"ELITE": "PLATINUM", "PLATINUM": "PLATINUM",
                         "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "SHARP EDGE"}
         _ORDEN_NIVEL_Y = ["PLATINUM", "GOLD", "SHARP EDGE"]
-        for _d in load_archive():
+        # Igual que en el home: el archive no viene ordenado por
+        # fecha; se recorre del día más reciente al más viejo.
+        for _d in sorted(load_archive(),
+                         key=lambda d: d.get("fecha") or "",
+                         reverse=True):
             _f = _d.get("fecha") or ""
             if not _f or _f >= _hoy_iso2:
                 continue
