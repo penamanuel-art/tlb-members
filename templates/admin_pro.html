@@ -127,8 +127,8 @@
   </a>
   <a class="stat" href="{{ url_for('admin_revisar_jugadas') }}">
     <div class="k"><span class="ic">🏟️</span> Jugadas de hoy</div>
-    <div class="v">{{ nhoys }}</div>
-    <div class="d">{% if nhoys %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
+    <div class="v">{{ selecciones|length }}</div>
+    <div class="d">{% if selecciones %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
     <span class="go">Revisar →</span>
   </a>
   <a class="stat" href="{{ url_for('admin_emails_pagina') }}">
@@ -182,7 +182,7 @@
 
 <a class="act primary{% if card_en_vivo %} done{% endif %}" href="{{ url_for('admin_revisar_jugadas') }}">
   <span class="ic">✅</span>
-  <span class="tx">{% if card_en_vivo %}<span class="t">Ya fueron aprobadas</span><br><span class="s">Ya fueron enviadas y recibidas · {{ card_en_vivo }} en vivo</span>{% else %}<span class="t">Aprobar jugadas</span><br><span class="s">Revisa y publica la card de hoy</span>{% endif %}</span>
+  <span class="tx">{% if card_en_vivo %}<span class="t">Ya fueron aprobadas</span><br><span class="s">Ya fueron enviadas y recibidas · {{ card_en_vivo }} en vivo</span>{% elif selecciones %}<span class="t">Aprobar y disparar</span><br><span class="s">Las jugadas de hoy están listas para tu aprobación</span>{% else %}<span class="t">Jugadas todavía no publicadas</span><br><span class="s">No hay nada para aprobar todavía</span>{% endif %}</span>
   <span class="ch">›</span>
 </a>
 <a class="act" href="{{ url_for('admin_crear_push') }}">
