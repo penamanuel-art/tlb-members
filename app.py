@@ -843,6 +843,16 @@ def current_user():
     row = db.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
     if row is not None and _apagar_trial_si_vencido(db, row):
         row = db.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+    # Marca de dueño en sesión (2026-12-05): si la cuenta es propia de
+    # Alex y su sesión aún no trae «es_dueno» (p. ej. entró antes de
+    # este arreglo), se sella aquí pa' que vea sus previas de dueño sin
+    # tener que salir y volver a entrar. Ningún otro miembro la recibe.
+    if row is not None and not session.get("es_dueno"):
+        try:
+            if es_dueno_for(row):
+                session["es_dueno"] = True
+        except Exception:
+            pass
     return row
 
 
@@ -1006,6 +1016,27 @@ def is_admin_for(user) -> bool:
     """True si el usuario es administrador."""
     try:
         return bool(user and user["is_admin"])
+    except (KeyError, IndexError, TypeError):
+        return False
+
+
+# Cuentas propias de Alex (dueño) — los mismos correos que reconoce
+# _push_admin_alex. Su cuenta de miembro (pena.manuel@myyahoo.com) NO
+# trae is_admin en la BD a propósito (debe verse como miembro normal),
+# pero hay superficies SOLO del dueño que él debe ver también desde
+# esa cuenta — p. ej. la vista previa de la tarjeta nueva del
+# Dashboard (2026-12-05). Pa' eso va la marca de sesión «es_dueno».
+_EMAILS_DUENO = (
+    "pena.manuel@myyahoo.com",
+    "thesharpteam8@gmail.com",
+    "alexpena1509@gmail.com",
+)
+
+
+def es_dueno_for(user) -> bool:
+    """True si el usuario es una de las cuentas propias de Alex."""
+    try:
+        return bool(user) and (user["email"] or "").strip().lower() in _EMAILS_DUENO
     except (KeyError, IndexError, TypeError):
         return False
 
@@ -9402,6 +9433,7 @@ def activar_cuenta(token):
         session["user_id"] = user["id"]
         session["nombre"] = user["nombre"]
         session["is_admin"] = is_admin_for(user)
+        session["es_dueno"] = es_dueno_for(user)
         session.permanent = True
         _registrar_actividad(user["id"], "login")
         return redirect(url_for("home"))
@@ -9425,6 +9457,7 @@ def activar_cuenta(token):
     session["user_id"] = uid
     session["nombre"] = nombre
     session["is_admin"] = es_admin
+    session["es_dueno"] = es_dueno_for(user)
     session.permanent = True
     _registrar_actividad(uid, "login")
     notify_new_member(nombre, email)
@@ -13091,6 +13124,7 @@ def login():
         session["user_id"] = user["id"]
         session["nombre"] = user["nombre"]
         session["is_admin"] = es_admin
+        session["es_dueno"] = es_dueno_for(user)
         session.permanent = True  # 2026-09-25: cookie persistente 30 días (antes iOS la borraba → logout)
         _registrar_actividad(user["id"], "login")
         flash(f"Welcome back, {user['nombre']}!", "ok")
