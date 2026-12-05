@@ -4749,6 +4749,296 @@ def load_props_board():
 
 
 
+# ------------------------------------------------------------------
+# PANEL EN VIVO «Today's plays» del Dashboard (2026-12-04, aprobado
+# por Alex con su captura de Action — solo la información de las
+# jugadas, sin el menú de abajo de Action). Los HECHOS (marcador,
+# periodo, reloj, estado por play_id) los publica el watcher de
+# marcadores (hidden_files/live-score-watcher.py) en la rama
+# data-board cada vez que un juego oficial cambia; aquí se calcula
+# la PROYECCIÓN y se arma el payload que pintan el render del home
+# y el endpoint /api/live-panel (el poller del Dashboard, cada 30 s).
+LIVE_PANEL_URL = (
+    "https://raw.githubusercontent.com/penamanuel-art/tlb-members"
+    "/data-board/data/live_panel.json"
+)
+_LP_GAME_SECONDS = {"CBB": 40 * 60, "NBA": 48 * 60, "NFL": 60 * 60,
+                    "NCAAF": 60 * 60, "NHL": 60 * 60}
+_LP_PERIOD_SECONDS = {"CBB": 20 * 60, "NBA": 12 * 60, "NFL": 15 * 60,
+                      "NCAAF": 15 * 60, "NHL": 20 * 60}
+_LP_ORD = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th",
+           6: "6th", 7: "7th", 8: "8th"}
+
+
+def load_live_panel_facts():
+    """Hechos en vivo del watcher. Fail-open {}: sin feed, el panel
+    no sale. Cache-buster por minuto (misma lección que live_graded:
+    el CDN de raw puede servir copias viejas por minutos)."""
+    _bust = LIVE_PANEL_URL + "?v=" + str(int(time.time() // 60))
+    data = _json_remoto_o_local(
+        _bust, os.path.join(BASE_DIR, "data", "live_panel.json"),
+        ttl=20)
+    return data if isinstance(data, dict) else {}
+
+
+def _lp_signed_num(txt):
+    m = re.search(r"([+-]\d+(?:\.\d+)?)", txt or "")
+    return float(m.group(1)) if m else None
+
+
+def _lp_total_of(play):
+    """(lado, línea) si la jugada es un total — espejo de total_of()
+    del watcher de marcadores."""
+    bt = (play.get("bettype") or "").lower()
+    pk = (play.get("pick") or "").lower()
+    mk = (play.get("mercado") or "").lower()
+    lado = None
+    if "over" in bt or "over" in mk or pk.startswith("over") \
+            or re.search(r"\bover\b", pk):
+        lado = "over"
+    elif "under" in bt or "under" in mk or pk.startswith("under") \
+            or re.search(r"\bunder\b", pk):
+        lado = "under"
+    if not lado:
+        return None
+    for src in (play.get("bettype"), play.get("mercado"),
+                play.get("pick")):
+        m = re.search(r"(\d+(?:\.\d+)?)", src or "")
+        if m:
+            return lado, float(m.group(1))
+    return None
+
+
+def _lp_spread_of(play):
+    """Spread con signo desde la perspectiva de nuestro equipo —
+    espejo de spread_of() del watcher."""
+    bt = (play.get("bettype") or "").lower()
+    if bt.startswith("money"):
+        return None
+    if "over" in bt or "under" in bt or "total" in bt:
+        return None
+    for src in (play.get("bettype"), play.get("mercado"),
+                play.get("pick")):
+        v = _lp_signed_num(src)
+        if v is not None:
+            return v
+    return None
+
+
+def _lp_fraction(liga, period, clock, detail):
+    """Fracción del juego transcurrida (0..1) desde periodo+reloj.
+    El reloj de ESPN cuenta hacia atrás por periodo en CBB/NBA/NFL/
+    NCAAF/NHL. Medio tiempo = mitad exacta. None si no se puede
+    estimar (MLB no tiene reloj de juego, datos incompletos): la
+    proyección cae al marcador actual, sin ritmo."""
+    liga = (liga or "").upper()
+    total = _LP_GAME_SECONDS.get(liga)
+    per = _LP_PERIOD_SECONDS.get(liga)
+    if not total or not per or not period:
+        return None
+    if "half" in (detail or "").lower():
+        return 0.5
+    try:
+        p = int(period)
+    except (TypeError, ValueError):
+        return None
+    if p < 1:
+        return None
+    m = re.match(r"^(\d+):(\d{1,2})$", (clock or "").strip())
+    if m:
+        secs_left = int(m.group(1)) * 60 + int(m.group(2))
+        frac = ((p - 1) * per + (per - secs_left)) / total
+    else:
+        frac = (p * per) / total
+    return min(1.0, max(0.0, frac))
+
+
+def _lp_ours(play, fact):
+    """(nuestros_pts, rival_pts) según abbr/opp_abbr contra el
+    away/home del feed; (None, None) si no se puede ubicar."""
+    ab = (play.get("abbr") or "").upper()
+    ob = (play.get("opp_abbr") or "").upper()
+    away, home = fact.get("away") or {}, fact.get("home") or {}
+    aa = (away.get("abbr") or "").upper()
+    ha = (home.get("abbr") or "").upper()
+    try:
+        as_ = int(away["score"])
+        hs = int(home["score"])
+    except (TypeError, ValueError, KeyError):
+        return None, None
+    if ab and ab == aa:
+        return as_, hs
+    if ab and ab == ha:
+        return hs, as_
+    if ob and ob == aa:
+        return hs, as_
+    if ob and ob == ha:
+        return as_, hs
+    return None, None
+
+
+def _lp_project(play, fact):
+    """(estado, colchón) proyectados: estado WON/LOST/PUSH y colchón
+    en puntos contra la línea (positivo = a favor). Con el juego
+    final (post) son los números REALES, sin proyectar.
+    TOTALES: ritmo — puntos actuales ÷ fracción transcurrida.
+    SPREAD y MONEYLINE: el margen actual ES la proyección (el resto
+    del juego se proyecta parejo); un margen no se acumula por ritmo
+    como los puntos de un total, por eso no se escala."""
+    tot = _lp_total_of(play)
+    final = fact.get("state") == "post"
+    try:
+        a = int(fact["away"]["score"])
+        h = int(fact["home"]["score"])
+    except (TypeError, ValueError, KeyError):
+        return None
+    if tot:
+        lado, linea = tot
+        if final:
+            proj = float(a + h)
+        else:
+            frac = _lp_fraction(play.get("liga"), fact.get("period"),
+                                fact.get("clock"), fact.get("detail"))
+            proj = (a + h) / frac if frac and frac >= 0.05 \
+                else float(a + h)
+        diff = (proj - linea) if lado == "over" else (linea - proj)
+    else:
+        ours, opp = _lp_ours(play, fact)
+        if ours is None:
+            return None
+        sp = _lp_spread_of(play)
+        diff = (ours - opp) + (sp or 0.0)
+    if diff > 0:
+        return "WON", diff
+    if diff < 0:
+        return "LOST", diff
+    return "PUSH", diff
+
+
+def _lp_pick_txt(play):
+    """El pick como va en el panel: totales con la palabra COMPLETA
+    («Under 61.5 -108» — orden de Alex 2026-12-04: Over/Under jamás
+    con la letra sola); spread estilo tracked («TTU +13.5 -110»);
+    moneyline «TTU -150»."""
+    try:
+        cuota = int(play.get("cuota"))
+    except (TypeError, ValueError):
+        cuota = 0
+    precio = f" {cuota:+d}" if cuota else ""
+    tot = _lp_total_of(play)
+    if tot:
+        lado, linea = tot
+        return ("Over " if lado == "over" else "Under ") \
+            + f"{linea:g}" + precio
+    ab = (play.get("abbr") or "").upper()
+    sp = _lp_spread_of(play)
+    if sp is not None:
+        return f"{ab} {sp:+g}".strip() + precio
+    return (ab + precio).strip()
+
+
+def _lp_momento(fact):
+    if fact.get("state") == "post":
+        return "Final"
+    if "half" in (fact.get("detail") or "").lower():
+        return "Halftime"
+    p = fact.get("period")
+    ord_ = _LP_ORD.get(p) if isinstance(p, int) else None
+    clock = (fact.get("clock") or "").strip()
+    if ord_ and clock:
+        return f"{ord_} {clock}"
+    return ord_ or clock or (fact.get("detail") or "")
+
+
+def live_panel_payload(platinum):
+    """Payload del panel en vivo. Visibilidad = la de las tarjetas:
+    GOLD se ve siempre; ELITE/VAULT/FREE solo con Platinum (las
+    filas bloqueadas NO entran — ni su pick ni su proyección). Sin
+    juegos empezados de las jugadas visibles → visible=False y el
+    panel no se pinta. La etiqueta «Final» sale cuando todas las
+    filas del panel ya están finales."""
+    vacio = {"visible": False, "rows": [], "any_live": False,
+             "all_final": False, "headline": "", "neg": False}
+    try:
+        facts = load_live_panel_facts()
+        fmap = {r.get("play_id"): r for r in facts.get("rows") or []
+                if isinstance(r, dict) and r.get("play_id")}
+        if not fmap:
+            return vacio
+        raw = _json_remoto_o_local(PLAYS_RAW_URL, PLAYS_PATH)
+        fecha = raw.get("fecha") if isinstance(raw, dict) else None
+        if fecha and facts.get("fecha") and facts["fecha"] != fecha:
+            return vacio
+        _, plays = load_data()
+        rows = []
+        w = l = pu = 0
+        total_usd = 0.0
+        any_live = False
+        all_final = True
+        for play in plays:
+            nivel = (play.get("nivel") or "").upper()
+            if nivel != "GOLD" and not platinum:
+                continue
+            fact = fmap.get(play.get("id"))
+            if not fact:
+                continue
+            if fact.get("state") == "in":
+                any_live = True
+                all_final = False
+            elif fact.get("state") != "post":
+                all_final = False
+            try:
+                stake = float(play.get("stake_monto") or 0)
+            except (TypeError, ValueError):
+                stake = 0.0
+            try:
+                cuota = int(play.get("cuota") or 0)
+            except (TypeError, ValueError):
+                cuota = 0
+            proj = _lp_project(play, fact)
+            ring_pct = ring_color = None
+            if proj:
+                estado, diff = proj
+                if estado == "WON":
+                    w += 1
+                    b = (100.0 / abs(cuota)) if cuota < 0 else (
+                        cuota / 100.0 if cuota > 0 else 0.0)
+                    total_usd += stake * b
+                    ring_color = "#1AE099"
+                elif estado == "LOST":
+                    l += 1
+                    total_usd -= stake
+                    ring_color = "#FF6B6B"
+                else:
+                    pu += 1
+                    ring_color = "#8A93A5"
+                # Anillo: 50% en la línea, ±4% por punto de colchón.
+                ring_pct = max(4.0, min(96.0, 50.0 + 4.0 * diff))
+            away, home = fact.get("away") or {}, fact.get("home") or {}
+            score_txt = (f"{away.get('abbr', '')} {away.get('score', 0)}"
+                         f" - {home.get('score', 0)}"
+                         f" {home.get('abbr', '')}"
+                         f" · {_lp_momento(fact)}")
+            rows.append({
+                "pick_txt": _lp_pick_txt(play),
+                "score_txt": score_txt,
+                "stake_txt": f"${stake:,.2f}",
+                "ring_pct": ring_pct,
+                "ring_color": ring_color,
+            })
+        if not rows:
+            return vacio
+        signo = "+" if total_usd >= 0 else "-"
+        etiqueta = "Final" if all_final else "Projected"
+        return {"visible": True, "rows": rows, "any_live": any_live,
+                "all_final": all_final,
+                "headline": (f"{etiqueta}: {w}-{l}-{pu} "
+                             f"({signo}${abs(total_usd):,.2f})"),
+                "neg": total_usd < 0}
+    except Exception:
+        return vacio
+
+
 # Game Center: el JSON vive en la rama `data-board` (igual que el Props
 # Board); lo publica hidden_files/gamecenter-board.py cada hora.
 GAMECENTER_URL = (
@@ -7749,6 +8039,8 @@ def home():
         _nombre = ""
     if not _nombre:
         _nombre = primer_nombre(session.get("nombre", ""))
+    _live_panel = live_panel_payload(
+        platinum_unlocked_for(user) and not preview_locked)
     return render_template(
         "diseno_nuevo.html",
         plays=plays,
@@ -7756,6 +8048,7 @@ def home():
         tracked_ids=tracked_ids,
         miembro_platinum=(platinum_unlocked_for(user)
                           and not preview_locked),
+        live_panel=_live_panel,
         saludo=saludo_hoy(),
         fecha=fecha_larga(),
         dn_nombre=_nombre,
@@ -7779,6 +8072,19 @@ def api_card_sig():
     la consulta cada ~60s: si difiere de la firma con la que cargo la
     pagina, muestra la burbuja «New plays are live — tap to refresh»."""
     return jsonify(sig=_card_sig())
+
+
+@app.route("/api/live-panel")
+@login_required
+def api_live_panel():
+    """Payload JSON del panel en vivo «Today's plays»: el Dashboard
+    lo consulta cada 30 s pa' mover anillos, marcadores y la línea
+    Projected/Final sin recargar la página. Misma visibilidad que
+    el render del home (ver live_panel_payload)."""
+    user = current_user()
+    plat = platinum_unlocked_for(user) and not (
+        is_admin_for(user) and request.args.get("preview") == "locked")
+    return jsonify(live_panel_payload(plat))
 
 
 @app.route("/preview/receipt")
