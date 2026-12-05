@@ -1,6 +1,12 @@
 {
  "avisos": [
   {
+   "cuando": "2026-12-04 · 9:39 PM",
+   "titulo": "Contador de emails pegado",
+   "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-04 21:24 ET) y el guardián lo reactivó solo. Ya marca 118 enviados, 10 abiertos.",
+   "estado": "Reparado"
+  },
+  {
    "cuando": "2026-12-04 · 9:34 PM",
    "titulo": "Contador de emails pegado",
    "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-04 21:24 ET) y el guardián lo reactivó solo. Ya marca 118 enviados, 10 abiertos.",
@@ -352,12 +358,6 @@
    "cuando": "2026-12-04 · 1:18 PM",
    "titulo": "Email welcome-back Platinum rediseñado más profesional",
    "detalle": "El email «Welcome back to your Platinum membership» (el que llega cuando un pago fallido se recupera y el miembro vuelve a Platinum) quedó rediseñado por orden de Alex: contenedor de 640px con el banner de la casa, título en Georgia, saludo personal con el nombre del miembro, caja «Your Subscription» (plan Platinum activo, pago 5.99 confirmado, tarifa 5.99/semana, acceso restaurado), sección What's Back con 6 piezas (jugadas Platinum con su ticket, Gold, Sharp Edge incluido, Dashboard completo, canal Platinum de Telegram y herramientas y alertas), botón «Open my Dashboard», enlace a la cuenta y línea de contactos bajo el banner. Se mantuvo intacto el modo claro/oscuro según el teléfono (commit 98935b2) y el asunto. Commit 65ed724, verificado en vivo en el app.py servido; prueba enviada solo a Alex.",
-   "estado": "Reparado"
-  },
-  {
-   "cuando": "2026-12-04 · 1:11 PM",
-   "titulo": "📧 Email «Welcome back to your Platinum membership»: ahora sigue el modo del teléfono",
-   "detalle": "El email de bienvenida de regreso a Platinum se veía siempre en oscuro. Ahora usa la misma técnica del email de activación (aprobada por Alex): meta color-scheme «light dark» + @media (prefers-color-scheme: dark) — base blanca de día y negro de noche, según el modo del teléfono de quien lo abre. Sin cambios de texto ni de contenido. Commit 98935b2 en app.py (WELCOME_BACK_HTML); verificado en master y con prueba enviada solo a Alex el 2026-12-04.",
    "estado": "Reparado"
   }
  ]
