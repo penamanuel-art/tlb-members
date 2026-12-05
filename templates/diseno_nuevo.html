@@ -849,6 +849,26 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-empty{background:linear-gradient(180deg,#171C26,#0C0F16);border:1px solid #2A2E3A;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
+/* ===== PANEL EN VIVO «Today's plays» (2026-12-04, aprobado por
+   Alex con su captura de Action: solo la información de las
+   jugadas, sin el menú de abajo). Letra NORMAL del sistema en todo
+   el panel — Alex rechazó la Unbounded aquí («letras como las que
+   usamos en este chat»). Los datos los publica el watcher de
+   marcadores en data-board y la proyección la calcula el servidor;
+   el poller de abajo refresca cada 30 s sin recargar. ===== */
+.lp-panel{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#1D2029;border:1px solid #2A2E3A;border-radius:24px;padding:18px 16px 8px;margin-top:16px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.lp-head{display:flex;align-items:center;gap:8px}
+.lp-title{font-size:25px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.lp-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#FF6B6B}
+.lp-live i{width:8px;height:8px;border-radius:50%;background:#FF6B6B;display:block}
+.lp-proj{margin-top:5px;font-size:17.5px;font-weight:700;color:#1AE099}
+.lp-proj.neg{color:#FF6B6B}
+.lp-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #232833}
+.lp-ring{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:#232733;display:flex;align-items:center;justify-content:center}
+.lp-main{flex:1;min-width:0}
+.lp-pick{font-size:19px;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:-.01em}
+.lp-score{margin-top:4px;font-size:14.5px;color:#9AA1AE;white-space:nowrap}
+.lp-amt{font-size:18px;font-weight:700;color:#C6CBD6;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -988,6 +1008,57 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       </div>
     </div>
   </section>
+
+  {% if live_panel and live_panel.rows %}
+  <section class="lp-panel" id="livePanel">
+    <div class="lp-head">
+      <div class="lp-title">Today's plays</div>
+      <span class="lp-live" id="lpLive"{% if not live_panel.any_live %} style="display:none"{% endif %}><i></i>LIVE</span>
+    </div>
+    <div class="lp-proj{% if live_panel.neg %} neg{% endif %}" id="lpHeadline">{{ live_panel.headline }}</div>
+    <div id="lpRows">
+    {% for r in live_panel.rows %}
+      <div class="lp-row">
+        <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% endif %}</div>
+        <div class="lp-main"><div class="lp-pick">{{ r.pick_txt }}</div><div class="lp-score">{{ r.score_txt }}</div></div>
+        <div class="lp-amt">{{ r.stake_txt }}</div>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+  <script>
+  (function(){
+    var lpPanel = document.getElementById('livePanel');
+    if(!lpPanel) return;
+    var LP_C = 97.4;
+    function lpEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function lpRing(r){
+      if(r.ring_pct === null || r.ring_pct === undefined) return '';
+      var off = (LP_C * (1 - r.ring_pct / 100)).toFixed(1);
+      return '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
+    }
+    function lpRender(d){
+      if(!d || !d.visible || !d.rows || !d.rows.length){ lpPanel.remove(); return; }
+      var h = document.getElementById('lpHeadline');
+      if(h){ h.textContent = d.headline || ''; h.classList.toggle('neg', !!d.neg); }
+      var lv = document.getElementById('lpLive');
+      if(lv){ lv.style.display = d.any_live ? '' : 'none'; }
+      var html = '';
+      d.rows.forEach(function(r){
+        html += '<div class="lp-row"><div class="lp-ring">' + lpRing(r) + '</div><div class="lp-main"><div class="lp-pick">' + lpEsc(r.pick_txt) + '</div><div class="lp-score">' + lpEsc(r.score_txt) + '</div></div><div class="lp-amt">' + lpEsc(r.stake_txt) + '</div></div>';
+      });
+      document.getElementById('lpRows').innerHTML = html;
+    }
+    function lpTick(){
+      fetch('{{ url_for('api_live_panel') }}', {headers:{'Accept':'application/json'}})
+        .then(function(resp){ return resp.ok ? resp.json() : null; })
+        .then(lpRender)
+        .catch(function(){});
+    }
+    setInterval(lpTick, 30000);
+  })();
+  </script>
+  {% endif %}
 
   <div class="pdl-plays-head">
     <h2>Your plays</h2>
