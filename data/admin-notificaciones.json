@@ -1,6 +1,12 @@
 {
  "avisos": [
   {
+   "cuando": "2026-12-04 · 9:34 PM",
+   "titulo": "Contador de emails pegado",
+   "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-04 21:24 ET) y el guardián lo reactivó solo. Ya marca 118 enviados, 10 abiertos.",
+   "estado": "Reparado"
+  },
+  {
    "cuando": "2026-12-04 · 9:25 PM",
    "titulo": "Contador de emails pegado",
    "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-04 21:09 ET) y el guardián lo reactivó solo. Ya marca 118 enviados, 9 abiertos.",
@@ -352,12 +358,6 @@
    "cuando": "2026-12-04 · 1:11 PM",
    "titulo": "📧 Email «Welcome back to your Platinum membership»: ahora sigue el modo del teléfono",
    "detalle": "El email de bienvenida de regreso a Platinum se veía siempre en oscuro. Ahora usa la misma técnica del email de activación (aprobada por Alex): meta color-scheme «light dark» + @media (prefers-color-scheme: dark) — base blanca de día y negro de noche, según el modo del teléfono de quien lo abre. Sin cambios de texto ni de contenido. Commit 98935b2 en app.py (WELCOME_BACK_HTML); verificado en master y con prueba enviada solo a Alex el 2026-12-04.",
-   "estado": "Reparado"
-  },
-  {
-   "cuando": "2026-12-04 · 12:45 PM",
-   "titulo": "🚨 El vigilante del Admin publicó sin tickets — corregido",
-   "detalle": "El 2026-12-04 a las 12:29 PM el vigilante de aprobaciones publicó la card del día en el Dashboard solo con la aprobación de Alex, SIN tickets — contra la regla de Alex (aprobar en el Admin es solo la autorización; se publica cuando él manda los tickets). Se bajó la card a las ~12:33 PM, el email de jugadas NO salió (verificado: sin envío el 2026-12-04), el vigilante quedó reescrito pa' solo marcar AUTORIZADA y el de tickets ahora es el que publica cuando el ticket llega. La card (Texas Tech @ Utah Under 61.5, Manhattan @ Fairfield Under 143.5, Wagner @ High Point Over 138.5) quedó autorizada esperando los tickets.",
    "estado": "Reparado"
   }
  ]
