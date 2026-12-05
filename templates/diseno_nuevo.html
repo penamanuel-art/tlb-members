@@ -863,6 +863,16 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .lp-live i{width:8px;height:8px;border-radius:50%;background:#FF6B6B;display:block}
 .lp-proj{margin-top:5px;font-size:17.5px;font-weight:700;color:#1AE099}
 .lp-proj.neg{color:#FF6B6B}
+.lp-today{margin-top:6px;font-size:21px;font-weight:800;color:#F2F5FB;letter-spacing:-.01em}
+.lp-today.pos{color:#1AE099}
+.lp-today.neg{color:#FF6B6B}
+.lp-badge{flex:0 0 auto;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:25px;font-weight:800;color:#fff}
+.lp-badge.won{background:#10CC87}
+.lp-badge.lost{background:#E5484D}
+.lp-badge.push{background:#565E6E}
+.lp-amt.pos{color:#1AE099}
+.lp-amt.neg{color:#FF6B6B}
+.lp-amt.neu{color:#8A93A5}
 .lp-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #232833}
 .lp-ring{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:#232733;display:flex;align-items:center;justify-content:center}
 .lp-main{flex:1;min-width:0}
@@ -1016,13 +1026,22 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <div class="lp-title">Today's plays</div>
       <span class="lp-live" id="lpLive"{% if not live_panel.any_live %} style="display:none"{% endif %}><i></i>LIVE</span>
     </div>
-    <div class="lp-proj{% if live_panel.neg %} neg{% endif %}" id="lpHeadline">{{ live_panel.headline }}</div>
+    <div class="lp-today{% if live_panel.today_neg %} neg{% elif live_panel.today_pos %} pos{% endif %}" id="lpToday"{% if not live_panel.today %} style="display:none"{% endif %}>{{ live_panel.today }}</div>
+    <div class="lp-proj{% if live_panel.neg %} neg{% endif %}" id="lpHeadline"{% if not live_panel.headline %} style="display:none"{% endif %}>{{ live_panel.headline }}</div>
     <div id="lpRows">
     {% for r in live_panel.rows %}
       <div class="lp-row">
+        {% if r.final %}
+        <div class="lp-badge {{ r.badge_cls }}">{{ r.badge_txt }}</div>
+        {% else %}
         <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% endif %}</div>
+        {% endif %}
         <div class="lp-main"><div class="lp-pick">{{ r.pick_txt }}</div><div class="lp-score">{{ r.score_txt }}</div></div>
+        {% if r.final %}
+        <div class="lp-amt {{ r.result_cls }}">{{ r.result_txt }}</div>
+        {% else %}
         <div class="lp-amt">{{ r.stake_txt }}</div>
+        {% endif %}
       </div>
     {% endfor %}
     </div>
@@ -1040,13 +1059,23 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     }
     function lpRender(d){
       if(!d || !d.visible || !d.rows || !d.rows.length){ var t = document.getElementById('lpOutsideTitle'); if(t) t.remove(); lpPanel.remove(); return; }
+      var td = document.getElementById('lpToday');
+      if(td){ td.textContent = d.today || ''; td.style.display = d.today ? '' : 'none'; td.classList.toggle('neg', !!d.today_neg); td.classList.toggle('pos', !!d.today_pos); }
       var h = document.getElementById('lpHeadline');
-      if(h){ h.textContent = d.headline || ''; h.classList.toggle('neg', !!d.neg); }
+      if(h){ h.textContent = d.headline || ''; h.style.display = d.headline ? '' : 'none'; h.classList.toggle('neg', !!d.neg); }
       var lv = document.getElementById('lpLive');
       if(lv){ lv.style.display = d.any_live ? '' : 'none'; }
       var html = '';
       d.rows.forEach(function(r){
-        html += '<div class="lp-row"><div class="lp-ring">' + lpRing(r) + '</div><div class="lp-main"><div class="lp-pick">' + lpEsc(r.pick_txt) + '</div><div class="lp-score">' + lpEsc(r.score_txt) + '</div></div><div class="lp-amt">' + lpEsc(r.stake_txt) + '</div></div>';
+        var left, amt;
+        if(r.final){
+          left = '<div class="lp-badge ' + lpEsc(r.badge_cls) + '">' + lpEsc(r.badge_txt) + '</div>';
+          amt = '<div class="lp-amt ' + lpEsc(r.result_cls) + '">' + lpEsc(r.result_txt) + '</div>';
+        } else {
+          left = '<div class="lp-ring">' + lpRing(r) + '</div>';
+          amt = '<div class="lp-amt">' + lpEsc(r.stake_txt) + '</div>';
+        }
+        html += '<div class="lp-row">' + left + '<div class="lp-main"><div class="lp-pick">' + lpEsc(r.pick_txt) + '</div><div class="lp-score">' + lpEsc(r.score_txt) + '</div></div>' + amt + '</div>';
       });
       document.getElementById('lpRows').innerHTML = html;
     }
