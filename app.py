@@ -4955,10 +4955,16 @@ def live_panel_payload(platinum):
     GOLD se ve siempre; ELITE/VAULT/FREE solo con Platinum (las
     filas bloqueadas NO entran — ni su pick ni su proyección). Sin
     juegos empezados de las jugadas visibles → visible=False y el
-    panel no se pinta. La etiqueta «Final» sale cuando todas las
-    filas del panel ya están finales."""
+    panel no se pinta. Config de Alex (2026-12-04, su captura de
+    Action): sobre la línea «Projected» va la línea «Today» SOLO
+    con los juegos ya finales (verde/roja según el neto liquidado),
+    y cada fila final cambia el anillo por la medalla ✓/✕ con el
+    resultado en $ a la derecha. Cuando TODAS las filas ya están
+    finales, la línea «Today» carga los totales y «Projected» se
+    cae (no se duplica con una línea «Final»)."""
     vacio = {"visible": False, "rows": [], "any_live": False,
-             "all_final": False, "headline": "", "neg": False}
+             "all_final": False, "headline": "", "neg": False,
+             "today": "", "today_neg": False, "today_pos": False}
     try:
         facts = load_live_panel_facts()
         fmap = {r.get("play_id"): r for r in facts.get("rows") or []
@@ -4973,6 +4979,8 @@ def live_panel_payload(platinum):
         rows = []
         w = l = pu = 0
         total_usd = 0.0
+        sw = sl = sp = 0
+        s_usd = 0.0
         any_live = False
         all_final = True
         for play in plays:
@@ -4997,23 +5005,52 @@ def live_panel_payload(platinum):
                 cuota = 0
             proj = _lp_project(play, fact)
             ring_pct = ring_color = None
+            es_final = fact.get("state") == "post"
+            badge_cls = badge_txt = result_txt = result_cls = None
             if proj:
                 estado, diff = proj
                 if estado == "WON":
-                    w += 1
                     b = (100.0 / abs(cuota)) if cuota < 0 else (
                         cuota / 100.0 if cuota > 0 else 0.0)
-                    total_usd += stake * b
+                    resultado_usd = stake * b
+                    w += 1
                     ring_color = "#1AE099"
                 elif estado == "LOST":
+                    resultado_usd = -stake
                     l += 1
-                    total_usd -= stake
                     ring_color = "#FF6B6B"
                 else:
+                    resultado_usd = 0.0
                     pu += 1
                     ring_color = "#8A93A5"
+                total_usd += resultado_usd
                 # Anillo: 50% en la línea, ±4% por punto de colchón.
                 ring_pct = max(4.0, min(96.0, 50.0 + 4.0 * diff))
+                if es_final:
+                    # Fila FINAL (config de Alex 2026-12-04 con su
+                    # captura de Action): medalla ✓/✕ en vez del
+                    # anillo y el resultado en $ a la derecha; la
+                    # fila entra a la línea «Today» de liquidadas.
+                    # La fila NO se borra al terminar su juego: se
+                    # queda con todas las demás hasta la limpieza
+                    # de la pizarra (2:00 AM).
+                    if estado == "WON":
+                        sw += 1
+                        badge_cls, badge_txt = "won", "✓"
+                        result_cls = "pos"
+                    elif estado == "LOST":
+                        sl += 1
+                        badge_cls, badge_txt = "lost", "✕"
+                        result_cls = "neg"
+                    else:
+                        sp += 1
+                        badge_cls, badge_txt = "push", "="
+                        result_cls = "neu"
+                    s_usd += resultado_usd
+                    rsigno = "+" if resultado_usd > 0 else (
+                        "-" if resultado_usd < 0 else "")
+                    result_txt = (f"{rsigno}$"
+                                  f"{abs(resultado_usd):,.2f}")
             away, home = fact.get("away") or {}, fact.get("home") or {}
             score_txt = (f"{away.get('abbr', '')} {away.get('score', 0)}"
                          f" - {home.get('score', 0)}"
@@ -5025,16 +5062,32 @@ def live_panel_payload(platinum):
                 "stake_txt": f"${stake:,.2f}",
                 "ring_pct": ring_pct,
                 "ring_color": ring_color,
+                "final": bool(es_final and proj),
+                "badge_cls": badge_cls,
+                "badge_txt": badge_txt,
+                "result_txt": result_txt,
+                "result_cls": result_cls,
             })
         if not rows:
             return vacio
-        signo = "+" if total_usd >= 0 else "-"
-        etiqueta = "Final" if all_final else "Projected"
+        today = ""
+        if sw + sl + sp:
+            s_signo = "+" if s_usd >= 0 else "-"
+            today = (f"Today: {sw}-{sl}-{sp} "
+                     f"({s_signo}${abs(s_usd):,.2f})")
+        if all_final:
+            # Todas finales: la línea «Today» carga los totales y
+            # «Projected» se cae — el panel NO desaparece: se queda
+            # entero hasta la limpieza de la pizarra (2:00 AM).
+            headline = ""
+        else:
+            signo = "+" if total_usd >= 0 else "-"
+            headline = (f"Projected: {w}-{l}-{pu} "
+                        f"({signo}${abs(total_usd):,.2f})")
         return {"visible": True, "rows": rows, "any_live": any_live,
-                "all_final": all_final,
-                "headline": (f"{etiqueta}: {w}-{l}-{pu} "
-                             f"({signo}${abs(total_usd):,.2f})"),
-                "neg": total_usd < 0}
+                "all_final": all_final, "headline": headline,
+                "neg": total_usd < 0, "today": today,
+                "today_neg": s_usd < 0, "today_pos": s_usd > 0}
     except Exception:
         return vacio
 
