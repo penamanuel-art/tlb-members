@@ -4915,6 +4915,37 @@ def _lp_project(play, fact):
     return "PUSH", diff
 
 
+def _lp_ring_color(diff):
+    """Color del anillo según el colchón (regla de Alex 2026-12-05):
+    la INTENSIDAD escala con el margen, no es un verde/rojo fijo.
+    EMPATADO (diff 0) = verde PÁLIDO, que casi no se vea; ganando,
+    el verde se va viviendo hasta el pleno #1AE099 con ~12 pts de
+    colchón; perdiendo, el rojo crece igual desde un rosado pálido
+    hasta el pleno #FF6B6B. Nada de gris neutro: el empate es verde."""
+    def _mix(palido, pleno, t):
+        return "#%02X%02X%02X" % tuple(
+            int(round(p + (f - p) * t)) for p, f in zip(palido, pleno))
+    t = min(1.0, abs(diff) / 12.0)
+    if diff >= 0:
+        return _mix((147, 205, 180), (26, 224, 153), t)
+    return _mix((196, 148, 144), (255, 107, 107), t)
+
+
+def _lp_logo(play):
+    """Logo ESPN del equipo de la jugada pa'l panel (forma de la
+    captura de Action de Alex, 2026-12-05: cada fila lleva su
+    loguito). Primero el logo_url de la jugada si vino; si no, se
+    resuelve por liga/abbr con el mismo mapa de las tarjetas (CBB
+    pasa por la rama NCAAB: los ids ncaa/500 son los mismos)."""
+    url = (play.get("logo_url") or "").strip()
+    if url:
+        return url
+    lg = (play.get("liga") or "").upper()
+    if lg == "CBB":
+        lg = "NCAAB"
+    return team_logo_url(lg, play.get("abbr"))
+
+
 def _lp_pick_txt(play):
     """El pick como va en el panel: totales con la palabra COMPLETA
     («Under 61.5 -108» — orden de Alex 2026-12-04: Over/Under jamás
@@ -5021,15 +5052,16 @@ def live_panel_payload(platinum):
                         cuota / 100.0 if cuota > 0 else 0.0)
                     resultado_usd = stake * b
                     w += 1
-                    ring_color = "#1AE099"
                 elif estado == "LOST":
                     resultado_usd = -stake
                     l += 1
-                    ring_color = "#FF6B6B"
                 else:
                     resultado_usd = 0.0
                     pu += 1
-                    ring_color = "#8A93A5"
+                # Color por INTENSIDAD según el colchón (Alex
+                # 2026-12-05): empate = verde pálido, ventaja =
+                # verde que se vive, desventaja = rojo que crece.
+                ring_color = _lp_ring_color(diff)
                 total_usd += resultado_usd
                 # Anillo: 50% en la línea, ±4% por punto de colchón.
                 ring_pct = max(4.0, min(96.0, 50.0 + 4.0 * diff))
@@ -5080,6 +5112,7 @@ def live_panel_payload(platinum):
                 "_srank": (0 if fact.get("state") == "in" else
                            1 if fact.get("state") == "post" else 2),
                 "pick_txt": _lp_pick_txt(play),
+                "logo": _lp_logo(play),
                 "score_txt": score_txt,
                 "stake_txt": f"${stake:,.2f}",
                 "ring_pct": ring_pct,
