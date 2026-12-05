@@ -874,7 +874,9 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .lp-amt.neg{color:#FF6B6B}
 .lp-amt.neu{color:#8A93A5}
 .lp-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #232833}
-.lp-ring{flex:0 0 auto;width:52px;height:52px;border-radius:14px;background:#232733;display:flex;align-items:center;justify-content:center}
+.lp-ring{flex:0 0 auto;position:relative;width:52px;height:52px;border-radius:14px;background:#232733;display:flex;align-items:center;justify-content:center}
+.lp-logo{width:40px;height:40px;object-fit:contain;display:block}
+.lp-badge-logo{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;object-fit:contain;display:block;background:#fff;border-radius:50%;padding:2px;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.45)}
 .lp-main{flex:1;min-width:0}
 .lp-pick{font-size:19px;font-weight:800;color:#fff;white-space:nowrap;letter-spacing:-.01em}
 .lp-score{margin-top:4px;font-size:14px;font-weight:500;color:#9AA1AE;white-space:nowrap}
@@ -1040,7 +1042,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% if r.final %}
         <div class="lp-badge {{ r.badge_cls }}">{{ r.badge_txt }}</div>
         {% else %}
-        <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% endif %}</div>
+        <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% if r.logo %}<img class="lp-badge-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}{% elif r.logo %}<img class="lp-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}</div>
         {% endif %}
         <div class="lp-main"><div class="lp-pick">{{ r.pick_txt }}</div><div class="lp-score">{{ r.score_txt }}</div></div>
         {% if r.final %}
@@ -1059,9 +1061,16 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     var LP_C = 97.4;
     function lpEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function lpRing(r){
-      if(r.ring_pct === null || r.ring_pct === undefined) return '';
+      if(r.ring_pct === null || r.ring_pct === undefined){
+        // Fila PROGRAMADA: el loguito llena el cuadrito (forma de
+        // la captura de Action de Alex, 2026-12-05).
+        return r.logo ? '<img class="lp-logo" src="' + lpEsc(r.logo) + '" alt="" loading="lazy">' : '';
+      }
       var off = (LP_C * (1 - r.ring_pct / 100)).toFixed(1);
-      return '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
+      var s = '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
+      // Fila EN VIVO: anillo + badge del logo en la esquina.
+      if(r.logo) s += '<img class="lp-badge-logo" src="' + lpEsc(r.logo) + '" alt="" loading="lazy">';
+      return s;
     }
     function lpRender(d){
       var lpT = document.getElementById('lpOutsideTitle');
