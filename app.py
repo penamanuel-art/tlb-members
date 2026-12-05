@@ -4954,8 +4954,9 @@ def live_panel_payload(platinum):
     """Payload del panel en vivo. Visibilidad = la de las tarjetas:
     GOLD se ve siempre; ELITE/VAULT/FREE solo con Platinum (las
     filas bloqueadas NO entran — ni su pick ni su proyección). Sin
-    juegos empezados de las jugadas visibles → visible=False y el
-    panel no se pinta. Config de Alex (2026-12-04, su captura de
+    filas del día de las jugadas visibles → visible=False y el
+    panel no se pinta. La card va COMPLETA (2026-12-05): en vivo,
+    finales y programadas — la programada sin proyección. Config de Alex (2026-12-04, su captura de
     Action): sobre la línea «Projected» va la línea «Today» SOLO
     con los juegos ya finales (verde/roja según el neto liquidado),
     y cada fila final cambia el anillo por la medalla ✓/✕ con el
@@ -5003,7 +5004,13 @@ def live_panel_payload(platinum):
                 cuota = int(play.get("cuota") or 0)
             except (TypeError, ValueError):
                 cuota = 0
-            proj = _lp_project(play, fact)
+            # Fila PROGRAMADA (2026-12-05, orden de Alex con su
+            # captura de Action): la jugada que aún no empieza va en
+            # el panel con su hora, SIN proyección — no hay marcador,
+            # así que no cuenta en la línea «Projected» ni lleva
+            # anillo. La card completa del día se lista.
+            es_pre = fact.get("state") == "pre"
+            proj = None if es_pre else _lp_project(play, fact)
             ring_pct = ring_color = None
             es_final = fact.get("state") == "post"
             badge_cls = badge_txt = result_txt = result_cls = None
@@ -5052,11 +5059,26 @@ def live_panel_payload(platinum):
                     result_txt = (f"{rsigno}$"
                                   f"{abs(resultado_usd):,.2f}")
             away, home = fact.get("away") or {}, fact.get("home") or {}
-            score_txt = (f"{away.get('abbr', '')} {away.get('score', 0)}"
-                         f" - {home.get('score', 0)}"
-                         f" {home.get('abbr', '')}"
-                         f" · {_lp_momento(fact)}")
+            if es_pre:
+                # «GONZ @ UCLA · 11:30 PM» — el cruce y la hora de
+                # inicio que trae el detalle de ESPN («12/5 - 11:30
+                # PM EST»); jamás un 0-0 de un juego sin empezar.
+                _mt = re.search(r"(\d{1,2}:\d{2}\s*[AP]M)",
+                                fact.get("detail") or "")
+                _hora = _mt.group(1) if _mt else (
+                    fact.get("detail") or "")
+                score_txt = (f"{away.get('abbr', '')} @ "
+                             f"{home.get('abbr', '')}"
+                             f" · {_hora}")
+            else:
+                score_txt = (f"{away.get('abbr', '')} "
+                             f"{away.get('score', 0)}"
+                             f" - {home.get('score', 0)}"
+                             f" {home.get('abbr', '')}"
+                             f" · {_lp_momento(fact)}")
             rows.append({
+                "_srank": (0 if fact.get("state") == "in" else
+                           1 if fact.get("state") == "post" else 2),
                 "pick_txt": _lp_pick_txt(play),
                 "score_txt": score_txt,
                 "stake_txt": f"${stake:,.2f}",
@@ -5070,6 +5092,13 @@ def live_panel_payload(platinum):
             })
         if not rows:
             return vacio
+        # Orden de filas (captura de Action de Alex, 2026-12-05):
+        # la EN VIVO arriba, las finales en el medio y la
+        # programada debajo; dentro de cada grupo manda el orden
+        # de la card (sort estable).
+        rows.sort(key=lambda r: r.get("_srank", 1))
+        for r in rows:
+            r.pop("_srank", None)
         today = ""
         if sw + sl + sp:
             s_signo = "+" if s_usd >= 0 else "-"
