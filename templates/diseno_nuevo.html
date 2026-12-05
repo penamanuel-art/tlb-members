@@ -1010,6 +1010,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   </section>
 
   {% if live_panel and live_panel.rows %}
+  <div class="pdl-plays-head" id="lpOutsideTitle"><h2>Today Projection</h2></div>
   <section class="lp-panel" id="livePanel">
     <div class="lp-head">
       <div class="lp-title">Today's plays</div>
@@ -1038,7 +1039,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       return '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
     }
     function lpRender(d){
-      if(!d || !d.visible || !d.rows || !d.rows.length){ lpPanel.remove(); return; }
+      if(!d || !d.visible || !d.rows || !d.rows.length){ var t = document.getElementById('lpOutsideTitle'); if(t) t.remove(); lpPanel.remove(); return; }
       var h = document.getElementById('lpHeadline');
       if(h){ h.textContent = d.headline || ''; h.classList.toggle('neg', !!d.neg); }
       var lv = document.getElementById('lpLive');
