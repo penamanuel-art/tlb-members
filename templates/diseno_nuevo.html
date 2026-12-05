@@ -1019,9 +1019,15 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </section>
 
-  {% if live_panel and live_panel.rows %}
-  <div class="pdl-plays-head" id="lpOutsideTitle"><h2>Today Projection</h2></div>
-  <section class="lp-panel" id="livePanel">
+  {# 2026-12-05: la cáscara del panel (encabezado «Today Projection»
+     + tarjeta + script de refresco) va SIEMPRE en el DOM, oculta si
+     aún no hay filas. Antes iba dentro del «if rows»: si la página
+     cargaba antes del primer juego, el panel no aparecía NUNCA sin
+     recargar la página — el «nunca lo pusiste» de Alex. El JS lo
+     muestra en cuanto el payload trae filas y lo oculta si el
+     panel muere (limpieza de las 2 AM). #}
+  <div class="pdl-plays-head" id="lpOutsideTitle"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}><h2>Today Projection</h2></div>
+  <section class="lp-panel" id="livePanel"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}>
     <div class="lp-head">
       <div class="lp-title">Today's plays</div>
       <span class="lp-live" id="lpLive"{% if not live_panel.any_live %} style="display:none"{% endif %}><i></i>LIVE</span>
@@ -1058,7 +1064,9 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       return '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A2E3A" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
     }
     function lpRender(d){
-      if(!d || !d.visible || !d.rows || !d.rows.length){ var t = document.getElementById('lpOutsideTitle'); if(t) t.remove(); lpPanel.remove(); return; }
+      var lpT = document.getElementById('lpOutsideTitle');
+      if(!d || !d.visible || !d.rows || !d.rows.length){ if(lpT) lpT.style.display = 'none'; lpPanel.style.display = 'none'; return; }
+      if(lpT) lpT.style.display = ''; lpPanel.style.display = '';
       var td = document.getElementById('lpToday');
       if(td){ td.textContent = d.today || ''; td.style.display = d.today ? '' : 'none'; td.classList.toggle('neg', !!d.today_neg); td.classList.toggle('pos', !!d.today_pos); }
       var h = document.getElementById('lpHeadline');
@@ -1085,10 +1093,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         .then(lpRender)
         .catch(function(){});
     }
+    lpTick();
     setInterval(lpTick, 30000);
   })();
   </script>
-  {% endif %}
 
   <div class="pdl-plays-head">
     <h2>Your plays</h2>
