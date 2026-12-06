@@ -234,6 +234,8 @@
    Alex: titulo de la hoja = nombre del equipo en 800, resto fino (<=500),
    fondos #0C0F16. Sin cambios de estructura, ids ni clases JS. */
 .v5stitle{font-weight:800}
+/* «ML»/«Moneyline» de la hoja un poco más grande que el título (orden de Alex 2026-12-06 ~2:22 PM ET: el ML más grande en todas partes, parejo en todas las tarjetas). */
+.v5stitle .v5s-type{font-size:28px}
 .v5kick{font-weight:500}
 .v5prog{font-weight:500}
 .v5row-v b{font-weight:500}
@@ -329,7 +331,9 @@
    (bloque único donde iba la previa) y las fuentes Oxanium /
    IBM Plex Sans se cargan ahí mismo.
    MAPEO DE CAMPOS (todo dato real de la jugada, nada inventado):
-   - Cruce: team_short(equipo) @ team_short(rival), 28px, una línea.
+   - Cruce: team_short(equipo) @ team_short(rival), 22px FIJO pa' todas
+     las tarjetas (orden de Alex 2026-12-06 ~2:19 PM ET: el mismo tamaño
+     en todas, sin escalones de achique), una línea.
    - Fecha/hora: M/D desde el id de la jugada + hora 12h (_gt12);
      cruz de lesionados SOLO si card_info.injuries existe y el icono
      de clima SOLO si card_info.weather existe (como la cara actual).
@@ -377,10 +381,14 @@
    de una línea): si el nombre corto de un lado pasa de 10 letras se usa
    su abreviatura oficial (p.abbr: Old Dominion → ODU); si el cruce
    completo aun así pasa de 24 caracteres se abrevia el lado más largo
-   y, si todavía no cabe, ambos. La clase v8-mu-long / v8-mu-xlong baja
-   un chin la letra ANTES de que la línea se parta (con nowrap en el
-   CSS). SOLO cambia el cruce del encabezado: _sn/_sn_opp (panel del
-   modelo y línea del pick) quedan como estaban. #}
+   y, si todavía no cabe, ambos. La letra del cruce es FIJA: 22px en
+   el CSS pa' TODAS las tarjetas (orden de Alex 2026-12-06 ~2:19 PM
+   ET: «que sea el mismo tamaño para todos» — los escalones
+   v8-mu-long / v8-mu-xlong se eliminaron porque «Charleston @
+   Davidson» salía más chiquito que «Cavaliers @ Magic»); lo único
+   que se ajusta por tarjeta es el CONTENIDO (esta abreviatura),
+   nunca el tamaño. SOLO cambia el cruce del encabezado: _sn/_sn_opp
+   (panel del modelo y línea del pick) quedan como estaban. #}
 {% set _mu_h = _sn %}{% set _mu_a = _sn_opp %}
 {% if _mu_h|length > 10 and p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}
 {% if _mu_a|length > 10 and p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
@@ -390,8 +398,6 @@
 {% if (_mu_h|length + _mu_a|length + 3) > 24 %}
 {% if p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}{% if p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
 {% endif %}
-{% set _mu_len = _mu_h|length + _mu_a|length + 3 %}
-{% set _mu_cls = 'v8-matchup' ~ (' v8-mu-xlong' if _mu_len > 24 else (' v8-mu-long' if _mu_len > 19 else '')) %}
 {% set _idp = (p.id or '').split('-') %}
 {% set _fecha_md = '' %}
 {% if _idp|length >= 4 and _idp[0] == 'play' and (_idp[2]|int) and (_idp[3]|int) %}{% set _fecha_md = (_idp[2]|int) ~ '/' ~ (_idp[3]|int) %}{% endif %}
@@ -407,7 +413,7 @@
   <div class="v8-hdrband">
     <div class="v8-hdr">
       <div>
-        <div class="{{ _mu_cls }}" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _mu_h }} @ {{ _mu_a }}{% if _liga_logo %}<img class="v8-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }} logo" loading="lazy" onerror="this.remove()">{% endif %}</div>
+        <div class="v8-matchup" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _mu_h }} @ {{ _mu_a }}{% if _liga_logo %}<img class="v8-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }} logo" loading="lazy" onerror="this.remove()">{% endif %}</div>
         <div class="v8-date">{% if _fecha_md %}{{ _fecha_md }}&nbsp;&nbsp;{% endif %}{{ _gt12 }}
           {% if _ci.get('injuries') or _ci.get('weather') %}
           <span class="v8-hicons">
@@ -428,9 +434,9 @@
     {% if p.liga %}<span class="v8-sep">·</span><span class="v8-league">{{ p.liga }}</span>{% endif %}
   </div>
   <div class="v8-divider"></div>
-  <div class="v8-pickrow{% if _pick_name|length >= 14 %} v8-pk-long{% endif %}">
+  <div class="v8-pickrow">
     <span class="v8-pick">{{ _pick_name }}</span>
-    {% if _type_label %}<span class="v8-picksep">·</span><span class="v8-bettype">{{ _type_label }}</span>{% endif %}
+    {% if _type_label %}<span class="v8-picksep">·</span><span class="v8-bettype{% if _bt in ['ML', 'MONEYLINE'] %} v8-bettype-ml{% endif %}">{{ _type_label }}</span>{% endif %}
     <span class="v8-price">{{ fmt_odds(p.cuota) }}</span>
     {% if _res == 'W' %}<span class="v8-note won">WON{% if p.profit is defined and p.profit is not none %} · +${{ '%.2f'|format(p.profit) }}{% endif %}</span>{% elif _res == 'L' %}<span class="v8-note lost">LOST{% if p.profit is defined and p.profit is not none %} · -${{ '%.2f'|format(p.profit|abs) }}{% endif %}</span>{% elif p.live_now %}<span class="v8-note live">LIVE NOW</span>{% else %}<span class="v8-note">TODAY'S PLAY</span>{% endif %}
   </div>
@@ -495,7 +501,7 @@
     <div class="v5shead">
       <div style="flex:1;min-width:0">
         <div class="v5kick{% if not is_vip and not is_vault %} gold{% endif %}">{{ '💎 PLATINUM' if is_vip else ('🔒 THE SHARP EDGE PLAY' if is_vault else ('💎 VALUE PLAY' if is_value else ('FREE PICK' if is_free else 'GOLD'))) }}</div>
-        <div class="v5stitle">{{ _title }}</div>
+        <div class="v5stitle">{% if _bt in ['ML', 'MONEYLINE'] %}{{ p.team_name or p.abbr }} <span class="v5s-type">{{ _bt_label or 'Moneyline' }}</span>{% else %}{{ _title }}{% endif %}</div>{# En ML la etiqueta del tipo va en su propio span (.v5s-type, 28px) pa' que se vea un poco más grande que el resto del título (orden de Alex 2026-12-06 ~2:22 PM ET); con bettype «ML» el texto visible no cambia («… ML»), con «MONEYLINE» sale deletreado. Spread/Total siguen con _title intacto. #}
         <div class="v5ssub">{{ 'Platinum play' if is_vip else ('Sharp Edge play' if is_vault else ('Value play' if is_value else ('Free Pick play' if is_free else 'Gold play'))) }} &middot; {{ p.liga or '' }}</div>
         {% if _explain %}<div class="v5sexplain">{{ _explain }}</div>{% endif %}
       </div>
@@ -512,7 +518,7 @@
         <div class="v5info-cell"><div class="v5info-k">Price posted</div><div class="v5info-v">{{ fmt_odds(p.cuota) }}</div></div>
         <div class="v5info-cell"><div class="v5info-k">Stake</div><div class="v5info-v">{{ '%g' % p.stake_unidades }}u<span class="v5info-usd">${{ '%g' % p.stake_monto }}</span></div></div>
         {% if p.posted is defined and p.posted %}<div class="v5info-cell"><div class="v5info-k">Posted to members</div><div class="v5info-v">{{ p.posted }}</div></div>{% endif %}
-        {% if p.casa is defined and p.casa %}<div class="v5info-cell"><div class="v5info-k">Placed at</div><div class="v5info-v v5info-book">{% if p.casa == 'Novig' %}<span class="v5book-ico"><img src="{{ url_for('static', filename='img/books/novig.png') }}" alt=""></span>{% endif %}{{ p.casa }}{% if p.hora_ticket is defined and p.hora_ticket %}<span style="color:#9AA1AE;font-weight:400;font-size:13.5px;white-space:nowrap">&middot; {{ p.hora_ticket }}{% if 'ET' not in p.hora_ticket %} ET{% endif %}</span>{% endif %}</div></div>{% endif %}{# Hora en que la jugada FUE HECHA junto a la casa en la celda Placed at (orden de Alex 2026-12-06 ~1:43 PM ET: «debes poner la hora que la jugada fue hecha»): sale de p.hora_ticket, el «Placed:» impreso en el ticket de Novig, guardado en plays.json al montar la card con el ticket. Sin ese dato real NO sale ninguna hora aqui — la hora del juego NO va en esta celda (corrige la restauracion de las 1:21 PM ET de hoy, que puso la hora del juego). #}
+        {% if p.casa is defined and p.casa %}<div class="v5info-cell"><div class="v5info-k">Placed at</div><div class="v5info-v v5info-book">{% if p.casa == 'Novig' %}<span class="v5book-ico"><img src="{{ url_for('static', filename='img/books/novig.png') }}" alt=""></span>{% endif %}{{ p.casa }}{% if p.hora_ticket is defined and p.hora_ticket %}<span style="color:#FFFFFF;font-weight:600;font-size:15px;white-space:nowrap">&middot; Placed {{ p.hora_ticket }}{% if 'ET' not in p.hora_ticket %} ET{% endif %}</span>{% endif %}</div></div>{% endif %}{# Hora en que la jugada FUE HECHA junto a la casa en la celda Placed at (orden de Alex 2026-12-06 ~1:43 PM ET: «debes poner la hora que la jugada fue hecha»): sale de p.hora_ticket, el «Placed:» impreso en el ticket de Novig, guardado en plays.json al montar la card con el ticket. Sin ese dato real NO sale ninguna hora aqui — la hora del juego NO va en esta celda (corrige la restauracion de las 1:21 PM ET de hoy, que puso la hora del juego). VISIBILIDAD (orden de Alex 2026-12-06 ~2:21 PM ET: que se vea CLARO que es la hora en que se puso la jugada): la hora va en blanco, seminegrita, 15px y con la palabra «Placed» delante — «Novig · Placed 10:22 AM ET» — no en el gris fino de antes, que casi no se veia ni se entendia. #}
       </div>
       {% if _ci.get('lines') and _ci.lines.open and _ci.lines.now %}<div class="v5info-line">Line {{ p.team_name or p.abbr }} opened <b>{{ _ci.lines.open }}</b>, now <b>{{ _ci.lines.now }}</b></div>{% endif %}
     </div>
