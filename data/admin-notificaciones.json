@@ -1,6 +1,12 @@
 {
  "avisos": [
   {
+   "cuando": "2026-12-06 · 10:28 AM",
+   "titulo": "Card 2026-12-06 montada",
+   "detalle": "Domingo 2026-12-06 — 3 jugadas con tickets Novig verificados: ELITE Jacksonville State ML -134 ($100, 4:00 PM), GOLD Charleston ML +105 ($60, 2:00 PM), VAULT Cleveland Cavaliers ML -107 ($60, 6:05 PM). plays.json y plays-pending.json en master; flujo automático a las 11:00 AM ET.",
+   "estado": "Reparado"
+  },
+  {
    "cuando": "2026-12-05 · 11:59 PM",
    "titulo": "Contador de emails pegado",
    "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-05 22:05 ET) y el guardián lo reactivó solo. Ya marca 58 enviados, 6 abiertos.",
@@ -352,12 +358,6 @@
    "cuando": "2026-12-05 · 6:50 PM",
    "titulo": "🃏 Previa de la tarjeta nueva — arreglo de visibilidad pa'l dueño",
    "detalle": "La previa de la tarjeta nueva (forma Rithmm) quedó amarrada solo a la sesión admin y Alex no la veía con su cuenta de miembro. Arreglo aplicado (autorizado por Alex 2026-12-05 6:46 PM ET): app.py crea la marca de dueño es_dueno pa' sus cuentas propias (los mismos correos de _push_admin_alex) al entrar y la sella en current_user pa' sesiones ya abiertas; la puerta de la previa en diseno_nuevo.html ahora acepta admin O dueño. Miembros regulares sin cambio. Commits: plantilla 8aa2460, app.py b36251d. Auditorías OK (Python, Jinja, url_for) y lógica verificada en los 3 casos (dueño ve, admin ve, miembro regular no ve).",
-   "estado": "Reparado"
-  },
-  {
-   "cuando": "2026-12-05 · 6:49 PM",
-   "titulo": "Contador de emails pegado",
-   "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-05 18:15 ET) y el guardián lo reactivó solo. Ya marca 58 enviados, 5 abiertos.",
    "estado": "Reparado"
   }
  ]
