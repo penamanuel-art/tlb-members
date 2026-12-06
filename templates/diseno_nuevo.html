@@ -1120,15 +1120,19 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% set golds = plays|selectattr('nivel','equalto','GOLD')|list %}
       {% set plats = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list %}
       {% set vaults = plays|selectattr('nivel','equalto','VAULT')|list %}
+      {% if frees %}<div class="pdl-board-sub"><span class="pdl-state">FREE</span><span class="pdl-count">{{ frees|length }} play{{ 's' if frees|length != 1 }}</span></div>{% endif %}
       {% for p in frees %}
         {% if miembro_platinum %}{% include "_play_card_v8.html" %}{% else %}{% include "_play_card_locked.html" %}{% endif %}
       {% endfor %}
+      {% if golds %}<div class="pdl-board-sub"><span class="pdl-state">GOLD</span><span class="pdl-count">{{ golds|length }} play{{ 's' if golds|length != 1 }}</span></div>{% endif %}
       {% for p in golds %}
         {% include "_play_card_v8.html" %}
       {% endfor %}
+      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% for p in plats %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
+      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
       {% for p in vaults %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
