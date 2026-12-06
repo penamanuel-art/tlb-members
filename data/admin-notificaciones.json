@@ -1,6 +1,12 @@
 {
  "avisos": [
   {
+   "cuando": "2026-12-06 · 4:44 PM",
+   "titulo": "Contador de emails pegado",
+   "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-06 13:11 ET) y el guardián lo reactivó solo. Ya marca 64 enviados, 7 abiertos.",
+   "estado": "Reparado"
+  },
+  {
    "cuando": "2026-12-06 · 4:39 PM",
    "titulo": "Contador de emails pegado",
    "detalle": "El contador de emails del Admin se quedó pegado (el contador no se mueve desde 2026-12-06 13:11 ET) y el guardián lo reactivó solo. Ya marca 64 enviados, 7 abiertos.",
@@ -352,12 +358,6 @@
    "cuando": "2026-12-06 · 11:06 AM",
    "titulo": "Panel Today Projection: sale solo al empezar el primer juego + logos arreglados",
    "detalle": "Por orden de Alex (2026-12-06): (1) el bloque Today Projection ya NO se muestra mientras todas las jugadas estén programadas — aparece cuando empieza el primer juego, con la card completa (gate any_started en live_panel_payload, commit 8b4d23d); (2) logos: team_logo_url ganó la rama NBA y el mapa CBB propio data/ncaab-abbr2id.json (365 equipos, commit 8d2aaa1) — Charleston (ncaa/500/232) y Cleveland (nba/500/CLE) verificados HTTP 200. El chequeo-salud-flujo quedó como vigilante permanente (reglas P1/P2 en su chequeo D, cada 10 min).",
-   "estado": "Reparado"
-  },
-  {
-   "cuando": "2026-12-06 · 10:43 AM",
-   "titulo": "Reparado: registro de hoy y duplicadas en pending",
-   "detalle": "La sección 2026-12-06 del registro quedó verificada con las 3 jugadas de hoy (Jacksonville State ML -134 $100 Platinum, Charleston ML +105 $60 Gold, Cleveland ML -107 $60 Sharp Edge) en ✅ Verificada 📸, y plays-pending.json quedó limpio: las 3 ya publicadas salieron de pendientes (commit a7f3fb8).",
    "estado": "Reparado"
   }
  ]
