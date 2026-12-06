@@ -388,7 +388,11 @@
    Davidson» salía más chiquito que «Cavaliers @ Magic»); lo único
    que se ajusta por tarjeta es el CONTENIDO (esta abreviatura),
    nunca el tamaño. SOLO cambia el cruce del encabezado: _sn/_sn_opp
-   (panel del modelo y línea del pick) quedan como estaban. #}
+   (panel del modelo y línea del pick) quedan como estaban.
+   2026-12-06 ~2:37 PM ET: los logos de equipo bajaron a 52px en el CSS
+   (.v8-tlogo en diseno_nuevo.html) pa' dar aire arriba; el cruce se
+   queda en 22px fijo — subirlo a 23px se midió a 402px y el cruce real
+   más largo («Charleston @ Davidson») se pasa por 3-6px. #}
 {% set _mu_h = _sn %}{% set _mu_a = _sn_opp %}
 {% if _mu_h|length > 10 and p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}
 {% if _mu_a|length > 10 and p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
