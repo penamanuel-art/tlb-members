@@ -357,6 +357,13 @@
 {% elif p.liga == 'NBA' %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/nba/500/' ~ (_nba_slug.get(p.opp_abbr) or ((p.opp_abbr or '')|lower)) ~ '.png' %}
 {% elif p.liga == 'CBB' and (_cbb.get(p.opp_abbr) or _ncaa.get(p.opp_abbr)) %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/ncaa/500/' ~ (_cbb.get(p.opp_abbr) or _ncaa.get(p.opp_abbr)) ~ '.png' %}
 {% endif %}
+{# Loguito de la LIGA junto al cruce, tras el nombre del home (orden de
+   Alex 2026-12-05 ~7:24 PM ET: «donde dice UCLA @ Gonzaga, que ahí al
+   lado donde termina Gonzaga lleve el loguito — si es NBA, NBA; si NHL,
+   NHL»). Fuentes verificadas cargando el 2026-12-05: ligas pro = ESPN
+   CDN (teamlogos/leagues/500); NCAA (CBB y NCAAF) = Wikimedia Commons.
+   Si una URL falla, el onerror del <img> lo quita sin dejar hueco. #}
+{% set _liga_logo = {'CBB': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NCAAF': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'NFL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png', 'NHL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png', 'MLB': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png', 'WNBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png'}.get((p.liga or '')|upper, '') %}
 {# Nombre corto robusto: team_short manda; si devuelve el nombre
    intacto (mascota fuera de su mapa, p. ej. «Old Dominion Monarchs»,
    «Richmond Spiders»), se cae la última palabra (la mascota) una vez. #}
@@ -400,7 +407,7 @@
   <div class="v8-hdrband">
     <div class="v8-hdr">
       <div>
-        <div class="{{ _mu_cls }}" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _mu_h }} @ {{ _mu_a }}</div>
+        <div class="{{ _mu_cls }}" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _mu_h }} @ {{ _mu_a }}{% if _liga_logo %}<img class="v8-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }} logo" loading="lazy" onerror="this.remove()">{% endif %}</div>
         <div class="v8-date">{% if _fecha_md %}{{ _fecha_md }}&nbsp;&nbsp;{% endif %}{{ _gt12 }}
           {% if _ci.get('injuries') or _ci.get('weather') %}
           <span class="v8-hicons">
