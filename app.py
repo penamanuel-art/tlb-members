@@ -5026,6 +5026,7 @@ def live_panel_payload(platinum):
     finales, la línea «Today» carga los totales y «Projected» se
     cae (no se duplica con una línea «Final»)."""
     vacio = {"visible": False, "rows": [], "any_live": False,
+             "any_started": False,
              "all_final": False, "headline": "", "neg": False,
              "today": "", "today_neg": False, "today_pos": False}
     try:
@@ -5045,6 +5046,7 @@ def live_panel_payload(platinum):
         sw = sl = sp = 0
         s_usd = 0.0
         any_live = False
+        any_started = False
         all_final = True
         for play in plays:
             nivel = (play.get("nivel") or "").upper()
@@ -5058,6 +5060,8 @@ def live_panel_payload(platinum):
                 all_final = False
             elif fact.get("state") != "post":
                 all_final = False
+            if fact.get("state") in ("in", "post"):
+                any_started = True
             try:
                 stake = float(play.get("stake_monto") or 0)
             except (TypeError, ValueError):
@@ -5156,6 +5160,16 @@ def live_panel_payload(platinum):
             })
         if not rows:
             return vacio
+        if not any_started:
+            # Regla de Alex (2026-12-06, con su captura de la
+            # mañana): el bloque «Today Projection» NO sale mientras
+            # TODAS las jugadas sigan programadas — «eso debe salir
+            # solo cuando comienza el primer juego». El payload
+            # vacío mantiene oculta la cáscara en el render y en el
+            # poller JS; en cuanto la primera jugada pasa a «in»
+            # (o ya hay una final), el panel aparece con la card
+            # completa, como siempre.
+            return vacio
         # Orden de filas (captura de Action de Alex, 2026-12-05):
         # la EN VIVO arriba, las finales en el medio y la
         # programada debajo; dentro de cada grupo manda el orden
@@ -5178,6 +5192,7 @@ def live_panel_payload(platinum):
             headline = (f"Projected: {w}-{l}-{pu} "
                         f"({signo}${abs(total_usd):,.2f})")
         return {"visible": True, "rows": rows, "any_live": any_live,
+                "any_started": any_started,
                 "all_final": all_final, "headline": headline,
                 "neg": total_usd < 0, "today": today,
                 "today_neg": s_usd < 0, "today_pos": s_usd > 0}
@@ -6353,6 +6368,22 @@ def _load_ncaaf_abbr2id():
 NCAAF_ABBR2ID = _load_ncaaf_abbr2id()
 
 
+def _load_ncaab_abbr2id():
+    # Mapa abbr->id de ESPN pa' logos de BALONCESTO colegial (CBB):
+    # el mapa de football NO trae las escuelas sin equipo de football
+    # (p. ej. Charleston COFC) y sus filas salían con el cuadrito
+    # vacío en el panel (fallo cazado por Alex el 2026-12-06). Este
+    # mapa sale del listado oficial de equipos CBB de ESPN.
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "ncaab-abbr2id.json")) as f:
+            return {k.upper(): v for k, v in json.load(f).items()}
+    except Exception:
+        return {}
+
+
+NCAAB_ABBR2ID = _load_ncaab_abbr2id()
+
+
 def team_logo_url(liga, abbr) -> str:
     """URL del logo ESPN del equipo apostado (orden Alex 2026-10-03: siempre en la tarjeta)."""
     if not abbr:
@@ -6363,10 +6394,20 @@ def team_logo_url(liga, abbr) -> str:
         return f"https://a.espncdn.com/i/teamlogos/nfl/500/{a}.png"
     if lg == "MLB":
         return f"https://a.espncdn.com/i/teamlogos/mlb/500/{a}.png"
-    if lg in ("NCAAF", "NCAAB"):
-        tid = NCAAF_ABBR2ID.get(a)
-        if tid:
-            return f"https://a.espncdn.com/i/teamlogos/ncaa/500/{tid}.png"
+    if lg == "NBA":
+        # NBA acepta abreviatura, igual que NFL/MLB (la rama no
+        # existía y las filas NBA salían sin logo — fallo del
+        # 2026-12-06 con Cleveland).
+        return f"https://a.espncdn.com/i/teamlogos/nba/500/{a}.png"
+    if lg in ("NCAAF", "NCAAB", "CBB"):
+        # Cada deporte busca primero en SU mapa y cae al otro: los
+        # ids ncaa/500 son del mismo CDN y la escuela es la misma.
+        mapas = (NCAAB_ABBR2ID, NCAAF_ABBR2ID) if lg != "NCAAF" \
+            else (NCAAF_ABBR2ID, NCAAB_ABBR2ID)
+        for mapa in mapas:
+            tid = mapa.get(a)
+            if tid:
+                return f"https://a.espncdn.com/i/teamlogos/ncaa/500/{tid}.png"
     if lg == "NHL":
         return f"https://a.espncdn.com/i/teamlogos/nhl/500/{a.lower()}.png"
     return ""
