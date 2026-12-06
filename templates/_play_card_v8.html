@@ -364,6 +364,27 @@
 {% if _sn == (p.team_name or '') and _sn.split()|length >= 2 %}{% set _sn = _sn.split()[:-1]|join(' ') %}{% endif %}
 {% set _sn_opp = team_short(p.opp_name or p.opp_abbr) %}
 {% if _sn_opp == (p.opp_name or '') and _sn_opp.split()|length >= 2 %}{% set _sn_opp = _sn_opp.split()[:-1]|join(' ') %}{% endif %}
+{# Cruce en UNA SOLA LÍNEA siempre (orden de Alex 2026-12-05 ~7:16 PM ET,
+   tras su captura en vivo: «Old Dominion @ Richmond» se partió en dos
+   líneas y eso no puede pasar — iniciales o nombres cortos que no pasen
+   de una línea): si el nombre corto de un lado pasa de 10 letras se usa
+   su abreviatura oficial (p.abbr: Old Dominion → ODU); si el cruce
+   completo aun así pasa de 24 caracteres se abrevia el lado más largo
+   y, si todavía no cabe, ambos. La clase v8-mu-long / v8-mu-xlong baja
+   un chin la letra ANTES de que la línea se parta (con nowrap en el
+   CSS). SOLO cambia el cruce del encabezado: _sn/_sn_opp (panel del
+   modelo y línea del pick) quedan como estaban. #}
+{% set _mu_h = _sn %}{% set _mu_a = _sn_opp %}
+{% if _mu_h|length > 10 and p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}
+{% if _mu_a|length > 10 and p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
+{% if (_mu_h|length + _mu_a|length + 3) > 24 %}
+{% if _mu_h|length >= _mu_a|length %}{% if p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}{% elif p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
+{% endif %}
+{% if (_mu_h|length + _mu_a|length + 3) > 24 %}
+{% if p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}{% if p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
+{% endif %}
+{% set _mu_len = _mu_h|length + _mu_a|length + 3 %}
+{% set _mu_cls = 'v8-matchup' ~ (' v8-mu-xlong' if _mu_len > 24 else (' v8-mu-long' if _mu_len > 19 else '')) %}
 {% set _idp = (p.id or '').split('-') %}
 {% set _fecha_md = '' %}
 {% if _idp|length >= 4 and _idp[0] == 'play' and (_idp[2]|int) and (_idp[3]|int) %}{% set _fecha_md = (_idp[2]|int) ~ '/' ~ (_idp[3]|int) %}{% endif %}
@@ -379,7 +400,7 @@
   <div class="v8-hdrband">
     <div class="v8-hdr">
       <div>
-        <div class="v8-matchup" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _sn }} @ {{ _sn_opp }}</div>
+        <div class="{{ _mu_cls }}" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _mu_h }} @ {{ _mu_a }}</div>
         <div class="v8-date">{% if _fecha_md %}{{ _fecha_md }}&nbsp;&nbsp;{% endif %}{{ _gt12 }}
           {% if _ci.get('injuries') or _ci.get('weather') %}
           <span class="v8-hicons">
@@ -400,7 +421,7 @@
     {% if p.liga %}<span class="v8-sep">·</span><span class="v8-league">{{ p.liga }}</span>{% endif %}
   </div>
   <div class="v8-divider"></div>
-  <div class="v8-pickrow">
+  <div class="v8-pickrow{% if _pick_name|length >= 14 %} v8-pk-long{% endif %}">
     <span class="v8-pick">{{ _pick_name }}</span>
     {% if _type_label %}<span class="v8-picksep">·</span><span class="v8-bettype">{{ _type_label }}</span>{% endif %}
     <span class="v8-price">{{ fmt_odds(p.cuota) }}</span>
