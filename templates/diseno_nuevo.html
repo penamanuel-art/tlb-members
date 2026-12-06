@@ -1046,13 +1046,26 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        el mismo tamaño para todos»): 22px fijo en TODAS las tarjetas; los
        escalones v8-mu-long/v8-mu-xlong se eliminaron porque «Charleston @
        Davidson» salía más chiquito que «Cavaliers @ Magic». Lo único que se
-       ajusta por tarjeta es el CONTENIDO (la abreviatura), nunca la letra. */
+       ajusta por tarjeta es el CONTENIDO (la abreviatura), nunca la letra.
+       2026-12-06 ~2:37 PM ET: con los logos a 52px se midió subir a 23px y
+       NO cabe pa' todas (el cruce más largo real se pasa por 3-6px) — el
+       tamaño fijo se queda en 22px; ver la nota junto a .v8-tlogo. */
     .v8-matchup{font-family:'Oxanium',sans-serif;font-size:22px;font-weight:700;letter-spacing:0.1px;line-height:1.2;padding-top:4px;color:#FFFFFF;white-space:nowrap}
     .v8-ligalogo{height:22px;width:auto;max-width:30px;object-fit:contain;display:inline-block;vertical-align:-3px;margin-left:8px}
     .v8-date{font-size:13px;font-weight:500;color:#9A9A9A;margin-top:6px;letter-spacing:0.2px;display:flex;align-items:center}
     .v8-hicons{display:inline-flex;align-items:center;gap:9px;margin-left:11px}
     .v8-logos{display:flex;gap:10px;align-items:center;flex:none;margin-left:12px}
-    .v8-tlogo{height:64px;width:auto;max-width:90px;object-fit:contain}
+    /* Logos de equipo un poco más chicos (orden de Alex 2026-12-06 ~2:37 PM ET:
+       «los logos de la tarjetita un poco más chiquito para que la tarjeta tenga
+       más espacio arriba para que los nombres sean más grandes»): 64px -> 52px
+       de alto (max-width 90px -> 74px). El espacio ganado es el que deja el cruce
+       más largo real («Charleston @ Davidson» + logo de liga = 280px) cabiendo
+       COMPLETO en una línea al tamaño fijo de 22px (medido a 402px con el zoom
+       .85 del Dashboard: disponible 285px; con los logos a 64px solo había 261px
+       y el cruce se cortaba). Subir el cruce a 23px se midió y NO cabe (288-291px
+       contra 285px disponibles, aun bajando el logo de liga a 19px): el cruce se
+       queda en 22px fijo pa' todas, y el logo de liga se queda en 22px. */
+    .v8-tlogo{height:52px;width:auto;max-width:74px;object-fit:contain}
     .v8-subrow{display:flex;align-items:center;gap:10px;margin-top:11px}
     .v8-level{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#1AE099}
     .v8-sep{color:#3A3A3A;font-size:11px}
