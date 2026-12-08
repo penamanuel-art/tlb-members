@@ -15952,7 +15952,12 @@ def _tracker_context(user):
             "profit": play_profit_dollars(t),
             "casa": (off.get("casa") or "Novig"),
             "marcador": (off.get("marcador") or ""),
-            "comprobante": (off.get("comprobante") or ""),
+            # Comprobante: el ticket PROPIO de la fila (VALUE de Alex) manda;
+            # si la fila no trae uno (jugadas oficiales trackeadas), cae al
+            # comprobante de la jugada oficial. Antes solo se miraba el
+            # oficial y el ticket personal VALUE nunca se veía.
+            "comprobante": ((t.get("comprobante") or "").strip()
+                            or off.get("comprobante") or ""),
             "abbr": abbr,
             "logo": logo,
             "sport_icon": _sport_icon(t, off),
