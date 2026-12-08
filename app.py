@@ -5898,8 +5898,8 @@ def auto_grado_tracked(db, user):
             if pick:
                 oficiales_by_key[(fecha, pick)] = (j, res, fecha)
     rows = db.execute(
-        "SELECT id, play_id, fecha, pick, cuota, stake_monto, stake_unidades, "
-        "resultado FROM tracked_plays WHERE user_id = ?",
+        "SELECT id, play_id, fecha, nivel, pick, cuota, stake_monto, "
+        "stake_unidades, resultado FROM tracked_plays WHERE user_id = ?",
         (user_id,),
     ).fetchall()
     if not rows:
@@ -5927,7 +5927,13 @@ def auto_grado_tracked(db, user):
             updates["resultado"] = res
         # Sincronía con el programa (solo la cuenta de Alex): cuota y montos
         # reales del ticket para que el profit sea idéntico al oficial.
-        if solo_alex:
+        # EXCEPCIÓN 2026-12-08: las filas VALUE son tickets PERSONALES de
+        # Alex (su propio monto/cuota, p. ej. $25 a +101 en el mismo juego
+        # de la oficial $50 a +103) — el match por (fecha, pick) les
+        # completaba el resultado pero la sincronía les pisaba cuota y
+        # stake con los del programa. En VALUE solo se completa el
+        # resultado; su economía queda intacta.
+        if solo_alex and (t["nivel"] or "").strip().upper() != "VALUE":
             try:
                 cuota_of = int(j.get("cuota") or 0)
             except (TypeError, ValueError):
@@ -18663,7 +18669,12 @@ def admin_api_tracked_members():
 
 @app.route("/admin/api/tracked-plays")
 def admin_api_tracked_plays():
-    """Jugadas trakeadas por miembro (2026-10-27, para el email diario 11 AM): retorna filas de tracked_plays de nivel oficial (ELITE/GOLD) con el email del usuario. Filtro opcional ?fecha=YYYY-MM-DD. Auth igual que members-emails: sesión admin O header X-Admin-Key."""
+    """Jugadas trakeadas por miembro (2026-10-27, para el email diario 11 AM): retorna filas de tracked_plays de nivel oficial (ELITE/GOLD) con el email del usuario. Filtro opcional ?fecha=YYYY-MM-DD. Auth igual que members-emails: sesión admin O header X-Admin-Key.
+
+    2026-12-08: ?incluir_value=1 agrega las filas personales VALUE (las
+    del ticket propio de Alex vía /track-value) — sin el parámetro el
+    comportamiento es el de siempre pa' los emails que lo consumen. La
+    respuesta ahora trae también resultado (NULL = pendiente)."""
     admin_key = os.environ.get("ADMIN_API_KEY", "")
     header_key = request.headers.get("X-Admin-Key", "")
     is_cron = admin_key and header_key and hmac.compare_digest(header_key, admin_key)
@@ -18675,19 +18686,26 @@ def admin_api_tracked_plays():
         return jsonify({"error": "admin only"}), 403
     db = get_db()
     fecha = request.args.get("fecha", "")
+    niveles = "('ELITE', 'GOLD', 'FREE', 'VALUE')" \
+        if request.args.get("incluir_value") == "1" \
+        else "('ELITE', 'GOLD', 'FREE')"
+    cols = ("u.email AS email, t.play_id AS play_id, t.fecha AS fecha, "
+            "t.nivel AS nivel, t.pick AS pick, t.cuota AS cuota, "
+            "t.stake_unidades AS stake_unidades, "
+            "t.stake_monto AS stake_monto, t.resultado AS resultado")
     if fecha:
         rows = db.execute(
-            "SELECT u.email AS email, t.play_id AS play_id, t.fecha AS fecha, t.nivel AS nivel, t.pick AS pick, t.cuota AS cuota, t.stake_unidades AS stake_unidades, t.stake_monto AS stake_monto "
+            f"SELECT {cols} "
             "FROM tracked_plays t JOIN users u ON u.id = t.user_id "
-            "WHERE t.nivel IN ('ELITE', 'GOLD', 'FREE') AND u.email IS NOT NULL AND u.email != '' AND u.email_verified = 1 AND u.cancel_requested_at IS NULL AND t.fecha = ?", (fecha,)
+            f"WHERE t.nivel IN {niveles} AND u.email IS NOT NULL AND u.email != '' AND u.email_verified = 1 AND u.cancel_requested_at IS NULL AND t.fecha = ?", (fecha,)
         ).fetchall()
     else:
         rows = db.execute(
-            "SELECT u.email AS email, t.play_id AS play_id, t.fecha AS fecha, t.nivel AS nivel, t.pick AS pick, t.cuota AS cuota, t.stake_unidades AS stake_unidades, t.stake_monto AS stake_monto "
+            f"SELECT {cols} "
             "FROM tracked_plays t JOIN users u ON u.id = t.user_id "
-            "WHERE t.nivel IN ('ELITE', 'GOLD', 'FREE') AND u.email IS NOT NULL AND u.email != '' AND u.email_verified = 1 AND u.cancel_requested_at IS NULL"
+            f"WHERE t.nivel IN {niveles} AND u.email IS NOT NULL AND u.email != '' AND u.email_verified = 1 AND u.cancel_requested_at IS NULL"
         ).fetchall()
-    return jsonify([{"email": r["email"], "play_id": r["play_id"], "fecha": r["fecha"], "nivel": r["nivel"], "pick": r["pick"], "cuota": r["cuota"], "stake_unidades": r["stake_unidades"], "stake_monto": r["stake_monto"]} for r in rows])
+    return jsonify([{"email": r["email"], "play_id": r["play_id"], "fecha": r["fecha"], "nivel": r["nivel"], "pick": r["pick"], "cuota": r["cuota"], "stake_unidades": r["stake_unidades"], "stake_monto": r["stake_monto"], "resultado": r["resultado"]} for r in rows])
 
 
 @app.route("/admin/api/members-telegram")
