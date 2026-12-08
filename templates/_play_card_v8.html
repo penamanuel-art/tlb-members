@@ -614,7 +614,7 @@
        justo encima de la nota y los botones Track / Place / Compare. #}
     {% if p.comprobante and not force_pre %}
     <div class="v5timg">
-      <a href="{{ url_for('static', filename=p.comprobante) }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename=p.comprobante) }}" alt="Original ticket {{ p.abbr }} {{ p.bettype }}" loading="lazy"></a>
+      <a href="{{ url_for('static', filename=p.comprobante) }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename=p.comprobante) }}" alt="Original ticket {{ p.abbr }} {{ p.bettype }}"></a>{# Sin loading=lazy (2026-12-08): la foto del ticket vive dentro de la hoja oculta (display:none) y el lazy podía no disparar al abrirla — Receipt en blanco. La prueba se carga siempre. #}
       <span class="v5c-matched" style="position:absolute;top:8px;right:8px">✓ MATCHED</span>
     </div>
     {% endif %}
