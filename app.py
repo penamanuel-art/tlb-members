@@ -3159,8 +3159,15 @@ def _json_remoto_o_local(url, path, ttl=30):
         return slot["data"]
     if now - slot["fail_ts"] > 10:
         try:
+            # Cache-buster (2026-12-08): el CDN de raw.githubusercontent
+            # cachea 300 s; sin esto, un commit de comprobante podía
+            # tardar hasta 5 min en verse en el Dashboard (Receipt sin
+            # foto del ticket con el dato ya en master). El buster rota
+            # cada 30 s, alineado con el TTL en memoria.
+            _sep = "&" if "?" in url else "?"
             req = urllib.request.Request(
-                url, headers={"User-Agent": "Mozilla/5.0 (TheSharpTeam)"})
+                f"{url}{_sep}cb={int(now // 30)}",
+                headers={"User-Agent": "Mozilla/5.0 (TheSharpTeam)"})
             with urllib.request.urlopen(req, timeout=2.5) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             if isinstance(data, (dict, list)):
