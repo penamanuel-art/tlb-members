@@ -20178,6 +20178,70 @@ def admin_api_tracked_oficial_alex():
     return jsonify({"ok": True, "actualizadas": n})
 
 
+@app.route("/admin/api/tracked-corregir-alex", methods=["POST"])
+def admin_api_tracked_corregir_alex():
+    """Corrige UNA fila del tracker personal de Alex (2026-12-08).
+
+    Pa' reparar filas que un mecanismo automático marcó mal y que
+    settle-live/auto_grado ya no pueden tocar (solo completan
+    pendientes, nunca reescriben): p. ej. la VALUE personal de W&M
+    2026-12-07, a la que la sincronía le pisó cuota/stake con los del
+    programa, y la UCLA 2026-12-05 marcada L con el final de fútbol.
+    Body: {"play_id": "...", "cuota": int?, "stake_monto": float?,
+    "stake_unidades": float?, "resultado": "W"|"L"|null?,
+    "balance_delta": float?, "casa": "Novig"?}. Solo toca la cuenta
+    de miembro de Alex; balance_delta (si viene) se aplica a la casa
+    indicada vía bump_book_balance. No toca el récord oficial.
+    Auth: sesión admin O X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    play_id = (data.get("play_id") or "").strip()
+    if not play_id:
+        return jsonify({"error": "play_id requerido"}), 400
+    db = get_db()
+    u = db.execute("SELECT id FROM users WHERE LOWER(email) = ?",
+                   (ALEX_MEMBER_EMAIL.lower(),)).fetchone()
+    if not u:
+        return jsonify({"error": "user not found"}), 404
+    uid = u["id"]
+    cols = "id, play_id, fecha, nivel, pick, cuota, stake_monto, stake_unidades, resultado"
+    antes = db.execute(
+        f"SELECT {cols} FROM tracked_plays WHERE user_id = ? AND play_id = ?",
+        (uid, play_id)).fetchone()
+    if not antes:
+        return jsonify({"error": "fila no encontrada"}), 404
+    updates = {}
+    if data.get("cuota") is not None:
+        updates["cuota"] = int(data["cuota"])
+    if data.get("stake_monto") is not None:
+        updates["stake_monto"] = round(float(data["stake_monto"]), 2)
+    if data.get("stake_unidades") is not None:
+        updates["stake_unidades"] = float(data["stake_unidades"])
+    if "resultado" in data:
+        res = data.get("resultado")
+        if res not in ("W", "L", None):
+            return jsonify({"error": "resultado debe ser W, L o null"}), 400
+        updates["resultado"] = res
+    if updates:
+        set_clause = ", ".join("%s = ?" % k for k in updates)
+        db.execute(
+            "UPDATE tracked_plays SET %s WHERE id = ?" % set_clause,
+            (*updates.values(), antes["id"]))
+    delta = data.get("balance_delta")
+    if delta:
+        bump_book_balance(db, uid, (data.get("casa") or "Novig").strip(),
+                          float(delta),
+                          concepto="Corrección tracker personal")
+    db.commit()
+    despues = db.execute(
+        f"SELECT {cols} FROM tracked_plays WHERE id = ?",
+        (antes["id"],)).fetchone()
+    return jsonify({"ok": True,
+                    "antes": dict(antes), "despues": dict(despues),
+                    "balance_delta": delta or 0})
+
+
 @app.route("/admin/api/past-due-cutoff", methods=["POST"])
 def admin_api_past_due_cutoff():
     """Corte por falta de pago a los 10 días (regla de Alex, 2026-11-03):
