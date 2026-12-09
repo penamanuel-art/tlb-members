@@ -8262,6 +8262,11 @@ def home():
         tirita_record10=(None if _sin_acceso else _tirita10),
         hot_home=([] if _sin_acceso else _hot_home),
         risk_card=risk_card,
+        # Prueba de color azul morado SOLO pa' la cuenta de Alex
+        # (2026-12-09, pedido suyo): /home?prueba=azul-morado.
+        # Ningun miembro lo ve; sin el parametro todo sigue igual.
+        tema_prueba=(request.args.get("prueba") == "azul-morado"
+                     and es_dueno_for(user)),
     )
 
 
