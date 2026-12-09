@@ -9724,6 +9724,7 @@ def activar_cuenta(token):
 # link_clicks y redirige al destino. Un watcher en la VM lee
 # /api/clicks-feed y avisa a Alex por Telegram al instante.
 TRACKED_LINKS = {
+    "dashboard": "/home",  # 2026-12-09 (orden de Alex ~3:43 PM ET): botón naranja «Go to your Dashboard» del email de jugadas — cada toque de persona real pita igual que el link, pa' saber que entraron desde el email.
     "ig": "/registro",  # 2026-11-22 (orden de Alex): este link va en la campaña de tráfico — cada clic avisa por Telegram (ping intacto) y aterriza DIRECTO en el registro. Sustituye el aterrizaje en portada del 2026-11-10, que era contra la landing VIEJA; el registro de hoy es el nuevo (puerta gratis).
 }
 
@@ -9737,6 +9738,10 @@ _BOT_UA_PATTERNS = (
     "googlebot", "bingbot", "slurp", "duckduckbot", "baiduspider",
     "yandexbot", "sogou", "twitterbot", "linkedinbot", "slackbot",
     "discordbot", "telegrambot", "whatsapp", "crawl", "spider",
+    # Escáneres de seguridad de correo (2026-12-09): pre-tocan los links
+    # del email sin que la persona haga clic; no deben pitar.
+    "proofpoint", "mimecast", "barracuda", "safelinks", "urldefense",
+    "trendmicro", "symantec", "messagelabs", "fireeye", "cisco-ironport",
 )
 _CLICK_NOTIFY_COOLDOWN_SEC = 600
 _last_click_notify = {}
@@ -9785,7 +9790,22 @@ def _notify_click_telegram(slug):
     if _is_bot_ua(_ua_click):
         print(f"[click-notify] robot ignorado ({slug}): {_ua_click[:60]}", flush=True)
         return False
-    _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
+    if slug == "dashboard":
+        # 2026-12-09 (orden de Alex): el botón naranja del email pita
+        # igual que el link, diciendo claro que vino del email. Si hay
+        # sesión de miembro se nombra; si no, no se inventa quién fue.
+        _quien = ""
+        try:
+            _u_click = current_user()
+            _nombre_click = (_uget(_u_click, "nombre") or "").strip() if _u_click else ""
+            if _nombre_click:
+                _quien = f" It's {_nombre_click}."
+        except Exception:
+            _quien = ""
+        _texto_click = ("Someone just tapped Go to your Dashboard (email)! 👆"
+                        f"{_quien} They're heading into the Dashboard.")
+    else:
+        _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
         enviados = _push_admin_alex("🦈", _texto_click)
         print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
