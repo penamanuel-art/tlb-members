@@ -1889,7 +1889,7 @@ function dnHotClose(){
      fuerza la tarjeta sin importar estados guardados ni el estado del
      push, y NO registra eventos del embudo — es solo pa' que la vea
      cuando quiera («yo apruebo cuando yo veo»). */
-  var PREVIEW = {{ 'true' if (is_alex and request.args.get('alertas')) else 'false' }};
+  var PREVIEW = {{ 'true' if is_alex else 'false' }}; /* Temporal 2026-12-09: Alex pidio pretender que su cuenta no tiene la app pa ver la guia en vivo al entrar, solo el. Quitar cuando diga. */
   var LS_DONE = 'tlb_af_done', LS_DIS = 'tlb_af_dismissed_at', LS_IOS = 'tlb_af_ios_pending', LS_ADDED = 'tlb_af_added';
   /* Guía suprimida pa' Alex (2026-11-26, orden suya en llamada:
      ya agregó la app a la pantalla de inicio de su teléfono y
