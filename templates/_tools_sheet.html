@@ -1,14 +1,14 @@
 <style>
 #tstSheetWrap{position:fixed;inset:0;z-index:1300;display:none}
 #tstSheetBack{position:absolute;inset:0;background:rgba(4,6,10,.62);opacity:0;transition:opacity .25s ease}
-#tstSheet{position:absolute;left:0;right:0;bottom:0;max-height:93vh;background:#0C0F16;border-top:1px solid #2A2E3A;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .28s ease;color:#EDF0F5;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+#tstSheet{position:absolute;left:0;right:0;bottom:0;max-height:93vh;background:#03141B;border-top:1px solid #2A2E3A;border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(102%);transition:transform .28s ease;color:#EDF0F5;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
 #tstSheetWrap.open #tstSheetBack{opacity:1}
 #tstSheetWrap.open #tstSheet{transform:translateY(0)}
 .tsh-head{padding:8px 20px 0;flex:0 0 auto}
 .tsh-grab{width:44px;height:5px;border-radius:3px;background:#3A4152;margin:2px auto 12px}
 .tsh-titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .tsh-title{font-size:26px;font-weight:800;line-height:1.2;color:#fff;margin:0}
-.tsh-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #2A2E3A;background:#1D2029;color:#C7CDD6;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
+.tsh-x{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid #2A2E3A;background:#051B24;color:#C7CDD6;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
 .tsh-sub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:7px 0 14px}
 .tsh-list{overflow-y:auto;padding:2px 20px calc(18px + env(safe-area-inset-bottom));flex:1 1 auto;-webkit-overflow-scrolling:touch}
 #tstSheet .pt-searchrow{display:flex;align-items:center;gap:10px;border-top:1px solid #232733;border-bottom:1px solid #232733;padding:12px 2px;margin:0 0 14px}
@@ -17,7 +17,7 @@
 #tstSheet .pt-reclab span{letter-spacing:0;color:#5C6470;font-weight:600;margin-left:6px;text-transform:none}
 #tstSheet .pt-recs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
 #tstSheet .pt-recs::-webkit-scrollbar{display:none}
-#tstSheet .pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #2A2E3A;background:#1D2029;color:#EDF0F5;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;text-decoration:none}
+#tstSheet .pt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #2A2E3A;background:#051B24;color:#EDF0F5;border-radius:999px;padding:7px 13px 7px 10px;font-size:13px;font-weight:700;text-decoration:none}
 #tstSheet .pt-chip i{font-style:normal;font-size:14px}
 #tstSheet .pt-track{height:3px;background:#232733;border-radius:2px;margin:0 0 14px;overflow:hidden}
 #tstSheet .pt-fill{height:100%;background:#399BFE;border-radius:2px;width:40%}
@@ -26,14 +26,14 @@
 #tstSheet .pt-gwrap a.pt-card{margin:0;border-radius:0;border-top:none;border-bottom:1px solid #232733}
 #tstSheet .pt-gwrap a.pt-card:first-of-type{border-top:1px solid #2A2E3A;border-radius:16px 16px 0 0}
 #tstSheet .pt-gwrap a.pt-card:last-of-type{border-bottom:1px solid #2A2E3A;border-radius:0 0 16px 16px}
-#tstSheet .pt-card{display:flex;align-items:center;gap:12px;background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:13px 14px;margin:0 0 9px;text-decoration:none}
+#tstSheet .pt-card{display:flex;align-items:center;gap:12px;background:#051B24;border:1px solid #2A2E3A;border-radius:16px;padding:13px 14px;margin:0 0 9px;text-decoration:none}
 #tstSheet .pt-ico{width:42px;height:42px;flex:0 0 auto;border-radius:12px;background:rgba(16,204,135,.10);border:1px solid rgba(26,224,153,.25);display:flex;align-items:center;justify-content:center;font-size:19px}
 #tstSheet .pt-mid{flex:1;min-width:0}
 #tstSheet .pt-name{font-size:15px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #tstSheet .pt-badge{font-size:9px;letter-spacing:1px;font-weight:800;color:#0B0E14;background:#E8C766;border-radius:6px;padding:2.5px 6px}
 #tstSheet .pt-desc{font-size:12.5px;color:#9AA1AE;margin-top:2px;line-height:1.45}
 #tstSheet .pt-stat{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#C7CDD6;margin-top:5px}
-#tstSheet .pt-stat i{width:7px;height:7px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+#tstSheet .pt-stat i{width:7px;height:7px;border-radius:50%;background:#14C8B4;flex:0 0 auto}
 #tstSheet .pt-chev{color:#5C6470;font-size:20px;flex:0 0 auto}
 #tstSheet .pt-none{display:none;text-align:center;color:#9AA1AE;font-size:13.5px;border:1px dashed #2A2E3A;border-radius:14px;padding:20px;margin-top:6px}
 </style>
@@ -101,10 +101,10 @@ function tshBack(){
   a.className = 'pt-card';
   if (last && last.url) {
     a.href = last.url; a.style.borderColor = 'rgba(26,224,153,.45)';
-    a.innerHTML = '<span class="pt-ico"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#1AE099" stroke-width="1.8"/><path d="M10.2 8.6v6.8c0 .5.6.9 1 .6l5.2-3.4c.4-.3.4-.9 0-1.2l-5.2-3.4c-.4-.3-1 .1-1 .6z" fill="#1AE099"/></svg></span><span class="pt-mid"><span class="pt-name">Back to Tutorials</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
+    a.innerHTML = '<span class="pt-ico"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#14C8B4" stroke-width="1.8"/><path d="M10.2 8.6v6.8c0 .5.6.9 1 .6l5.2-3.4c.4-.3.4-.9 0-1.2l-5.2-3.4c-.4-.3-1 .1-1 .6z" fill="#14C8B4"/></svg></span><span class="pt-mid"><span class="pt-name">Back to Tutorials</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
   } else {
     a.href = '/tools';
-    a.innerHTML = '<span class="pt-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span><span class="pt-mid"><span class="pt-name">Back to All tools</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
+    a.innerHTML = '<span class="pt-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14C8B4" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span><span class="pt-mid"><span class="pt-name">Back to All tools</span><span class="pt-desc" style="display:block">Where you left off</span></span><span class="pt-chev">›</span>';
   }
   host.innerHTML = '';
   host.appendChild(a);
@@ -129,7 +129,7 @@ function tshRecents(){
     a.className = 'pt-chip'; a.href = r.h;
     var ic = document.createElement('i');
     if (r.h === '/tutorials') {
-      ic.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9" fill="none" stroke="#1AE099" stroke-width="1.8"/><path d="M10.2 8.6v6.8c0 .5.6.9 1 .6l5.2-3.4c.4-.3.4-.9 0-1.2l-5.2-3.4c-.4-.3-1 .1-1 .6z" fill="#1AE099"/></svg>';
+      ic.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9" fill="none" stroke="#14C8B4" stroke-width="1.8"/><path d="M10.2 8.6v6.8c0 .5.6.9 1 .6l5.2-3.4c.4-.3.4-.9 0-1.2l-5.2-3.4c-.4-.3-1 .1-1 .6z" fill="#14C8B4"/></svg>';
     } else {
       ic.textContent = r.i || '•';
     }
