@@ -4,322 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Prueba tarjeta — solo Alex</title>
-<style>
-  *{box-sizing:border-box}
-  body{background:#0C0F16;margin:0;padding:18px 14px 40px}
-  .nota{color:#8B94A7;font-family:sans-serif;font-size:13px;text-align:center;margin:4px 0 16px}
-  .sep-tarjeta{height:18px}
-</style>
-<!-- Usa este código exacto para el componente Pick Card #3 (Terminal Cuantitativa) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  .tst-card-3 {
-    --bg-card: #111318;
-    --bg-header: #161920;
-    --bg-btn: #1A1E26;
-    --border-subtle: #222630;
-    --border-btn: #2E3440;
-    --text-main: #F3F5F8;
-    --text-muted: #8A94A6;
-    --accent: #10B981;
-    --accent-text: #05140E;
-
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 14px;
-    overflow: hidden;
-    color: var(--text-main);
-    max-width: 440px;
-    width: 100%;
-    margin: 0 auto;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-  }
-
-  .tst-c3-mono {
-    font-family: 'JetBrains Mono', monospace;
-  }
-
-  /* 1. Cabecera técnica superior */
-  .tst-c3-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 11px 16px;
-    background: var(--bg-header);
-    border-bottom: 1px solid var(--border-subtle);
-  }
-
-  .tst-c3-status {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-  }
-
-  .tst-c3-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 8px var(--accent);
-  }
-
-  .tst-c3-official {
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-    font-size: 11.5px;
-  }
-
-  .tst-c3-sep {
-    color: #3E4656;
-  }
-
-  .tst-c3-tier {
-    color: var(--text-muted);
-    font-weight: 500;
-    font-size: 12.5px;
-  }
-
-  .tst-c3-league {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--text-main);
-    background: #1D222B;
-    border: 1px solid var(--border-btn);
-    padding: 3px 8px;
-    border-radius: 6px;
-  }
-
-  /* 2. Cuerpo de selección y partido */
-  .tst-c3-body {
-    padding: 16px;
-  }
-
-  .tst-c3-pick {
-    margin: 0 0 10px 0;
-    font-size: 19px;
-    font-weight: 700;
-    line-height: 1.28;
-    letter-spacing: -0.015em;
-    color: #FFFFFF;
-  }
-
-  .tst-c3-meta-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #C7CFDD;
-    margin-bottom: 5px;
-  }
-
-  .tst-c3-posted-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 16px;
-  }
-
-  /* 3. Matriz telemétrica de 2 columnas */
-  .tst-c3-matrix {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    background: #0D0F14;
-    margin-bottom: 14px;
-  }
-
-  .tst-c3-cell {
-    padding: 11px 14px;
-  }
-
-  .tst-c3-cell:first-child {
-    border-right: 1px solid var(--border-subtle);
-  }
-
-  .tst-c3-label {
-    display: block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-
-  .tst-c3-val {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 18px;
-    font-weight: 700;
-    color: #FFFFFF;
-  }
-
-  .tst-c3-stake-group {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-
-  .tst-c3-cash {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--accent);
-  }
-
-  /* 4. Barra de 4 botones de acción */
-  .tst-c3-actions {
-    display: grid;
-    grid-template-columns: 1fr 42px auto auto;
-    gap: 8px;
-    align-items: stretch;
-  }
-
-  .tst-c3-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 42px;
-    padding: 0 12px;
-    border-radius: 10px;
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    border: 1px solid var(--border-btn);
-    background: var(--bg-btn);
-    color: var(--text-main);
-    transition: all 0.16s ease;
-    white-space: nowrap;
-  }
-
-  .tst-c3-btn:hover {
-    background: #232833;
-    border-color: #3E4656;
-  }
-
-  .tst-c3-btn-icon {
-    padding: 0;
-    width: 42px;
-  }
-
-  .tst-c3-btn-track {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-text);
-    font-weight: 700;
-    padding: 0 15px;
-  }
-
-  .tst-c3-btn-track:hover {
-    filter: brightness(1.06);
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-
-  .tst-c3-btn-track.is-tracked {
-    background: rgba(16, 185, 129, 0.16);
-    border-color: var(--accent);
-    color: var(--accent);
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0C0F16;color:#F2F5FB;font-family:'Roboto',sans-serif;
+       -webkit-font-smoothing:antialiased;padding:18px 14px 40px}
+  .wrap{max-width:640px;margin:0 auto}
+  .nota{color:#8B94A7;font-size:13px;text-align:center;margin:4px 0 16px}
+  /* Tarjeta: forma copiada de la foto de Alex (2026-12-09, segunda foto) */
+  .card{position:relative;background:#0B0F16;border:1px solid #232B3D;
+        border-radius:26px;padding:26px 26px 24px;margin-bottom:18px}
+  .esq{position:absolute;width:26px;height:26px;border:0 solid #2BE08A}
+  .esq.tl{top:12px;left:12px;border-top-width:4px;border-left-width:4px;
+          border-top-left-radius:10px}
+  .esq.tr{top:12px;right:12px;border-top-width:4px;border-right-width:4px;
+          border-top-right-radius:10px}
+  .esq.bl{bottom:12px;left:12px;border-bottom-width:4px;border-left-width:4px;
+          border-bottom-left-radius:10px;border-color:#E5B83B}
+  .esq.br{bottom:12px;right:12px;border-bottom-width:4px;border-right-width:4px;
+          border-bottom-right-radius:10px;border-color:#E5B83B}
+  .fila-top{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+  .pill{font-family:'Roboto Mono',monospace;font-weight:700;font-size:16px;
+        letter-spacing:1.5px;color:#04120A;background:#25E68C;
+        border-radius:9px;padding:8px 16px}
+  .nivel{color:#9AA3B5;font-weight:500;font-size:21px}
+  .liga{margin-left:auto;font-family:'Roboto Mono',monospace;font-weight:700;
+        font-size:19px;letter-spacing:1px;color:#E5B83B}
+  .bloque-titulo{border-left:4px solid #E5B83B;padding-left:20px;margin-bottom:26px}
+  .titulo{font-size:32px;font-weight:900;line-height:1.2;color:#fff;
+          margin-bottom:12px}
+  .cruce{color:#9AA3B5;font-size:19px;margin-bottom:8px}
+  .posted{color:#9AA3B5;font-size:18px;display:flex;align-items:center;gap:9px}
+  .datos{background:#121722;border:1px solid #232B3D;border-radius:20px;
+         display:flex;align-items:center;padding:20px 24px;margin-bottom:16px}
+  .dato .lab{font-family:'Roboto Mono',monospace;color:#8B94A7;font-size:14px;
+             letter-spacing:2.5px;margin-bottom:9px}
+  .dato .val{font-size:34px;font-weight:900;color:#fff;line-height:1}
+  .dato .val .usd{color:#2BE08A;font-size:22px;font-weight:700;margin-left:8px}
+  .divisor{width:1px;align-self:stretch;background:#2A3247;margin:4px 26px}
+  .verified{margin-left:auto;font-family:'Roboto Mono',monospace;font-weight:700;
+            font-size:16px;letter-spacing:2px;color:#E5B83B;
+            border:1.5px solid #8A6D1F;background:rgba(229,184,59,.10);
+            border-radius:11px;padding:11px 18px}
+  .fila-btns{display:flex;gap:12px}
+  .btn{background:#121722;border:1px solid #232B3D;border-radius:20px;color:#fff;
+       display:flex;align-items:center;justify-content:center;gap:10px;
+       font-size:17px;font-weight:700;padding:18px 10px;text-decoration:none}
+  .btn-place{flex:2.4}
+  .btn-icon{flex:.8}
+  .btn-track{flex:1.3;background:#25E68C;border-color:#25E68C;color:#04120A;
+             font-size:19px}
+  @media (max-width:560px){
+    .card{padding:22px 18px 20px}
+    .titulo{font-size:25px}
+    .nivel{font-size:18px}
+    .cruce{font-size:16px}.posted{font-size:15px}
+    .datos{padding:16px 16px}
+    .dato .val{font-size:27px}
+    .divisor{margin:4px 14px}
+    .verified{font-size:13px;padding:9px 12px}
+    .btn{font-size:15px;padding:16px 6px}
+    .btn-track{font-size:17px}
   }
 </style>
 </head>
 <body>
-<div class="nota">Prueba solo pa' ti, Alex — Tarjeta #3 exacta, datos dinámicos</div>
-{% for p in plays %}
-<div class="tst-card-3">
-  <!-- 1. Cabecera técnica -->
-  <div class="tst-c3-header">
-    <div class="tst-c3-status">
-      <span class="tst-c3-dot"></span>
-      <span class="tst-c3-official">OFFICIALS</span>
-      <span class="tst-c3-sep">/</span>
-      <span class="tst-c3-tier">{{ p.nivel_txt }} play</span>
+<div class="wrap">
+  <div class="nota">Prueba solo pa' ti, Alex — forma de la foto, datos nuestros</div>
+  {% for p in plays %}
+  <div class="card">
+    <span class="esq tl"></span><span class="esq tr"></span>
+    <span class="esq bl"></span><span class="esq br"></span>
+    <div class="fila-top">
+      <span class="pill">OFFICIALS</span>
+      <span class="nivel">{{ p.nivel_txt }} play</span>
+      <span class="liga">[{{ p.liga }}]</span>
     </div>
-    <span class="tst-c3-league">{{ p.liga }}</span>
-  </div>
-
-  <!-- 2. Cuerpo -->
-  <div class="tst-c3-body">
-    <h3 class="tst-c3-pick">{{ p.titulo_txt }}</h3>
-
-    <div class="tst-c3-meta-row">
-      <span>{{ p.opp_abbr }} vs {{ p.abbr }} · {{ p.hora }} ET</span>
-    </div>
-
-    <div class="tst-c3-posted-row">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="10"></circle>
-        <polyline points="12 6 12 12 16 14"></polyline>
-      </svg>
-      <span>Posted {{ p.posted_txt }}</span>
-    </div>
-
-    <!-- 3. Matriz telemétrica -->
-    <div class="tst-c3-matrix">
-      <div class="tst-c3-cell">
-        <span class="tst-c3-label">PRICE POSTED</span>
-        <span class="tst-c3-val">{{ p.cuota_texto }}</span>
-      </div>
-      <div class="tst-c3-cell">
-        <span class="tst-c3-label">STAKE</span>
-        <div class="tst-c3-stake-group">
-          <span class="tst-c3-val">{{ p.unidades_txt }}</span>
-          <span class="tst-c3-cash">${{ p.stake_monto }}</span>
-        </div>
+    <div class="bloque-titulo">
+      <div class="titulo">{{ p.titulo_txt }}</div>
+      <div class="cruce">{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ p.hora }} ET</div>
+      <div class="posted">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        Posted {{ p.posted_txt }}
       </div>
     </div>
-
-    <!-- 4. Barra de 4 botones -->
-    <div class="tst-c3-actions">
-      <button type="button" class="tst-c3-btn" onclick="window.open('https://novig.com', '_blank')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <line x1="10" y1="14" x2="21" y2="3"></line>
-        </svg>
-        <span>Place at Novig</span>
-      </button>
-
-      <button type="button" class="tst-c3-btn tst-c3-btn-icon" title="Abrir / Compartir" onclick="navigator.clipboard?.writeText('{{ p.titulo_txt }} @ {{ p.cuota_texto }} | {{ p.unidades_txt }}')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-          <polyline points="15 3 21 3 21 9"></polyline>
-          <line x1="10" y1="14" x2="21" y2="3"></line>
-        </svg>
-      </button>
-
-      <button type="button" class="tst-c3-btn" onclick="alert('Boleto: {{ p.titulo_txt }} ({{ p.cuota_texto }}) · {{ p.unidades_txt }} (${{ p.stake_monto }})')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
-          <path d="M13 5v2"></path>
-          <path d="M13 17v2"></path>
-          <path d="M13 11v2"></path>
-        </svg>
-        <span>Slip</span>
-      </button>
-
-      <button type="button" class="tst-c3-btn tst-c3-btn-track" onclick="this.classList.toggle('is-tracked'); this.innerHTML = this.classList.contains('is-tracked') ? '✓ Tracked' : '+ Track';">
-        + Track
-      </button>
+    <div class="datos">
+      <div class="dato">
+        <div class="lab">PRICE POSTED</div>
+        <div class="val">{{ p.cuota_texto }}</div>
+      </div>
+      <div class="divisor"></div>
+      <div class="dato">
+        <div class="lab">STAKE</div>
+        <div class="val">{{ p.unidades_txt }}<span class="usd">(${{ p.stake_monto }})</span></div>
+      </div>
+      <span class="verified">VERIFIED</span>
+    </div>
+    <div class="fila-btns">
+      <a class="btn btn-place" href="#">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>
+        Place at {{ p.casa or 'Novig' }}
+      </a>
+      <a class="btn btn-icon" href="#" aria-label="Share">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>
+      </a>
+      <a class="btn btn-icon" href="#" aria-label="Receipt">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 6v2M13 11v2M13 16v2" stroke-dasharray="2 2"/></svg>
+      </a>
+      <a class="btn btn-track" href="#">+ Track</a>
     </div>
   </div>
+  {% endfor %}
 </div>
-<div class="sep-tarjeta"></div>
-{% endfor %}
 </body>
 </html>
