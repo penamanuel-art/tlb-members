@@ -1276,8 +1276,10 @@ def _baja_email_de_token(token: str):
 # ~3:43-3:45 PM ET): cada email lleva el link firmado de SU miembro
 # (/go/dashboard?t=<token>) pa' que el aviso diga el NOMBRE de quien
 # toco — «que diga el nombre del miembro», nada de «someone». Mismo
-# patron HMAC que la baja, con prefijo «dash:». El token solo
-# identifica pa'l aviso; no inicia sesion ni da acceso a nada.
+# patron HMAC que la baja, con prefijo «dash:». Desde 2026-12-09
+# ~4:48 PM ET (orden de Alex) el token TAMBIEN abre la sesion del
+# miembro al tocar el boton del email (entrada directa sin clave,
+# en tracked_link); ademas identifica pa'l aviso con nombre.
 def _dash_token(email: str) -> str:
     import base64
     try:
@@ -9961,6 +9963,39 @@ def tracked_link(slug):
         db.commit()
     except Exception:
         pass  # el redirect nunca se bloquea por un fallo del log
+    # ENTRADA DIRECTA DESDE EL EMAIL, SIN CLAVE (orden de Alex
+    # 2026-12-09 ~4:48 PM ET: «no tiene que entrar con clave, que lo
+    # deja entrar normal desde los links»): el botón del email lleva
+    # el token firmado de SU miembro; antes solo identificaba pa'l
+    # aviso y el miembro chocaba con /login si no tenía sesión
+    # abierta — por eso nadie entraba desde el email (verificado
+    # siguiendo el link sin sesión: destino /login?next=/home).
+    # Ahora, token válido + cuenta viva verificada = sesión abierta
+    # y directo al Dashboard, igual que el login normal. Sin token,
+    # token malo o cuenta borrada/sin verificar: nada cambia, sigue
+    # el redirect de siempre (y /home manda a /login).
+    if slug == "dashboard" and "user_id" not in session:
+        try:
+            _em_magic = _dash_email_de_token(request.args.get("t", ""))
+            if _em_magic:
+                _db_magic = get_db()
+                _u_magic = _db_magic.execute(
+                    "SELECT * FROM users WHERE lower(email) = ?",
+                    (_em_magic,)).fetchone()
+                if _u_magic:
+                    try:
+                        _ver_magic = bool(_u_magic["email_verified"])
+                    except Exception:
+                        _ver_magic = True
+                    if _ver_magic or is_admin_for(_u_magic):
+                        session["user_id"] = _u_magic["id"]
+                        session["nombre"] = _u_magic["nombre"]
+                        session["is_admin"] = is_admin_for(_u_magic)
+                        session["es_dueno"] = es_dueno_for(_u_magic)
+                        session.permanent = True
+                        _registrar_actividad(_u_magic["id"], "login")
+        except Exception:
+            pass  # la entrada directa nunca bloquea el redirect
     # Aviso en tiempo real por push a Alex (desde 2026-11-29; antes era Telegram).
     try:
         _notify_click_telegram(slug)
