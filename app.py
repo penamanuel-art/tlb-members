@@ -1272,6 +1272,49 @@ def _baja_email_de_token(token: str):
         return None
 
 
+# BOTON «Go to your Dashboard» DEL EMAIL (2026-12-09, orden de Alex
+# ~3:43-3:45 PM ET): cada email lleva el link firmado de SU miembro
+# (/go/dashboard?t=<token>) pa' que el aviso diga el NOMBRE de quien
+# toco — «que diga el nombre del miembro», nada de «someone». Mismo
+# patron HMAC que la baja, con prefijo «dash:». El token solo
+# identifica pa'l aviso; no inicia sesion ni da acceso a nada.
+def _dash_token(email: str) -> str:
+    import base64
+    try:
+        _em = (email or "").strip().lower()
+        _key = str(app.config.get("SECRET_KEY") or "").encode()
+        if not _em or not _key:
+            return ""
+        _sig = hmac.new(_key, f"dash:{_em}".encode(),
+                        hashlib.sha256).hexdigest()
+        _b64 = base64.urlsafe_b64encode(_em.encode()).decode().rstrip("=")
+        return f"{_b64}.{_sig}"
+    except Exception:
+        return ""
+
+
+def _dash_url(email: str) -> str:
+    _tok = _dash_token(email)
+    return f"{SITE_URL}/go/dashboard?t={_tok}" if _tok else ""
+
+
+def _dash_email_de_token(token: str):
+    import base64
+    try:
+        _b64, _sig = (token or "").strip().rsplit(".", 1)
+        _pad = "=" * (-len(_b64) % 4)
+        _em = base64.urlsafe_b64decode(
+            (_b64 + _pad).encode()).decode().strip().lower()
+        _key = str(app.config.get("SECRET_KEY") or "").encode()
+        if not _em or not _key:
+            return None
+        _esperada = hmac.new(_key, f"dash:{_em}".encode(),
+                             hashlib.sha256).hexdigest()
+        return _em if hmac.compare_digest(_sig, _esperada) else None
+    except Exception:
+        return None
+
+
 def _bienvenida_activacion_ok(to: str, subject: str, welcome_token, sub_token=None, admin_token=None) -> bool:
     """Puerta ESTRECHA de la BIENVENIDA (2026-11-06, orden de Alex):
     gemela de la de activación. La bienvenida MODERNO solo puede salir al
@@ -9794,16 +9837,30 @@ def _notify_click_telegram(slug):
         # 2026-12-09 (orden de Alex): el botón naranja del email pita
         # igual que el link, diciendo claro que vino del email. Si hay
         # sesión de miembro se nombra; si no, no se inventa quién fue.
-        _quien = ""
+        _nombre_click = ""
         try:
-            _u_click = current_user()
-            _nombre_click = (_uget(_u_click, "nombre") or "").strip() if _u_click else ""
-            if _nombre_click:
-                _quien = f" It's {_nombre_click}."
+            # 1) token firmado del email (identifica aunque no haya
+            # sesion); 2) sesion iniciada como respaldo.
+            _em_click = _dash_email_de_token(request.args.get("t", ""))
+            if _em_click:
+                _row_click = get_db().execute(
+                    "SELECT nombre FROM users WHERE lower(email) = ?",
+                    (_em_click,)).fetchone()
+                if _row_click:
+                    _nombre_click = (_row_click["nombre"] or "").strip()
+            if not _nombre_click:
+                _u_click = current_user()
+                if _u_click:
+                    _nombre_click = (_uget(_u_click, "nombre") or "").strip()
         except Exception:
-            _quien = ""
-        _texto_click = ("Someone just tapped Go to your Dashboard (email)! 👆"
-                        f"{_quien} They're heading into the Dashboard.")
+            _nombre_click = _nombre_click or ""
+        if _nombre_click:
+            _texto_click = (f"{_nombre_click} just tapped Go to your Dashboard 👆 "
+                            f"Member {_nombre_click} is entering the Dashboard "
+                            "from the email.")
+        else:
+            _texto_click = ("Go to your Dashboard was tapped from the email 👆 "
+                            "The member could not be identified.")
     else:
         _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
@@ -18432,7 +18489,8 @@ def admin_api_members_emails():
          "app_desde": r["app_first_seen"],
          "app_ultima": r["app_last_seen"],
          "app_aperturas": r["app_opens"] or 0,
-         "baja_url": _baja_url(r["email"])}
+         "baja_url": _baja_url(r["email"]),
+         "dash_url": _dash_url(r["email"])}
         for r in rows
     ])
 
