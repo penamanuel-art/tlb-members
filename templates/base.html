@@ -15,11 +15,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Member Dashboard | The Sharp Team">
-<meta name="theme-color" content="#1D2029">
+<meta name="theme-color" content="#051B24">
 <style>
 {% if es_admin %}
-.lang-btn{background:rgba(251,191,36,.12);border:1px solid #FBBF24;color:#FBBF24;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
-.lang-btn:hover{background:rgba(251,191,36,.25)}
+.lang-btn{background:rgba(20,200,180,.12);border:1px solid #14C8B4;color:#14C8B4;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.lang-btn:hover{background:rgba(20,200,180,.25)}
 {% endif %}
 </style>
 {% if request.path.startswith('/admin') %}
@@ -31,7 +31,7 @@ body.admin-theme{
   background:
     radial-gradient(820px 460px at 88% -6%, rgba(26,224,153,.16), transparent 58%),
     radial-gradient(700px 500px at -10% 108%, rgba(26,224,153,.13), transparent 60%),
-    linear-gradient(160deg, #0C0F16 0%, #1D2029 52%, #0C0F16 100%) !important;
+    linear-gradient(160deg, #03141B 0%, #051B24 52%, #03141B 100%) !important;
   background-attachment: fixed !important;
 }
 body.admin-theme::before{ opacity: .025; }
@@ -59,8 +59,8 @@ body.admin-theme .ot-card{
 body.admin-theme .adm-clean .sub,
 body.admin-theme .ot-wrap .sub{ color:#9AA1AE !important; }
 body.admin-theme .send-btn{
-  background: linear-gradient(135deg, #1AE099, #2A2E3A) !important;
-  color: #0C0F16 !important;
+  background: linear-gradient(135deg, #14C8B4, #2A2E3A) !important;
+  color: #03141B !important;
   box-shadow: 0 8px 22px rgba(26,224,153,.28);
 }
 body.admin-theme .ot-hero{
@@ -71,7 +71,7 @@ body.admin-theme .ot-hero{
   box-shadow: 0 14px 34px rgba(0,0,0,.38);
 }
 body.admin-theme .ot-bar{ background: rgba(26,224,153,.16) !important; }
-body.admin-theme .ot-bar > div{ background: linear-gradient(90deg, #1AE099, #1AE099) !important; }
+body.admin-theme .ot-bar > div{ background: linear-gradient(90deg, #14C8B4, #14C8B4) !important; }
 </style>
 {% endif %}
 <script src="/static/js/push.js?v={{ asset_v }}"></script>
@@ -105,10 +105,10 @@ twq('config','rhgk7');
    .dn-top, con su bloque final de ajustes y el zoom .85 del home). Las
    variables del Home se definen SOLO dentro del encabezado pa' no tocar
    el sistema de variables de esta base. */
-.dn-strip-top,.dn-top{--line:#2A2E3A;--panel:#1D2029;--txt:#f2f5fb;--acc:#1AE099;--gold:#FBBF24}
+.dn-strip-top,.dn-top{--line:#2A2E3A;--panel:#051B24;--txt:#f2f5fb;--acc:#14C8B4;--gold:#14C8B4}
 .dn-strip-top{max-width:none;margin:0;padding:0}
 .dn-strip-top .dn-strip{margin-top:0}
-.dn-strip{margin-top:0;background:#0B0D11;border-top:1px solid rgba(251,191,36,.28);border-bottom:1px solid rgba(251,191,36,.28);border-radius:0;padding:11px 6px;text-align:center;font-size:16.5px;font-weight:300;color:var(--gold);white-space:nowrap;overflow:hidden;font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.dn-strip{margin-top:0;background:#03141B;border-top:1px solid rgba(20,200,180,.28);border-bottom:1px solid rgba(20,200,180,.28);border-radius:0;padding:11px 6px;text-align:center;font-size:16.5px;font-weight:300;color:var(--gold);white-space:nowrap;overflow:hidden;font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .dn-strip b{font-weight:300}
 .dn-strip .dn-off{font-size:1.1em;font-weight:500}
 @media (max-width:480px){.dn-strip{font-size:15px;padding:10px 4px}}
@@ -116,7 +116,7 @@ twq('config','rhgk7');
 .dn-top-in{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
 .dn-top-right{margin-left:auto;display:flex;align-items:center;gap:7px}
 .dn-iconbtn{width:38.5px;height:38.5px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.dn-viewpicks{background:#10CC87;color:#0C0F16;font-weight:700;font-size:14px;padding:11px 14px;border-radius:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.dn-viewpicks{background:#14C8B4;color:#03141B;font-weight:700;font-size:14px;padding:11px 14px;border-radius:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
 .dn-menubtn{width:47.1px;height:47.1px;border-radius:13px;border:1.5px solid #2A2E3A;background:transparent;color:var(--txt);font-size:20.3px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
 @media (max-width:480px){.dn-lg-coin{height:51px !important}.dn-lg-letters{height:36px !important}.dn-viewpicks{padding:10px 11px}.dn-menubtn{width:42.8px;height:42.8px}.dn-iconbtn{width:36.4px;height:36.4px}.dn-top-in{padding:10px 12px}.dn-top-right{gap:6px}}
 @media (max-width:360px){.dn-lg-coin{height:44px !important}.dn-lg-letters{height:32px !important}.dn-viewpicks{padding:10px 9px}}
@@ -177,13 +177,66 @@ html.tst-android .dn-viewpicks{font-size:12px;padding:7px 7px}
    (2026-11-28, orden de Alex: «tiene que ser siempre el mismo menú»;
    espejo exacto de la .dn-tabs de diseno_nuevo.html: Today · Odds ·
    Tools · Picks · My Bets, sin Admin ni Account abajo) ===== */
-.dn-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:var(--bg,#0C0F16);border-top:1px solid var(--line,#2A2E3A);padding-bottom:env(safe-area-inset-bottom);zoom:.85}
+.dn-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:var(--bg,#03141B);border-top:1px solid var(--line,#2A2E3A);padding-bottom:env(safe-area-inset-bottom);zoom:.85}
 .dn-tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 .dn-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 9px;color:#9AA1AE;font-size:13.5px;font-weight:500;text-decoration:none}
 .dn-tab svg{display:block}
-.dn-tab.on{color:var(--acc,#1AE099)}
+.dn-tab.on{color:var(--acc,#14C8B4)}
 .dn-tab .dn-pip{width:4px;height:4px;border-radius:50%;background:transparent}
-.dn-tab.on .dn-pip{background:#10CC87}
+.dn-tab.on .dn-pip{background:#14C8B4}
+</style>
+
+<style>
+/* Tema Turquesa en TODO el sitio (orden de Alex 2026-12-09: todas
+   las pestanas y tools del mismo color que el frente). */
+:root{
+  --bg-app:#03141B; --bg-header:rgba(3,20,27,.94);
+  --bg-surface:#06202B; --bg-card:#051B24; --bg-chip:#0A2A36;
+  --bg-pill:#0A2A36; --border-subtle:rgba(45,212,191,.18);
+  --border-strong:rgba(45,212,191,.38); --accent:#14C8B4;
+  --accent-soft:#5EEAD4; --accent-ink:#03211C;
+  --accent-glow:rgba(45,212,191,.22); --text-main:#ECFDF9;
+  --text-muted:#8FB8B2; --text-dim:#5F8580;
+  --bg:#03141B !important; --panel:#06202B !important;
+  --panel2:#03141B !important; --surf2:#06202B !important;
+  --surface:#06202B !important; --surface2:#0A2A36 !important;
+  --line:rgba(45,212,191,.18) !important;
+  --border:rgba(45,212,191,.18) !important;
+  --acc:#14C8B4 !important; --accent:#14C8B4 !important;
+  --accbg:rgba(20,183,164,.10) !important;
+  --accline:rgba(20,183,164,.42) !important;
+  --txt:#ECFDF9 !important; --text:#ECFDF9 !important;
+  --mut:#8FB8B2 !important; --faint:#8FB8B2 !important;
+  --muted:#8FB8B2 !important;
+}
+body{background:#03141B !important;color:#ECFDF9 !important}
+body .dn-top{background:rgba(3,20,27,.94) !important}
+body .lp-panel,body .pdl-board,body .dn-hot-card,body .tst-strip,
+body .tstf-card{background:#051B24 !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-card{border-left:2px solid #14C8B4 !important;box-shadow:inset 3px 0 6px -3px rgba(20,200,180,.55),-2px 0 10px -4px rgba(20,200,180,.45) !important}
+body .tstf-datos,body .tstf-btn{background:#0A2A36 !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-pill{background:#14C8B4 !important;color:#03211C !important}
+body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .tstf-tracked{color:#14C8B4 !important;border-color:rgba(45,212,191,.38) !important}
+body .tstf-val .usd{color:#14C8B4 !important}
+/* Dashboard completo en cian (orden de Alex): tambien lo verde de
+   la marca. WON/positivo se queda verde. */
+body .dn-viewpicks,body .dn-view,body .dn-risk-pill,body .dn-cta,
+body .dn-sheet-done,body .dn-sheet-save,body .dnaf-go,body .dn-al-push,
+body .dn-bubble .dn-b-btn,body .tst-strip-btn.gold,body .tst-modal-update,
+body .v5c-matched,body .gold{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .dn-strip,body .pdl-title span,body .gold,body .dn-tb-btn,body .dn-tb-x,body .pdl-state,
+body .lp-proj,body .v8-level{color:#14C8B4 !important}
+body .dn-tb-btn,body .dn-tb-x,body .pdl-state{border-color:rgba(20,183,164,.55) !important}
+body [style*="color:#1AE099"],body [style*="color: #1AE099"]{color:#14C8B4 !important}
+body .pdl-status{border-color:rgba(45,212,191,.38) !important}
+body .pdl-status-ic{color:#14C8B4 !important}
+/* Un solo acento (orden de Alex): fuera el dorado de la tarjeta */
+body .tstf-liga{color:#8FB8B2 !important}
+body .tstf-bloque{border-left-color:#14C8B4 !important}
+body .tstf-badge{color:#5EEAD4 !important;border-color:rgba(45,212,191,.38) !important;background:rgba(45,212,191,.10) !important}
+body .tstf-badge.won{color:#2BE08A !important;border-color:#1E7A4C !important;background:rgba(43,224,138,.10) !important}
+body .tstf-badge.lost{color:#FF6B6B !important;border-color:#8A2F2F !important;background:rgba(255,107,107,.10) !important}
 </style>
 </head>
 <body class="{% if session.get('user_id') %}has-bottomnav{% endif %}{% if request.path.startswith('/admin') %} admin-theme{% endif %}"{% if watermark_img %} style="--wm-img: url('{{ url_for('static', filename=watermark_img) }}')"{% endif %}>
@@ -196,10 +249,10 @@ main.v2-wrap,main{margin-top:0!important}
 .adm-bar{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(12,15,22,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(26,224,153,.25)}
 .adm-bar img{height:34px;width:auto}
 .adm-bar .t{font-weight:900;letter-spacing:.4px;color:#fff;font-size:.92rem;line-height:1.1}
-.adm-bar .t small{display:block;color:#1AE099;font-size:.58rem;letter-spacing:2.5px;font-weight:800}
+.adm-bar .t small{display:block;color:#14C8B4;font-size:.58rem;letter-spacing:2.5px;font-weight:800}
 .adm-bar .btns{margin-left:auto;display:flex;gap:8px}
-.adm-bar .b{border:1px solid rgba(26,224,153,.55);color:#1AE099;font-weight:800;font-size:.78rem;padding:8px 13px;border-radius:999px;text-decoration:none;white-space:nowrap}
-.adm-bar .b.main{background:#10CC87;color:#0C0F16;border-color:#1AE099}
+.adm-bar .b{border:1px solid rgba(26,224,153,.55);color:#14C8B4;font-weight:800;font-size:.78rem;padding:8px 13px;border-radius:999px;text-decoration:none;white-space:nowrap}
+.adm-bar .b.main{background:#14C8B4;color:#03141B;border-color:#14C8B4}
 .adm-nav{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding:10px 6px;scrollbar-width:none}
 .adm-nav::-webkit-scrollbar{display:none}
 .adm-nav a{flex:0 0 auto;padding:7px 12px;border:1px solid rgba(255,255,255,.16);border-radius:999px;color:#9AA1AE;font-size:.72rem;font-weight:700;letter-spacing:.4px;text-decoration:none;background:rgba(255,255,255,.04);white-space:nowrap}
@@ -208,7 +261,7 @@ main.v2-wrap,main{margin-top:0!important}
 <div class="adm-bar">
   <img src="{{ url_for('static', filename='img/sharp-team-logo.png') }}" alt="The Sharp Team">
   <div class="t">THE SHARP TEAM<small>ADMIN</small></div>
-  <div class="btns">{% if request.endpoint != 'admin_dashboard' %}<a class="b main" href="{{ url_for('admin_dashboard') }}">← Panel</a>{% endif %}<a href="{{ url_for('home') }}" aria-label="Switch to member Dashboard" title="Member Dashboard" style="position:relative;display:inline-block;width:56px;height:30px;border-radius:999px;background:#1D2029;border:1px solid rgba(26,224,153,.6);flex:0 0 auto;vertical-align:middle;text-decoration:none;"><span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;">👤</span><span style="position:absolute;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#10CC87;box-shadow:0 1px 4px rgba(0,0,0,.55);right:3px;"></span></a>{% if request.endpoint == 'admin_dashboard' %}<a class="b" href="{{ url_for('logout') }}">Salir</a>{% endif %}</div>
+  <div class="btns">{% if request.endpoint != 'admin_dashboard' %}<a class="b main" href="{{ url_for('admin_dashboard') }}">← Panel</a>{% endif %}<a href="{{ url_for('home') }}" aria-label="Switch to member Dashboard" title="Member Dashboard" style="position:relative;display:inline-block;width:56px;height:30px;border-radius:999px;background:#051B24;border:1px solid rgba(26,224,153,.6);flex:0 0 auto;vertical-align:middle;text-decoration:none;"><span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;">👤</span><span style="position:absolute;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#14C8B4;box-shadow:0 1px 4px rgba(0,0,0,.55);right:3px;"></span></a>{% if request.endpoint == 'admin_dashboard' %}<a class="b" href="{{ url_for('logout') }}">Salir</a>{% endif %}</div>
 </div>
 <nav class="adm-nav"><a href="{{ url_for('admin_dashboard') }}">Panel</a><a href="/admin/miembros">Miembros</a><a href="/admin/notificaciones">Notificaciones</a><a href="/admin/tracker-oficial">Tracker</a><a href="/admin/actividad">Actividad</a><a href="/admin/en-vivo">En vivo</a><a href="/admin/subir-ticket">Subir ticket</a><a href="/admin/trakeos">Trakeos</a><a href="/admin/crear-push">Push</a></nav>
 {% endif %}
@@ -232,17 +285,17 @@ main.v2-wrap,main{margin-top:0!important}
         <button class="dn-menubtn" type="button" id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button>
         <div class="menu-drop" id="menuDrop" hidden style="left:auto;right:0;">
         {# MENÚ — estructura de la foto de Wise Guy (2026-11-13): lista plana, sin grupos. Idéntico en home_lux.html, base.html y base_v2.html. Las herramientas viven dentro de «My Tools». #}
-        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#1AE099;">Unlock Platinum</a>{% endif %}
+        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#14C8B4;">Unlock Platinum</a>{% endif %}
         <a href="{{ url_for('game_center') }}" style="font-size:15px;">Betting Lines</a>
         <a href="{{ url_for('balances') }}" style="font-size:15px;">Sportsbooks</a>
         <a href="{{ url_for('masterclass') }}" style="font-size:15px;">Masterclass</a>
         <a href="{{ url_for('about') }}" style="font-size:15px;">About</a>
-        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(26,224,153,.45);border-radius:999px;color:#1AE099;font-size:12.5px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
+        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(26,224,153,.45);border-radius:999px;color:#14C8B4;font-size:12.5px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
         <a href="{{ url_for('tools') }}" style="font-size:15px;">My Tools</a>
         <a href="{{ url_for('tracker_plays') }}" style="font-size:15px;">My Bets</a>
         <a href="{{ url_for('cuenta') }}" style="font-size:15px;">Account</a>
         {% if is_alex %}<a href="{{ url_for('admin_dashboard') }}" style="font-size:15px;">Admin</a>{% endif %}
-        <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#10CC87;color:#0C0F16;font-weight:700;font-size:15px;padding:11px;border-radius:12px;margin:8px 0 4px;">View picks →</a>
+        <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#14C8B4;color:#03141B;font-weight:700;font-size:15px;padding:11px;border-radius:12px;margin:8px 0 4px;">View picks →</a>
         <a href="{{ url_for('logout') }}" style="font-size:13.5px;color:#9AA1AE;">Log out</a>
         </div>
       </div>
@@ -270,23 +323,23 @@ main.v2-wrap,main{margin-top:0!important}
   {# ENCABEZADO ÚNICO (2026-11-13, orden de Alex: la barra de arriba de base.html era «como otro menú»): espejo del encabezado de base_v2.html — logo moneda a la izquierda; a la derecha, en este orden: balance, Full record y el ☰ con el menú único. Fuera las píldoras Home/Brain y el avatar. #}
   <div style="display:flex;align-items:center;gap:8px;">
   
-  <a href="{{ url_for('balances') }}" style="display:inline-flex;align-items:center;gap:5px;background:#1D2029;border:1px solid rgba(26,224,153,.45);color:#1AE099;font-weight:400;font-size:11px;padding:8px 9px;border-radius:14px;text-decoration:none;white-space:nowrap">💰 View my balance{% if balance_total_txt %}<span style="color:#f2f5fb;font-weight:300">{{ balance_total_txt }}</span>{% endif %}</a>
-  <a href="{{ url_for('records') }}" style="display:inline-flex;align-items:center;background:#1D2029;border:1px solid #1D2029;color:#f2f5fb;font-weight:400;font-size:11px;padding:8px 9px;border-radius:14px;text-decoration:none;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px" aria-hidden="true"><path d="M4 20v-4"/><path d="M8 20v-7"/><path d="M12 20v-5"/><path d="M16 20v-8"/><path d="M20 20V8"/><path d="M3 12l5-4 3.5 2.5L17 5"/><path d="M14.5 5H17v2.5"/></svg>Full record</a>
+  <a href="{{ url_for('balances') }}" style="display:inline-flex;align-items:center;gap:5px;background:#051B24;border:1px solid rgba(26,224,153,.45);color:#14C8B4;font-weight:400;font-size:11px;padding:8px 9px;border-radius:14px;text-decoration:none;white-space:nowrap">💰 View my balance{% if balance_total_txt %}<span style="color:#f2f5fb;font-weight:300">{{ balance_total_txt }}</span>{% endif %}</a>
+  <a href="{{ url_for('records') }}" style="display:inline-flex;align-items:center;background:#051B24;border:1px solid #051B24;color:#f2f5fb;font-weight:400;font-size:11px;padding:8px 9px;border-radius:14px;text-decoration:none;white-space:nowrap"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px" aria-hidden="true"><path d="M4 20v-4"/><path d="M8 20v-7"/><path d="M12 20v-5"/><path d="M16 20v-8"/><path d="M20 20V8"/><path d="M3 12l5-4 3.5 2.5L17 5"/><path d="M14.5 5H17v2.5"/></svg>Full record</a>
     <div class="menu-wrap">
       <button class="icon-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-haspopup="true" style="cursor:pointer;display:flex;align-items:center;justify-content:center;">☰</button>
       <div class="menu-drop" id="menuDrop" hidden style="left:auto;right:0;">
         {# MENÚ — estructura de la foto de Wise Guy (2026-11-13): lista plana, sin grupos. Idéntico en home_lux.html, base.html y base_v2.html. Las herramientas viven dentro de «My Tools». #}
-        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#1AE099;">Unlock Platinum</a>{% endif %}
+        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#14C8B4;">Unlock Platinum</a>{% endif %}
         <a href="{{ url_for('game_center') }}" style="font-size:15px;">Betting Lines</a>
         <a href="{{ url_for('balances') }}" style="font-size:15px;">Sportsbooks</a>
         <a href="{{ url_for('masterclass') }}" style="font-size:15px;">Masterclass</a>
         <a href="{{ url_for('about') }}" style="font-size:15px;">About</a>
-        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(26,224,153,.45);border-radius:999px;color:#1AE099;font-size:12.5px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
+        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(26,224,153,.45);border-radius:999px;color:#14C8B4;font-size:12.5px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
         <a href="{{ url_for('tools') }}" style="font-size:15px;">My Tools</a>
         <a href="{{ url_for('tracker_plays') }}" style="font-size:15px;">My Bets</a>
         <a href="{{ url_for('cuenta') }}" style="font-size:15px;">Account</a>
         {% if is_alex %}<a href="{{ url_for('admin_dashboard') }}" style="font-size:15px;">Admin</a>{% endif %}
-        <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#10CC87;color:#0C0F16;font-weight:700;font-size:15px;padding:11px;border-radius:12px;margin:8px 0 4px;">View picks →</a>
+        <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#14C8B4;color:#03141B;font-weight:700;font-size:15px;padding:11px;border-radius:12px;margin:8px 0 4px;">View picks →</a>
         <a href="{{ url_for('logout') }}" style="font-size:13.5px;color:#9AA1AE;">Log out</a>
       </div>
     </div>
@@ -298,9 +351,9 @@ main.v2-wrap,main{margin-top:0!important}
     .about-dd{position:relative;display:inline-block}
     .about-dd summary{list-style:none;cursor:pointer;color:#9AA1AE;font-size:15px;padding:6px 2px}
     .about-dd summary::-webkit-details-marker{display:none}
-    .about-dd .dd-panel{position:absolute;right:0;top:calc(100% + 8px);background:#0C0F16;border:1px solid #1D2029;border-radius:14px;padding:8px;min-width:250px;z-index:300;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+    .about-dd .dd-panel{position:absolute;right:0;top:calc(100% + 8px);background:#03141B;border:1px solid #051B24;border-radius:14px;padding:8px;min-width:250px;z-index:300;box-shadow:0 16px 40px rgba(0,0,0,.5)}
     .about-dd .dd-panel a{display:block;color:#f2f5fb;text-decoration:none;font-size:14.5px;padding:9px 12px;border-radius:9px;white-space:nowrap}
-    .about-dd .dd-panel a:hover{background:#1D2029}
+    .about-dd .dd-panel a:hover{background:#051B24}
     </style>
     <details class="about-dd">
       <summary>About ▾</summary>
@@ -459,17 +512,17 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
       box.id = 'tstSubNotif';
       box.innerHTML =
         '<style>' +
-        '.tst-sub-notif{position:fixed;bottom:18px;left:16px;right:16px;z-index:3000;background:#1D2029;border:1px solid #1AE099;border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.65);animation:tstSubUp .45s ease-out;max-width:420px;margin:0 auto;font-family:'Roboto',-apple-system,Helvetica,Arial,sans-serif;}' +
+        '.tst-sub-notif{position:fixed;bottom:18px;left:16px;right:16px;z-index:3000;background:#051B24;border:1px solid #14C8B4;border-radius:16px;padding:16px;box-shadow:0 8px 30px rgba(0,0,0,.65);animation:tstSubUp .45s ease-out;max-width:420px;margin:0 auto;font-family:'Roboto',-apple-system,Helvetica,Arial,sans-serif;}' +
         '@keyframes tstSubUp{from{transform:translateY(120%);opacity:0}to{transform:translateY(0);opacity:1}}' +
         '.tst-sub-notif .tst-sub-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}' +
         '.tst-sub-notif .tst-sub-ico{font-size:26px;}' +
         '.tst-sub-notif .tst-sub-title{font-size:15px;font-weight:800;color:#fff;flex:1;}' +
         '.tst-sub-notif .tst-sub-x{background:rgba(255,255,255,.1);border:none;color:#9AA1AE;width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;flex-shrink:0;}' +
-        '.tst-sub-notif .tst-sub-row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #1D2029;font-size:13px;}' +
+        '.tst-sub-notif .tst-sub-row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #051B24;font-size:13px;}' +
         '.tst-sub-notif .tst-sub-lbl{color:#9AA1AE;}' +
         '.tst-sub-notif .tst-sub-val{color:#fff;font-weight:700;}' +
-        '.tst-sub-notif .tst-sub-val.green{color:#1AE099;}' +
-        '.tst-sub-notif .tst-sub-val.gold{color:#fbbf24;}' +
+        '.tst-sub-notif .tst-sub-val.green{color:#14C8B4;}' +
+        '.tst-sub-notif .tst-sub-val.gold{color:#14C8B4;}' +
         '</style>' +
         '<div class="tst-sub-notif">' +
         '<div class="tst-sub-head"><div class="tst-sub-ico">' + (isPlat ? '💎' : '🎉') + '</div>' +
@@ -638,17 +691,17 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
 <style>
 .tst-unlock-ov{position:fixed;inset:0;z-index:3000;background:rgba(6,8,12,.72);display:none;align-items:flex-end;justify-content:center}
 .tst-unlock-ov.open{display:flex}
-.tst-unlock-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:18px 20px calc(12px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+.tst-unlock-card{background:#051B24;border:1px solid #2A2E3A;border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:18px 20px calc(12px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
 @media (min-width:560px){.tst-unlock-ov{align-items:center;padding:20px}.tst-unlock-card{border-radius:22px}}
 .tst-unlock-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:rgba(16,204,135,.14);border:1px solid rgba(26,224,153,.35);display:flex;align-items:center;justify-content:center}
 .tst-unlock-h{color:#fff;font-size:18px;font-weight:700;margin:0 0 6px}
 .tst-unlock-p{color:#9AA1AE;font-size:13.5px;line-height:1.4;margin:0 0 16px}
-.tst-unlock-go{display:block;width:100%;background:#10CC87;color:#0C0F16;font-size:15.5px;font-weight:700;border:0;border-radius:14px;padding:12px 0;cursor:pointer}
+.tst-unlock-go{display:block;width:100%;background:#14C8B4;color:#03141B;font-size:15.5px;font-weight:700;border:0;border-radius:14px;padding:12px 0;cursor:pointer}
 .tst-unlock-no{display:block;width:100%;background:none;border:0;color:#9AA1AE;font-size:14px;font-weight:600;padding:10px 0 0;cursor:pointer}
 </style>
 <div class="tst-unlock-ov" id="tstUnlockOv" role="dialog" aria-modal="true">
   <div class="tst-unlock-card">
-    <div class="tst-unlock-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1AE099" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M14.5 14.5 19 10M15 10h4v4"/></svg></div>
+    <div class="tst-unlock-ico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#14C8B4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9h18"/><path d="M14.5 14.5 19 10M15 10h4v4"/></svg></div>
     <p class="tst-unlock-h">Continue in your browser</p>
     <p class="tst-unlock-p">Checkout opens on thesharpteam.bet in your browser. Your purchase is made with The Sharp Team directly, not through the App Store or Google Play.</p>
     <button type="button" class="tst-unlock-go" id="tstUnlockGo">Continue</button>
