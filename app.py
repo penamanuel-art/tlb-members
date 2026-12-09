@@ -18509,6 +18509,43 @@ def admin_api_members_emails():
     ])
 
 
+@app.route("/admin/api/email-links", methods=["POST"])
+def admin_api_email_links():
+    """Links firmados pa' correos SIN cuenta viva (2026-12-09, orden
+    de Alex ~4:11 PM ET «envíaselo a todos»): los 72 recuperados del
+    día uno no salen en members-emails (no hay fila en users), así
+    que su baja_url/dash_url nunca se acuñaban y el email de jugadas
+    los saltaba fail-closed. El script manda la lista y aquí se
+    acuña el mismo token firmado de siempre (_baja_url/_dash_url),
+    más la bandera blocked si ese correo ya se dio de baja
+    (emails_bloqueados) pa' que el script lo salte. Auth: sesión
+    admin O header X-Admin-Key, igual que members-emails."""
+    api_key = (os.environ.get("ADMIN_API_KEY") or "").strip()
+    header_key = request.headers.get("X-Admin-Key", "")
+    is_cron = api_key and header_key and hmac.compare_digest(header_key, api_key)
+    try:
+        is_admin = is_admin_for(current_user())
+    except Exception:
+        is_admin = False
+    if not (is_cron or is_admin):
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    emails = data.get("emails") or []
+    if not isinstance(emails, list) or len(emails) > 500:
+        return jsonify({"error": "emails list required (max 500)"}), 400
+    db = get_db()
+    _ensure_emails_bloqueados(db)
+    bloqueados = {r["email"] for r in db.execute(
+        "SELECT email FROM emails_bloqueados").fetchall()}
+    out = {}
+    for em in emails:
+        em = str(em or "").strip().lower()
+        if not em or "@" not in em:
+            continue
+        out[em] = {"baja_url": _baja_url(em), "dash_url": _dash_url(em),
+                   "blocked": em in bloqueados}
+    return jsonify(out)
+
 
 _active_opens_cache = {"ts": 0.0, "opens": None}
 
@@ -19351,11 +19388,54 @@ def baja_email(token):
                 "This email address was already unsubscribed and the "
                 "account was removed. You won't receive our emails "
                 "again.</p>")
+        # RECUPERADOS DÍA UNO (orden de Alex 2026-12-09 ~4:11 PM ET:
+        # «envíaselo a todos»): los 72 correos recuperados no tienen
+        # cuenta viva, pero su token firmado SÍ es válido — la baja
+        # tiene que funcionar igual: GET confirma, POST bloquea el
+        # correo (emails_bloqueados) y no vuelve a recibir. Sin esto
+        # el link de baja de esos 72 llegaba muerto (404).
+        if email in _BAJA_PROTEGIDOS:
+            return _baja_pagina(
+                "This account can't be unsubscribed here",
+                "<p style=\"font-size:15px;line-height:23px;color:#c3c9e0;\">"
+                "This is a protected account, so this page can't process "
+                "its unsubscribe.</p>"), 403
+        if request.method == "GET":
+            boton = (
+                f"<form method=\"POST\" action=\"/baja/{token}\" "
+                "style=\"margin-top:22px;\">"
+                "<button type=\"submit\" style=\"display:inline-block;"
+                "background:#e8c766;color:#0B0E13;font-size:16px;font-weight:700;"
+                "border:0;border-radius:999px;padding:14px 34px;cursor:pointer;\">"
+                "Confirm Unsubscribe</button></form>")
+            cuerpo = (
+                "<p style=\"font-size:15px;line-height:23px;color:#c3c9e0;\">"
+                f"You're about to unsubscribe <b style=\"color:#ffffff;\">{email}</b> "
+                "from The Sharp Team emails.</p>"
+                "<p style=\"font-size:15px;line-height:23px;color:#c3c9e0;\">"
+                "You won't receive our emails again at this address.</p>")
+            return _baja_pagina("Unsubscribe from The Sharp Team emails",
+                                cuerpo, boton)
+        db.execute(
+            "INSERT INTO emails_bloqueados (email, nombre, motivo, created_at) "
+            "VALUES (?, ?, ?, ?)",
+            (email, "", "email-unsubscribe-recuperado", now_iso()))
+        db.commit()
+        log_notificacion(db, "baja",
+                         f"Recovered email unsubscribed: {email}", email)
+        try:
+            _push_admin_alex(
+                "🔴 Email unsubscribe",
+                f"{email} unsubscribed from emails — address blocked.")
+        except Exception:
+            pass
         return _baja_pagina(
-            "This link isn't valid",
+            "You've been unsubscribed",
             "<p style=\"font-size:15px;line-height:23px;color:#c3c9e0;\">"
-            "We couldn't find an account for this link, so nothing was "
-            "changed.</p>"), 404
+            "You won't receive our emails again at this address. "
+            "We respect your inbox and your decision.</p>"
+            "<p style=\"font-size:13px;line-height:20px;color:#8b93a9;\">"
+            "THE SHARP TEAM</p>")
     if _baja_protegida(user, email):
         return _baja_pagina(
             "This account can't be unsubscribed here",
