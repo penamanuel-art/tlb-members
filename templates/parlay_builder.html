@@ -3,11 +3,11 @@
 {% block content %}
 <style>
 .pb2-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
-.pb2-kick{font-size:11px;letter-spacing:2.5px;color:#1AE099;font-weight:800;margin:0}
+.pb2-kick{font-size:11px;letter-spacing:2.5px;color:#14C8B4;font-weight:800;margin:0}
 .pb2-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
-.pb2-status i{width:8px;height:8px;border-radius:50%;background:#10CC87;flex:0 0 auto}
+.pb2-status i{width:8px;height:8px;border-radius:50%;background:#14C8B4;flex:0 0 auto}
 .pb2-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
-.pb2-h1 span{color:#1AE099}
+.pb2-h1 span{color:#14C8B4}
 .pb2-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
 .pb2-slip{background:rgba(16,204,135,.06);border:1px solid rgba(26,224,153,.4);border-radius:18px;padding:14px 11px;margin:12px 0 0}
 .pb2-slip h2{font-size:16px;color:#fff;margin:0 0 8px;font-weight:700}
@@ -16,29 +16,29 @@
 .pb2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
 .pb2-tile{background:#14161D;border:1px solid #2A2E3A;border-radius:12px;padding:10px 11px}
 .pb2-tile .nv{font-size:16.5px;color:#fff;font-weight:800;line-height:1.15}
-.pb2-tile .nv.gn{color:#1AE099}
+.pb2-tile .nv.gn{color:#14C8B4}
 .pb2-tile .nl{font-size:9px;letter-spacing:1.1px;color:#9AA1AE;font-weight:800;margin-top:2px}
 .pb2-stake{display:flex;align-items:center;gap:8px;margin-top:11px}
 .pb2-stake label{font-size:12px;letter-spacing:1px;color:#9AA1AE;font-weight:800}
-.pb2-stake input{flex:1;background:#1D2029;border:1px solid #2A2E3A;border-radius:10px;padding:10px 11px;font-size:15px;color:#fff;font-family:inherit}
-.pb2-game{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
+.pb2-stake input{flex:1;background:#051B24;border:1px solid #2A2E3A;border-radius:10px;padding:10px 11px;font-size:15px;color:#fff;font-family:inherit}
+.pb2-game{background:#051B24;border:1px solid #2A2E3A;border-radius:16px;padding:12px 11px;margin:10px 0 0}
 .pb2-match{font-size:14.5px;color:#fff;font-weight:700;line-height:1.35}
 .pb2-when{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;margin-top:2px}
 .pb2-legrow{display:flex;align-items:center;gap:10px;padding:9px 0 0;margin-top:9px;border-top:1px solid rgba(42,46,58,.55)}
 .pb2-legrow .who{flex:1;min-width:0}
 .pb2-legrow .team{font-size:14.5px;color:#fff;font-weight:700}
 .pb2-legrow .nums{font-size:12px;color:#9AA1AE;margin-top:1px}
-.pb2-legrow .nums b{color:#1AE099;font-weight:800}
-.pb2-add{flex:0 0 auto;border:1px solid rgba(26,224,153,.55);background:rgba(16,204,135,.07);color:#1AE099;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
-.pb2-add.on{background:#10CC87;color:#06281B;border-color:#10CC87}
-.pb2-sec{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pb2-legrow .nums b{color:#14C8B4;font-weight:800}
+.pb2-add{flex:0 0 auto;border:1px solid rgba(26,224,153,.55);background:rgba(16,204,135,.07);color:#14C8B4;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+.pb2-add.on{background:#14C8B4;color:#06281B;border-color:#14C8B4}
+.pb2-sec{background:#051B24;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
 .pb2-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
 .pb2-ssub{font-size:13.5px;color:#C7CDD6;line-height:1.6;margin:0}
 .pb2-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
 .pb2-def:last-child{border-bottom:none;padding-bottom:2px}
-.pb2-def b{flex:0 0 92px;color:#1AE099;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pb2-def b{flex:0 0 92px;color:#14C8B4;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
 .pb2-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
-.pb2-empty{background:#1D2029;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
+.pb2-empty{background:#051B24;border:1px solid #2A2E3A;border-radius:18px;padding:16px 11px;margin:14px 0 0;font-size:14px;color:#9AA1AE;line-height:1.6}
 .pb2-note{font-size:12.5px;color:#9AA1AE;line-height:1.6;margin:12px 2px 0}
 </style>
 <div class="pb2-wrap">
