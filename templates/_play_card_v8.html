@@ -457,11 +457,11 @@
 .tstf-badge.lost{color:#FF6B6B;border-color:#8A2F2F;background:rgba(255,107,107,.10)}
 .tstf-btns{display:flex;gap:10px}
 .tstf-btn{background:#0E131E;border:1px solid #232B3D;border-radius:18px;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:600;padding:16px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
-.tstf-place{flex:2.4}
-.tstf-icon{flex:.8}
+.tstf-place{flex:2.2}
+.tstf-icon{flex:1.15}
 .tstf-track{flex:1.3;background:#25E68C;border-color:#25E68C;color:#04120A;font-size:17px;font-weight:700}
 .tstf-tracked{flex:1.3;color:#2BE08A;border-color:#1E7A4C;font-size:16px;font-weight:700}
-@media (max-width:560px){.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:14px;padding:15px 5px}.tstf-track{font-size:16px}}
+@media (max-width:560px){.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:13.5px;padding:15px 4px;gap:6px}.tstf-track{font-size:16px}}
 </style>
 <div class="tstf-card">
   <div class="tstf-top">
@@ -498,11 +498,11 @@
       {{ _place_label }}
     </a>
     <button class="tstf-btn tstf-icon" type="button" aria-label="Share" onclick="(function(){var u=window.location.origin+'/home';if(navigator.share){navigator.share({title:'The Sharp Team',text:'{{ _title }}',url:u}).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(u);}})()">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>Share
     </button>
     {% if p.comprobante and not force_pre %}
     <a class="tstf-btn tstf-icon" href="javascript:void(0)" data-v5-open="{{ p.id }}" aria-label="Receipt">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 6v2M13 11v2M13 16v2" stroke-dasharray="2 2"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 6v2M13 11v2M13 16v2" stroke-dasharray="2 2"/></svg>Slip
     </a>
     {% endif %}
     {% if p.nivel != 'VALUE' %}
