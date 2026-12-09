@@ -7,23 +7,23 @@
 .acct-head h1{font-size:30px;font-weight:800;color:#fff;margin:0;}
 .acct-logout{border:1px solid #2A2E3A;border-radius:12px;padding:9px 18px;font-size:14px;color:#9AA1AE;text-decoration:none;}
 .acct-sub{font-size:14px;color:#9AA1AE;margin-bottom:16px;}
-.acct-tabs{display:flex;flex-wrap:wrap;gap:2px 18px;border-bottom:1px solid #1D2029;margin-bottom:18px;}
+.acct-tabs{display:flex;flex-wrap:wrap;gap:2px 18px;border-bottom:1px solid #051B24;margin-bottom:18px;}
 .acct-tab{padding:10px 2px;font-size:15px;color:#9AA1AE;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;font-family:inherit;}
-.acct-tab.on{color:#fff;border-bottom:2px solid #1AE099;font-weight:700;}
+.acct-tab.on{color:#fff;border-bottom:2px solid #14C8B4;font-weight:700;}
 .acct-pane{display:none;}
 .acct-pane.on{display:block;}
-.acct-card{background:linear-gradient(155deg,#1D2029,#1D2029 60%,#0C0F16);border:1px solid #1D2029;border-radius:16px;padding:18px;margin-bottom:16px;}
+.acct-card{background:linear-gradient(155deg,#051B24,#051B24 60%,#03141B);border:1px solid #051B24;border-radius:16px;padding:18px;margin-bottom:16px;}
 .acct-k{font-size:12px;letter-spacing:1.5px;color:#9AA1AE;margin:0 0 12px;font-weight:700;}
-.acct-input{width:100%;box-sizing:border-box;background:#0C0F16;border:1px solid #1D2029;border-radius:12px;padding:13px 14px;font-size:15px;color:#fff;margin-bottom:14px;font-family:inherit;}
-.acct-btn{display:inline-block;background:#10CC87;color:#0C0F16;font-weight:800;font-size:15px;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;text-decoration:none;text-align:center;}
+.acct-input{width:100%;box-sizing:border-box;background:#03141B;border:1px solid #051B24;border-radius:12px;padding:13px 14px;font-size:15px;color:#fff;margin-bottom:14px;font-family:inherit;}
+.acct-btn{display:inline-block;background:#14C8B4;color:#03141B;font-weight:800;font-size:15px;padding:12px 22px;border-radius:12px;border:none;cursor:pointer;text-decoration:none;text-align:center;}
 .acct-btn-danger{display:block;width:100%;box-sizing:border-box;background:rgba(248,113,113,.16);border:1px solid #f87171;color:#f87171;font-weight:800;font-size:16px;min-height:46px;padding:13px 22px;border-radius:12px;cursor:pointer;text-decoration:none;text-align:center;font-family:inherit;}
 .acct-btn-block{display:block;width:100%;box-sizing:border-box;}
-.acct-badge{display:inline-block;background:rgba(26,224,153,.15);color:#1AE099;font-weight:800;font-size:13px;letter-spacing:1px;padding:7px 16px;border-radius:999px;}
+.acct-badge{display:inline-block;background:rgba(26,224,153,.15);color:#14C8B4;font-weight:800;font-size:13px;letter-spacing:1px;padding:7px 16px;border-radius:999px;}
 .acct-badge-gold{display:inline-block;background:rgba(251,191,36,.15);color:#FBBF24;font-weight:800;font-size:13px;letter-spacing:1px;padding:7px 16px;border-radius:999px;}
-.acct-check{display:flex;align-items:center;gap:10px;background:#0C0F16;border:1px solid #1D2029;border-radius:12px;padding:12px 14px;font-size:15px;color:#9AA1AE;cursor:pointer;}
-.acct-check input{width:20px;height:20px;accent-color:#1AE099;flex:none;}
+.acct-check{display:flex;align-items:center;gap:10px;background:#03141B;border:1px solid #051B24;border-radius:12px;padding:12px 14px;font-size:15px;color:#9AA1AE;cursor:pointer;}
+.acct-check input{width:20px;height:20px;accent-color:#14C8B4;flex:none;}
 .acct-grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
-.acct-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1D2029;font-size:15px;}
+.acct-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #051B24;font-size:15px;}
 .acct-row:last-child{border-bottom:none;}
 .acct-muted{font-size:14px;color:#9AA1AE;line-height:1.55;}
 .acct-ok{display:inline-block;background:rgba(52,211,153,.15);color:#34D399;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;}
@@ -46,7 +46,7 @@
   <button type="button" class="acct-tab" data-tab="profile">Profile</button>
   <button type="button" class="acct-tab" data-tab="security">Security</button>
 </div>
-<div style="margin:0 0 14px;"><a href="{{ url_for('app_settings') }}" style="display:inline-block;background:#1D2029;border:1px solid #1D2029;color:#f2f5fb;font-size:0.88rem;font-weight:600;border-radius:12px;padding:10px 16px;text-decoration:none;">⚙️ App settings — notifications, stakes, books and this device →</a></div>
+<div style="margin:0 0 14px;"><a href="{{ url_for('app_settings') }}" style="display:inline-block;background:#051B24;border:1px solid #051B24;color:#f2f5fb;font-size:0.88rem;font-weight:600;border-radius:12px;padding:10px 16px;text-decoration:none;">⚙️ App settings — notifications, stakes, books and this device →</a></div>
 
 {# ============ OVERVIEW ============ #}
 <div class="acct-pane" id="pane-overview">
@@ -55,12 +55,12 @@
     {% if past_due %}<span class="acct-badge" style="background:rgba(248,113,113,.18);color:#f87171;">PAST DUE</span>{% elif platinum %}<span class="acct-badge">PLATINUM</span>{% else %}<span class="acct-badge-gold">SHARP FREE</span>{% endif %}
     <p class="acct-k" style="margin-top:18px;">WHAT YOU HAVE ACCESS TO</p>
     {% if platinum %}
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#1AE099;">●</span>&nbsp; Platinum Plays — every official play, every day</p>
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#1AE099;">●</span>&nbsp; EV Board, Parlay Builder &amp; Brain</p>
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#1AE099;">●</span>&nbsp; Sharp Free Plays &amp; full record</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; Platinum Plays — every official play, every day</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; EV Board, Parlay Builder &amp; Brain</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; Sharp Free Plays &amp; full record</p>
     {% else %}
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#1AE099;">●</span>&nbsp; Sharp Free Plays — free picks every day</p>
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#1AE099;">●</span>&nbsp; Full record &amp; Academy</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; Sharp Free Plays — free picks every day</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; Full record &amp; Academy</p>
     {% endif %}
     {% if member_since %}<p class="acct-muted" style="margin-top:12px;">Member since {{ member_since }}</p>{% endif %}
   </div>
@@ -81,7 +81,7 @@
 
   <div class="acct-card">
     <p class="acct-k">MANAGE MEMBERSHIP</p>
-    <p class="acct-muted" style="margin:0;">Your plan and cancellation live in one place. <a href="{{ url_for('cuenta') }}?tab=membership" style="color:#1AE099;font-weight:700;text-decoration:none;">Manage membership →</a></p>
+    <p class="acct-muted" style="margin:0;">Your plan and cancellation live in one place. <a href="{{ url_for('cuenta') }}?tab=membership" style="color:#14C8B4;font-weight:700;text-decoration:none;">Manage membership →</a></p>
   </div>
 
   <div class="acct-card">
@@ -380,7 +380,7 @@
 <style>
 #tourDim{position:fixed;inset:0;background:rgba(4,8,16,.74);z-index:2900}
 #tourRing{position:fixed;z-index:2901;border:2px solid #FBBF24;border-radius:14px;box-shadow:0 0 0 3px rgba(251,191,36,.25),0 0 24px rgba(251,191,36,.35);pointer-events:none;transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}
-#tourCard{position:fixed;z-index:2902;left:12px;right:12px;max-width:430px;margin:0 auto;background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:16px 16px 13px;box-shadow:0 18px 40px rgba(0,0,0,.5);color:#f2f5fb}
+#tourCard{position:fixed;z-index:2902;left:12px;right:12px;max-width:430px;margin:0 auto;background:#051B24;border:1px solid #2A2E3A;border-radius:16px;padding:16px 16px 13px;box-shadow:0 18px 40px rgba(0,0,0,.5);color:#f2f5fb}
 #tourHead{font-size:13px;font-weight:700;letter-spacing:1.6px;color:#FBBF24;margin-bottom:10px}
 #tourBar{height:4px;background:#2A2E3A;border-radius:99px;overflow:hidden;margin-bottom:12px}
 #tourBarFill{height:100%;background:#FBBF24;border-radius:99px;transition:width .3s ease}
@@ -388,7 +388,7 @@
 #tourTitle{font-size:17px;font-weight:700;margin:5px 0 6px;color:#f2f5fb}
 #tourBody{font-size:13.5px;line-height:1.55;color:#9AA1AE;font-weight:300}
 #tourBtns{display:flex;align-items:center;gap:10px;margin-top:14px}
-#tourNext{background:#FBBF24;color:#1D2029;border:0;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer}
+#tourNext{background:#FBBF24;color:#051B24;border:0;border-radius:10px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer}
 #tourBack{background:none;color:#9AA1AE;border:1px solid #2A2E3A;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer}
 #tourSkip{margin-left:auto;background:none;border:0;color:#9AA1AE;font-size:13px;cursor:pointer;padding:8px 2px}
 </style>
