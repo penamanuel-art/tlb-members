@@ -8214,30 +8214,6 @@ def home():
             break
     except Exception:
         _ayer = None
-    # Previa de tarjetas SOLO pa' Alex (2026-12-09 ~2:06 AM ET:
-    # «pon las tarjetas nuevamente... es para ver como quedan»):
-    # sin card de hoy, su sesion ve las tarjetas del ultimo dia
-    # liquidado en Your plays. Solo render: no toca datos, no
-    # envia email ni push a nadie.
-    _previa_tarjetas = []
-    try:
-        if not plays and es_dueno_for(user):
-            for _d in sorted(load_archive(),
-                             key=lambda d: d.get("fecha") or "",
-                             reverse=True):
-                _js = [j for j in (_d.get("jugadas") or [])
-                       if j.get("pick") and not j.get("bloqueada")]
-                if not _js:
-                    continue
-                for _j in _js:
-                    _q = dict(_j)
-                    _q["resultado"] = {"WON": "W", "LOST": "L"}.get(
-                        _j.get("resultado"))
-                    _q["datos_fecha"] = _d.get("fecha") or ""
-                    _previa_tarjetas.append(_q)
-                break
-    except Exception:
-        _previa_tarjetas = []
     stats = _diseno_stats(plays)
     _wd = datetime.now(TZ).weekday()
     hora_post = "11:00 AM ET" if _wd >= 5 else "2:00 PM ET"
@@ -8313,7 +8289,6 @@ def home():
         # orden suya: «Esto aplica. Solo pa' mi»). Los miembros ven
         # el Dashboard normal, sin cambio.
         tema_cian=es_dueno_for(user),
-        previa_tarjetas=_previa_tarjetas,
     )
 
 
