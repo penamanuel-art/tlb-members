@@ -882,6 +882,19 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .lp-score{margin-top:4px;font-size:14px;font-weight:500;color:#9AA1AE;white-space:nowrap}
 .lp-amt{font-size:19px;font-weight:800;color:#C6CBD6;white-space:nowrap}
 </style>
+{% if tema_prueba %}
+<style>
+/* PRUEBA azul morado solo pa' Alex (2026-12-09): mismas piezas,
+   fondo y paneles en azul morado profundo. El verde de la marca
+   se queda. Sin ?prueba=azul-morado la pagina no cambia. */
+:root{
+  --bg:#131024; --panel:#201B3D; --panel2:#131024; --surf2:#201B3D;
+  --line:#372F5E; --surface:#201B3D; --surface2:#2A2350; --border:#372F5E;
+  --mut:#ABA4CC; --faint:#ABA4CC; --muted:#ABA4CC;
+}
+body{background:#131024}
+</style>
+{% endif %}
 </head>
 <body>
 
