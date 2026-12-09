@@ -443,6 +443,20 @@
 {% set _fp = p.datos_fecha.split('-') %}
 {% if _fp|length == 3 %}{% set _posted_txt = _meses[(_fp[1]|int) - 1] ~ ' ' ~ (_fp[2]|int) ~ ', ' ~ p.posted %}{% endif %}
 {% elif p.posted is defined and p.posted %}{% set _posted_txt = p.posted %}{% endif %}
+{# Pastillas cara (orden Alex 2026-12-09): splits X% / Y% del lado
+   jugado (tickets/trades y money, misma fuente real del Slip:
+   p.splits books o exchange Kalshi) y steam Nh solo si card_info
+   trae movimiento real con hora (lines.moved + lines.ago). Sin dato
+   real, la pastilla no sale. #}
+{% set _sp = namespace(t=None, m=None, src='') %}
+{% if p.splits is defined and p.splits %}
+  {% if p.splits.books and p.splits.books[0].teams %}
+    {% set _sp.t = p.splits.books[0].teams[0].tickets %}{% set _sp.m = p.splits.books[0].teams[0].money %}{% set _sp.src = p.splits.books[0].name %}
+  {% elif p.splits.exchange and p.splits.exchange.teams %}
+    {% set _sp.t = p.splits.exchange.teams[0].trades %}{% set _sp.m = p.splits.exchange.teams[0].money %}{% set _sp.src = p.splits.exchange.name %}
+  {% endif %}
+{% endif %}
+{% set _steam = _ci.lines.ago if (_ci.get('lines') and _ci.lines.moved and _ci.lines.ago) else '' %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -456,6 +470,7 @@
 .tstf-titulo{font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
 .tstf-cruce{color:#9AA3B5;font-size:16px;font-weight:500;margin-bottom:7px}
 .tstf-posted{color:#9AA3B5;font-size:15px;display:flex;align-items:center;gap:8px}
+.tstf-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.tstf-spill{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;color:#5EEAD4;background:rgba(20,200,180,.10);border:1px solid rgba(20,200,180,.45);border-radius:999px;padding:4px 11px;white-space:nowrap}.tstf-spill.steam{color:#E5B83B;background:rgba(229,184,59,.10);border-color:rgba(229,184,59,.5)}
 .tstf-perfo{position:relative;border-top:2px dashed rgba(94,234,212,.28);margin:0 -22px 0}.tstf-perfo::before,.tstf-perfo::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:#03141B;border:1px solid #232B3D}.tstf-perfo::before{left:-13px;border-left-color:transparent}.tstf-perfo::after{right:-13px;border-right-color:transparent}
 .tstf-abajo{margin:0 -22px -22px;padding:20px 22px 22px;background:#04141D;border-radius:0 0 26px 26px}
 .tstf-datos{background:#04141D;border:1px solid #232B3D;border-radius:20px;display:flex;align-items:center;padding:18px 20px;margin-bottom:14px}
@@ -492,6 +507,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Posted {{ _posted_txt }}
     </div>{% endif %}
+    {% if _sp.t is not none or _steam %}<div class="tstf-pills">{% if _sp.t is not none %}<span class="tstf-spill" title="Betting splits ({{ _sp.src }}): {{ _sp.t|round|int }}% of trades, {{ _sp.m|round|int }}% of money on {{ p.abbr }}">{{ _sp.t|round|int }}% / {{ _sp.m|round|int }}%</span>{% endif %}{% if _steam %}<span class="tstf-spill steam" title="Line moved {{ _steam }} ago">&#9889; {{ _steam }}</span>{% endif %}</div>{% endif %}
   </div>
   <div class="tstf-perfo"></div>
   <div class="tstf-abajo">
