@@ -1316,6 +1316,23 @@ def _dash_email_de_token(token: str):
     import base64
     try:
         _partes = (token or "").strip().rsplit(".", 2)
+        if len(_partes) == 2:
+            # Gracia pa' los links ya enviados sin vencimiento (formato
+            # viejo b64.firma, ultimo envio 2026-12-09): valen hasta el
+            # 2026-12-16 23:59 ET y despues mueren pa' siempre. Sin esto,
+            # el email de hoy dejaria de entrar al desplegar el arreglo.
+            if int(time.time()) > 1797483599:
+                return None
+            _b64, _sig = _partes
+            _pad = "=" * (-len(_b64) % 4)
+            _em = base64.urlsafe_b64decode(
+                (_b64 + _pad).encode()).decode().strip().lower()
+            _key = str(app.config.get("SECRET_KEY") or "").encode()
+            if not _em or not _key:
+                return None
+            _esperada = hmac.new(_key, f"dash:{_em}".encode(),
+                                 hashlib.sha256).hexdigest()
+            return _em if hmac.compare_digest(_sig, _esperada) else None
         if len(_partes) != 3:
             return None
         _b64, _exp_s, _sig = _partes
