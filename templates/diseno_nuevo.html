@@ -2729,5 +2729,40 @@ body .v5m{border-top:1px solid #2A2E3A!important;border-left:3px solid #10CC87!i
 body{background:#1B1440 !important}
 </style>
 {% endif %}
+{% if tema_cian %}
+<style>
+/* Tema Cian Glaciar SOLO pa' Alex (2026-12-09): paleta exacta que
+   mando. Solo su sesion de dueno lo ve; miembros, normal. */
+:root{
+  --bg-app:#050C14; --bg-header:rgba(6,14,24,.92);
+  --bg-surface:#091524; --bg-card:#081320; --bg-chip:#0B1A2D;
+  --bg-pill:#0B192B; --border-subtle:rgba(56,189,248,.16);
+  --border-strong:rgba(56,189,248,.34); --accent:#38BDF8;
+  --accent-soft:#7DD3FC; --accent-ink:#031521;
+  --accent-glow:rgba(56,189,248,.24); --text-main:#F0F9FF;
+  --text-muted:#7DA0BE; --text-dim:#537391;
+  --bg:#050C14 !important; --panel:#091524 !important;
+  --panel2:#050C14 !important; --surf2:#091524 !important;
+  --surface:#091524 !important; --surface2:#0B1A2D !important;
+  --line:rgba(56,189,248,.16) !important;
+  --border:rgba(56,189,248,.16) !important;
+  --acc:#38BDF8 !important; --accent:#38BDF8 !important;
+  --accbg:rgba(56,189,248,.10) !important;
+  --accline:rgba(56,189,248,.38) !important;
+  --txt:#F0F9FF !important; --text:#F0F9FF !important;
+  --mut:#7DA0BE !important; --faint:#7DA0BE !important;
+  --muted:#7DA0BE !important;
+}
+body{background:#050C14 !important;color:#F0F9FF !important}
+body .dn-top{background:rgba(6,14,24,.92) !important}
+body .lp-panel,body .pdl-board,body .dn-hot-card,body .tst-strip,
+body .tstf-card{background:#081320 !important;border-color:rgba(56,189,248,.16) !important}
+body .tstf-datos,body .tstf-btn{background:#0B1A2D !important;border-color:rgba(56,189,248,.16) !important}
+body .tstf-pill{background:#38BDF8 !important;color:#031521 !important}
+body .tstf-track{background:#38BDF8 !important;border-color:#38BDF8 !important;color:#031521 !important}
+body .tstf-tracked{color:#38BDF8 !important;border-color:rgba(56,189,248,.34) !important}
+body .tstf-val .usd{color:#38BDF8 !important}
+</style>
+{% endif %}
 </body>
 </html>
