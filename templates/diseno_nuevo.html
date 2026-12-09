@@ -1137,6 +1137,11 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% for p in vaults %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
+  {% elif previa_tarjetas %}
+  <p class="dn-fineprint">Preview for you only, Alex — yesterday's card, so you can see how the cards look.</p>
+  {% for p in previa_tarjetas %}
+    {% include "_play_card_v8.html" %}
+  {% endfor %}
   {% else %}
   <div class="pdl-empty">
     <h3>The board is not posted yet</h3>
