@@ -471,6 +471,24 @@
 .tstf-cruce{color:#9AA3B5;font-size:16px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
 .tstf-posted{color:#9AA3B5;font-size:15px;display:flex;align-items:center;gap:8px}
 .tstf-spill{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:500;color:#C7CDD8;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:2px 8px;white-space:nowrap;cursor:pointer;line-height:1.5}.tstf-spill svg{flex:none}.tstf-spill.steam{color:#F28BA8;background:transparent;border-color:rgba(242,139,168,.55)}
+.tstf-pop{position:fixed;inset:0;background:rgba(3,10,14,.72);z-index:100000;display:flex;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box}
+.tstf-pop[hidden]{display:none}
+.tstf-pop-in{background:#0B2230;border:1px solid rgba(94,234,212,.25);border-radius:20px;max-width:460px;width:100%;max-height:78vh;overflow-y:auto;padding:20px 20px 16px;color:#F2F5FB;font-family:'Inter',-apple-system,sans-serif;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.tstf-pop-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.tstf-pop-t{font-size:21px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.tstf-pop-x{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#F2F5FB;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.tstf-pop-table{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px 10px;align-items:baseline}
+.tstf-pop-th{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8B94A7;text-transform:uppercase;text-align:right;line-height:1.35}
+.tstf-pop-th:first-child{text-align:left}
+.tstf-pop-book{font-size:15px;font-weight:600;color:#fff}
+.tstf-pop-num{font-size:15px;color:#fff;text-align:right;white-space:nowrap}
+.tstf-pop-num span{color:#8B94A7}
+.tstf-pop-note{font-size:13px;color:#9AA3B5;margin:12px 0 0;line-height:1.5}
+.tstf-pop-row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px}
+.tstf-pop-k{color:#C7CDD8}
+.tstf-pop-v{color:#fff;text-align:right;line-height:1.45}
+.tstf-pop-v .for{color:#2BE08A}.tstf-pop-v .against{color:#F28BA8}
+.tstf-pop-v span{color:#8B94A7}
 .tstf-perfo{position:relative;border-top:2px dashed rgba(94,234,212,.28);margin:0 -22px 0}.tstf-perfo::before,.tstf-perfo::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:#03141B;border:1px solid #232B3D}.tstf-perfo::before{left:-13px;border-left-color:transparent}.tstf-perfo::after{right:-13px;border-right-color:transparent}
 .tstf-abajo{margin:0 -22px -22px;padding:20px 22px 22px;background:#04141D;border-radius:0 0 26px 26px}
 .tstf-datos{background:#04141D;border:1px solid #232B3D;border-radius:20px;display:flex;align-items:center;padding:18px 20px;margin-bottom:14px}
@@ -502,7 +520,7 @@
   </div>
   <div class="tstf-bloque">
     <div class="tstf-titulo" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _titulo_cara }}</div>
-    <div class="tstf-cruce"><span>{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }} ET</span>{% if _sp.t is not none %}<button type="button" class="tstf-spill" data-v5-open="{{ p.id }}" data-v5-goto="splits" title="Betting splits ({{ _sp.src }}): {{ _sp.t|round|int }}% of trades, {{ _sp.m|round|int }}% of money on {{ p.abbr }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>{{ _sp.t|round|int }}% / {{ _sp.m|round|int }}%</button>{% endif %}{% if _steam %}<button type="button" class="tstf-spill steam" data-v5-open="{{ p.id }}" data-v5-goto="line" title="Line moved {{ _steam }} ago">&#9889; {{ _steam }}</button>{% endif %}</div>
+    <div class="tstf-cruce"><span>{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }} ET</span>{% if _sp.t is not none %}<button type="button" class="tstf-spill" data-tstf-pop="splits-{{ p.id }}" title="Betting splits ({{ _sp.src }}): {{ _sp.t|round|int }}% of trades, {{ _sp.m|round|int }}% of money on {{ p.abbr }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>{{ _sp.t|round|int }}% / {{ _sp.m|round|int }}%</button>{% endif %}{% if _steam %}<button type="button" class="tstf-spill steam" data-tstf-pop="line-{{ p.id }}" title="Line moved {{ _steam }} ago">&#9889; {{ _steam }}</button>{% endif %}</div>
     {% if _posted_txt %}<div class="tstf-posted">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
       Posted {{ _posted_txt }}
@@ -548,6 +566,87 @@
   </div>
   </div>
 </div>
+
+
+{# Ventanitas de las pastillas (orden Alex 2026-12-09 ~4:05 PM ET, sus
+   fotos): se despliegan SOBRE la tarjeta, no en el Slip. Solo datos
+   reales nuestros: splits de p.splits (books reales si existen; si no,
+   exchange Kalshi con su nombre, nunca DraftKings inventado) y linea
+   open->now de card_info (ESPN pickcenter). Sin movimiento con hora no
+   se inventan filas steam. #}
+{% set _mkt = 'moneyline' if (p.bettype or '')|upper in ['ML','MONEYLINE'] else (p.bettype or '')|lower %}
+{% if _sp.t is not none %}
+<div class="tstf-pop" id="tstf-pop-splits-{{ p.id }}" data-tstf-popbox hidden>
+  <div class="tstf-pop-in" role="dialog" aria-label="Bets and money">
+    <div class="tstf-pop-h"><div class="tstf-pop-t">Bets and money &middot; {{ _mkt }}</div><button type="button" class="tstf-pop-x" data-tstf-popclose aria-label="Close">&times;</button></div>
+    <div class="tstf-pop-table">
+      <div class="tstf-pop-th">Book</div>
+      <div class="tstf-pop-th">{{ p.team_name or p.abbr }}</div>
+      <div class="tstf-pop-th">{{ p.opp_name or p.opp_abbr }}</div>
+      {% for b in p.splits.books or [] %}
+      <div class="tstf-pop-book">{{ b.name }}</div>
+      <div class="tstf-pop-num">{{ b.teams[0].tickets|round|int }}% <span>/ {{ b.teams[0].money|round|int }}%</span></div>
+      <div class="tstf-pop-num">{{ b.teams[1].tickets|round|int }}% <span>/ {{ b.teams[1].money|round|int }}%</span></div>
+      {% endfor %}
+      {% if not p.splits.books and p.splits.exchange %}
+      <div class="tstf-pop-book">{{ p.splits.exchange.name }}</div>
+      <div class="tstf-pop-num">{{ p.splits.exchange.teams[0].trades|round|int }}% <span>/ {{ p.splits.exchange.teams[0].money|round|int }}%</span></div>
+      <div class="tstf-pop-num">{{ p.splits.exchange.teams[1].trades|round|int }}% <span>/ {{ p.splits.exchange.teams[1].money|round|int }}%</span></div>
+      {% endif %}
+    </div>
+    {% if p.splits.books %}<p class="tstf-pop-note">Bets / money share at each sportsbook.</p>{% else %}<p class="tstf-pop-note">Trades / money share on {{ _sp.src }}, read {{ p.splits.exchange.read_et }}.</p>{% endif %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Your side</span><span class="tstf-pop-v">{{ _sp.t|round|int }}% {% if p.splits.books %}bets{% else %}trades{% endif %} &middot; {{ _sp.m|round|int }}% money</span></div>
+    {% if p.splits.exchange %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Exchange buyers<br><span style="color:#8B94A7;font-size:13px">{{ p.splits.exchange.name }}, since tracking</span></span><span class="tstf-pop-v">{{ p.splits.exchange.teams[0].full or p.splits.exchange.teams[0].name }} {{ p.splits.exchange.teams[0].money|round|int }}% &middot; {{ p.splits.exchange.teams[1].full or p.splits.exchange.teams[1].name }} {{ p.splits.exchange.teams[1].money|round|int }}% <span>of the money, ${{ p.splits.exchange.dollars_txt }} traded</span></span></div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% if _ci.get('lines') and _ci.lines.open and _ci.lines.now %}
+<div class="tstf-pop" id="tstf-pop-line-{{ p.id }}" data-tstf-popbox hidden>
+  <div class="tstf-pop-in" role="dialog" aria-label="Line moves">
+    <div class="tstf-pop-h"><div class="tstf-pop-t">Line moves &middot; {{ _mkt }}</div><button type="button" class="tstf-pop-x" data-tstf-popclose aria-label="Close">&times;</button></div>
+    <div class="tstf-pop-row" style="border-top:none;padding-top:0"><span class="tstf-pop-k">Open {{ p.team_name or p.abbr }}{% if _ci.lines.src %} <span style="color:#8B94A7">({{ _ci.lines.src }})</span>{% endif %}</span><span class="tstf-pop-v">{{ _ci.lines.open }} <span>now</span> {{ _ci.lines.now }}</span></div>
+    {% if _ci.lines.moved and _ci.lines.ago %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Steam {{ _ci.lines.ago }} ago</span><span class="tstf-pop-v"><span class="{% if _ci.lines.dir == 'for' %}for{% else %}against{% endif %}">{{ p.team_name or p.abbr }} {{ _ci.lines.open }} to {{ _ci.lines.now }}</span>{% if _ci.lines.books %} <span>{{ _ci.lines.books }} books</span>{% endif %}</span></div>
+    {% elif _ci.lines.dir == 'for' %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Movement</span><span class="tstf-pop-v"><span class="for">Toward this side</span></span></div>
+    {% elif _ci.lines.dir == 'against' %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Movement</span><span class="tstf-pop-v"><span class="against">Against this side</span></span></div>
+    {% endif %}
+    <p class="tstf-pop-note">Open: first price we captured today. Now: latest read{% if _ci.lines.src %} from {{ _ci.lines.src }}{% endif %}. Steam rows appear only when we detect a real move with its time.</p>
+  </div>
+</div>
+{% endif %}
+<script>
+(function(){
+  if (window.__tstfPopInit) return;
+  window.__tstfPopInit = true;
+  document.addEventListener('click', function(e){
+    var pill = e.target.closest('[data-tstf-pop]');
+    if (pill) {
+      var box = document.getElementById('tstf-pop-' + pill.getAttribute('data-tstf-pop'));
+      if (box) {
+        if (box.parentNode !== document.body) document.body.appendChild(box);
+        box.hidden = false;
+        document.body.classList.add('v5-sheet-open');
+      }
+      return;
+    }
+    var closer = e.target.closest('[data-tstf-popclose]');
+    if (closer) {
+      var b1 = closer.closest('[data-tstf-popbox]');
+      if (b1) b1.hidden = true;
+      document.body.classList.remove('v5-sheet-open');
+      return;
+    }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-tstf-popbox')) {
+      e.target.hidden = true;
+      document.body.classList.remove('v5-sheet-open');
+    }
+  });
+})();
+</script>
 
 {# Popup de chips (lesionados / clima / línea) — datos del overlay card_info #}
 {% if _ci %}
