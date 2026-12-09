@@ -8267,6 +8267,10 @@ def home():
         # Ningun miembro lo ve; sin el parametro todo sigue igual.
         tema_prueba=(request.args.get("prueba") == "azul-morado"
                      and es_dueno_for(user)),
+        # Tema Cian Glaciar SOLO pa' la cuenta de Alex (2026-12-09,
+        # orden suya: «Esto aplica. Solo pa' mi»). Los miembros ven
+        # el Dashboard normal, sin cambio.
+        tema_cian=es_dueno_for(user),
     )
 
 
