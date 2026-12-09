@@ -415,75 +415,110 @@
 {% else %}{% set _type_label = '' %}{% endif %}
 {% set _prob = p.prob_modelo if (p.prob_modelo is defined and p.prob_modelo is number) else none %}
 {% set _m_href = p.place_url if (p.place_url is defined and p.place_url) else _book_url %}
-<div class="v8-card">
-  <div class="v8-hdrband">
-    <div class="v8-hdr">
-      <div>
-        <div class="v8-matchup" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _mu_h }} @ {{ _mu_a }}{% if _liga_logo %}<img class="v8-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }} logo" loading="lazy" onerror="this.remove()">{% endif %}</div>
-        <div class="v8-date">{% if _fecha_md %}{{ _fecha_md }}&nbsp;&nbsp;{% endif %}{{ _gt12 }}
-          {% if _ci.get('injuries') or _ci.get('weather') %}
-          <span class="v8-hicons">
-            {% if _ci.get('injuries') %}<svg width="14" height="14" viewBox="0 0 24 24" fill="#f87171" opacity="0.9" aria-label="Injuries"><path d="M9.5 3.5h5V9.5h6v5h-6v6h-5v-6h-6v-5h6z"/></svg>{% endif %}
-            {% if _ci.get('weather') %}<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke-linecap="round" aria-label="Weather"><circle cx="8" cy="8" r="2.6" fill="#C9A44C" opacity="0.85"/><g stroke="#C9A44C" stroke-width="1.8" opacity="0.85"><path d="M8 2.6v1.5M8 11.9v1.5M2.6 8h1.5M11.9 8h1.5M4.2 4.2l1.1 1.1M10.7 10.7l1.1 1.1M11.8 4.2l-1.1 1.1"/></g><path d="M10 20h7.2a3.4 3.4 0 0 0 .5-6.75A5.2 5.2 0 0 0 7.9 11.6 3.8 3.8 0 0 0 10 20z" fill="#202124" stroke="#9A9A9A" stroke-width="1.6"/></svg>{% endif %}
-          </span>
-          {% endif %}
-        </div>
-      </div>
-      <div class="v8-logos">
-        {% if _logo %}<img class="v8-tlogo" src="{{ _logo }}" alt="{{ p.abbr }} logo" loading="lazy" onerror="this.remove()">{% endif %}
-        {% if _logo_opp %}<img class="v8-tlogo" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }} logo" loading="lazy" onerror="this.remove()">{% endif %}
-      </div>
-    </div>
+{# Cara NUEVA (2026-12-09, orden de Alex ~1:34 AM ET: «Ponle en vivo en
+   el Dashboard»): forma de su foto — esquinas verdes/doradas, pastilla
+   OFFICIALS, barra dorada, caja PRICE POSTED/STAKE con VERIFIED y
+   botones Place/compartir/recibo/+ Track. Textos finos (Inter).
+   Botones funcionales de siempre: Place (_m_href), Receipt abre la
+   hoja (data-v5-open, solo con comprobante), Track real (tstc-track /
+   ✓ Tracked), Share. WON/LOST/LIVE ocupan el lugar del VERIFIED. #}
+{% set _apodo = '' %}
+{% if p.team_name and _sn and p.team_name.startswith(_sn) %}{% set _apodo = p.team_name[_sn|length:]|trim %}{% endif %}
+{% if _bt == 'TOTAL' %}{% set _titulo_cara = _title_face %}
+{% elif _bt in ['ML', 'MONEYLINE'] %}{% set _titulo_cara = (p.abbr or '') ~ (' ' ~ _apodo if _apodo else '') ~ ' (ML)' %}
+{% elif _bt == 'SPREAD' %}{% set _titulo_cara = (p.abbr or '') ~ (' ' ~ _apodo if _apodo else '') ~ (' ' ~ _bt_label if _bt_label else '') ~ ' (Spread)' %}
+{% else %}{% set _titulo_cara = _title_face %}{% endif %}
+{% set _nivel_txt = 'Platinum' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Sharp Edge' if is_vault else 'Gold'))) %}
+{% set _posted_txt = '' %}
+{% if p.datos_fecha is defined and p.datos_fecha and p.posted is defined and p.posted %}
+{% set _meses = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+{% set _fp = p.datos_fecha.split('-') %}
+{% if _fp|length == 3 %}{% set _posted_txt = _meses[(_fp[1]|int) - 1] ~ ' ' ~ (_fp[2]|int) ~ ', ' ~ p.posted %}{% endif %}
+{% elif p.posted is defined and p.posted %}{% set _posted_txt = p.posted %}{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+.tstf-card{position:relative;background:#0B0F16;border:1px solid #232B3D;border-radius:26px;padding:24px 22px 22px;font-family:'Inter',-apple-system,sans-serif;color:#F2F5FB;-webkit-font-smoothing:antialiased;margin-bottom:14px}
+.tstf-esq{position:absolute;width:24px;height:24px;border:0 solid #2BE08A;pointer-events:none}
+.tstf-esq.tl{top:11px;left:11px;border-top-width:4px;border-left-width:4px;border-top-left-radius:10px}
+.tstf-esq.tr{top:11px;right:11px;border-top-width:4px;border-right-width:4px;border-top-right-radius:10px}
+.tstf-esq.bl{bottom:11px;left:11px;border-bottom-width:4px;border-left-width:4px;border-bottom-left-radius:10px;border-color:#E5B83B}
+.tstf-esq.br{bottom:11px;right:11px;border-bottom-width:4px;border-right-width:4px;border-bottom-right-radius:10px;border-color:#E5B83B}
+.tstf-top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.tstf-pill{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;letter-spacing:1.5px;color:#04120A;background:#25E68C;border-radius:9px;padding:7px 14px}
+.tstf-nivel{color:#9AA3B5;font-weight:500;font-size:18px}
+.tstf-liga{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;letter-spacing:1px;color:#E5B83B}
+.tstf-bloque{border-left:4px solid #E5B83B;padding-left:18px;margin-bottom:22px}
+.tstf-titulo{font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
+.tstf-cruce{color:#9AA3B5;font-size:16px;font-weight:500;margin-bottom:7px}
+.tstf-posted{color:#9AA3B5;font-size:15px;display:flex;align-items:center;gap:8px}
+.tstf-datos{background:#121722;border:1px solid #232B3D;border-radius:20px;display:flex;align-items:center;padding:18px 20px;margin-bottom:14px}
+.tstf-lab{font-family:'JetBrains Mono',monospace;color:#8B94A7;font-size:12px;letter-spacing:2.5px;margin-bottom:8px}
+.tstf-val{font-size:30px;font-weight:800;color:#fff;line-height:1}
+.tstf-val .usd{color:#2BE08A;font-size:19px;font-weight:700;margin-left:7px}
+.tstf-div{width:1px;align-self:stretch;background:#2A3247;margin:4px 22px}
+.tstf-badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;letter-spacing:2px;color:#E5B83B;border:1.5px solid #8A6D1F;background:rgba(229,184,59,.10);border-radius:11px;padding:10px 15px;white-space:nowrap}
+.tstf-badge.won{color:#2BE08A;border-color:#1E7A4C;background:rgba(43,224,138,.10)}
+.tstf-badge.lost{color:#FF6B6B;border-color:#8A2F2F;background:rgba(255,107,107,.10)}
+.tstf-btns{display:flex;gap:10px}
+.tstf-btn{background:#121722;border:1px solid #232B3D;border-radius:18px;color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:600;padding:16px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
+.tstf-place{flex:2.4}
+.tstf-icon{flex:.8}
+.tstf-track{flex:1.3;background:#25E68C;border-color:#25E68C;color:#04120A;font-size:17px;font-weight:700}
+.tstf-tracked{flex:1.3;color:#2BE08A;border-color:#1E7A4C;font-size:16px;font-weight:700}
+@media (max-width:560px){.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:14px;padding:15px 5px}.tstf-track{font-size:16px}}
+</style>
+<div class="tstf-card">
+  <span class="tstf-esq tl"></span><span class="tstf-esq tr"></span>
+  <span class="tstf-esq bl"></span><span class="tstf-esq br"></span>
+  <div class="tstf-top">
+    <span class="tstf-pill">OFFICIALS</span>
+    <span class="tstf-nivel">{{ _nivel_txt }} play</span>
+    {% if p.liga %}<span class="tstf-liga">[{{ p.liga }}]</span>{% endif %}
   </div>
-  <div class="v8-subrow">
-    <span class="v8-level">{% if is_vip %}PLATINUM{% elif is_value %}VALUE{% elif is_free %}FREE{% elif is_vault %}SHARP EDGE{% else %}GOLD{% endif %}</span>
-    {% if p.liga %}<span class="v8-sep">·</span><span class="v8-league">{{ p.liga }}</span>{% endif %}
+  <div class="tstf-bloque">
+    <div class="tstf-titulo" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _titulo_cara }}</div>
+    <div class="tstf-cruce">{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }} ET</div>
+    {% if _posted_txt %}<div class="tstf-posted">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Posted {{ _posted_txt }}
+    </div>{% endif %}
   </div>
-  <div class="v8-divider"></div>
-  <div class="v8-pickrow">
-    <span class="v8-pick">{{ _pick_name }}</span>
-    {% if _type_label %}<span class="v8-picksep">·</span><span class="v8-bettype{% if _bt in ['ML', 'MONEYLINE'] %} v8-bettype-ml{% endif %}">{{ _type_label }}</span>{% endif %}
-    <span class="v8-price">{{ fmt_odds(p.cuota) }}</span>
-    {% if _res == 'W' %}<span class="v8-note won">WON{% if p.profit is defined and p.profit is not none %} · +${{ '%.2f'|format(p.profit) }}{% endif %}</span>{% elif _res == 'L' %}<span class="v8-note lost">LOST{% if p.profit is defined and p.profit is not none %} · -${{ '%.2f'|format(p.profit|abs) }}{% endif %}</span>{% elif p.live_now %}<span class="v8-note live">LIVE NOW</span>{% else %}<span class="v8-note">TODAY'S PLAY</span>{% endif %}
+  <div class="tstf-datos">
+    <div>
+      <div class="tstf-lab">PRICE POSTED</div>
+      <div class="tstf-val">{{ fmt_odds(p.cuota) }}</div>
+    </div>
+    <div class="tstf-div"></div>
+    <div>
+      <div class="tstf-lab">STAKE</div>
+      <div class="tstf-val">{% if p.stake_monto %}{{ '%g' % (p.stake_monto / 100) }}u<span class="usd">(${{ '%g' % p.stake_monto }})</span>{% else %}—{% endif %}</div>
+    </div>
+    {% if _res == 'W' %}<span class="tstf-badge won">WON{% if p.profit is defined and p.profit is not none %} +${{ '%.2f'|format(p.profit) }}{% endif %}</span>
+    {% elif _res == 'L' %}<span class="tstf-badge lost">LOST{% if p.profit is defined and p.profit is not none %} -${{ '%.2f'|format(p.profit|abs) }}{% endif %}</span>
+    {% elif p.live_now %}<span class="tstf-badge won">LIVE NOW</span>
+    {% else %}<span class="tstf-badge">VERIFIED</span>{% endif %}
   </div>
-  {% if _prob is not none %}
-  <div class="v8-panel">
-    <div class="v8-phdr">
-      <span class="v8-model">OUR MODEL</span>
-      <span class="v8-cols"><span class="v8-colw">WIN %</span><span class="v8-colw">EDGE</span></span>
-    </div>
-    <div class="v8-orow">
-      <span class="v8-team">{{ _sn }}</span>
-      <span class="v8-bar"><i style="width:{{ '%.1f'|format(_prob * 100) }}%"></i></span>
-      <span class="v8-win">{{ '%.1f'|format(_prob * 100) }}%</span>
-      {% if p.edge is defined and p.edge is number %}<span class="v8-edge">{{ '%+.1f'|format(p.edge) }}%</span>{% else %}<span class="v8-edge none">—</span>{% endif %}
-    </div>
-    <div class="v8-orow">
-      <span class="v8-team">{{ _sn_opp }}</span>
-      <span class="v8-bar"><i style="width:{{ '%.1f'|format(100 - _prob * 100) }}%"></i></span>
-      <span class="v8-win">{{ '%.1f'|format(100 - _prob * 100) }}%</span>
-      <span class="v8-edge none">—</span>
-    </div>
-    <div class="v8-pdiv"></div>
-    <div class="v8-pftr">
-      {% if p.ev is defined and p.ev is number %}<span><span class="v8-flabel">EV</span><span class="v8-fval{% if p.ev >= 0 %} green{% endif %}">{{ '%+.1f'|format(p.ev * 100) }}%</span></span>{% endif %}
-      {% if p.stake_monto %}<span class="v8-fright"><span class="v8-flabel">STAKE</span><span class="v8-fval">${{ '%g' % p.stake_monto }}</span></span>{% endif %}
-    </div>
-  </div>
-  {% endif %}
-  <div class="v8-btns">
-    <a class="v8-btn place" href="{{ _m_href }}" target="_blank" rel="noopener">{{ _place_label }}</a>
+  <div class="tstf-btns">
+    <a class="tstf-btn tstf-place" href="{{ _m_href }}" target="_blank" rel="noopener">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>
+      {{ _place_label }}
+    </a>
+    <button class="tstf-btn tstf-icon" type="button" aria-label="Share" onclick="(function(){var u=window.location.origin+'/home';if(navigator.share){navigator.share({title:'The Sharp Team',text:'{{ _title }}',url:u}).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(u);}})()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>
+    </button>
     {% if p.comprobante and not force_pre %}
-    <a class="v8-btn" href="javascript:void(0)" data-v5-open="{{ p.id }}">🎫 Receipt</a>
+    <a class="tstf-btn tstf-icon" href="javascript:void(0)" data-v5-open="{{ p.id }}" aria-label="Receipt">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 6v2M13 11v2M13 16v2" stroke-dasharray="2 2"/></svg>
+    </a>
     {% endif %}
     {% if p.nivel != 'VALUE' %}
       {% if p.id in tracked_ids %}
-      <span class="v8-btn">✓ Tracked</span>
+      <span class="tstf-btn tstf-tracked">✓ Tracked</span>
       {% else %}
-      <a class="v8-btn tstc-track" href="{{ url_for('track', play_id=p.id) }}" data-track-url="{{ url_for('track', play_id=p.id) }}" data-game="{{ p.abbr }} vs {{ p.opp_abbr }}" data-odds="{{ fmt_odds(p.cuota) }}">+ Track</a>
+      <a class="tstf-btn tstf-track tstc-track" href="{{ url_for('track', play_id=p.id) }}" data-track-url="{{ url_for('track', play_id=p.id) }}" data-game="{{ p.abbr }} vs {{ p.opp_abbr }}" data-odds="{{ fmt_odds(p.cuota) }}">+ Track</a>
       {% endif %}
     {% endif %}
-    <button class="v8-btn share" type="button" aria-label="Share" onclick="(function(){var u=window.location.origin+'/home';if(navigator.share){navigator.share({title:'The Sharp Team',text:'{{ _title }}',url:u}).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(u);}})()">↗</button>
   </div>
 </div>
 
