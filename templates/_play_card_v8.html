@@ -442,7 +442,8 @@
 .tstf-top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
 .tstf-pill{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:14px;letter-spacing:1.5px;color:#04120A;background:#25E68C;border-radius:9px;padding:7px 14px}
 .tstf-nivel{color:#9AA3B5;font-weight:500;font-size:18px}
-.tstf-liga{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;letter-spacing:1px;color:#E5B83B}
+.tstf-liga{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:1px;color:#E5B83B}
+.tstf-ligalogo{height:26px;width:auto;max-width:44px;object-fit:contain}
 .tstf-bloque{border-left:4px solid #E5B83B;padding-left:18px;margin-bottom:22px}
 .tstf-titulo{font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
 .tstf-cruce{color:#9AA3B5;font-size:16px;font-weight:500;margin-bottom:7px}
@@ -469,7 +470,7 @@
   <div class="tstf-top">
     <span class="tstf-pill">OFFICIALS</span>
     <span class="tstf-nivel">{{ _nivel_txt }} play</span>
-    {% if p.liga %}<span class="tstf-liga">[{{ p.liga }}]</span>{% endif %}
+    {% if p.liga %}<span class="tstf-liga">{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
   </div>
   <div class="tstf-bloque">
     <div class="tstf-titulo" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _titulo_cara }}</div>
