@@ -1137,6 +1137,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% for p in vaults %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
+  {% elif previa_tarjetas %}
+  {# Previa solo pa' Alex: tarjetas del ultimo dia pa' ver como
+     quedan con el theme. Miembros ven el vacio de siempre. #}
+  <p class="dn-fineprint">Preview for you only, Alex — last card, so you can see how the cards look.</p>
+  {% for p in previa_tarjetas %}
+    {% include "_play_card_v8.html" %}
+  {% endfor %}
   {% else %}
   <div class="pdl-empty">
     <h3>The board is not posted yet</h3>
@@ -2734,50 +2741,50 @@ body{background:#1B1440 !important}
 /* Tema Cian Glaciar SOLO pa' Alex (2026-12-09): paleta exacta que
    mando. Solo su sesion de dueno lo ve; miembros, normal. */
 :root{
-  --bg-app:#050C14; --bg-header:rgba(6,14,24,.92);
-  --bg-surface:#091524; --bg-card:#081320; --bg-chip:#0B1A2D;
-  --bg-pill:#0B192B; --border-subtle:rgba(56,189,248,.16);
-  --border-strong:rgba(56,189,248,.34); --accent:#38BDF8;
-  --accent-soft:#7DD3FC; --accent-ink:#031521;
-  --accent-glow:rgba(56,189,248,.24); --text-main:#F0F9FF;
-  --text-muted:#7DA0BE; --text-dim:#537391;
-  --bg:#050C14 !important; --panel:#091524 !important;
-  --panel2:#050C14 !important; --surf2:#091524 !important;
-  --surface:#091524 !important; --surface2:#0B1A2D !important;
-  --line:rgba(56,189,248,.16) !important;
-  --border:rgba(56,189,248,.16) !important;
-  --acc:#38BDF8 !important; --accent:#38BDF8 !important;
+  --bg-app:#03141B; --bg-header:rgba(3,20,27,.94);
+  --bg-surface:#06202B; --bg-card:#051B24; --bg-chip:#0A2A36;
+  --bg-pill:#0A2A36; --border-subtle:rgba(45,212,191,.18);
+  --border-strong:rgba(45,212,191,.38); --accent:#14C8B4;
+  --accent-soft:#5EEAD4; --accent-ink:#03211C;
+  --accent-glow:rgba(45,212,191,.22); --text-main:#ECFDF9;
+  --text-muted:#8FB8B2; --text-dim:#5F8580;
+  --bg:#03141B !important; --panel:#06202B !important;
+  --panel2:#03141B !important; --surf2:#06202B !important;
+  --surface:#06202B !important; --surface2:#0A2A36 !important;
+  --line:rgba(45,212,191,.18) !important;
+  --border:rgba(45,212,191,.18) !important;
+  --acc:#14C8B4 !important; --accent:#14C8B4 !important;
   --accbg:rgba(56,189,248,.10) !important;
   --accline:rgba(56,189,248,.38) !important;
-  --txt:#F0F9FF !important; --text:#F0F9FF !important;
-  --mut:#7DA0BE !important; --faint:#7DA0BE !important;
-  --muted:#7DA0BE !important;
+  --txt:#ECFDF9 !important; --text:#ECFDF9 !important;
+  --mut:#8FB8B2 !important; --faint:#8FB8B2 !important;
+  --muted:#8FB8B2 !important;
 }
-body{background:#050C14 !important;color:#F0F9FF !important}
-body .dn-top{background:rgba(6,14,24,.92) !important}
+body{background:#03141B !important;color:#ECFDF9 !important}
+body .dn-top{background:rgba(3,20,27,.94) !important}
 body .lp-panel,body .pdl-board,body .dn-hot-card,body .tst-strip,
-body .tstf-card{background:#081320 !important;border-color:rgba(56,189,248,.16) !important}
-body .tstf-datos,body .tstf-btn{background:#0B1A2D !important;border-color:rgba(56,189,248,.16) !important}
-body .tstf-pill{background:#38BDF8 !important;color:#031521 !important}
-body .tstf-track{background:#38BDF8 !important;border-color:#38BDF8 !important;color:#031521 !important}
-body .tstf-tracked{color:#38BDF8 !important;border-color:rgba(56,189,248,.34) !important}
-body .tstf-val .usd{color:#38BDF8 !important}
+body .tstf-card{background:#051B24 !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-datos,body .tstf-btn{background:#0A2A36 !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-pill{background:#14C8B4 !important;color:#03211C !important}
+body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .tstf-tracked{color:#14C8B4 !important;border-color:rgba(45,212,191,.38) !important}
+body .tstf-val .usd{color:#14C8B4 !important}
 /* Dashboard completo en cian (orden de Alex): tambien lo verde de
    la marca. WON/positivo se queda verde. */
 body .dn-viewpicks,body .dn-view,body .dn-risk-pill,body .dn-cta,
 body .dn-sheet-done,body .dn-sheet-save,body .dnaf-go,body .dn-al-push,
 body .dn-bubble .dn-b-btn,body .tst-strip-btn.gold,body .tst-modal-update,
-body .v5c-matched,body .gold{background:#38BDF8 !important;border-color:#38BDF8 !important;color:#031521 !important}
+body .v5c-matched,body .gold{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
 body .dn-strip,body .pdl-title span,body .gold,body .dn-tb-btn,body .dn-tb-x,body .pdl-state,
-body .lp-proj,body .v8-level{color:#38BDF8 !important}
+body .lp-proj,body .v8-level{color:#14C8B4 !important}
 body .dn-tb-btn,body .dn-tb-x,body .pdl-state{border-color:rgba(56,189,248,.55) !important}
-body [style*="color:#1AE099"],body [style*="color: #1AE099"]{color:#38BDF8 !important}
-body .pdl-status{border-color:rgba(56,189,248,.34) !important}
-body .pdl-status-ic{color:#38BDF8 !important}
+body [style*="color:#1AE099"],body [style*="color: #1AE099"]{color:#14C8B4 !important}
+body .pdl-status{border-color:rgba(45,212,191,.38) !important}
+body .pdl-status-ic{color:#14C8B4 !important}
 /* Un solo acento (orden de Alex): fuera el dorado de la tarjeta */
-body .tstf-liga{color:#7DA0BE !important}
-body .tstf-bloque{border-left-color:#38BDF8 !important}
-body .tstf-badge{color:#7DD3FC !important;border-color:rgba(56,189,248,.34) !important;background:rgba(56,189,248,.08) !important}
+body .tstf-liga{color:#8FB8B2 !important}
+body .tstf-bloque{border-left-color:#14C8B4 !important}
+body .tstf-badge{color:#5EEAD4 !important;border-color:rgba(45,212,191,.38) !important;background:rgba(45,212,191,.10) !important}
 body .tstf-badge.won{color:#2BE08A !important;border-color:#1E7A4C !important;background:rgba(43,224,138,.10) !important}
 body .tstf-badge.lost{color:#FF6B6B !important;border-color:#8A2F2F !important;background:rgba(255,107,107,.10) !important}
 </style>
