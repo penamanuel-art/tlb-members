@@ -8221,7 +8221,9 @@ def home():
     # ultimo dia liquidado. Solo render, sin email ni push.
     _previa_tarjetas = []
     try:
-        if not plays and es_dueno_for(user):
+        # APAGADA 2026-12-09 ~10:44 AM ET (orden de Alex: «ya puedes
+        # limpiar el dashboard»): la previa ya no se muestra.
+        if False and not plays and es_dueno_for(user):
             for _d in sorted(load_archive(),
                              key=lambda d: d.get("fecha") or "",
                              reverse=True):
