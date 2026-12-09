@@ -314,14 +314,18 @@ PLAYS_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                  "tlb-members/master/data/plays.json")
 PENDING_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                    "tlb-members/master/data/plays-pending.json")
+# 2026-12-09 (orden de Alex): email-stats, system-health y
+# admin-notificaciones viven en la rama data-board — los vigias los
+# escriben cada pocos minutos y en master cada escritura reiniciaba
+# Render. En data-board no disparan despliegue (igual que live panel).
 EMAIL_STATS_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
-                       "tlb-members/master/data/email-stats.json")
+                       "tlb-members/data-board/data/email-stats.json")
 EMAIL_STATS_PATH = os.path.join(BASE_DIR, "data", "email-stats.json")
 SYSTEM_HEALTH_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
-                         "tlb-members/master/data/system-health.json")
+                         "tlb-members/data-board/data/system-health.json")
 SYSTEM_HEALTH_PATH = os.path.join(BASE_DIR, "data", "system-health.json")
 NOTIF_ADMIN_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
-                       "tlb-members/master/data/admin-notificaciones.json")
+                       "tlb-members/data-board/data/admin-notificaciones.json")
 NOTIF_ADMIN_PATH = os.path.join(BASE_DIR, "data", "admin-notificaciones.json")
 _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
@@ -1280,17 +1284,25 @@ def _baja_email_de_token(token: str):
 # ~4:48 PM ET (orden de Alex) el token TAMBIEN abre la sesion del
 # miembro al tocar el boton del email (entrada directa sin clave,
 # en tracked_link); ademas identifica pa'l aviso con nombre.
-def _dash_token(email: str) -> str:
+# Vencimiento del link del email (2026-12-09, orden de Alex): el token
+# dash: vence a los 7 dias de acuñado. Formato: b64(email).exp.firma,
+# firma HMAC-SHA256 con SECRET_KEY sobre "dash:{email}:{exp}" (proposito
+# especifico, distinto al token de baja). Vencido o alterado = no entra.
+_DASH_TOKEN_TTL_SEC = 7 * 24 * 3600
+
+
+def _dash_token(email: str, _exp=None) -> str:
     import base64
     try:
         _em = (email or "").strip().lower()
         _key = str(app.config.get("SECRET_KEY") or "").encode()
         if not _em or not _key:
             return ""
-        _sig = hmac.new(_key, f"dash:{_em}".encode(),
+        _exp = int(_exp) if _exp is not None else int(time.time()) + _DASH_TOKEN_TTL_SEC
+        _sig = hmac.new(_key, f"dash:{_em}:{_exp}".encode(),
                         hashlib.sha256).hexdigest()
         _b64 = base64.urlsafe_b64encode(_em.encode()).decode().rstrip("=")
-        return f"{_b64}.{_sig}"
+        return f"{_b64}.{_exp}.{_sig}"
     except Exception:
         return ""
 
@@ -1303,14 +1315,23 @@ def _dash_url(email: str) -> str:
 def _dash_email_de_token(token: str):
     import base64
     try:
-        _b64, _sig = (token or "").strip().rsplit(".", 1)
+        _partes = (token or "").strip().rsplit(".", 2)
+        if len(_partes) != 3:
+            return None
+        _b64, _exp_s, _sig = _partes
+        _exp = int(_exp_s)
+        _ahora = int(time.time())
+        # Vencido = no entra. Tampoco un exp absurdamente futuro (mas
+        # alla del TTL + 1h de margen): ningun token nuestro nace asi.
+        if _exp <= _ahora or _exp > _ahora + _DASH_TOKEN_TTL_SEC + 3600:
+            return None
         _pad = "=" * (-len(_b64) % 4)
         _em = base64.urlsafe_b64decode(
             (_b64 + _pad).encode()).decode().strip().lower()
         _key = str(app.config.get("SECRET_KEY") or "").encode()
         if not _em or not _key:
             return None
-        _esperada = hmac.new(_key, f"dash:{_em}".encode(),
+        _esperada = hmac.new(_key, f"dash:{_em}:{_exp}".encode(),
                              hashlib.sha256).hexdigest()
         return _em if hmac.compare_digest(_sig, _esperada) else None
     except Exception:
@@ -3534,11 +3555,12 @@ def _card_sig():
             return ""
         plays = [p for p in plays if isinstance(p, dict) and p.get("id")]
         base = {
-            "ver": os.environ.get("RENDER_GIT_COMMIT", "")[:12] or str(int(max(
-                os.path.getmtime(p) for p in (
-                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.py"),
-                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "diseno_nuevo.html"),
-                ) if os.path.exists(p)))),
+            # 2026-12-09 (orden de Alex): la firma NO lleva el commit de
+            # Render — cada commit interno (salud, contador) reiniciaba
+            # el sitio y cambiaba la firma, y la pastillita «Update
+            # ready» salia sin cambio real pa'l miembro. Solo cambia
+            # con PUBLIC_RELEASE (version visible) o con la card.
+            "ver": PUBLIC_RELEASE,
             "fecha": fecha,
             "plays": [
                 [p.get("id"), p.get("pick"), p.get("cuota"), p.get("nivel"),
