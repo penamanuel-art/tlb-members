@@ -2257,7 +2257,7 @@ function dnHotClose(){
   var SIG = "{{ card_sig }}";
   var b = document.getElementById('dnBubble');
   if(!b || !SIG) return;
-  var shown = false, dismissed = false, checking = false, targetSig = null, seenSig = null;
+  var shown = false, dismissed = false, checking = false, targetSig = null, seenSig = null, baseSig = null;
   try{ seenSig = localStorage.getItem('dn_sig_ok'); }catch(e){}
   /* Orden de Alex 2026-12-09: si ya refresco / entro con la version
      nueva, la pastillita NO sale. Solo sale cuando hay algo nuevo
@@ -2271,7 +2271,14 @@ function dnHotClose(){
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(j){
         checking = false;
-        if(j && j.sig && j.sig !== SIG && j.sig !== seenSig){ targetSig = j.sig; shown = true; b.hidden = false; requestAnimationFrame(function(){ b.classList.add('on'); }); }
+        if(j && j.sig){
+          /* Primera comprobacion al entrar: esa es la version vigente,
+             NO se avisa (Alex 2026-12-09: salia en cada entrada y eso
+             molesta). Solo se avisa si la firma CAMBIA despues, con la
+             pagina abierta, o sea una actualizacion de verdad. */
+          if(baseSig === null){ baseSig = j.sig; try{ localStorage.setItem('dn_sig_ok', j.sig); }catch(e){} return; }
+          if(j.sig !== baseSig){ targetSig = j.sig; shown = true; b.hidden = false; requestAnimationFrame(function(){ b.classList.add('on'); }); }
+        }
       })
       .catch(function(){ checking = false; });
   }
