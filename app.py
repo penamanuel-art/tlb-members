@@ -9854,6 +9854,8 @@ def _notify_click_telegram(slug):
                     _nombre_click = (_uget(_u_click, "nombre") or "").strip()
         except Exception:
             _nombre_click = _nombre_click or ""
+        # Solo el primer nombre, como lo pidio Alex («el miembro Alex»).
+        _nombre_click = _nombre_click.split()[0] if _nombre_click.split() else ""
         if _nombre_click:
             _texto_click = (f"{_nombre_click} just tapped Go to your Dashboard 👆 "
                             f"Member {_nombre_click} is entering the Dashboard "
