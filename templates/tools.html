@@ -63,7 +63,7 @@
   <div class="pt-sec">
     <p class="pt-sec-t">The record behind the tools</p>
     <div class="pt-box">
-      <p class="pt-big">Official plays: <span>89-70</span> all time · 56% win rate</p>
+      {% if record_tools %}<p class="pt-big">Official plays: <span>{{ record_tools.txt }}</span> all time · {{ record_tools.pct }}% win rate</p>{% endif %}
       <p class="pt-desc" style="margin-top:6px">Every official play the program has posted, graded in public — win or lose.</p>
       <a class="pt-btn ghost" href="/records">See the Full Record</a>
     </div>
