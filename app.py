@@ -3529,6 +3529,23 @@ def load_archive():
     return load_json_file(ARCHIVE_PATH).get("dias", [])
 
 
+def record_oficial():
+    """Record oficial en vivo desde el archivo (2026-12-09, orden de
+    Alex: «Si, record de Tools en vivo»). Antes Tools enseñaba un
+    89-70 escrito a mano, pegado desde el 2026-12-01. Ahora sale del
+    archive y se actualiza solo con cada liquidacion."""
+    w = l = 0
+    for d in load_archive():
+        for j in d.get("jugadas") or []:
+            if j.get("resultado") == "WON":
+                w += 1
+            elif j.get("resultado") == "LOST":
+                l += 1
+    total = w + l
+    pct = round(100 * w / total) if total else 0
+    return {"w": w, "l": l, "pct": pct, "txt": f"{w}-{l}"}
+
+
 def racha_platinum():
     """Tirita de racha del Dashboard (2026-11-04, orden de Alex, estilo
     el «Owner Selections» de WGT pero con SU nivel top): últimas 6
@@ -6565,6 +6582,7 @@ def inject_user():
         "ticker_days": _seguro(compute_ticker_days, []),
         "racha_dias": _seguro(win_streak_days, 0),
         "tirita_record10": _seguro(tirita_record10, None),
+        "record_tools": _seguro(record_oficial, None),
         "asset_v": ASSET_V,
         "watermark_img": wm,
         "login_url": login_url,
