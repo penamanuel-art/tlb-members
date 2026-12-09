@@ -8366,12 +8366,12 @@ def home():
         # orden suya: «Esto aplica. Solo pa' mi»). Los miembros ven
         # el Dashboard normal, sin cambio.
         tema_cian=True,  # theme turquesa en vivo pa todo el mundo (Alex 2026-12-09)
-        # Prueba de tonos SOLO pa' la cuenta de Alex (2026-12-09,
-        # autorizo «Si, montalo en mi sitio»): /home?prueba=tonos.
-        # Escalera de tonos tipo referencia en turquesa. Ningun
-        # miembro lo ve; sin el parametro todo sigue igual.
-        tema_tonos=(request.args.get("prueba") == "tonos"
-                    and es_dueno_for(user)),
+        # Tonos en vivo pa' TODO EL MUNDO (2026-12-09): Alex vio la
+        # prueba ?prueba=tonos en su Dashboard y ordeno «agregalo
+        # asi ya». Escalera de tonos tipo referencia en turquesa:
+        # pagina lo mas oscura, tarjetas un paso mas claras, jugada
+        # arriba degradado y abajo mas oscura, borde visible.
+        tema_tonos=True,
         previa_tarjetas=_previa_tarjetas,
     )
 
