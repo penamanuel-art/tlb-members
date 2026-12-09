@@ -2259,9 +2259,11 @@ function dnHotClose(){
   if(!b || !SIG) return;
   var shown = false, dismissed = false, checking = false, targetSig = null, seenSig = null;
   try{ seenSig = localStorage.getItem('dn_sig_ok'); }catch(e){}
-  if(seenSig && seenSig === SIG){ b.hidden = true; b.classList.remove('on'); }
-  if(seenSig && seenSig !== SIG){ targetSig = SIG; shown = true; b.hidden = false; requestAnimationFrame(function(){ b.classList.add('on'); }); }
-  if(!seenSig){ try{ localStorage.setItem('dn_sig_ok', SIG); seenSig = SIG; }catch(e){} }
+  /* Orden de Alex 2026-12-09: si ya refresco / entro con la version
+     nueva, la pastillita NO sale. Solo sale cuando hay algo nuevo
+     que refrescar de verdad (la firma cambia con la pagina abierta). */
+  b.hidden = true; b.classList.remove('on');
+  try{ localStorage.setItem('dn_sig_ok', SIG); seenSig = SIG; }catch(e){}
   function check(){
     if(shown || dismissed || checking) return;
     checking = true;
