@@ -8270,6 +8270,49 @@ def home():
     )
 
 
+@app.route("/prueba/tarjeta")
+@login_required
+def prueba_tarjeta():
+    """PRUEBA de tarjeta nueva SOLO pa' Alex (2026-12-09): forma
+    copiada de la foto que mando, datos reales de la card de hoy.
+    Miembros o sin sesion de dueno -> 404. No toca las tarjetas
+    oficiales ni publica nada."""
+    user = current_user()
+    if not es_dueno_for(user):
+        abort(404)
+    _program, plays = load_data()
+    niveles = {"ELITE": "Platinum", "PLATINUM": "Platinum",
+               "GOLD": "Gold", "VAULT": "Sharp Edge",
+               "SHARP EDGE": "Sharp Edge", "FREE": "Free"}
+    salida = []
+    for pl in plays or []:
+        q = dict(pl)
+        q["nivel_txt"] = niveles.get((pl.get("nivel") or "").upper(),
+                                     (pl.get("nivel") or "").title())
+        mercado = (pl.get("mercado") or "").strip()
+        partes = mercado.rsplit(" ", 1)
+        if len(partes) == 2 and partes[1][:1] in "+-" and any(
+                c.isdigit() for c in partes[1]):
+            q["linea_txt"] = partes[1]
+            q["bettype_txt"] = partes[0]
+        else:
+            q["linea_txt"] = ""
+            q["bettype_txt"] = mercado or (pl.get("bettype") or "").title()
+        fecha_txt = ""
+        try:
+            f = datetime.strptime(pl.get("datos_fecha") or "", "%Y-%m-%d")
+            fecha_txt = f"{MONTHS_EN[f.month - 1][:3]} {f.day}, "
+        except Exception:
+            pass
+        q["posted_txt"] = fecha_txt + (pl.get("posted") or "")
+        try:
+            q["unidades_txt"] = f"{float(pl.get('stake_unidades')):g}u"
+        except (TypeError, ValueError):
+            q["unidades_txt"] = ""
+        salida.append(q)
+    return render_template("prueba_tarjeta.html", plays=salida)
+
+
 @app.route("/api/card-sig")
 @login_required
 def api_card_sig():
