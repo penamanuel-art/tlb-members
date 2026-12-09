@@ -2261,6 +2261,7 @@ function dnHotClose(){
   try{ seenSig = localStorage.getItem('dn_sig_ok'); }catch(e){}
   if(seenSig && seenSig === SIG){ b.hidden = true; b.classList.remove('on'); }
   if(seenSig && seenSig !== SIG){ targetSig = SIG; shown = true; b.hidden = false; requestAnimationFrame(function(){ b.classList.add('on'); }); }
+  if(!seenSig){ try{ localStorage.setItem('dn_sig_ok', SIG); seenSig = SIG; }catch(e){} }
   function check(){
     if(shown || dismissed || checking) return;
     checking = true;
