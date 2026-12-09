@@ -462,9 +462,14 @@
 .tstf-btn{background:#0A2A36;border:1px solid #232B3D;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
 .tstf-place{flex:2.2}
 .tstf-icon{flex:1.15}
-.tstf-track{flex:1.3;background:#25E68C;border-color:#25E68C;color:#04120A;font-size:15px;font-weight:600}
-.tstf-tracked{flex:1.3;color:#2BE08A;border-color:#1E7A4C;font-size:14px;font-weight:600}
-@media (max-width:560px){.tstf-perfo{margin:0 -16px 0}.tstf-abajo{margin:0 -16px -18px;padding:18px 16px 18px}.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:13px;padding:10px 4px;gap:5px}.tstf-track{font-size:14.5px}}
+/* Track (orden de Alex 2026-12-09): sin trackear = fondo menta
+   turquesa con letra oscura visible; trackeado = normal, igual que
+   Place/Share/Slip. Especificidad alta + !important pa' que ningún
+   bloque de tema (el grupo .tstf-btn oscuro) le pise el fondo y la
+   letra quede invisible. Mismo tamaño que los otros tres botones. */
+.tstf-btns .tstf-btn.tstf-track{flex:1.3;background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important;font-weight:600;white-space:nowrap}
+.tstf-btns .tstf-btn.tstf-tracked{flex:1.3;color:#fff !important;font-weight:500;white-space:nowrap}
+@media (max-width:560px){.tstf-perfo{margin:0 -16px 0}.tstf-abajo{margin:0 -16px -18px;padding:18px 16px 18px}.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:13px;padding:10px 4px;gap:5px}}
 </style>
 <div class="tstf-card">
   <div class="tstf-top">
@@ -830,9 +835,16 @@
         origNode.removeAttribute('data-busy');
         origNode.textContent = orig;
         var s = document.createElement('span');
-        s.className = 'v5c-tracked';
+        /* En la cara tstf, el estado trackeado se pinta normal como
+           los otros botones (tstf-btn + tstf-tracked); en las demás
+           caras se queda el v5c-tracked de siempre. */
+        if (a.classList.contains('tstf-track')) {
+          s.className = 'tstf-btn tstf-tracked';
+        } else {
+          s.className = 'v5c-tracked';
+          s.style.flex = '1';
+        }
         s.innerHTML = '&check; Tracked';
-        s.style.flex = '1';
         a.replaceWith(s);
         showTrackBubble(s);
         if (res.body.tracked_id) {
