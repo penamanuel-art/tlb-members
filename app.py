@@ -3489,6 +3489,11 @@ def _card_sig():
             return ""
         plays = [p for p in plays if isinstance(p, dict) and p.get("id")]
         base = {
+            "ver": os.environ.get("RENDER_GIT_COMMIT", "")[:12] or str(int(max(
+                os.path.getmtime(p) for p in (
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "app.py"),
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates", "diseno_nuevo.html"),
+                ) if os.path.exists(p)))),
             "fecha": fecha,
             "plays": [
                 [p.get("id"), p.get("pick"), p.get("cuota"), p.get("nivel"),
