@@ -8309,6 +8309,19 @@ def prueba_tarjeta():
             q["unidades_txt"] = f"{float(pl.get('stake_unidades')):g}u"
         except (TypeError, ValueError):
             q["unidades_txt"] = ""
+        # Titulo como la foto: abreviatura + apodo (MINN Golden Gophers)
+        nombre = (pl.get("team_name") or "").strip()
+        apodo = ""
+        for suf in _TEAM_MASCOT_SUFFIXES:
+            if nombre.endswith(" " + suf):
+                apodo = suf
+                break
+        if not apodo:
+            corto = team_short(nombre)
+            apodo = nombre[len(corto):].strip() or nombre
+        q["titulo_txt"] = " ".join(x for x in [
+            pl.get("abbr") or "", apodo, q["linea_txt"],
+            f"({q['bettype_txt']})" if q["bettype_txt"] else ""] if x)
         salida.append(q)
     return render_template("prueba_tarjeta.html", plays=salida)
 
