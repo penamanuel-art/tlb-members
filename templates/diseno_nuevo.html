@@ -2260,6 +2260,7 @@ function dnHotClose(){
   var shown = false, dismissed = false, checking = false, targetSig = null, seenSig = null;
   try{ seenSig = localStorage.getItem('dn_sig_ok'); }catch(e){}
   if(seenSig && seenSig === SIG){ b.hidden = true; b.classList.remove('on'); }
+  if(seenSig && seenSig !== SIG){ targetSig = SIG; shown = true; b.hidden = false; requestAnimationFrame(function(){ b.classList.add('on'); }); }
   function check(){
     if(shown || dismissed || checking) return;
     checking = true;
