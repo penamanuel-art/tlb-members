@@ -31,7 +31,7 @@
     <p class="pt-group">MY TOOLS <span>3</span></p>
     <a class="pt-card" href="/tracker" data-name="bet tracker my bets"><span class="pt-ico">📒</span><span class="pt-mid"><span class="pt-name">Bet Tracker</span><span class="pt-desc" style="display:block">Your bets, your record — profit, ROI and CLV.</span><span class="pt-stat"><i></i>Profit, ROI and CLV</span></span><span class="pt-chev">›</span></a>
     <a class="pt-card" href="/alertas" data-name="alerts notifications"><span class="pt-ico">🔔</span><span class="pt-mid"><span class="pt-name">Alerts</span><span class="pt-desc" style="display:block">Plays, results and line moves — you choose what reaches you.</span><span class="pt-stat"><i></i>Push, email and Telegram</span></span><span class="pt-chev">›</span></a>
-    <a class="pt-card" href="/records" data-name="full record official tracker"><span class="pt-ico">🏆</span><span class="pt-mid"><span class="pt-name">Full Record</span><span class="pt-desc" style="display:block">Every official play the program has posted, graded.</span><span class="pt-stat"><i></i>89-70 all time</span></span><span class="pt-chev">›</span></a>
+    <a class="pt-card" href="/records" data-name="full record official tracker"><span class="pt-ico">🏆</span><span class="pt-mid"><span class="pt-name">Full Record</span><span class="pt-desc" style="display:block">Every official play the program has posted, graded.</span>{% if record_tools %}<span class="pt-stat"><i></i>{{ record_tools.txt }} all time</span>{% endif %}</span><span class="pt-chev">›</span></a>
   </div>
 
   <div class="pt-gwrap" data-group="calc">
