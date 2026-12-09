@@ -9770,6 +9770,21 @@ def _notify_click_telegram(slug):
     # de…») también le quedó MUY corto. Alex le preguntó a Claude,
     # mandó la foto con sus 3 opciones y eligió la primera TAL CUAL,
     # en inglés y sin nombre de red: «Someone just tapped your link!»
+    # Filtro de robots RESTAURADO 2026-12-09 (orden de Alex: «Yo nada
+    # más quiero click notificaciones de gente reales»): los crawlers
+    # de Meta (facebookexternalhit/meta-externalads) tocaban /go/ig
+    # revisando el link y sonaban igual que una persona — 13 de 15
+    # toques desde el 2026-12-08 fueron robots, nadie se registraba.
+    # Solo se filtra el aviso; el clic se sigue guardando en
+    # link_clicks y el redirect no cambia. Personas reales: aviso
+    # al instante, sin freno.
+    try:
+        _ua_click = request.headers.get("User-Agent", "") or ""
+    except Exception:
+        _ua_click = ""
+    if _is_bot_ua(_ua_click):
+        print(f"[click-notify] robot ignorado ({slug}): {_ua_click[:60]}", flush=True)
+        return False
     _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
         enviados = _push_admin_alex("🦈", _texto_click)
