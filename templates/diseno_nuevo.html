@@ -29,7 +29,7 @@ fbq('track', 'PageView');
 :root{
     --bg:#03141B; --panel:#051B24; --panel2:#03141B; --surf2:#051B24;
     --line:#2A2E3A;
-    --acc:#14C8B4; --accbg:rgba(26,224,153,.10); --accline:rgba(26,224,153,.38);
+    --acc:#14C8B4; --accbg:rgba(20,200,180,.10); --accline:rgba(20,200,180,.38);
     --gold:#14C8B4; --goldbg:rgba(20,200,180,.12); --goldline:rgba(20,200,180,.42);
     --win:#34D399; --neg:#F87171;
     --txt:#f2f5fb; --mut:#9AA1AE; --faint:#9AA1AE;
@@ -314,12 +314,12 @@ fbq('track', 'PageView');
   .dn-al-push.off svg{color:var(--acc)}
   /* Flujo de activación de alertas (2026-11-22): tarjeta suave que solo
      sale tras ver una jugada; valor primero, pasos iPhone, sin insistir. */
-  .dnaf{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:290;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#051B24,var(--panel));border:1px solid var(--accline);border-radius:18px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:calc(100dvh - 132px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .dnaf{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:290;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#06202B,#051B24);border:1px solid var(--accline);border-radius:18px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.55);max-height:calc(100dvh - 132px);overflow-y:auto;-webkit-overflow-scrolling:touch}
   .dnaf[hidden]{display:none}
   /* La tarjeta del flujo usa la familia exacta del acento del sitio
      (#14C8B4); las variables globales --accbg/--accline son de un azul
      cielo heredado y aqui se corrigen solo dentro de la tarjeta. */
-  .dnaf{--accbg:rgba(26,224,153,.12);--accline:rgba(26,224,153,.38)}
+  .dnaf{--accbg:rgba(20,200,180,.12);--accline:rgba(20,200,180,.38)}
   .dnaf-x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:17px;cursor:pointer;padding:6px}
   .dnaf h3{font-family:var(--fdisp);font-size:19px;font-weight:700;margin:0 26px 8px 0;color:var(--txt)}
   .dnaf p{font-size:15.5px;line-height:1.45;color:var(--mut);margin:0 0 14px}
@@ -462,7 +462,7 @@ fbq('track', 'PageView');
   .dn-load{position:fixed;inset:0;z-index:200;background:var(--bg);padding:22px 16px;transition:opacity .35s ease,visibility .35s ease}
   .dn-load.done{opacity:0;visibility:hidden;pointer-events:none}
   .dn-load .sk{position:relative;overflow:hidden;background:var(--panel);border:1px solid rgba(255,255,255,.05);border-radius:16px}
-  .dn-load .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(26,224,153,.10) 50%,transparent 80%);transform:translateX(-100%);animation:dnShimmer 1.25s ease-in-out infinite}
+  .dn-load .sk::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(20,200,180,.10) 50%,transparent 80%);transform:translateX(-100%);animation:dnShimmer 1.25s ease-in-out infinite}
   @keyframes dnShimmer{to{transform:translateX(100%)}}
   @media (prefers-reduced-motion: reduce){.dn-load{display:none}}
   /* Zoom global del Dashboard (2026-11-22, orden de Alex: «Bájale 15% de tamaños»):
@@ -498,8 +498,8 @@ fbq('track', 'PageView');
   body .v5m-res.won{color:#34D399;background:rgba(52,211,153,.12)}
   body .v5m-res.lost{color:#F87171;background:rgba(248,113,113,.10)}
   body .v5pill{background:#232936;border-color:#2A2E3A;color:#9AA1AE}
-  body .v5pill-steam{color:#14C8B4;border-color:rgba(26,224,153,.55)}
-  body .v5m-strip{border-color:rgba(26,224,153,.30) !important}
+  body .v5pill-steam{color:#14C8B4;border-color:rgba(20,200,180,.55)}
+  body .v5m-strip{border-color:rgba(20,200,180,.30) !important}
   body .v5c-matched{background:#14C8B4;color:#03141B}
   body .v5c-matched{background:#14C8B4;color:#03141B}
   body .v5kick{color:#14C8B4}
@@ -512,7 +512,7 @@ fbq('track', 'PageView');
   body .v5wu{border-color:rgba(20,200,180,.35)}
   body .v5wu-h{color:#14C8B4 !important}
   body .v5wu-p b{color:#14C8B4 !important}
-  body .v5prog{color:#14C8B4;border-color:rgba(26,224,153,.5)}
+  body .v5prog{color:#14C8B4;border-color:rgba(20,200,180,.5)}
   body .v5row-v span{color:#34D399 !important}
   body .v5wu-row b[style]{color:#34D399 !important}
   /* Flujo de track (tira y hoja de monto) en la misma familia editorial */
@@ -521,7 +521,7 @@ fbq('track', 'PageView');
   body .tst-strip-btn{background:#051B24;border-color:#2A2E3A}
   body .tst-strip-btn.gold{background:#14C8B4;border-color:#14C8B4;color:#03141B}
   body .tst-sheet{background:#03141B}
-  body .tst-modal-info{background:rgba(26,224,153,.09);border-color:#14C8B4}
+  body .tst-modal-info{background:rgba(20,200,180,.09);border-color:#14C8B4}
   body .tst-modal-bet{color:#14C8B4}
   body .tst-modal-update{background:#14C8B4;color:#03141B}
   body .tst-sheet-field{background:#051B24;border-color:#2A2E3A}
@@ -530,7 +530,7 @@ fbq('track', 'PageView');
   body .tstc-bubble.below:after{border-bottom-color:#051B24}
   /* Burbuja del tour y el tour mismo, en cian editorial */
   body .dn-tb-btn{background:transparent;color:#14C8B4}
-  body #tourRing{border-color:#14C8B4;box-shadow:0 0 0 3px rgba(26,224,153,.25),0 0 24px rgba(26,224,153,.35)}
+  body #tourRing{border-color:#14C8B4;box-shadow:0 0 0 3px rgba(20,200,180,.25),0 0 24px rgba(20,200,180,.35)}
   body #tourCard{background:#051B24;border-color:#2A2E3A}
   body #tourHead{color:#14C8B4}
   body #tourBarFill{background:#14C8B4}
@@ -837,7 +837,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-title span{color:#14C8B4}
 .pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #2A2E3A;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
 .pdl-watch-ic{display:flex;flex:none}
-.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(26,224,153,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
+.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(20,200,180,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
 .pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#14C8B4;display:flex;align-items:center;justify-content:center}
 .pdl-check.off{background:#262B38;border:1px solid #2A2E3A}
 .pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
@@ -847,7 +847,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#051B24;border:1px solid #2A2E3A;border-radius:12px;padding:10px 16px;font-size:15px;color:#F2F5FB;cursor:pointer;font-family:inherit;box-shadow:0 10px 26px rgba(2,3,14,.35)}
 .pdl-board-sub{display:flex;align-items:center;gap:10px;margin:14px 0 12px}
 .pdl-count{color:#9AA1AE;font-size:15px}
-.pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(26,224,153,.32);background:rgba(26,224,153,.07);border-radius:999px;padding:5px 11px;font-size:15px;color:#14C8B4;white-space:nowrap;font-weight:700;letter-spacing:.05em}
+.pdl-state{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(20,200,180,.32);background:rgba(20,200,180,.07);border-radius:999px;padding:5px 11px;font-size:15px;color:#14C8B4;white-space:nowrap;font-weight:700;letter-spacing:.05em}
 .pdl-empty{background:linear-gradient(180deg,#171C26,#03141B);border:1px solid #2A2E3A;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
@@ -962,12 +962,12 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        se hubiera cerrado con la X); ?bubble=reset borra la marca
        antes de evaluar, como escape pa' futuras previas. -->
   <style>
-  .dn-tb{display:flex;align-items:center;gap:12px;margin:0 0 22px;background:linear-gradient(180deg,rgba(16,204,135,.10),rgba(16,204,135,.04)),#051B24;border:1px solid rgba(26,224,153,.45);border-radius:16px;padding:14px}
+  .dn-tb{display:flex;align-items:center;gap:12px;margin:0 0 22px;background:linear-gradient(180deg,rgba(16,204,135,.10),rgba(16,204,135,.04)),#051B24;border:1px solid rgba(20,200,180,.45);border-radius:16px;padding:14px}
   .dn-tb-ic{flex:0 0 auto;display:flex;align-items:center}
   .dn-tb-text{flex:1 1 auto;min-width:0;font-size:15.5px;line-height:1.35;color:#D7DCE6;margin:0}
   .dn-tb-text b{color:#f2f5fb;font-weight:700}
   .dn-tb-btn{flex:0 0 auto;background:transparent;color:#14C8B4;border:1.5px solid #14C8B4;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer}
-  .dn-tb-x{flex:0 0 auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;border:1.5px solid rgba(26,224,153,.55);border-radius:12px;color:#14C8B4;font-size:16px;cursor:pointer;padding:0}
+  .dn-tb-x{flex:0 0 auto;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:transparent;border:1.5px solid rgba(20,200,180,.55);border-radius:12px;color:#14C8B4;font-size:16px;cursor:pointer;padding:0}
   .dn-tb[hidden]{display:none}
   </style>
   <div class="dn-tb" id="dnTourBubble" hidden>
@@ -2664,7 +2664,7 @@ function dnHotClose(){
 .tst-unlock-ov.open{display:flex}
 .tst-unlock-card{background:#051B24;border:1px solid #2A2E3A;border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:18px 20px calc(12px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
 @media (min-width:560px){.tst-unlock-ov{align-items:center;padding:20px}.tst-unlock-card{border-radius:22px}}
-.tst-unlock-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:rgba(16,204,135,.14);border:1px solid rgba(26,224,153,.35);display:flex;align-items:center;justify-content:center}
+.tst-unlock-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:rgba(16,204,135,.14);border:1px solid rgba(20,200,180,.35);display:flex;align-items:center;justify-content:center}
 .tst-unlock-h{color:#fff;font-size:18px;font-weight:700;margin:0 0 6px}
 .tst-unlock-p{color:#9AA1AE;font-size:13.5px;line-height:1.4;margin:0 0 16px}
 .tst-unlock-go{display:block;width:100%;background:#14C8B4;color:#03141B;font-size:15.5px;font-weight:700;border:0;border-radius:14px;padding:12px 0;cursor:pointer}
