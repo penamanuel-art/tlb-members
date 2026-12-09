@@ -882,19 +882,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .lp-score{margin-top:4px;font-size:14px;font-weight:500;color:#9AA1AE;white-space:nowrap}
 .lp-amt{font-size:19px;font-weight:800;color:#C6CBD6;white-space:nowrap}
 </style>
-{% if tema_prueba %}
-<style>
-/* PRUEBA azul morado solo pa' Alex (2026-12-09): mismas piezas,
-   fondo y paneles en azul morado profundo. El verde de la marca
-   se queda. Sin ?prueba=azul-morado la pagina no cambia. */
-:root{
-  --bg:#131024; --panel:#201B3D; --panel2:#131024; --surf2:#201B3D;
-  --line:#372F5E; --surface:#201B3D; --surface2:#2A2350; --border:#372F5E;
-  --mut:#ABA4CC; --faint:#ABA4CC; --muted:#ABA4CC;
-}
-body{background:#131024}
-</style>
-{% endif %}
+
 </head>
 <body>
 
@@ -2725,5 +2713,21 @@ body .v5m{box-shadow:0 16px 38px rgba(2,3,14,.40)}
 body .v5m{border-top:1px solid #2A2E3A!important;border-left:3px solid #10CC87!important}
 </style>
 {% if session.get('user_id') %}{% include "_tools_sheet.html" %}{% endif %}
+{% if tema_prueba %}
+<style>
+/* PRUEBA azul morado solo pa' Alex (2026-12-09): fondo y paneles
+   en azul morado marcado. El verde de la marca se queda.
+   Sin ?prueba=azul-morado la pagina no cambia. */
+:root{
+  --bg:#1B1440 !important; --panel:#2A2160 !important;
+  --panel2:#1B1440 !important; --surf2:#2A2160 !important;
+  --line:#4A3D8F !important; --surface:#2A2160 !important;
+  --surface2:#352A75 !important; --border:#4A3D8F !important;
+  --mut:#B9B2E0 !important; --faint:#B9B2E0 !important;
+  --muted:#B9B2E0 !important;
+}
+body{background:#1B1440 !important}
+</style>
+{% endif %}
 </body>
 </html>
