@@ -447,6 +447,7 @@
 .tstf-titulo{font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
 .tstf-cruce{color:#9AA3B5;font-size:16px;font-weight:500;margin-bottom:7px}
 .tstf-posted{color:#9AA3B5;font-size:15px;display:flex;align-items:center;gap:8px}
+.tstf-perfo{position:relative;border-top:2px dashed rgba(94,234,212,.28);margin:0 -22px 20px}.tstf-perfo::before,.tstf-perfo::after{content:"";position:absolute;top:-13px;width:24px;height:24px;border-radius:50%;background:#03141B;border:1px solid #232B3D}.tstf-perfo::before{left:-13px;border-left-color:transparent}.tstf-perfo::after{right:-13px;border-right-color:transparent}
 .tstf-datos{background:#0A2A36;border:1px solid #232B3D;border-radius:20px;display:flex;align-items:center;padding:18px 20px;margin-bottom:14px}
 .tstf-lab{font-family:'JetBrains Mono',monospace;color:#8B94A7;font-size:12px;letter-spacing:2.5px;margin-bottom:8px}
 .tstf-val{font-size:30px;font-weight:800;color:#fff;line-height:1}
@@ -461,7 +462,7 @@
 .tstf-icon{flex:1.15}
 .tstf-track{flex:1.3;background:#25E68C;border-color:#25E68C;color:#04120A;font-size:15px;font-weight:600}
 .tstf-tracked{flex:1.3;color:#2BE08A;border-color:#1E7A4C;font-size:14px;font-weight:600}
-@media (max-width:560px){.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:13px;padding:10px 4px;gap:5px}.tstf-track{font-size:14.5px}}
+@media (max-width:560px){.tstf-perfo{margin:0 -16px 18px}.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:25px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:8px 10px}.tstf-btn{font-size:13px;padding:10px 4px;gap:5px}.tstf-track{font-size:14.5px}}
 </style>
 <div class="tstf-card">
   <div class="tstf-top">
@@ -477,6 +478,7 @@
       Posted {{ _posted_txt }}
     </div>{% endif %}
   </div>
+  <div class="tstf-perfo"></div>
   <div class="tstf-datos">
     <div>
       <div class="tstf-lab">PRICE POSTED</div>
