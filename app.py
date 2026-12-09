@@ -9838,28 +9838,34 @@ def _notify_click_telegram(slug):
         # igual que el link, diciendo claro que vino del email. Si hay
         # sesión de miembro se nombra; si no, no se inventa quién fue.
         _nombre_click = ""
+        _uid_click = None
         try:
             # 1) token firmado del email (identifica aunque no haya
             # sesion); 2) sesion iniciada como respaldo.
             _em_click = _dash_email_de_token(request.args.get("t", ""))
             if _em_click:
                 _row_click = get_db().execute(
-                    "SELECT nombre FROM users WHERE lower(email) = ?",
+                    "SELECT id, nombre FROM users WHERE lower(email) = ?",
                     (_em_click,)).fetchone()
                 if _row_click:
                     _nombre_click = (_row_click["nombre"] or "").strip()
+                    _uid_click = _row_click["id"]
             if not _nombre_click:
                 _u_click = current_user()
                 if _u_click:
                     _nombre_click = (_uget(_u_click, "nombre") or "").strip()
+                    _uid_click = _uget(_u_click, "id")
         except Exception:
             _nombre_click = _nombre_click or ""
-        # Solo el primer nombre, como lo pidio Alex («el miembro Alex»).
-        _nombre_click = _nombre_click.split()[0] if _nombre_click.split() else ""
+        # LA MISMA notificacion de entrada al Dashboard (orden de Alex
+        # 2026-12-09 ~3:52 PM ET: «ya teniamos una push notification
+        # para cuando un miembro entra al dashboard, es la misma
+        # notificacion»): mismo texto exacto que _notify_login_telegram.
+        # Al sonar aqui se marca el cooldown de entrada de ese miembro
+        # pa' que el /home que sigue NO pite una segunda vez: un solo
+        # pitido por entrada.
         if _nombre_click:
-            _texto_click = (f"{_nombre_click} just tapped Go to your Dashboard 👆 "
-                            f"Member {_nombre_click} is entering the Dashboard "
-                            "from the email.")
+            _texto_click = f"👤 Miembro {_nombre_click} entró al Dashboard"
         else:
             _texto_click = ("Go to your Dashboard was tapped from the email 👆 "
                             "The member could not be identified.")
@@ -9867,6 +9873,12 @@ def _notify_click_telegram(slug):
         _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
         enviados = _push_admin_alex("🦈", _texto_click)
+        if enviados > 0 and slug == "dashboard":
+            try:
+                if _uid_click:
+                    _last_login_notify[f"login:{_uid_click}"] = time.time()
+            except Exception:
+                pass
         print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
         return enviados > 0
     except Exception as e:
