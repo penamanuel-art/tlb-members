@@ -291,11 +291,11 @@
    ARRIBA (panel con rejilla 2x2 y linea opened/now), caja Bet, splits,
    Line and signals, Game context y el TICKET DE ULTIMO. Tema azul octubre. */
 /* FORMA WGT 2026-12-07 (orden de Alex, «para que terminemos de una vez con esta película»): tarjeta #232730, cuadritos #2A2E3A, verde acento #14C8B4, grises #9AA0A6 — medidos en vivo en su pantalla de detalle (panel #20232b). Orden de los 4 cuadritos igual al de ellos (Price posted, Stake, Posted to members, Placed at) y los 4 DEL MISMO TAMAÑO (regla de Alex); la hora del ticket sigue en su celda junto a Novig. */
-.v5info{margin-top:12px;background:#232730;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 14px 12px}
+.v5info{margin-top:12px;background:#0A2029;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 14px 12px}
 .v5info-game{font-size:18px;font-weight:600;letter-spacing:-.2px;color:#fff;line-height:1.2}
 .v5info-starts{font-size:13.5px;font-weight:400;color:#9AA0A6;margin-top:4px}
 .v5info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.v5info-cell{background:#2A2E3A;border-radius:8px;padding:10px 12px;text-align:center}
+.v5info-cell{background:#04141D;border-radius:8px;padding:10px 12px;text-align:center}
 .v5info-k{font-size:13px;font-weight:400;color:#9AA0A6}
 .v5info-v{font-size:17px;font-weight:500;color:#fff;margin-top:3px;line-height:1.2;min-height:44px}
 .v5info-v .v5info-usd{display:block;font-size:13px;font-weight:500;color:#14C8B4;margin-top:2px}
@@ -305,11 +305,19 @@
 .v5book-ico img{width:13px;height:13px;border-radius:3px;display:block}
 .v5info-line{margin-top:12px;text-align:center;font-size:13.5px;color:#9AA0A6}
 .v5info-line b{color:#fff;font-weight:600}
-.v5bet{margin-top:10px;border:1px solid #14C8B4;background:linear-gradient(180deg,#223839,#273C3E);border-radius:14px;padding:12px 14px}
+.v5bet{margin-top:10px;border:1px solid rgba(20,200,180,.55);background:linear-gradient(180deg,#0A2A36,#06202B);border-radius:14px;padding:12px 14px}
+.v5bet-row{display:flex;align-items:center;gap:10px}
+.v5bet-amt{flex:1;min-width:0;font-size:17px !important;font-weight:700 !important;color:#5EEAD4 !important}
+.v5bet-copy{flex:none;display:inline-flex;align-items:center;gap:6px;background:#04141D;border:1px solid rgba(20,200,180,.45);color:#5EEAD4;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.v5info-logo{height:30px;width:30px;object-fit:contain;flex:none}
+.v5info-top{display:flex;align-items:center;gap:11px}
+.v5inj-cross{color:#F87171;font-weight:800;flex:none}
+.v5about p{font-size:13px;color:#9AA1AE;line-height:1.55;margin:8px 0 0}
+.v5about p b{color:#F2F5FB;font-weight:600}
 .v5bet-amt{font-size:14.5px;font-weight:500;color:#14C8B4}
 .v5bet-units{font-size:13px;font-weight:400;color:#f2f5fb;margin-top:3px}
 .v5bet-note{font-size:12.5px;color:#9AA1AE;margin-top:3px;line-height:1.45}
-.v5sec{margin-top:14px;background:#03141B;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:13px 14px 11px}
+.v5sec{margin-top:14px;background:#0A2029;border:1px solid rgba(26,224,153,.16);border-radius:14px;padding:13px 14px 11px}
 .v5sec-head{display:flex;align-items:baseline;gap:9px}
 .v5sec-title{font-size:15.5px;font-weight:700;color:#f2f5fb}
 .v5sec-market{font-size:12.5px;color:#9AA1AE}
@@ -557,8 +565,8 @@
        members / Placed at y la linea opened/now. Solo datos reales:
        Posted to members SIEMPRE (regla de Alex 2026-12-07: los 4 cuadritos se pintan siempre; si el servidor no trae la hora, sale '—' y la celda NO se esconde — la celda desapareció en vivo el 2026-12-07 porque la publicación manual (commit d1fa683, 3:40 PM ET) no creó fila en publish_requests y _posted_de_registro devolvió vacío). Placed at solo si p.casa existe. #}
     <div class="v5info">
-      <div class="v5info-game">{{ p.abbr }} vs {{ p.opp_abbr }}</div>
-      <div class="v5info-starts">Starts {{ p.hora or _gt12 }}{% if (p.hora or _gt12) and 'ET' not in (p.hora or _gt12) %} ET{% endif %}</div>
+      <div class="v5info-top">{% if _logo %}<img class="v5info-logo" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}<div><div class="v5info-game">{{ p.abbr }} vs {{ p.opp_abbr }}</div>
+      <div class="v5info-starts">Starts {{ p.hora or _gt12 }}{% if (p.hora or _gt12) and 'ET' not in (p.hora or _gt12) %} ET{% endif %}</div></div></div>
       <div class="v5info-grid">
         <div class="v5info-cell"><div class="v5info-k">Price posted</div><div class="v5info-v">{{ fmt_odds(p.cuota) }}</div></div>
         <div class="v5info-cell"><div class="v5info-k">Stake</div><div class="v5info-v">{{ '%g' % p.stake_unidades }}u<span class="v5info-usd">${{ '%g' % p.stake_monto }}</span></div></div>
@@ -569,7 +577,7 @@
     </div>
     {# Caja Bet (forma de la foto; texto propio, sin marca de nadie):
        monto y unidades reales de la jugada, unidad del programa $100. #}
-    {% if p.stake_monto %}<div class="v5bet"><div class="v5bet-amt">Bet ${{ '%g' % p.stake_monto }}</div><div class="v5bet-units">({{ '%g' % p.stake_unidades }} unit{% if p.stake_unidades != 1 %}s{% endif %} at your $100 unit)</div><div class="v5bet-note">Program size for this play. Bet only what you can afford to lose.</div></div>{% endif %}
+    {% if p.stake_monto and p.cuota %}{% set _win = (p.stake_monto * 100 / (p.cuota|abs)) if p.cuota < 0 else (p.stake_monto * p.cuota / 100) %}<div class="v5bet"><div class="v5bet-row"><div class="v5bet-amt">Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}</div><button type="button" class="v5bet-copy" data-v5-copy="Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}" aria-label="Copy bet amount"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div><div class="v5bet-units">({{ '%g' % p.stake_unidades }} unit{% if p.stake_unidades != 1 %}s{% endif %} at your $100 unit &middot; price posted {{ fmt_odds(p.cuota) }})</div><div class="v5bet-note">Program size for this play. Bet only what you can afford to lose.</div></div>{% endif %}
     {% if p.writeup %}
     <details class="v5wu">
       <summary class="v5wu-h" style="cursor:pointer;list-style:none">📊 WHY WE LIKE IT <span style="color:#9AA1AE;float:right">▾</span></summary>
@@ -626,7 +634,7 @@
     {% endif %}
     {# 5) GAME CONTEXT (forma de la foto): clima y lesionados de
        card_info, movidos aqui (en la hoja no salen en otra parte). #}
-    {% if _ci.get('weather') or _ci.get('injuries') %}
+    {% if _ci.get('weather') or _ci.get('injuries') or _ci.get('injuries_checked') %}
     <div class="v5sec">
       <div class="v5sec-head"><span class="v5sec-title">Game context</span></div>
       {% if _ci.get('weather') %}
@@ -634,21 +642,34 @@
       <div class="v5sec-v">{% if _ci.weather.temp_f is defined and _ci.weather.temp_f is not none %}{{ _ci.weather.temp_f }}°F{% if _ci.weather.wind_mph is defined and _ci.weather.wind_mph is not none %}, wind {{ _ci.weather.wind_mph }} mph{% endif %}{% if _ci.weather.rain_pct is defined and _ci.weather.rain_pct is not none %} &middot; rain {{ _ci.weather.rain_pct }}%{% endif %}{% elif _ci.weather.indoor %}Indoor{% if _ci.weather.venue %} &middot; {{ _ci.weather.venue }}{% endif %}{% elif _ci.weather.venue %}{{ _ci.weather.venue }}{% endif %}</div>
       {% endif %}
       {% if _ci.get('injuries') and _ci.injuries.players %}
-      <div class="v5sec-k">Injuries</div>
+      <div class="v5sec-k"><span class="v5inj-cross">✚</span> Injuries</div>
       {% for pl in _ci.injuries.players[:3] %}
-      <div class="v5inj"><span class="v5inj-team">{% if pl.team == p.team_name %}{{ p.abbr }}{% elif pl.team == p.opp_name %}{{ p.opp_abbr }}{% else %}{{ pl.team }}{% endif %}</span><span class="v5inj-name">{{ pl.name }} <span class="v5inj-pos">{{ pl.pos }}</span></span><span class="v5inj-st">{{ pl.status }}</span></div>
+      <div class="v5inj"><span class="v5inj-cross">✚</span><span class="v5inj-team">{% if pl.team == p.team_name %}{{ p.abbr }}{% elif pl.team == p.opp_name %}{{ p.opp_abbr }}{% else %}{{ pl.team }}{% endif %}</span><span class="v5inj-name">{{ pl.name }} <span class="v5inj-pos">{{ pl.pos }}</span></span><span class="v5inj-st">{{ pl.status }}</span></div>
       {% endfor %}
       {% if _ci.injuries.players|length > 3 %}
       <details>
         <summary class="v5showall">Show all {{ _ci.injuries.players|length }}</summary>
         {% for pl in _ci.injuries.players[3:] %}
-        <div class="v5inj"><span class="v5inj-team">{% if pl.team == p.team_name %}{{ p.abbr }}{% elif pl.team == p.opp_name %}{{ p.opp_abbr }}{% else %}{{ pl.team }}{% endif %}</span><span class="v5inj-name">{{ pl.name }} <span class="v5inj-pos">{{ pl.pos }}</span></span><span class="v5inj-st">{{ pl.status }}</span></div>
+        <div class="v5inj"><span class="v5inj-cross">✚</span><span class="v5inj-team">{% if pl.team == p.team_name %}{{ p.abbr }}{% elif pl.team == p.opp_name %}{{ p.opp_abbr }}{% else %}{{ pl.team }}{% endif %}</span><span class="v5inj-name">{{ pl.name }} <span class="v5inj-pos">{{ pl.pos }}</span></span><span class="v5inj-st">{{ pl.status }}</span></div>
         {% endfor %}
       </details>
       {% endif %}
+      {% elif _ci.get('injuries_checked') %}
+      <div class="v5sec-k"><span class="v5inj-cross">✚</span> Injuries</div>
+      <div class="v5sec-v">No injury reports listed for either team.</div>
       {% endif %}
     </div>
     {% endif %}
+    {# About this data (aprobado Alex 2026-12-09): de donde sale cada
+       dato de la hoja. Solo fuentes reales nuestras; sin marca ajena. #}
+    <div class="v5sec v5about">
+      <div class="v5sec-head"><span class="v5sec-title">About this data</span></div>
+      <p><b>Price posted &amp; stake</b> — the exact price and size on our ticket, shown in the photo below. The payout in the Bet box is calculated from that posted price.</p>
+      <p><b>Posted to members</b> — the time our ticket was placed; the play goes to members with that same ticket.</p>
+      {% if _ci.get('weather') or _ci.get('injuries') or _ci.get('injuries_checked') %}<p><b>Game context</b> — venue, indoor/outdoor and injury reports come from ESPN's public game data, refreshed through the day. Outdoor temperature and wind are the forecast for game time at the venue. If a report is not listed, we say so — we never fill in a guess.</p>{% endif %}
+      {% if p.splits %}<p><b>Betting splits</b> — ticket and money percentages read from the sources named in that section, with the time they were read.</p>{% endif %}
+      <p>Prices move after posting — always compare before you bet.</p>
+    </div>
     {# 6) EL TICKET DE ULTIMO, abajo de todo (orden de Alex 2026-11-22),
        justo encima de la nota y los botones Track / Place / Compare. #}
     {% if p.comprobante and not force_pre %}
@@ -700,6 +721,21 @@
       else { h.p.appendChild(el); }
     }
   }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-v5-copy]') : null;
+    if (!b) return;
+    var txt = b.getAttribute('data-v5-copy') || '';
+    function done(){ var s = b.querySelector('span'); if (s) { var o = s.textContent; s.textContent = 'Copied ✓'; setTimeout(function(){ s.textContent = o; }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function(){});
+    } else {
+      var ta = document.createElement('textarea'); ta.value = txt;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      ta.remove();
+    }
+  });
   function v5Row(body, k, v){
     var r = document.createElement('div'); r.className = 'v5pop-row';
     var ks = document.createElement('span'); ks.className = 'v5pop-k'; ks.textContent = k;
