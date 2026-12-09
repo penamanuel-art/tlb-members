@@ -10,42 +10,63 @@
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#0C0F16;color:#F2F5FB;font-family:'Roboto',sans-serif;
        -webkit-font-smoothing:antialiased;padding:18px 14px 40px}
-  .wrap{max-width:520px;margin:0 auto}
+  .wrap{max-width:640px;margin:0 auto}
   .nota{color:#8B94A7;font-size:13px;text-align:center;margin:4px 0 16px}
-  /* Tarjeta: forma copiada de la foto de Alex (2026-12-09) */
-  .card{background:#0A0D13;border:1px solid #1E2534;border-radius:28px;
-        padding:14px;margin-bottom:18px}
-  .box{background:#121722;border:1px solid #232B3D;border-radius:18px}
-  .fila-top{display:flex;gap:12px;margin-bottom:12px}
-  .top-izq{flex:1.9;display:flex;align-items:center;gap:14px;padding:12px 16px}
-  .top-der{flex:1;display:flex;align-items:center;justify-content:center;
-           font-family:'Roboto Mono',monospace;font-weight:700;font-size:19px;
-           letter-spacing:2px;color:#fff}
-  .pill{font-family:'Roboto Mono',monospace;font-weight:700;font-size:15px;
-        letter-spacing:1.5px;color:#2BE08A;border:1.5px solid #1E7A4E;
-        background:rgba(43,224,138,.08);border-radius:10px;padding:7px 14px}
-  .nivel{color:#E5B83B;font-weight:700;font-size:20px}
-  .principal{border-radius:22px;padding:22px 22px 24px;margin-bottom:12px}
-  .cruce{font-family:'Roboto Mono',monospace;color:#8B94A7;font-size:16px;
-         letter-spacing:1px;margin-bottom:14px}
-  .titulo{font-size:31px;font-weight:900;line-height:1.22;color:#fff;
-          margin-bottom:16px}
-  .posted{color:#8B94A7;font-size:16px;display:flex;align-items:center;gap:8px}
-  .posted svg{flex:none}
-  .fila-datos{display:flex;gap:12px;margin-bottom:12px}
-  .dato{flex:1;border-radius:20px;padding:18px 20px 20px}
+  /* Tarjeta: forma copiada de la foto de Alex (2026-12-09, segunda foto) */
+  .card{position:relative;background:#0B0F16;border:1px solid #232B3D;
+        border-radius:26px;padding:26px 26px 24px;margin-bottom:18px}
+  .esq{position:absolute;width:26px;height:26px;border:0 solid #2BE08A}
+  .esq.tl{top:12px;left:12px;border-top-width:4px;border-left-width:4px;
+          border-top-left-radius:10px}
+  .esq.tr{top:12px;right:12px;border-top-width:4px;border-right-width:4px;
+          border-top-right-radius:10px}
+  .esq.bl{bottom:12px;left:12px;border-bottom-width:4px;border-left-width:4px;
+          border-bottom-left-radius:10px;border-color:#E5B83B}
+  .esq.br{bottom:12px;right:12px;border-bottom-width:4px;border-right-width:4px;
+          border-bottom-right-radius:10px;border-color:#E5B83B}
+  .fila-top{display:flex;align-items:center;gap:16px;margin-bottom:26px}
+  .pill{font-family:'Roboto Mono',monospace;font-weight:700;font-size:16px;
+        letter-spacing:1.5px;color:#04120A;background:#25E68C;
+        border-radius:9px;padding:8px 16px}
+  .nivel{color:#9AA3B5;font-weight:500;font-size:21px}
+  .liga{margin-left:auto;font-family:'Roboto Mono',monospace;font-weight:700;
+        font-size:19px;letter-spacing:1px;color:#E5B83B}
+  .bloque-titulo{border-left:4px solid #E5B83B;padding-left:20px;margin-bottom:26px}
+  .titulo{font-size:32px;font-weight:900;line-height:1.2;color:#fff;
+          margin-bottom:12px}
+  .cruce{color:#9AA3B5;font-size:19px;margin-bottom:8px}
+  .posted{color:#9AA3B5;font-size:18px;display:flex;align-items:center;gap:9px}
+  .datos{background:#121722;border:1px solid #232B3D;border-radius:20px;
+         display:flex;align-items:center;padding:20px 24px;margin-bottom:16px}
   .dato .lab{font-family:'Roboto Mono',monospace;color:#8B94A7;font-size:14px;
-             letter-spacing:2.5px;margin-bottom:10px}
+             letter-spacing:2.5px;margin-bottom:9px}
   .dato .val{font-size:34px;font-weight:900;color:#fff;line-height:1}
-  .dato .val .usd{color:#2BE08A;font-size:21px;font-weight:700;margin-left:8px}
+  .dato .val .usd{color:#2BE08A;font-size:22px;font-weight:700;margin-left:8px}
+  .divisor{width:1px;align-self:stretch;background:#2A3247;margin:4px 26px}
+  .verified{margin-left:auto;font-family:'Roboto Mono',monospace;font-weight:700;
+            font-size:16px;letter-spacing:2px;color:#E5B83B;
+            border:1.5px solid #8A6D1F;background:rgba(229,184,59,.10);
+            border-radius:11px;padding:11px 18px}
   .fila-btns{display:flex;gap:12px}
   .btn{background:#121722;border:1px solid #232B3D;border-radius:20px;color:#fff;
        display:flex;align-items:center;justify-content:center;gap:10px;
        font-size:17px;font-weight:700;padding:18px 10px;text-decoration:none}
-  .btn-place{flex:2.2}
-  .btn-icon{flex:.85}
-  .btn-track{flex:1.35;background:#25E68C;border-color:#25E68C;color:#04120A;
+  .btn-place{flex:2.4}
+  .btn-icon{flex:.8}
+  .btn-track{flex:1.3;background:#25E68C;border-color:#25E68C;color:#04120A;
              font-size:19px}
+  @media (max-width:560px){
+    .card{padding:22px 18px 20px}
+    .titulo{font-size:25px}
+    .nivel{font-size:18px}
+    .cruce{font-size:16px}.posted{font-size:15px}
+    .datos{padding:16px 16px}
+    .dato .val{font-size:27px}
+    .divisor{margin:4px 14px}
+    .verified{font-size:13px;padding:9px 12px}
+    .btn{font-size:15px;padding:16px 6px}
+    .btn-track{font-size:17px}
+  }
 </style>
 </head>
 <body>
@@ -53,30 +74,32 @@
   <div class="nota">Prueba solo pa' ti, Alex — forma de la foto, datos nuestros</div>
   {% for p in plays %}
   <div class="card">
+    <span class="esq tl"></span><span class="esq tr"></span>
+    <span class="esq bl"></span><span class="esq br"></span>
     <div class="fila-top">
-      <div class="box top-izq">
-        <span class="pill">OFFICIALS</span>
-        <span class="nivel">{{ p.nivel_txt }} play</span>
-      </div>
-      <div class="box top-der">{{ p.liga }}</div>
+      <span class="pill">OFFICIALS</span>
+      <span class="nivel">{{ p.nivel_txt }} play</span>
+      <span class="liga">[{{ p.liga }}]</span>
     </div>
-    <div class="box principal">
-      <div class="cruce">{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ p.hora }} ET</div>
+    <div class="bloque-titulo">
       <div class="titulo">{{ p.titulo_txt }}</div>
+      <div class="cruce">{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ p.hora }} ET</div>
       <div class="posted">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8B94A7" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9AA3B5" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         Posted {{ p.posted_txt }}
       </div>
     </div>
-    <div class="fila-datos">
-      <div class="box dato">
+    <div class="datos">
+      <div class="dato">
         <div class="lab">PRICE POSTED</div>
         <div class="val">{{ p.cuota_texto }}</div>
       </div>
-      <div class="box dato">
+      <div class="divisor"></div>
+      <div class="dato">
         <div class="lab">STAKE</div>
-        <div class="val">{{ p.unidades_txt }}<span class="usd">${{ p.stake_monto }}</span></div>
+        <div class="val">{{ p.unidades_txt }}<span class="usd">(${{ p.stake_monto }})</span></div>
       </div>
+      <span class="verified">VERIFIED</span>
     </div>
     <div class="fila-btns">
       <a class="btn btn-place" href="#">
