@@ -237,6 +237,7 @@ fbq('track', 'PageView');
   .dn-hot-card .dn-hot-top{gap:8px}
   .dn-hot-card .dn-hot-pill{padding:6px 10px;font-size:11.5px}
   .dn-hot-card .dn-hot-tag{font-size:11.5px}
+  .dn-hot-ligalogo{margin-left:auto;height:30px;width:auto;max-width:52px;object-fit:contain}
   .dn-hot-card .dn-hot-num{font-size:48px;margin:14px 0 3px}
   .dn-hot-card .dn-hot-num .w{font-size:23px}
   .dn-hot-card .dn-hot-pct{margin-left:8px;padding:3px 7px;font-size:11.5px;border-radius:7px}
@@ -1300,7 +1301,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <div class="dn-hot-row" id="dnHotRow">
       {% for c in hot_home %}
       <article class="dn-hot-card{% if c.temp == 'cold' %} cold{% endif %}">
-        <div class="dn-hot-top"><span class="dn-hot-pill">{{ c.pill }}</span><span class="dn-hot-tag">{{ c.tag }}</span></div>
+        <div class="dn-hot-top"><span class="dn-hot-pill">{{ c.pill }}</span>{% set _hl = {'CBB': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NCAAF': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'NFL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png', 'NHL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png', 'MLB': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png', 'WNBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png'}.get((c.tag or '')|upper, '') %}{% if _hl %}<img class="dn-hot-ligalogo" src="{{ _hl }}" alt="{{ c.tag }}" loading="lazy" onerror="this.outerHTML='<span class=dn-hot-tag>{{ c.tag }}</span>'">{% else %}<span class="dn-hot-tag">{{ c.tag }}</span>{% endif %}</div>
         <div class="dn-hot-num">{{ c.num }}{% if c.word %} <span class="w">{{ c.word }}</span>{% endif %}{% if c.pct %}<span class="dn-hot-pct">{{ c.pct }}%</span>{% endif %}</div>
         <p class="dn-hot-sub2">{{ c.sub }}</p>
         {% if c.streak %}<div class="dn-hot-streakrow"><span class="dn-hot-streak">🔥 {{ c.streak }} STRAIGHT WINS</span></div>{% endif %}
