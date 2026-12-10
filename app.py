@@ -3783,14 +3783,16 @@ def tirita_record10():
 def hot_home_cards():
     """Tarjetas «Hot right now» del home (2026-11-15, pedido de Alex,
     estilo la referencia que mandó): rachas y ventanas REALES del
-    archivo oficial, solo cifras positivas de verdad. Por ámbito (cada
-    liga y cada nivel canónico: Platinum = ELITE+PLATINUM, Gold =
-    GOLD+FREE, Vault) se calcula la racha vigente de ganes, el récord
-    de las últimas 10 y de las últimas 30 (solo si el ámbito tiene más
-    de 30) y el récord total (solo como ventana larga cuando no hay
-    últimas 30). Una tarjeta entra si: racha >= 3, o ventana/total
-    con >= 60% de ganes y al menos 4 ganes más que pérdidas. Máximo 2
-    tarjetas por ámbito y 6 en total, ordenadas por fuerza. La cifra
+    archivo oficial, solo cifras positivas de verdad. Por ámbito
+    (cada nivel canónico por liga y total: Platinum = ELITE+PLATINUM,
+    Gold = GOLD+FREE, Vault, y el programa completo junto y por liga)
+    se calcula la racha vigente y las ventanas últimas 5/10/20/30 y
+    total. Una tarjeta entra si: racha >= 3, o ventana >= 60% con el
+    mínimo de su tamaño (ult5 4-1, ult10 6-4, ult20 12-8, ult30
+    18-12), o total >= 60% con diferencia >= 3 y n >= 8; ámbito con
+    última jugada de 14+ días no sale. Máximo 2 por ámbito, 3 de la
+    familia Program y 6 en total, presentadas lo más reciente
+    primero. La cifra
     que ya muestra la tirita superior (tirita_record10) no se repite.
     Ante cualquier fallo devuelve []: la sección nunca rompe el home."""
     try:
@@ -3834,6 +3836,13 @@ def hot_home_cards():
             it = [s for s in seq if s["lvl"] == lv]
             if it:
                 ambitos.append((lv, "ALL SPORTS", it))
+        # Programa completo (Alex 2026-12-10 «métele más tarjetas»):
+        # todas las oficiales juntas y por liga, mismas reglas honestas.
+        ambitos.append(("Program", "ALL SPORTS", list(seq)))
+        for lg in ("NFL", "NCAAF", "NBA", "NHL", "CBB", "MLB"):
+            it = [s for s in seq if s["liga"] == lg]
+            if it:
+                ambitos.append(("Program", lg, it))
 
         def _rec(items, n=None):
             it = items[-n:] if n else items
@@ -3881,6 +3890,29 @@ def hot_home_cards():
         def _fuerte(w, l):
             return w > l and (w - l) >= 4 and (w / float(w + l)) >= 0.60
 
+        # Umbrales calientes por ventana (Alex 2026-12-10, más
+        # tarjetas sin mentir): ult5 exige 4-1 o 5-0; ult10 6-4 o
+        # mejor; ult20 12-8 o mejor; ult30 18-12 o mejor (siempre
+        # >=60%). El total exige >=60%, diferencia >=3 y n>=8.
+        # Nada frío se disfraza de hot: si no califica, no sale.
+        _MIN_W = {5: 4, 10: 6, 20: 12, 30: 18}
+
+        def _caliente(w, l, n):
+            return w >= _MIN_W[n] and (w / float(w + l)) >= 0.60
+
+        def _pill(nombre, tag):
+            # Ámbito claro en la pastilla (Alex se confundió con una
+            # «GOLD PLAYS» que era solo Gold NBA): con liga, la
+            # pastilla nombra nivel Y liga; sin liga, como siempre.
+            if tag != "ALL SPORTS":
+                base = {"Platinum": "PLATINUM", "Gold": "GOLD",
+                        "Vault": "SHARP EDGE",
+                        "Program": "OFFICIAL"}[nombre]
+                return f"{base} {tag}"
+            return {"Platinum": "PLATINUM SELECTIONS",
+                    "Gold": "GOLD PLAYS", "Vault": "SHARP EDGE PLAYS",
+                    "Program": "OFFICIAL PLAYS"}[nombre]
+
         # Vencimiento (Alex 2026-12-10): un ámbito cuya última jugada
         # liquidada tenga 14+ días ya no está «hot» y no sale, igual
         # que la tirita. Todo se calcula del archivo en vivo: la que
@@ -3902,8 +3934,11 @@ def hot_home_cards():
             # con liga se nombra nivel Y liga («Gold NFL») pa' que el
             # sub nunca se lea como el total de la liga entera; el
             # ámbito ALL SPORTS queda como estaba (solo el nivel).
-            _nom = (('Sharp Edge' if nombre == 'Vault' else nombre)
-                    if tag == 'ALL SPORTS' else f"{nombre} {tag}")
+            _nom_base = {'Vault': 'Sharp Edge',
+                         'Program': 'official'}.get(nombre, nombre)
+            _nom = (_nom_base if tag == 'ALL SPORTS'
+                    else f"{_nom_base} {tag}")
+            _recencia = max(0, 14 - _dias_quieta) * 0.5
             if r >= 3:
                 _rp = it[-r:]
                 _sub_r = f"winning {_nom} plays"
@@ -3914,73 +3949,90 @@ def hot_home_cards():
                     _sub_r += f" · {_wt}-{_lt} all time"
                 cands.append({"tag": tag, "num": str(r), "word": "straight",
                               "sub": _sub_r,
-                              "puntos": r, "score": 100 + r,
+                              "puntos": r, "score": 90 + r + _recencia,
                               "ambito": f"{nombre}|{tag}", "ult": _ult,
                               "seq": [s["res"] for s in _rp],
                               "pct": None, "streak": None,
-                              "pill": {"Platinum": "PLATINUM SELECTIONS",
-                                       "Gold": "GOLD PLAYS",
-                                       "Vault": "SHARP EDGE PLAYS"}[nombre],
+                              "pill": _pill(nombre, tag),
+                              "key": tuple((x["fecha"], x["pick"])
+                                           for x in _rp),
                               "plays": [_pl(s) for s in reversed(_rp)]})
-            tiene_30 = False
-            for n in (10, 30):
+            for n in (5, 10, 20, 30):
                 if n_tot < n:
                     continue
                 if n == 30 and n_tot <= 30:
                     continue
                 w, l = _rec(it, n)
-                if not _fuerte(w, l):
+                if not _caliente(w, l, n):
                     continue
                 if (tira.get("etiqueta") == "Platinum Plays"
                         and nombre == "Platinum" and tag == "ALL SPORTS"
                         and n == 10):
                     continue  # esa cifra ya la dice la tirita superior
-                if n == 30:
-                    tiene_30 = True
                 _vn = it[-n:]
                 cands.append({"tag": tag, "num": f"{w}-{l}", "word": None,
                               "sub": f"in the last {n} {_nom} plays",
                               "puntos": w,
-                              "score": (w / float(w + l)) * 100 + (w - l),
+                              "score": (w / float(w + l)) * 100 + (w - l)
+                                       + _recencia,
                               "ambito": f"{nombre}|{tag}", "ult": _ult,
                               "seq": [s["res"] for s in _vn],
                               "pct": int(round(100.0 * w / (w + l))),
                               "streak": (r if r >= 2 else None),
-                              "pill": {"Platinum": "PLATINUM SELECTIONS",
-                                       "Gold": "GOLD PLAYS",
-                                       "Vault": "SHARP EDGE PLAYS"}[nombre],
+                              "pill": _pill(nombre, tag),
+                              "key": tuple((x["fecha"], x["pick"])
+                                           for x in _vn),
                               "plays": [_pl(s) for s in reversed(_vn)]})
-            if n_tot > 10 and not tiene_30:
+            if n_tot >= 8 and n_tot not in (10, 20, 30):
                 w, l = _rec(it)
-                if _fuerte(w, l):
+                if (w / float(w + l)) >= 0.60 and (w - l) >= 3:
                     cands.append({"tag": tag, "num": f"{w}-{l}", "word": None,
                                   "sub": f"{_nom} record · all graded plays",
                                   "puntos": w,
-                                  "score": (w / float(w + l)) * 100 + (w - l),
+                                  "score": (w / float(w + l)) * 100 + (w - l)
+                                           + _recencia,
                                   "ambito": f"{nombre}|{tag}", "ult": _ult,
                                   "seq": ([s["res"] for s in it]
                                           if len(it) <= 30 else []),
                                   "pct": int(round(100.0 * w / (w + l))),
                                   "streak": (r if r >= 2 else None),
-                                  "pill": {"Platinum": "PLATINUM SELECTIONS",
-                                           "Gold": "GOLD PLAYS",
-                                           "Vault": "SHARP EDGE PLAYS"}[nombre],
+                                  "pill": _pill(nombre, tag),
+                                  "key": tuple((x["fecha"], x["pick"])
+                                               for x in it),
                                   "plays": [_pl(s)
                                             for s in reversed(it)]})
-        # Orden (Alex 2026-12-10): lo más reciente primero; a igual
-        # fecha, la ventana más fuerte primero. Sin orden fijo por liga.
-        cands.sort(key=lambda c: (c.get("ult") or "", c["score"]),
+        # Selección (Alex 2026-12-10): entran las ventanas más
+        # fuertes y vigentes, sin repetir el mismo conjunto de
+        # jugadas bajo dos ámbitos anidados (ej. racha del programa
+        # = racha CBB), máx. 2 por ámbito, máx. 3 de la familia
+        # Program pa' que los niveles también salgan, 6 en total.
+        # Desempate: ámbito total antes que liga. La PRESENTACIÓN
+        # va lo más reciente primero, como ordenó Alex.
+        cands.sort(key=lambda c: (c["score"],
+                                  1 if c["tag"] == "ALL SPORTS" else 0,
+                                  0 if c["ambito"].startswith("Program|")
+                                  else 1),
                    reverse=True)
-        out, por_ambito = [], {}
+        sel, por_ambito, vistos, n_prog = [], {}, set(), 0
         for c in cands:
             if por_ambito.get(c["ambito"], 0) >= 2:
                 continue
+            if c["ambito"].startswith("Program|") and n_prog >= 3:
+                continue
+            if c.get("key") in vistos:
+                continue
+            vistos.add(c.get("key"))
             por_ambito[c["ambito"]] = por_ambito.get(c["ambito"], 0) + 1
-            out.append({k: c[k] for k in ("tag", "num", "word", "sub",
-                                          "puntos", "seq", "pct", "plays",
-                                          "pill", "streak")})
-            if len(out) >= 6:
+            if c["ambito"].startswith("Program|"):
+                n_prog += 1
+            sel.append(c)
+            if len(sel) >= 6:
                 break
+        sel.sort(key=lambda c: (c.get("ult") or "", c["score"]),
+                 reverse=True)
+        out = [{k: c[k] for k in ("tag", "num", "word", "sub",
+                                  "puntos", "seq", "pct", "plays",
+                                  "pill", "streak")} for c in sel]
         # El sello «🔥 N STRAIGHT WINS» va en UNA sola tarjeta: la
         # primera que lo traiga (2026-12-04, orden de Alex: dos
         # tarjetas NFL enseñaban el mismo sello y se veía repetido).
@@ -6485,7 +6537,74 @@ def pick_short(pick, *names) -> str:
     return s
 
 
-app.jinja_env.globals.update(team_short=team_short, pick_short=pick_short)
+# Anchos por carácter medidos en Chromium con Inter 800 a 23px (el
+# título de la tarjeta a ancho de teléfono, 2026-12-10): sirven pa'
+# elegir el nombre MÁS LARGO que quepa en UNA línea a 402px
+# (útil ≈336px: 402 − 16×2 de la página − 16×2 de la tarjeta).
+_TITULO_ANCHOS = {
+    'A': 16.61, 'B': 15.34, 'C': 16.61, 'D': 16.61, 'E': 15.34,
+    'F': 14.05, 'G': 17.89, 'H': 17.89, 'I': 8.95, 'J': 11.50,
+    'K': 17.89, 'L': 15.34, 'M': 21.71, 'N': 16.61, 'O': 17.89,
+    'P': 14.05, 'Q': 17.89, 'R': 16.61, 'S': 12.79, 'T': 15.34,
+    'U': 16.61, 'V': 16.61, 'W': 23.00, 'X': 16.61, 'Y': 16.61,
+    'Z': 15.34, 'a': 11.50, 'b': 12.79, 'c': 10.21, 'd': 12.79,
+    'e': 10.21, 'f': 7.66, 'g': 11.50, 'h': 12.79, 'i': 6.39,
+    'j': 7.66, 'k': 12.79, 'l': 6.39, 'm': 19.16, 'n': 12.79,
+    'o': 11.50, 'p': 12.79, 'q': 12.79, 'r': 10.21, 's': 8.95,
+    't': 7.66, 'u': 12.79, 'v': 11.50, 'w': 16.61, 'x': 11.50,
+    'y': 11.50, 'z': 10.21, ' ': 5.75, '+': 13.11, '-': 7.66,
+    '.': 5.75, '(': 7.66, ')': 7.66, '&': 19.16, "'": 6.39,
+}
+
+
+def _titulo_ancho(texto) -> float:
+    # letter-spacing -.01em del CSS ≈ −0.23px por carácter.
+    return sum(_TITULO_ANCHOS.get(c, 11.50) for c in texto) \
+        - 0.23 * len(texto)
+
+
+def titulo_cara(team_name, abbr, sufijo='') -> str:
+    """Título de la tarjeta oficial con el nombre MÁS COMPLETO que
+    quepa en una línea (orden de Alex 2026-12-10: «cuando los
+    nombres no son tan largos, ponlo completo… los nombres más
+    largos que se puedan sin salirse de la línea»). Candidatos de
+    más a menos completo: nombre entero, ciudad/escuela,
+    abreviatura + apodo, nombre corto, abreviatura. Gana el primero
+    cuyo ancho medido (Inter 800 23px) quepa en 328px (útil 336 a
+    402px, con margen). Ej. medidos: «Denver Nuggets (ML)» 215px y
+    «Delaware Blue Hens (ML)» 257px caben enteros; «Washington
+    Wizards +5.5 (Spread)» mide 345px y baja a «Washington +5.5
+    (Spread)» 256px. Nunca la abreviatura sola si hay espacio."""
+    full = (team_name or '').strip()
+    ab = (abbr or '').strip()
+    if not full:
+        return (ab + sufijo).strip()
+    corto = team_short(full)
+    if corto == full and len(full.split()) >= 2:
+        corto = ' '.join(full.split()[:-1])
+    ciudad = ''
+    apodo = ''
+    if corto and full.startswith(corto + ' '):
+        ciudad = corto
+        apodo = full[len(corto):].strip()
+    elif corto and full.endswith(' ' + corto):
+        apodo = corto
+        ciudad = full[:-(len(corto) + 1)].strip()
+    candidatos = [full, ciudad,
+                  (f'{ab} {apodo}' if ab and apodo else ''),
+                  corto, ab]
+    vistos = []
+    for c in candidatos:
+        if c and c not in vistos:
+            vistos.append(c)
+    for c in vistos:
+        if _titulo_ancho(c + sufijo) <= 328:
+            return c + sufijo
+    return vistos[-1] + sufijo
+
+
+app.jinja_env.globals.update(team_short=team_short, pick_short=pick_short,
+                             titulo_cara=titulo_cara)
 
 
 def _load_ncaaf_abbr2id():
