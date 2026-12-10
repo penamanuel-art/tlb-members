@@ -3,67 +3,67 @@
 {% block content %}
 <style>
 .pb-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
-.pb-kick{font-size:11px;letter-spacing:2.5px;color:#1ED18A;font-weight:800;margin:0}
+.pb-kick{font-size:11px;letter-spacing:2.5px;color:#14C8B4;font-weight:800;margin:0}
 .pb-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
-.pb-status i{width:8px;height:8px;border-radius:50%;background:#1ED18A;flex:0 0 auto}
+.pb-status i{width:8px;height:8px;border-radius:50%;background:#14C8B4;flex:0 0 auto}
 .pb-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
-.pb-h1 span{color:#1ED18A}
+.pb-h1 span{color:#14C8B4}
 .pb-sub{font-size:14px;color:#C7CDD6;line-height:1.6;margin:0 0 12px}
 .pb-ctrl{margin:0 0 10px}
-.pb-clab{font-size:9.5px;letter-spacing:1.6px;color:#9AA3B2;font-weight:800;margin:0 0 6px}
+.pb-clab{font-size:9.5px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800;margin:0 0 6px}
 .pb-pills{display:flex;gap:7px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .pb-pills::-webkit-scrollbar{display:none}
-.pb-pill{flex:0 0 auto;border:1px solid #2A303B;background:#181C24;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
-.pb-pill.on{background:#1ED18A;border-color:#1ED18A;color:#06281B}
+.pb-pill{flex:0 0 auto;border:1px solid #2A2E3A;background:#051B24;color:#C7CDD6;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pb-pill.on{background:#14C8B4;border-color:#14C8B4;color:#06281B}
 .pb-pill .n{opacity:.75;font-weight:800}
-.pb-seg{display:inline-flex;border:1px solid #2A303B;border-radius:999px;overflow:hidden}
-.pb-seg button{border:none;background:#181C24;color:#C7CDD6;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
-.pb-seg button.on{background:#1ED18A;color:#06281B}
-.pb-search{width:100%;box-sizing:border-box;background:#181C24;border:1px solid #2A303B;border-radius:12px;color:#EDF0F5;font-size:14px;padding:11px 13px;font-family:inherit}
+.pb-seg{display:inline-flex;border:1px solid #2A2E3A;border-radius:999px;overflow:hidden}
+.pb-seg button{border:none;background:#051B24;color:#C7CDD6;padding:7px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit}
+.pb-seg button.on{background:#14C8B4;color:#06281B}
+.pb-search{width:100%;box-sizing:border-box;background:#051B24;border:1px solid #2A2E3A;border-radius:12px;color:#EDF0F5;font-size:14px;padding:11px 13px;font-family:inherit}
 .pb-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 0}
-.pb-tile{background:#181C24;border:1px solid #2A303B;border-radius:14px;padding:11px 12px}
+.pb-tile{background:#051B24;border:1px solid #2A2E3A;border-radius:14px;padding:11px 12px}
 .pb-tile .v{font-size:19px;font-weight:800;color:#fff;line-height:1.15}
-.pb-tile .v span{color:#1ED18A}
-.pb-tile .l{font-size:9.5px;letter-spacing:1.4px;color:#9AA3B2;font-weight:800;margin-top:3px}
-.pb-sec{background:#181C24;border:1px solid #2A303B;border-radius:18px;padding:14px 11px;margin:14px 0 0}
+.pb-tile .v span{color:#14C8B4}
+.pb-tile .l{font-size:9.5px;letter-spacing:1.4px;color:#9AA1AE;font-weight:800;margin-top:3px}
+.pb-sec{background:#051B24;border:1px solid #2A2E3A;border-radius:18px;padding:14px 11px;margin:14px 0 0}
 .pb-stitle{font-size:17px;font-weight:700;color:#fff;margin:0 0 6px;line-height:1.25}
 .pb-def{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(42,46,58,.55)}
 .pb-def:last-child{border-bottom:none;padding-bottom:2px}
-.pb-def b{flex:0 0 86px;color:#1ED18A;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
+.pb-def b{flex:0 0 86px;color:#14C8B4;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
 .pb-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
 .pb-sig{border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.04);border-radius:14px;padding:11px 12px;margin:0 0 8px}
 .pb-sig:last-child{margin-bottom:2px}
 .pb-sig .side{font-size:15px;color:#fff;font-weight:700;line-height:1.3}
-.pb-sig .meta{font-size:11px;letter-spacing:.4px;color:#9AA3B2;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
+.pb-sig .meta{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
 .pb-flags{display:flex;gap:5px;margin:7px 0 8px}
 .pb-flag{display:inline-block;font-size:9.5px;letter-spacing:.8px;font-weight:800;border-radius:6px;padding:2.5px 6px}
-.pb-flag.sh{color:#06281B;background:#1ED18A}
-.pb-flag.bg{color:#1ED18A;border:1px solid rgba(26,224,153,.45);background:rgba(16,204,135,.07)}
+.pb-flag.sh{color:#06281B;background:#14C8B4}
+.pb-flag.bg{color:#14C8B4;border:1px solid rgba(26,224,153,.45);background:rgba(16,204,135,.07)}
 .pb-nums{display:flex;gap:14px}
 .pb-num .nv{font-size:16px;color:#fff;font-weight:800;line-height:1.1}
-.pb-num .nv.gn{color:#1ED18A}
-.pb-num .nl{font-size:9.5px;letter-spacing:1.2px;color:#9AA3B2;font-weight:800;margin-top:2px}
+.pb-num .nv.gn{color:#14C8B4}
+.pb-num .nl{font-size:9.5px;letter-spacing:1.2px;color:#9AA1AE;font-weight:800;margin-top:2px}
 .pb-game{border-top:1px solid rgba(42,46,58,.55);padding:12px 0 4px}
 .pb-game:first-of-type{border-top:none;padding-top:4px}
 .pb-gname{font-size:14.5px;color:#fff;font-weight:700;line-height:1.3}
-.pb-gmeta{font-size:11px;letter-spacing:.4px;color:#9AA3B2;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
+.pb-gmeta{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
 .pb-srow{margin:10px 0 0}
 .pb-sname{font-size:13.5px;color:#EDF0F5;font-weight:700}
 .pb-sname .fl{display:inline-block;font-size:9px;letter-spacing:.8px;font-weight:800;border-radius:5px;padding:2px 5px;margin-left:6px;vertical-align:2px}
 .pb-bar{display:flex;align-items:center;gap:6px;margin:3px 0}
-.pb-bar .bl{flex:0 0 44px;font-size:10.5px;color:#9AA3B2;font-weight:700;letter-spacing:.3px}
-.pb-bar .tr{flex:1;height:5px;border-radius:99px;background:#181C24;overflow:hidden}
+.pb-bar .bl{flex:0 0 44px;font-size:10.5px;color:#9AA1AE;font-weight:700;letter-spacing:.3px}
+.pb-bar .tr{flex:1;height:5px;border-radius:99px;background:#14161D;overflow:hidden}
 .pb-bar .fl2{height:100%;border-radius:99px;background:#5B6472}
-.pb-bar .fl2.mn{background:#1ED18A}
+.pb-bar .fl2.mn{background:#14C8B4}
 .pb-bar .bv{flex:0 0 34px;font-size:12px;color:#EDF0F5;font-weight:700;text-align:right}
 .pb-read{margin:11px 0 0}
-.pb-read .rl{font-size:9.5px;letter-spacing:1.6px;color:#1ED18A;font-weight:800;margin:0 0 3px}
+.pb-read .rl{font-size:9.5px;letter-spacing:1.6px;color:#14C8B4;font-weight:800;margin:0 0 3px}
 .pb-read p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
 .pb-bp{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;padding-top:9px;border-top:1px dashed rgba(42,46,58,.7)}
-.pb-bp .bl2{font-size:9.5px;letter-spacing:1.6px;color:#9AA3B2;font-weight:800}
-.pb-bp .bv2{font-size:13px;color:#9AA3B2}
-.pb-empty{font-size:14px;color:#9AA3B2;line-height:1.6;margin:4px 0 6px}
-.pb-note{font-size:12.5px;color:#9AA3B2;line-height:1.55;margin:14px 0 0}
+.pb-bp .bl2{font-size:9.5px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800}
+.pb-bp .bv2{font-size:13px;color:#9AA1AE}
+.pb-empty{font-size:14px;color:#9AA1AE;line-height:1.6;margin:4px 0 6px}
+.pb-note{font-size:12.5px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
 </style>
 <div class="pb-wrap">
   <p class="pb-kick">MARKET DATA &middot; BETTING SPLITS</p>
@@ -181,7 +181,7 @@
         <div class="pb-gmeta">{{ g.liga }}{% if g.liga %} &middot; {% endif %}{{ g.market }}{% if g.hora %} &middot; {{ g.hora }}{% endif %}</div>
         {% for s in g.sides %}
         <div class="pb-srow">
-          <div class="pb-sname">{{ s.side }}{% if s.sharp %}<span class="fl" style="color:#06281B;background:#1ED18A">SHARP</span>{% elif s.big %}<span class="fl" style="color:#1ED18A;border:1px solid rgba(26,224,153,.45)">BIG MONEY</span>{% endif %}</div>
+          <div class="pb-sname">{{ s.side }}{% if s.sharp %}<span class="fl" style="color:#06281B;background:#14C8B4">SHARP</span>{% elif s.big %}<span class="fl" style="color:#14C8B4;border:1px solid rgba(26,224,153,.45)">BIG MONEY</span>{% endif %}</div>
           <div class="pb-bar"><span class="bl">TICKETS</span><span class="tr"><span class="fl2" style="display:block;width:{{ s.tickets }}%"></span></span><span class="bv">{{ s.tickets }}%</span></div>
           <div class="pb-bar"><span class="bl">MONEY</span><span class="tr"><span class="fl2 mn" style="display:block;width:{{ s.money }}%"></span></span><span class="bv">{{ s.money }}%</span></div>
         </div>
