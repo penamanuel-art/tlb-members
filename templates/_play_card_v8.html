@@ -430,11 +430,13 @@
    Botones funcionales de siempre: Place (_m_href), Receipt abre la
    hoja (data-v5-open, solo con comprobante), Track real (tstc-track /
    ✓ Tracked), Share. WON/LOST/LIVE ocupan el lugar del VERIFIED. #}
-{% set _apodo = '' %}
-{% if p.team_name and _sn and p.team_name.startswith(_sn) %}{% set _apodo = p.team_name[_sn|length:]|trim %}{% endif %}
+{# Título con el nombre más completo que quepa en UNA línea a 402px
+   (orden de Alex 2026-12-10: Washington/Denver/Delaware enteros si
+   da el espacio; abreviatura solo si no cabe nada más largo).
+   titulo_cara() en app.py mide el ancho real (Inter 800 23px). #}
 {% if _bt == 'TOTAL' %}{% set _titulo_cara = _title_face %}
-{% elif _bt in ['ML', 'MONEYLINE'] %}{% set _titulo_cara = (p.abbr or '') ~ (' ' ~ _apodo if _apodo else '') ~ ' (ML)' %}
-{% elif _bt == 'SPREAD' %}{% set _titulo_cara = (p.abbr or '') ~ (' ' ~ _apodo if _apodo else '') ~ (' ' ~ _bt_label if _bt_label else '') ~ ' (Spread)' %}
+{% elif _bt in ['ML', 'MONEYLINE'] %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, ' (ML)') %}
+{% elif _bt == 'SPREAD' %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, (' ' ~ _bt_label if _bt_label else '') ~ ' (Spread)') %}
 {% else %}{% set _titulo_cara = _title_face %}{% endif %}
 {% set _nivel_txt = 'Platinum' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Sharp Edge' if is_vault else 'Gold'))) %}
 {% set _posted_txt = '' %}
