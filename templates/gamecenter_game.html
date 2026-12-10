@@ -79,7 +79,7 @@
         <div class="gc-vig">0%</div>
       </div>
     </div>
-    <div class="gc-note">Fair = the no-vig line: every book de-vigged, median of {{ sec.n_books }} books. {{ sec.fair_note }} For spreads and totals, books are listed at the consensus line.</div>
+    <div class="gc-note">Fair = the no-vig line from the DraftKings price, margin stripped out. {{ sec.fair_note }} </div>
     <div class="gc-rows">
       <div class="gc-row2"><div><div class="t">Best price — {{ sec.rows[0].label }}</div><div class="s">{{ sec.best_a_book }}</div></div><div class="v green">{{ sec.best_a_price }}</div></div>
       <div class="gc-row2"><div><div class="t">Best price — {{ sec.rows[1].label }}</div><div class="s">{{ sec.best_b_book }}</div></div><div class="v green">{{ sec.best_b_price }}</div></div>
@@ -94,7 +94,7 @@
     <div>{{ verdict.text }}</div>
   </div>
 
-  <p class="gc-foot">Prices from The Odds API across the books we track, refreshed through the day. The fair line is an estimate from the market itself — a quote is not an accepted bet, and books can move or limit a price at any time.</p>
+  <p class="gc-foot">Prices from DraftKings via ESPN, refreshed through the day. The fair line is an estimate from the market itself — a quote is not an accepted bet, and books can move or limit a price at any time.</p>
 </div>
 <script>
 {% if is_alex %}function gcFollow(btn){fetch("{{ url_for('game_center_follow', event_id=game.id) }}",{method:'POST',headers:{'X-Requested-With':'fetch'}}).then(function(r){return r.json()}).then(function(d){if(!d||!d.ok)return;btn.classList.toggle('on',d.following);btn.textContent=d.following?'★ Following':'☆ Follow';}).catch(function(){});}{% endif %}
