@@ -7,7 +7,7 @@
 <link rel="icon" href="{{ url_for('static', filename='img/sharp-team-logo.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
 <link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#03141B">
+<meta name="theme-color" content="#0D1016">
 <!-- Meta Pixel Code (2026-10-14: el anuncio mide visitas y registros) -->
 <script>
 !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -2898,9 +2898,9 @@ body .tstf-tracked{color:#14C8B4 !important}
 {% endif %}
 {% if tema_paleta %}
 <style>
-/* PRUEBA paleta verde SOLO pa' Alex (2026-12-09 11:43 PM ET):
-   paleta exacta que pego. Solo su sesion con ?prueba=paleta-verde;
-   miembros siguen en turquesa. Solo colores, nada de tamanos. */
+/* Paleta verde en vivo pa' TODO EL MUNDO (2026-12-09 11:49 PM ET,
+   orden de Alex «Complétalo» tras ver la prueba): paleta exacta que
+   pego. Solo colores, nada de tamanos. */
 :root{
   --bg:#0D1016 !important; --panel:#1B2029 !important;
   --panel2:#0D1016 !important; --surf2:#1B2029 !important;
@@ -2969,6 +2969,60 @@ body .tstf-badge.lost{color:#F0507A !important;border-color:#F0507A !important;b
 body .tstf-spill.steam{color:#F0507A !important;background:#2A1720 !important;border-color:#F0507A !important}
 body .dnaf{border-color:#1C6B4D !important}
 body .dnaf-srow.on{background:#0F2E24 !important}
+/* Restos turquesa limpiados al completar (2026-12-09): checkmark de
+   «board is posted» y banner superior, medidos en vivo. */
+body .pdl-check{background:#1ED18A !important}
+body .pdl-check svg{stroke:#06291B !important}
+body .pdl-check.off{background:#262B38 !important;border-color:#2A303B !important}
+body .pdl-check.off svg{stroke:#2BD98F !important}
+body .dn-strip{background:#0F2E24 !important;
+  border-top-color:rgba(30,209,138,.28) !important;
+  border-bottom-color:rgba(30,209,138,.28) !important}
+/* Demas acentos turquesa del Dashboard -> verde de la paleta */
+body .dn-segs span.on,body .dn-sec-head::before,
+body .dn-hot-head h2::before,body .dn-hot-fill,
+body .dn-bar i,body .dn-col i,body .dnaf-num,
+body .dn-tab.on .dn-pip,body .v5m-place,body .v5c-matched,
+body #tourNext{background:#1ED18A !important;color:#06291B !important}
+body .dn-bubble{border-color:rgba(30,209,138,.45) !important}
+body .v5m{border-top-color:#1ED18A !important}
+body .v5m-place{border-color:#1ED18A !important}
+body .v5m-tok,body .v5kick,body .v5kick.gold,body .v5wu-h,
+body .v5wu-p b,body .v5prog,body .tst-strip-txt b,
+body .tst-modal-bet{color:#2BD98F !important}
+body .v5pill-steam{color:#2BD98F !important;border-color:rgba(30,209,138,.55) !important}
+body .v5m-strip{border-color:rgba(30,209,138,.30) !important}
+body .v5wu{border-color:rgba(30,209,138,.35) !important}
+body .v5prog{border-color:rgba(30,209,138,.5) !important}
+body .tst-modal-info{background:rgba(30,209,138,.09) !important;border-color:#1ED18A !important}
+body #tourRing{border-color:#1ED18A !important;
+  box-shadow:0 0 0 3px rgba(30,209,138,.25),0 0 24px rgba(30,209,138,.35) !important}
+body #tourHead{color:#2BD98F !important}
+body #tourBarFill{background:#1ED18A !important}
+body [style*="background:#14C8B4"],body [style*="background: #14C8B4"]{
+  background:#1ED18A !important}
+body [style*="border-color:#14C8B4"],body [style*="border-color: #14C8B4"]{
+  border-color:#1ED18A !important}
+body .tstf-btns .tstf-btn.tstf-track{background:#1ED18A !important;
+  border-color:#1ED18A !important;color:#06291B !important}
+body .v5m::before{background:#1ED18A !important}
+body .v5m-track,body .v5big-track{background:#1ED18A !important;
+  border-color:#1ED18A !important;color:#06291B !important}
+body .v5m-lvl.free,body .v5m-lvl.gold,body .v5m-band-t.gold,
+body .v5m-res.won,body .v5m-green,body .v5sp-pill,
+body .v5info-v .v5info-usd,body .v5bet-amt,body .v5showall{
+  color:#2BD98F !important}
+body .v5m-res.won{background:rgba(30,209,138,.12) !important}
+body .v5sp-pill{background:rgba(30,209,138,.10) !important;
+  border-color:rgba(30,209,138,.38) !important}
+body .v5sp-fill.money{background:#1ED18A !important}
+body .v5bet{border-color:rgba(30,209,138,.55) !important;
+  background:linear-gradient(180deg,#1B2029,#181C24) !important}
+body .v5bet-copy{background:#181C24 !important;
+  border-color:rgba(30,209,138,.45) !important;color:#2BD98F !important}
+body #tstSheet .pt-stat i{background:#1ED18A !important}
+body #tstSheet .pt-ico svg{stroke:#1ED18A !important}
+body #tstSheet .pt-ico svg path{fill:#1ED18A !important}
 </style>
 {% endif %}
 </body>
