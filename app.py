@@ -9925,7 +9925,7 @@ def _notify_click_telegram(slug):
     else:
         _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
-        enviados = _push_admin_alex("🦈", _texto_click)
+        enviados = _push_admin_alex("The Sharp Team", _texto_click)
         if enviados > 0 and slug == "dashboard":
             try:
                 if _uid_click:
@@ -9984,7 +9984,7 @@ def _notify_login_telegram(user):
     nombre = _uget(user, "nombre") or "?"
     text = f"👤 Miembro {nombre} entró al Dashboard"
     try:
-        enviados = _push_admin_alex("🦈", text)
+        enviados = _push_admin_alex("The Sharp Team", text)
         if enviados > 0:
             _last_login_notify[key] = now
             return True
