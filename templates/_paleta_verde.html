@@ -1,0 +1,78 @@
+{# Paleta verde COMPLETA — Dashboard entero, todas las secciones y
+   herramientas (orden de Alex 2026-12-09 11:55 PM ET: «El Dashboard
+   completo… todas las sesiones/secciones, split, todas las
+   herramientas, todo»). Paleta exacta que pegó Alex. Solo colores.
+   Se incluye al final de base.html/base_v2.html y de las páginas
+   sueltas cara al miembro; Admin queda fuera por la puerta de ruta. #}
+<style>
+:root{
+  --fondo:#0D1016; --tarjeta-arriba:#222A37; --tarjeta-abajo:#181C24;
+  --superficie:#1B2029; --verde:#1ED18A; --verde-texto:#2BD98F;
+  --verde-oscuro:#0F2E24; --verde-borde:#1C6B4D; --verde-caja:#14231F;
+  --texto-en-verde:#06291B; --texto:#F2F4F7; --texto-gris:#9AA3B2;
+  --borde:#2A303B; --rosa:#F0507A; --rosa-fondo:#2A1720;
+  --bg-app:#0D1016 !important; --bg-header:rgba(13,16,22,.94) !important;
+  --bg-surface:#1B2029 !important; --bg-card:#181C24 !important;
+  --bg-chip:#222A37 !important; --bg-pill:#222A37 !important;
+  --border-subtle:#2A303B !important; --border-strong:#1C6B4D !important;
+  --accent:#1ED18A !important; --accent-soft:#2BD98F !important;
+  --accent-ink:#06291B !important; --accent-glow:rgba(30,209,138,.22) !important;
+  --text-main:#F2F4F7 !important; --text-muted:#9AA3B2 !important;
+  --text-dim:#9AA3B2 !important;
+  --bg:#0D1016 !important; --panel:#1B2029 !important;
+  --panel2:#0D1016 !important; --surf2:#1B2029 !important;
+  --surface:#1B2029 !important; --surface2:#181C24 !important;
+  --line:#2A303B !important; --border:#2A303B !important;
+  --acc:#1ED18A !important; --accbg:#0F2E24 !important;
+  --accline:#1C6B4D !important; --txt:#F2F4F7 !important;
+  --text:#F2F4F7 !important; --mut:#9AA3B2 !important;
+  --faint:#9AA3B2 !important; --muted:#9AA3B2 !important;
+  --gold:#1ED18A !important;
+}
+html,body{background:#0D1016 !important;color:#F2F4F7 !important}
+body .dn-top,body .topbar,body header{background:rgba(13,16,22,.94) !important;border-color:#2A303B !important}
+body .dn-tabs,body .dn-tabs-in,body .v2-bottomnav,body .bottomnav,body nav{
+  background:#1B2029 !important;border-color:#2A303B !important}
+body .dn-tab{color:#9AA3B2 !important}
+body .dn-tab.on{color:#1ED18A !important}
+body .dn-tab.on .dn-pip{background:#1ED18A !important}
+/* Tarjetas y paneles de todas las secciones: degradado de la paleta */
+body [class*="card"],body [class*="panel"],body [class*="sheet"],
+body [class*="modal"],body .box,body article,body .tile,body .stat{
+  border-color:#2A303B !important}
+body .card,body .panel,body .tile,body .stat,body .box,
+body [class$="-card"],body [class*="-card "],body [class$="-panel"]{
+  background:linear-gradient(160deg,#222A37,#181C24) !important}
+/* Botones y acentos */
+body a{color:#2BD98F}
+body .btn-primary,body .cta,body .gold,body .dn-cta,body .dn-viewpicks,
+body button[type="submit"],body .submit,body .primary{
+  background:#1ED18A !important;border-color:#1ED18A !important;color:#06291B !important}
+body input,body select,body textarea{
+  background:#1B2029 !important;border-color:#2A303B !important;color:#F2F4F7 !important}
+body table th{color:#9AA3B2 !important;border-color:#2A303B !important}
+body table td{border-color:#2A303B !important}
+body hr{border-color:#2A303B !important}
+/* Señales: WON verde, LOST rosa de la paleta */
+body .won,body .win,body .positive,body .pos{color:#2BD98F !important}
+body .lost,body .loss,body .negative,body .neg{color:#F0507A !important}
+body .badge-lost,body .steam{color:#F0507A !important;background:#2A1720 !important;border-color:#F0507A !important}
+/* Splits / Bets and money: barras y pastillas en verde/rosa paleta */
+body [class*="split"] [class*="fill"],body [class*="sp-fill"],
+body [class*="bar"] i,body [class*="progress"] i{background:#1ED18A !important}
+body [class*="split"] [class*="pill"],body .v5sp-pill{
+  color:#2BD98F !important;background:rgba(30,209,138,.10) !important;
+  border-color:rgba(30,209,138,.38) !important}
+/* Logos: sobre el mismo fondo de la tarjeta, nada de cajita blanca */
+body .v5book-ico,body .bbn-chipimg,body .wgt-logo,body .lp-badge-logo,
+body img[class*="logo"]{background:transparent !important}
+/* Inline styles viejos turquesa/dorado -> paleta */
+body [style*="color:#14C8B4"],body [style*="color: #14C8B4"],
+body [style*="color:#1AE099"],body [style*="color: #1AE099"]{color:#2BD98F !important}
+body [style*="background:#14C8B4"],body [style*="background: #14C8B4"],
+body [style*="background:#FBBF24"],body [style*="background: #FBBF24"]{background:#1ED18A !important}
+body [style*="border-color:#14C8B4"],body [style*="border-color: #14C8B4"]{border-color:#1ED18A !important}
+body .dn-strip{background:#0F2E24 !important;color:#2BD98F !important;
+  border-top-color:rgba(30,209,138,.28) !important;
+  border-bottom-color:rgba(30,209,138,.28) !important}
+</style>
