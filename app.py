@@ -8411,11 +8411,11 @@ def home():
         # pagina lo mas oscura, tarjetas un paso mas claras, jugada
         # arriba degradado y abajo mas oscura, borde visible.
         tema_tonos=True,
-        # PRUEBA paleta verde SOLO pa' la cuenta de Alex (2026-12-09
-        # 11:43 PM ET, orden suya «Si»): /home?prueba=paleta-verde.
-        # Miembros siguen en turquesa; sin el parametro nada cambia.
-        tema_paleta=(request.args.get("prueba") == "paleta-verde"
-                     and es_dueno_for(user)),
+        # Paleta verde en vivo pa' TODO EL MUNDO (2026-12-09
+        # 11:49 PM ET): Alex vio la prueba ?prueba=paleta-verde
+        # verificada en su Dashboard y ordeno «Complétalo». El
+        # bloque paleta va encima de tema_cian/tema_tonos por orden.
+        tema_paleta=True,
         previa_tarjetas=_previa_tarjetas,
     )
 
