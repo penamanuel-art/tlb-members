@@ -3825,7 +3825,7 @@ def hot_home_cards():
         tira = tirita_record10() or {}
         ambitos = []
         for lv in ("Platinum", "Gold", "Vault"):
-            for lg in ("NFL", "NCAAF", "NBA", "NHL"):
+            for lg in ("NFL", "NCAAF", "NBA", "NHL", "CBB", "MLB"):
                 it = [s for s in seq
                       if s["lvl"] == lv and s["liga"] == lg]
                 if it:
@@ -3881,8 +3881,21 @@ def hot_home_cards():
         def _fuerte(w, l):
             return w > l and (w - l) >= 4 and (w / float(w + l)) >= 0.60
 
+        # Vencimiento (Alex 2026-12-10): un ámbito cuya última jugada
+        # liquidada tenga 14+ días ya no está «hot» y no sale, igual
+        # que la tirita. Todo se calcula del archivo en vivo: la que
+        # esté caliente aparece con su récord real (ej. 5-2 fútbol).
+        _hoy_et = datetime.now(TZ).date()
         cands = []
         for nombre, tag, it in ambitos:
+            _ult = it[-1]["fecha"] if it else ""
+            try:
+                _dias_quieta = (_hoy_et - datetime.strptime(
+                    _ult, "%Y-%m-%d").date()).days
+            except Exception:
+                _dias_quieta = 999
+            if _dias_quieta >= 14:
+                continue
             n_tot = len(it)
             r = _racha(it)
             # Nombre visible del ámbito (2026-12-04, orden de Alex):
@@ -3902,7 +3915,7 @@ def hot_home_cards():
                 cands.append({"tag": tag, "num": str(r), "word": "straight",
                               "sub": _sub_r,
                               "puntos": r, "score": 100 + r,
-                              "ambito": f"{nombre}|{tag}",
+                              "ambito": f"{nombre}|{tag}", "ult": _ult,
                               "seq": [s["res"] for s in _rp],
                               "pct": None, "streak": None,
                               "pill": {"Platinum": "PLATINUM SELECTIONS",
@@ -3929,7 +3942,7 @@ def hot_home_cards():
                               "sub": f"in the last {n} {_nom} plays",
                               "puntos": w,
                               "score": (w / float(w + l)) * 100 + (w - l),
-                              "ambito": f"{nombre}|{tag}",
+                              "ambito": f"{nombre}|{tag}", "ult": _ult,
                               "seq": [s["res"] for s in _vn],
                               "pct": int(round(100.0 * w / (w + l))),
                               "streak": (r if r >= 2 else None),
@@ -3944,7 +3957,7 @@ def hot_home_cards():
                                   "sub": f"{_nom} record · all graded plays",
                                   "puntos": w,
                                   "score": (w / float(w + l)) * 100 + (w - l),
-                                  "ambito": f"{nombre}|{tag}",
+                                  "ambito": f"{nombre}|{tag}", "ult": _ult,
                                   "seq": ([s["res"] for s in it]
                                           if len(it) <= 30 else []),
                                   "pct": int(round(100.0 * w / (w + l))),
@@ -3954,10 +3967,10 @@ def hot_home_cards():
                                            "Vault": "SHARP EDGE PLAYS"}[nombre],
                                   "plays": [_pl(s)
                                             for s in reversed(it)]})
-        _orden_liga = {"NFL": 0, "NCAAF": 1, "NBA": 2, "NHL": 3,
-                       "ALL SPORTS": 4, "MLB": 5}
-        cands.sort(key=lambda c: (_orden_liga.get(c["tag"], 4),
-                                  -c["score"]))
+        # Orden (Alex 2026-12-10): lo más reciente primero; a igual
+        # fecha, la ventana más fuerte primero. Sin orden fijo por liga.
+        cands.sort(key=lambda c: (c.get("ult") or "", c["score"]),
+                   reverse=True)
         out, por_ambito = [], {}
         for c in cands:
             if por_ambito.get(c["ambito"], 0) >= 2:
