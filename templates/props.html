@@ -40,7 +40,7 @@
   <p class="pp2-kick">RESEARCH · PLAYER PROPS</p>
   <span class="pp2-status"><i></i>{% if n_props %}{% if fresh %}Live · {% else %}Last good data · {% endif %}{{ n_props }} lines · {{ n_games }} game{{ 's' if n_games != 1 }}{% if upd_label %} · {{ upd_label }}{% endif %}{% else %}Board quiet — no prop lines right now{% endif %}</span>
   <h1 class="pp2-h1">Player props: every prop, <span>best price + edge</span></h1>
-  <p class="pp2-sub">Every prop line on the board, priced at every book, ranked against the true no-vig line. A prop only makes this page when a book's price beats that true line — the rest is noise.</p>
+  <p class="pp2-sub">Player prop lines ranked against the true no-vig line. A prop only makes this page when a price beats that true line — the rest is noise.</p>
 
   {% if props %}
   <div class="pp2-pills" id="ppSports">
@@ -84,7 +84,7 @@
 
   <div class="pp2-sec">
     <h2 class="pp2-stitle">About this board</h2>
-    <p class="pp2-ssub">The true line is the no-vig consensus across the books quoting the prop — the market's honest number with the margin stripped out. A book priced softer than that line is offering value on paper; whether it is real depends on why the book is soft, and lines move fast. Always check the price at your book before you bet. This board is information, not a pick.</p>
+    <p class="pp2-ssub">The true line is the no-vig consensus on the prop — the market's honest number with the margin stripped out. A book priced softer than that line is offering value on paper; whether it is real depends on why the book is soft, and lines move fast. Always check the price at your book before you bet. This board is information, not a pick.</p>
   </div>
 
   <div class="pp2-sec">
