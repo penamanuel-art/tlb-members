@@ -2896,5 +2896,80 @@ body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;c
 body .tstf-tracked{color:#14C8B4 !important}
 </style>
 {% endif %}
+{% if tema_paleta %}
+<style>
+/* PRUEBA paleta verde SOLO pa' Alex (2026-12-09 11:43 PM ET):
+   paleta exacta que pego. Solo su sesion con ?prueba=paleta-verde;
+   miembros siguen en turquesa. Solo colores, nada de tamanos. */
+:root{
+  --bg:#0D1016 !important; --panel:#1B2029 !important;
+  --panel2:#0D1016 !important; --surf2:#1B2029 !important;
+  --surface:#1B2029 !important; --surface2:#181C24 !important;
+  --line:#2A303B !important; --border:#2A303B !important;
+  --acc:#1ED18A !important; --accent:#1ED18A !important;
+  --accbg:#0F2E24 !important; --accline:#1C6B4D !important;
+  --txt:#F2F4F7 !important; --text:#F2F4F7 !important;
+  --mut:#9AA3B2 !important; --faint:#9AA3B2 !important;
+  --muted:#9AA3B2 !important;
+}
+body{background:#0D1016 !important;color:#F2F4F7 !important}
+body .dn-top{background:rgba(13,16,22,.94) !important}
+body .dn-tabs,body .dn-tabs-in{background:#1B2029 !important;border-color:#2A303B !important}
+/* Tarjetas: degradado de la paleta, borde de la paleta */
+body .lp-panel,body .dn-hot-card,body .tst-strip,
+body .pdl-status,body .dn-chan-card,body .pdl-board,
+body .dn-hero-card,body .dn-board,
+body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
+body .dnaf,body .pdl-empty,body .dn-sheet-sum,
+body .dn-mem.big,body .dn-bubble,body .v5pop-in,body #tourCard,
+body .tstc-bubble,body .dn-sheet,body .v5-sheet,body .dn-modal,
+body .tst-modal,body .dn-card,body .dn-panel,body .dn-box,
+body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
+  background:linear-gradient(160deg,#222A37,#181C24) !important;
+  border-color:#2A303B !important}
+/* Tarjeta de jugada: arriba degradado, abajo tarjeta-abajo */
+body .tstf-card{
+  background:linear-gradient(160deg,#222A37,#181C24) !important;
+  border-top-color:#2A303B !important;
+  border-right-color:#2A303B !important;
+  border-bottom-color:#2A303B !important;
+  border-left:2px solid #1ED18A !important;
+  box-shadow:inset 3px 0 6px -3px rgba(30,209,138,.55),-2px 0 10px -4px rgba(30,209,138,.45) !important}
+body .tstf-abajo{background:#181C24 !important}
+body .tstf-btn{background:#181C24 !important;border-color:#2A303B !important}
+body .tstf-datos{background:#181C24 !important;border-color:#2A303B !important}
+body .tstf-perfo{border-top-color:#2A303B !important}
+body .tstf-perfo::before,body .tstf-perfo::after{
+  background:#0D1016 !important;border-color:#2A303B !important}
+body .dnaf-block,body .dnaf-guide-logo,
+body .dnaf-bar,body .dnaf-srow,body .tst-strip-btn,body .tst-sheet-field,
+body .pdl-refresh,body .dn-chan-btn,body .dn-hot-pct{
+  background:#1B2029 !important;background-image:none !important;
+  border-color:#2A303B !important}
+/* Acentos: turquesa -> verde de la paleta */
+body .tstf-pill{background:#1ED18A !important;color:#06291B !important}
+body .tstf-track{background:#1ED18A !important;border-color:#1ED18A !important;color:#06291B !important}
+body .tstf-tracked{color:#2BD98F !important;border-color:#1C6B4D !important}
+body .tstf-val .usd{color:#2BD98F !important}
+body .dn-viewpicks,body .dn-view,body .dn-risk-pill,body .dn-cta,
+body .dn-sheet-done,body .dn-sheet-save,body .dnaf-go,body .dn-al-push,
+body .dn-bubble .dn-b-btn,body .tst-strip-btn.gold,body .tst-modal-update,
+body .v5c-matched,body .gold{background:#1ED18A !important;border-color:#1ED18A !important;color:#06291B !important}
+body .dn-strip,body .pdl-title span,body .gold,body .dn-tb-btn,body .dn-tb-x,body .pdl-state,
+body .lp-proj,body .v8-level{color:#2BD98F !important}
+body .dn-tb-btn,body .dn-tb-x,body .pdl-state{border-color:#1C6B4D !important}
+body [style*="color:#14C8B4"],body [style*="color: #14C8B4"]{color:#2BD98F !important}
+body .pdl-status{border-color:#1C6B4D !important;background:#14231F !important}
+body .pdl-status-ic{color:#2BD98F !important}
+body .tstf-liga{color:#9AA3B2 !important}
+body .tstf-bloque{border-left-color:#1ED18A !important}
+body .tstf-badge{color:#2BD98F !important;border-color:#1C6B4D !important;background:#0F2E24 !important}
+body .tstf-badge.won{color:#2BD98F !important;border-color:#1C6B4D !important;background:#0F2E24 !important}
+body .tstf-badge.lost{color:#F0507A !important;border-color:#F0507A !important;background:#2A1720 !important}
+body .tstf-spill.steam{color:#F0507A !important;background:#2A1720 !important;border-color:#F0507A !important}
+body .dnaf{border-color:#1C6B4D !important}
+body .dnaf-srow.on{background:#0F2E24 !important}
+</style>
+{% endif %}
 </body>
 </html>
