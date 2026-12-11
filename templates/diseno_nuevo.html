@@ -851,6 +851,17 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-empty{background:linear-gradient(180deg,#171C26,#03141B);border:1px solid #2A2E3A;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
+/* ===== TEASER Platinum Selection / Sharp Edge (2026-12-11, orden
+   de Alex: el ticket bloqueado/borroso no va más — solo la tarjeta.
+   Forma medida de la foto que mandó: tarjeta oscura, borde dorado
+   apagado, candado dorado en cuadrito. Solo sale con
+   ?prueba=teaser-platinum y solo pa' no-Platinum. ===== */
+.tst-teaser{background:#18191E;border:2px solid #564D2E;border-radius:9px;padding:18px 16px 16px;margin:0 0 15px}
+.tst-teaser-top{display:flex;gap:14px;align-items:flex-start}
+.tst-teaser-lock{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:#38301B;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+.tst-teaser-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
+.tst-teaser-sub{color:#9AA1AE;font-size:12.5px;line-height:1.45;margin-top:5px}
+.tst-teaser-btn{display:block;text-align:center;text-decoration:none;color:#FFFFFF;background:#1C2029;border:1px solid #2A2E3A;border-radius:10px;font-size:15.5px;font-weight:700;padding:12px 10px;margin-top:16px}
 /* ===== PANEL EN VIVO «Today's plays» (2026-12-04, aprobado por
    Alex con su captura de Action: solo la información de las
    jugadas, sin el menú de abajo). Letra NORMAL del sistema en todo
@@ -1131,6 +1142,39 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% for p in golds %}
         {% include "_play_card_v8.html" %}
       {% endfor %}
+      {% if teaser_platinum and not miembro_platinum %}
+      {# Teaser Platinum Selection + Sharp Edge (2026-12-11, orden de
+         Alex: el ticket bloqueado/borroso no va más — solo la tarjeta,
+         con el conteo en vivo y el botón a pagar Platinum). Cada
+         teaser solo sale si su conteo es mayor que 0. Sin pick,
+         equipo, línea, cuota, stake ni ticket. #}
+      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
+      {% if plats %}
+      <div class="tst-teaser">
+        <div class="tst-teaser-top">
+          <span class="tst-teaser-lock">🔒</span>
+          <div>
+            <div class="tst-teaser-title">{{ plats|length }} Platinum Selection{{ 's' if plats|length != 1 }} on today's board</div>
+            <div class="tst-teaser-sub">Included with a Platinum membership. Platinum members only.</div>
+          </div>
+        </div>
+        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Platinum Selections&nbsp;↗</a>
+      </div>
+      {% endif %}
+      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
+      {% if vaults %}
+      <div class="tst-teaser">
+        <div class="tst-teaser-top">
+          <span class="tst-teaser-lock">🔒</span>
+          <div>
+            <div class="tst-teaser-title">{{ vaults|length }} Sharp Edge play{{ 's' if vaults|length != 1 }} on today's board</div>
+            <div class="tst-teaser-sub">Included with a Platinum membership. Platinum members only.</div>
+          </div>
+        </div>
+        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Sharp Edge Plays&nbsp;↗</a>
+      </div>
+      {% endif %}
+      {% else %}
       {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% for p in plats %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
@@ -1139,6 +1183,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% for p in vaults %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
+      {% endif %}
   {% elif previa_tarjetas %}
   <p class="dn-fineprint">Preview for you only, Alex — yesterday's card, so you can see how the cards look.</p>
   {% for p in previa_tarjetas %}
