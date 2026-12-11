@@ -2896,7 +2896,7 @@ body .tstf-card,body .pdl-status,body .dn-chan-card,body .dn-hero-card,
 body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
 body .dnaf,body .dnaf-block,body .dnaf-bar,body .dnaf-srow,body .dn-board,body .pdl-empty,body .dn-sheet-sum,body .dn-mem.big{background:#1D2028 !important;background-image:none !important;border-color:#414553 !important}
 body .tstf-card{border-left:3px solid #69DC9E !important}
-body .tstf-datos{background:#20232D !important;border-color:#69DC9E !important}
+body .tstf-datos{background:#20232D !important;border-color:rgba(105,220,158,.3) !important}
 body .tstf-btn{background:#1D2028 !important;border-color:#414553 !important}
 body .tstf-pill{background:#0C2E26 !important;color:#69DC9E !important}
 body .tstf-track{background:#5EC98C !important;border-color:#5EC98C !important;color:#000000 !important}
@@ -2978,19 +2978,24 @@ body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
 body .pdl-board,body .dn-hero-card,body .dn-board{
   background:linear-gradient(180deg,#222937,#1E222A) !important;
   border-color:#2A3348 !important}
-/* Tarjeta de jugada: arriba degradado, abajo mas oscura */
+/* Tarjeta de jugada: arriba degradado, abajo mas oscura — DOS TONOS
+   APILADOS como WGT (orden de Alex 2026-12-11 ~5:21 PM ET: «uno arriba
+   y uno abajo»): gradiente vertical medido en vivo en su tarjeta de
+   jugada (captura 2026-12-11 5:06 PM ET): arriba #1C1F28, medio
+   #1B1E27, abajo #1A1D25. La parte de abajo (.tstf-abajo) va
+   transparente pa' que el degradado corra continuo, como en ellos. */
 body .tstf-card{
-  background:#20232D !important;
+  background:linear-gradient(180deg,#1C1F28 0%,#1B1E27 50%,#1A1D25 100%) !important;
   border-top-color:#2A3348 !important;
   border-right-color:#2A3348 !important;
   border-bottom-color:#2A3348 !important;
   border-left:3px solid #69DC9E !important}
-body .tstf-abajo{background:#20232D !important}
+body .tstf-abajo{background:transparent !important}
 /* Orden de Alex 2026-12-09 noche: el fondo de los botoncitos de abajo
    va del MISMO color de la division de abajo (desde las rayitas),
    no del tono de arriba. Track turquesa se queda como esta. */
 body .tstf-btn{background:#1D2028 !important;border-color:#414553 !important}
-body .tstf-datos{background:#20232D !important;border-color:#69DC9E !important}
+body .tstf-datos{background:#20232D !important;border-color:rgba(105,220,158,.3) !important}
 body .tstf-perfo{border-top-color:rgba(105,220,158,.45) !important}
 body .tstf-perfo::before,body .tstf-perfo::after{
   background:#0D0F15 !important;border-color:#2A3348 !important}
@@ -3154,7 +3159,11 @@ body #tstSheet .pt-ico svg path{fill:#1ED18A !important}
    izquierda que se apaga (#37311B -> #151922), borde dorado oliva
    #5C4C2B, candado sobre baldosa #37311B y botón interior #1C202B.
    La rayita verde de resumen se quita en estas dos tarjetas (el banner
-   no la lleva); las tarjetas de jugada conservan su rayita #69DC9E. #}
+   no la lleva); las tarjetas de jugada conservan su rayita #69DC9E.
+   DOS TONOS 2026-12-11 ~5:21 PM ET (orden de Alex: «uno arriba y uno
+   abajo»): la tarjeta de jugada lleva gradiente vertical medido en
+   vivo en WGT — arriba #1C1F28, medio #1B1E27, abajo #1A1D25 — con
+   .tstf-abajo transparente pa' que corra continuo. #}
 <style>
 body .dn-hot-card{border-left:5px solid #69DC9E !important}
 body .dn-hot-card.cold{border-left-color:#F87171 !important}
@@ -3169,7 +3178,11 @@ body .v8-divider{background:#69DC9E !important}
 body .v8-pdiv{background:#69DC9E !important}
 body .v8-hdrband{border-bottom-color:#69DC9E !important}
 body .tstf-div{background:#69DC9E !important}
-body .tstf-datos{border-color:#69DC9E !important}
+body .tstf-datos{border-color:rgba(105,220,158,.3) !important}
+body .tstf-card{background:linear-gradient(180deg,#1C1F28 0%,#1B1E27 50%,#1A1D25 100%) !important}
+body .tstf-abajo{background:transparent !important}
+body .tstf-val{font-size:27px !important}
+@media (max-width:560px){body .tstf-val{font-size:22px !important}}
 </style>
 </body>
 </html>
