@@ -865,6 +865,27 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .tst-teaser-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
 .tst-teaser-sub{color:#9A9A9A;font-size:14px;line-height:1.45;margin-top:6px}
 .tst-teaser-btn{display:block;text-align:center;text-decoration:none;color:#DDDDDD;background:#23262F;border:1.2px solid #2A2E3A;border-radius:12px;font-size:15.5px;font-weight:700;padding:14px 12px;margin-top:19px}
+/* ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
+   pon lo que está en el homepage como ellos»): las 3 tarjetas de
+   nivel con datos REALES nuestros — record en vivo de stats (gold10 /
+   plat10 / vault10, ultimas 10 liquidadas del merge archivo+card) y
+   pastillita segun haya jugada de ese nivel hoy en `plays`. NUNCA
+   conteo de premium, ni pick, equipo, linea, cuota, stake ni ticket.
+   NO hay cuarta tarjeta: ni Bonus ni Owner Selection. Mismo lenguaje
+   que la tarjetita teaser (fondo #181A20, titulo 16.5px CSS = 14px
+   visual con el zoom .85 de .dn-wrap); borde neutro + rayita turquesa
+   #14C8B4 a la izquierda, como la tarjeta oficial. ===== */
+.tst-tb{margin-top:22px}
+.tst-tb-sub{color:#9AA1AE;font-size:14px;line-height:1.5;margin:6px 0 13px}
+.tst-tb-card{background:#181A20;border:1.2px solid #2A2E3A;border-left:3px solid #14C8B4;border-radius:12px;padding:18px 19px 17px;margin:0 0 12px}
+.tst-tb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tst-tb-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
+.tst-tb-lock{flex:0 0 auto;font-size:18px;line-height:1.3}
+.tst-tb-tag{color:#9AA1AE;font-size:14px;line-height:1.45;margin-top:4px}
+.tst-tb-rec{color:#F2F5FB;font-size:15px;font-weight:600;margin-top:11px}
+.tst-tb-pill{display:inline-block;font-size:13px;font-weight:700;color:#9AA1AE;background:rgba(255,255,255,.02);border:1px solid #2A2E3A;border-radius:999px;padding:5px 11px;margin-top:10px}
+.tst-tb-pill.on{color:#14C8B4;background:rgba(20,200,180,.07);border-color:rgba(20,200,180,.32)}
+.tst-tb-btn{display:block;text-align:center;text-decoration:none;color:#DDDDDD;background:#23262F;border:1.2px solid #2A2E3A;border-radius:12px;font-size:15.5px;font-weight:700;padding:14px 12px;margin-top:14px}
 /* ===== PANEL EN VIVO «Today's plays» (2026-12-04, aprobado por
    Alex con su captura de Action: solo la información de las
    jugadas, sin el menú de abajo). Letra NORMAL del sistema en todo
@@ -1038,7 +1059,61 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </section>
 
-  <div class="pdl-plays-head">
+  {# ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
+     pon lo que está en el homepage como ellos»): las 3 tarjetas de
+     nivel con datos REALES nuestros. Records en vivo de stats
+     (gold10 / plat10 / vault10 — ultimas 10 liquidadas del merge
+     archivo+card en _diseno_stats). Pastillita segun haya jugada de
+     ese nivel hoy en `plays` (GOLD/FREE, ELITE/PLATINUM, VAULT):
+     nunca conteo de premium, ni pick, equipo, linea, cuota, stake
+     ni ticket. NO hay cuarta tarjeta: ni Bonus ni Owner Selection.
+     El boton de Platinum/Sharp Edge es Unlock pa' quien no es
+     Platinum; el miembro Platinum ve «View on dashboard». ===== #}
+  {% set _tb_plays = plays|default([], true) %}
+  {% set _tb_gold = _tb_plays|selectattr('nivel','in',['GOLD','FREE'])|list|length %}
+  {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+  {% set _tb_vault = _tb_plays|selectattr('nivel','equalto','VAULT')|list|length %}
+  <section class="tst-tb" id="dnTonightsBoard">
+    <div class="dn-sec-head"><h2>Tonight's board</h2></div>
+    <p class="tst-tb-sub">Up to 3 documented plays a day · A Sharp Edge play posts only when one qualifies · Platinum is $1 for your first week</p>
+    <div class="tst-tb-card">
+      <div class="tst-tb-top">
+        <div>
+          <div class="tst-tb-title">👑 GOLD PLAYS</div>
+          <div class="tst-tb-tag">Free plays, open to everyone</div>
+        </div>
+      </div>
+      <div class="tst-tb-rec">{% if stats.gold10 %}Gold plays: {{ stats.gold10.w }}-{{ stats.gold10.l }} in the last 10{% else %}Gold plays: no results yet{% endif %}</div>
+      {% if _tb_gold %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
+      <a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>
+    </div>
+    <div class="tst-tb-card">
+      <div class="tst-tb-top">
+        <div>
+          <div class="tst-tb-title">💎 PLATINUM SELECTION</div>
+          <div class="tst-tb-tag">The strongest plays of the day</div>
+        </div>
+        <span class="tst-tb-lock">🔒</span>
+      </div>
+      <div class="tst-tb-rec">{% if stats.plat10 %}Platinum plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Platinum plays: no results yet{% endif %}</div>
+      {% if _tb_plat %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
+      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
+    </div>
+    <div class="tst-tb-card">
+      <div class="tst-tb-top">
+        <div>
+          <div class="tst-tb-title">🔒 SHARP EDGE</div>
+          <div class="tst-tb-tag">Our most valuable play</div>
+        </div>
+        <span class="tst-tb-lock">🔒</span>
+      </div>
+      <div class="tst-tb-rec">{% if stats.vault10 %}Sharp Edge plays: {{ stats.vault10.w }}-{{ stats.vault10.l }} in the last 10{% else %}Sharp Edge plays: no results yet{% endif %}</div>
+      {% if _tb_vault %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
+      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
+    </div>
+  </section>
+
+  <div class="pdl-plays-head" id="dnYourPlays">
     <h2>Your plays</h2>
   </div>
   {# ===== TARJETA OFICIAL v8 (2026-12-05, orden de Alex ~7:04 PM ET:
