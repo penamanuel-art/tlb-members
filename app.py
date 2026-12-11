@@ -1736,13 +1736,13 @@ def _activation_shell(titulo, cuerpo, boton, nota, link, lang="en"):
         eyebrow = "UN ÚLTIMO PASO"
         checks = ("Tus jugadas Sharp Free se activan de inmediato",
                   "Tu Dashboard se abre en cuanto activas tu cuenta",
-                  "Platinum es $15.99/semana cuando quieras")
+                  "Sharp Edge es $15.99/semana cuando quieras")
         o_abre = "O abre este enlace:"
     else:
         eyebrow = "ONE LAST STEP"
         checks = ("Your Sharp Free plays go live right away",
                   "Your Dashboard opens the moment you activate",
-                  "Platinum is $15.99/week whenever you're ready")
+                  "Sharp Edge is $15.99/week whenever you're ready")
         o_abre = "Or open this link:"
     checks_html = "".join(
         f'<tr><td style="font-size:11.1px;color:#065f46;padding:3px 0;">&#10003;&nbsp; {c}</td></tr>'
@@ -1966,7 +1966,7 @@ def send_activation_email(nombre: str, email: str, token: str, lang: str = "en")
                   "welcome aboard. One step left: confirm this email "
                   "address to activate your account. Tap the button "
                   "and you're in: your Dashboard opens with your "
-                  "free Gold plays every day, and Platinum unlocks "
+                  "free Gold plays every day, and Sharp Edge unlocks "
                   "right inside whenever you're ready — $1 for your "
                   "first week, then $15.99/week.")
         texto = (f"Hi {nombre},\n\n"
@@ -1976,7 +1976,7 @@ def send_activation_email(nombre: str, email: str, token: str, lang: str = "en")
                  "Your account is NOT active yet: until you confirm, "
                  "you can't log in and nothing is unlocked. "
                  "Confirming opens your Dashboard with your free "
-                 "Gold plays every day. Platinum unlocks inside "
+                 "Gold plays every day. Sharp Edge unlocks inside "
                  "whenever you're ready: $1 for your first week, "
                  "then $15.99/week. If you didn't create this "
                  "account, ignore this email — without confirmation "
@@ -2028,7 +2028,7 @@ def send_activation_reminder_email(nombre: str, email: str, token: str, lang: st
                   "confirmed your email yet, so your account is still "
                   "inactive. Tap the button to confirm and activate "
                   "it — your Dashboard opens with your free Gold plays "
-                  "every day, and Platinum unlocks right inside "
+                  "every day, and Sharp Edge unlocks right inside "
                   "whenever you're ready: $1 for your first week, "
                   "then $15.99/week.")
         texto = (f"Hi {nombre},\n\n"
@@ -2036,7 +2036,7 @@ def send_activation_reminder_email(nombre: str, email: str, token: str, lang: st
                  "confirmed your email yet, so your account is still "
                  f"inactive. Confirm your account here:\n{link}\n\n"
                  "Confirming opens your Dashboard with your free "
-                 "Gold plays every day. Platinum unlocks inside "
+                 "Gold plays every day. Sharp Edge unlocks inside "
                  "whenever you're ready — $1 for your first week, "
                  "then $15.99/week. If you didn't create this "
                  "account, ignore this email.\n\n"
@@ -2214,26 +2214,26 @@ def notify_new_member(nombre: str, email: str):
 
 
 # ----------------- Welcome back (re-suscripción, pedido Alex 2026-10-08) ----
-WELCOME_BACK_SUBJECT = "Welcome back to your Platinum membership"
+WELCOME_BACK_SUBJECT = "Welcome back to your Sharp Edge membership"
 
-WELCOME_BACK_TEXT = """Welcome back to your Platinum membership.
+WELCOME_BACK_TEXT = """Welcome back to your Sharp Edge membership.
 
 Welcome back, __NOMBRE__ — we saved your seat.
 
-Your payment went through and your Platinum access is fully restored — every play, every tool, right where you left it. Nothing was lost while you were away: your Dashboard, your tracker and your history are exactly as you left them.
+Your payment went through and your Sharp Edge access is fully restored — every play, every tool, right where you left it. Nothing was lost while you were away: your Dashboard, your tracker and your history are exactly as you left them.
 
 YOUR STATUS
-Plan: Platinum — active
+Plan: Sharp Edge — active
 Payment: $15.99 — confirmed
 Rate: $15.99/week
 Dashboard access: Restored
 
 WHAT'S BACK
-- The Sharp Edge Play — our main play of the day, inside Platinum — unlocked in your Dashboard with its original bet ticket.
+- The Sharp Edge Play — our main play of the day, inside Sharp Edge — unlocked in your Dashboard with its original bet ticket.
 - Gold plays — a second play on the card every day, included.
-- The Sharp Edge Play — our main play of the day, inside Platinum.
+- The Sharp Edge Play — our main play of the day, inside Sharp Edge.
 - Your full Dashboard — the complete card, the full record and every tool, nothing locked.
-- The Platinum Telegram channel — our private channel for Platinum members, linked inside your Dashboard.
+- The Sharp Edge Telegram channel — our private channel for Sharp Edge members, linked inside your Dashboard.
 - Tools and alerts — the +EV Board, the Game Center, price alerts, and My Bets: your tracker, with its full history untouched.
 
 Missed a card while you were away? Yesterday's plays and the full record are waiting in your Dashboard.
@@ -2267,7 +2267,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
-<title>Welcome back to your Platinum membership — The Sharp Team</title>
+<title>Welcome back to your Sharp Edge membership — The Sharp Team</title>
 <style>
   :root { color-scheme: light dark; }
   @media (prefers-color-scheme: dark) {
@@ -2295,7 +2295,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
 </head>
 <body class="bg" style="margin:0;padding:0;background-color:#FFFFFF;-webkit-text-size-adjust:100%;">
 <!-- Preheader -->
-<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Your payment went through — your Platinum plays, tools and Dashboard are fully restored.</div>
+<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Your payment went through — your Sharp Edge plays, tools and Dashboard are fully restored.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background-color:#FFFFFF;">
 <tr>
 <td align="center" style="padding:28px 12px 36px 12px;">
@@ -2324,10 +2324,10 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
           <td align="center" valign="middle" width="64" height="64" class="chk" style="width:64px;height:64px;background-color:rgba(46,230,168,.12);border:2px solid #2EE6A8;border-radius:50%;font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:64px;color:#0E7A4F;font-weight:700;">&#10003;</td>
         </tr>
       </table>
-      <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.6px;margin-top:20px;">&#128142; PLATINUM MEMBERSHIP &middot; RESTORED</div>
-      <div class="title" style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;font-weight:700;color:#14181F;margin-top:12px;">Welcome back to your Platinum membership</div>
+      <div class="kick" style="font-size:11.6px;line-height:15.4px;font-weight:700;color:#B8912E;letter-spacing:2.6px;margin-top:20px;">&#128142; SHARP EDGE MEMBERSHIP &middot; RESTORED</div>
+      <div class="title" style="font-family:Georgia,'Times New Roman',serif;font-size:28px;line-height:36px;font-weight:700;color:#14181F;margin-top:12px;">Welcome back to your Sharp Edge membership</div>
       <div class="greet" style="font-size:16.4px;line-height:24.2px;color:#333333;margin-top:16px;">Welcome back, __NOMBRE__ &mdash; we saved your seat.</div>
-      <div class="body" style="font-size:15.4px;line-height:25px;color:#444444;margin-top:10px;">Your payment went through and your Platinum access is fully restored &mdash; every play, every tool, right where you left it. Nothing was lost while you were away: your Dashboard, your tracker and your history are exactly as you left them.</div>
+      <div class="body" style="font-size:15.4px;line-height:25px;color:#444444;margin-top:10px;">Your payment went through and your Sharp Edge access is fully restored &mdash; every play, every tool, right where you left it. Nothing was lost while you were away: your Dashboard, your tracker and your history are exactly as you left them.</div>
     </td>
   </tr>
 
@@ -2345,7 +2345,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;">Plan</td>
-                <td align="right" class="kick" style="font-size:14.9px;line-height:22px;color:#B8912E;font-weight:700;padding:7.7px 0;">Platinum &#8212; active</td>
+                <td align="right" class="kick" style="font-size:14.9px;line-height:22px;color:#B8912E;font-weight:700;padding:7.7px 0;">Sharp Edge &#8212; active</td>
               </tr>
               <tr>
                 <td class="body rowdiv" style="font-size:14.9px;line-height:22px;color:#444444;padding:7.7px 0;border-top:1.1px solid rgba(15,23,42,.10);">Payment</td>
@@ -2377,7 +2377,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#128142;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">The Sharp Edge Play</span> &mdash; our main play of the day, inside Platinum &mdash; unlocked in your Dashboard with its original bet ticket.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">The Sharp Edge Play</span> &mdash; our main play of the day, inside Sharp Edge &mdash; unlocked in your Dashboard with its original bet ticket.</td>
               </tr>
             </table>
           </td>
@@ -2399,7 +2399,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9889;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">The Sharp Edge Play</span> &mdash; our main play of the day, inside Platinum.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">The Sharp Edge Play</span> &mdash; our main play of the day, inside Sharp Edge.</td>
               </tr>
             </table>
           </td>
@@ -2421,7 +2421,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="20" height="20" style="display:block;width:20px;height:20px;border:0;"></td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Platinum Telegram channel</span> &mdash; our private channel for Platinum members, linked inside your Dashboard.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Sharp Edge Telegram channel</span> &mdash; our private channel for Sharp Edge members, linked inside your Dashboard.</td>
               </tr>
             </table>
           </td>
@@ -2545,7 +2545,7 @@ WELCOME_TEXT = """Hi __NOMBRE__,
 Welcome to The Sharp Team
 Your account is ready. Everything lives in your member Dashboard \u2014 your plays, your tracker and your tools, all in one place.
 
-Right now you have access to our Gold plays \u2014 free, for life. And if one day you want to step up to something with even more value, we have our Platinum subscription: The Sharp Edge Play \u2014 our main play of the day, inside Platinum \u2014 plus every Gold play, all in one place \u2014 starting at $1 for your first week, then $15.99/week.
+Right now you have access to our Gold plays \u2014 free, for life. And if one day you want to step up to something with even more value, we have our Sharp Edge subscription: The Sharp Edge Play \u2014 our main play of the day, inside Sharp Edge \u2014 plus every Gold play, all in one place \u2014 starting at $1 for your first week, then $15.99/week.
 
 ACCESS YOUR DASHBOARD:
 https://www.thesharpteam.bet/home
@@ -2578,7 +2578,7 @@ If you have any questions or need anything at all, please text us at (862) 307-0
 Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
-WELCOME_HTML = '<!DOCTYPE html>\n<html lang="en" xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="color-scheme" content="dark">\n<title>Welcome to The Sharp Team</title>\n</head>\n<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">\n<tr>\n<td align="center" style="padding:30.8px 13.2px 39.6px 13.2px;">\n\n<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:594px;background-color:#10141D;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;overflow:hidden;">\n\n  <!-- HEADER BANNER -->\n  <tr>\n    <td style="padding:0;line-height:0;">\n      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:594px;height:auto;border:0;">\n    </td>\n  </tr>\n\n  <!-- TITLE BLOCK -->\n  <tr>\n    <td style="padding:29.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:22.8px;line-height:29.3px;font-weight:700;color:#ffffff;letter-spacing:.2.7px;">Welcome to The Sharp Team</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#e8eaf2;margin-top:17.8px;">Hi __NOMBRE__,</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#c3c9e0;margin-top:7.9px;">Your account is ready. Everything lives in your member Dashboard &mdash; your plays, your tracker and your tools, all in one place.</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#c3c9e0;margin-top:7.9px;">Right now you have access to our Gold plays &mdash; free, for life. And if one day you want to step up to something with even more value, we have our Platinum subscription: The Sharp Edge Play &mdash; our main play of the day, inside Platinum &mdash; plus every Gold play, all in one place &mdash; starting at $1 for your first week, then $15.99/week.</div>\n    </td>\n  </tr>\n\n  <!-- CTA BUTTON -->\n  <tr>\n    <td align="center" style="padding:23.8px 23.8px 5.9px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0">\n        <tr>\n          <td align="center">\n            <a href="https://www.thesharpteam.bet/home" style="display:inline-block;background-color:#e8c766;border-radius:989px;padding:12px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13.9px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.7px;white-space:nowrap;">ACCESS YOUR DASHBOARD</a>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- HOW IT WORKS -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>HOW IT WORKS</div>\n\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">1.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">We post the day\'s card on your Dashboard before game time &mdash; weekdays 2:00 PM ET, weekends 11:00 AM ET.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">2.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Every play carries its original bet ticket &mdash; the real ticket, never a screenshot of odds.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">3.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Track the plays in My Bets and follow the results as they settle.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- INSIDE YOUR DASHBOARD -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>INSIDE YOUR DASHBOARD</div>\n\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#9733;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">The Daily Card</span> &mdash; Gold plays, each with its original bet ticket, posted before game time.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#10003;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">My Bets</span> &mdash; your personal tracker: log your bets in one tap and follow your own record.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#9874;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">Tools</span> &mdash; Game Center, line moves and price comparison in one place.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        \n      </table>\n    </td>\n  </tr>\n\n  <!-- NEVER MISS A CARD -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>NEVER MISS A CARD</div>\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard. <span style="color:#e8c766;font-weight:700;">One quick favor: add plays@thesharpteam.bet to your contacts so your plays reach you every day and never land in spam.</span></td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- QUESTIONS -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>QUESTIONS?</div>\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Just reply to this email and we\'ll take care of you.</td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- SIGNING -->\n  <tr>\n    <td style="padding:25.7px 23.8px 29.7px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:13.4px;line-height:19.8px;color:#e8eaf2;">Stay sharp. Stay disciplined. Play the long game.</div>\n      <div style="font-size:12.3px;line-height:16.8px;color:#e8c766;font-weight:700;letter-spacing:1.2px;margin-top:13.9px;">THE SHARP TEAM</div>\n      <div style="font-size:11.4px;line-height:14.9px;color:#8b93a9;margin-top:2px;">Data-Driven Sports Betting Picks</div>\n    </td>\n  </tr>\n\n  <!-- FOOTER -->\n  <tr>\n    <td style="padding:25.7px 23.8px 31.7px 23.8px;border-top:1.1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">\n      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:217.8px;max-width:217.8px;height:auto;border:0;margin:0 auto;">\n\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:19.8px auto 5.9px auto;">\n        <tr>\n          <td style="padding:0 5.9px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n        </tr>\n      </table>\n\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:15.8px;">The Sharp Team &middot; Wallington, NJ</div>\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:5.9px;">You are receiving this email because you created an account with The Sharp Team.</div>\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>\n      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>\n    </td>\n  </tr>\n\n</table>\n\n</td>\n</tr>\n</table>\n</body>\n</html>\n'
+WELCOME_HTML = '<!DOCTYPE html>\n<html lang="en" xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="color-scheme" content="dark">\n<title>Welcome to The Sharp Team</title>\n</head>\n<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">\n<tr>\n<td align="center" style="padding:30.8px 13.2px 39.6px 13.2px;">\n\n<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:594px;background-color:#10141D;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;overflow:hidden;">\n\n  <!-- HEADER BANNER -->\n  <tr>\n    <td style="padding:0;line-height:0;">\n      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:594px;height:auto;border:0;">\n    </td>\n  </tr>\n\n  <!-- TITLE BLOCK -->\n  <tr>\n    <td style="padding:29.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:22.8px;line-height:29.3px;font-weight:700;color:#ffffff;letter-spacing:.2.7px;">Welcome to The Sharp Team</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#e8eaf2;margin-top:17.8px;">Hi __NOMBRE__,</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#c3c9e0;margin-top:7.9px;">Your account is ready. Everything lives in your member Dashboard &mdash; your plays, your tracker and your tools, all in one place.</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#c3c9e0;margin-top:7.9px;">Right now you have access to our Gold plays &mdash; free, for life. And if one day you want to step up to something with even more value, we have our Sharp Edge subscription: The Sharp Edge Play &mdash; our main play of the day, inside Sharp Edge &mdash; plus every Gold play, all in one place &mdash; starting at $1 for your first week, then $15.99/week.</div>\n    </td>\n  </tr>\n\n  <!-- CTA BUTTON -->\n  <tr>\n    <td align="center" style="padding:23.8px 23.8px 5.9px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0">\n        <tr>\n          <td align="center">\n            <a href="https://www.thesharpteam.bet/home" style="display:inline-block;background-color:#e8c766;border-radius:989px;padding:12px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13.9px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.7px;white-space:nowrap;">ACCESS YOUR DASHBOARD</a>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- HOW IT WORKS -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>HOW IT WORKS</div>\n\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">1.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">We post the day\'s card on your Dashboard before game time &mdash; weekdays 2:00 PM ET, weekends 11:00 AM ET.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">2.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Every play carries its original bet ticket &mdash; the real ticket, never a screenshot of odds.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">3.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Track the plays in My Bets and follow the results as they settle.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- INSIDE YOUR DASHBOARD -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>INSIDE YOUR DASHBOARD</div>\n\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#9733;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">The Daily Card</span> &mdash; Gold plays, each with its original bet ticket, posted before game time.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#10003;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">My Bets</span> &mdash; your personal tracker: log your bets in one tap and follow your own record.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#9874;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">Tools</span> &mdash; Game Center, line moves and price comparison in one place.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        \n      </table>\n    </td>\n  </tr>\n\n  <!-- NEVER MISS A CARD -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>NEVER MISS A CARD</div>\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard. <span style="color:#e8c766;font-weight:700;">One quick favor: add plays@thesharpteam.bet to your contacts so your plays reach you every day and never land in spam.</span></td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- QUESTIONS -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>QUESTIONS?</div>\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Just reply to this email and we\'ll take care of you.</td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- SIGNING -->\n  <tr>\n    <td style="padding:25.7px 23.8px 29.7px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:13.4px;line-height:19.8px;color:#e8eaf2;">Stay sharp. Stay disciplined. Play the long game.</div>\n      <div style="font-size:12.3px;line-height:16.8px;color:#e8c766;font-weight:700;letter-spacing:1.2px;margin-top:13.9px;">THE SHARP TEAM</div>\n      <div style="font-size:11.4px;line-height:14.9px;color:#8b93a9;margin-top:2px;">Data-Driven Sports Betting Picks</div>\n    </td>\n  </tr>\n\n  <!-- FOOTER -->\n  <tr>\n    <td style="padding:25.7px 23.8px 31.7px 23.8px;border-top:1.1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">\n      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:217.8px;max-width:217.8px;height:auto;border:0;margin:0 auto;">\n\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:19.8px auto 5.9px auto;">\n        <tr>\n          <td style="padding:0 5.9px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n        </tr>\n      </table>\n\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:15.8px;">The Sharp Team &middot; Wallington, NJ</div>\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:5.9px;">You are receiving this email because you created an account with The Sharp Team.</div>\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>\n      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>\n    </td>\n  </tr>\n\n</table>\n\n</td>\n</tr>\n</table>\n</body>\n</html>\n'
 
 
 def _welcome_stats():
@@ -2689,14 +2689,14 @@ DUNNING_SUBJECT = "Your Payment Didn't Go Through"
 
 DUNNING_TEXT = """Your payment didn't go through.
 
-Your Platinum payment was declined, so your access is paused for now. Fix it in one minute and you're right back in.
+Your Sharp Edge payment was declined, so your access is paused for now. Fix it in one minute and you're right back in.
 
 PAYMENT DETAIL
 Amount due: __AMOUNT_DUE__
-__CARD_LINE__Plan: Platinum \u2014 $15.99/week
+__CARD_LINE__Plan: Sharp Edge \u2014 $15.99/week
 
 WHAT HAPPENS NEXT
-- Your Platinum access stays paused while the payment is open.
+- Your Sharp Edge access stays paused while the payment is open.
 - Update your card within 10 days \u2014 after that, the subscription is cancelled and you'd start a new one.
 - As soon as your card is updated, your access comes back right away \u2014 no new signup, no lost history.
 
@@ -2739,7 +2739,7 @@ DUNNING_HTML = """<!DOCTYPE html>
   <tr>
     <td align="center" style="padding:35.2px 26.4px 4.4px 26.4px;font-family:Arial,Helvetica,sans-serif;">
       <div style="font-size:25.3px;line-height:32.5px;font-weight:700;color:#14181F;letter-spacing:.3px;">Your Payment Didn&#8217;t Go Through</div>
-      <div style="font-size:15.4px;line-height:26.4px;color:#3D4454;margin-top:19.8px;">Your Platinum payment was declined, so your access is paused for now. Fix it in one minute and you&#8217;re right back in.</div>
+      <div style="font-size:15.4px;line-height:26.4px;color:#3D4454;margin-top:19.8px;">Your Sharp Edge payment was declined, so your access is paused for now. Fix it in one minute and you&#8217;re right back in.</div>
     </td>
   </tr>
 
@@ -2756,7 +2756,7 @@ DUNNING_HTML = """<!DOCTYPE html>
               </tr>
 __CARD_ROW__              <tr>
                 <td style="font-size:14.9px;line-height:20.9px;color:#3D4454;padding:4.4px 0;">Plan</td>
-                <td align="right" style="font-size:14.9px;line-height:20.9px;font-weight:700;color:#14181F;padding:4.4px 0;">Platinum &#8212; $15.99/week</td>
+                <td align="right" style="font-size:14.9px;line-height:20.9px;font-weight:700;color:#14181F;padding:4.4px 0;">Sharp Edge &#8212; $15.99/week</td>
               </tr>
             </table>
           </td>
@@ -2772,7 +2772,7 @@ __CARD_ROW__              <tr>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:17.6px;">
         <tr>
           <td style="background-color:#F7F8FA;border:1.1px solid #E5E7EB;border-radius:17.6px;padding:17.6px 19.8px;font-family:Arial,Helvetica,sans-serif;">
-            <div style="font-size:14.9px;line-height:22px;color:#3D4454;">Your Platinum access stays paused while the payment is open.</div>
+            <div style="font-size:14.9px;line-height:22px;color:#3D4454;">Your Sharp Edge access stays paused while the payment is open.</div>
             <div style="font-size:14.9px;line-height:22px;color:#3D4454;margin-top:11px;">Update your card within 10 days &#8212; after that, the subscription is cancelled and you&#8217;d start a new one.</div>
             <div style="font-size:14.9px;line-height:22px;color:#3D4454;margin-top:11px;">As soon as your card is updated, your access comes back right away &#8212; no new signup, no lost history.</div>
           </td>
@@ -2839,18 +2839,18 @@ __CARD_ROW__              <tr>
 # ------------------------------------------------- Email #7: cancelación ----
 # Diseño OSCURO PREMIUM aprobado por Alex el 2026-11-07 («deja ese»):
 # espejo en hidden_files/email-cancelacion-OSCURO-2026-11-06.html.
-CANCELLATION_SUBJECT = "Your Platinum Membership Has Been Cancelled"
+CANCELLATION_SUBJECT = "Your Sharp Edge Membership Has Been Cancelled"
 
-CANCELLATION_TEXT = """Your Platinum Membership Has Been Cancelled
+CANCELLATION_TEXT = """Your Sharp Edge Membership Has Been Cancelled
 
 Hi __NOMBRE__,
 
-This confirms your cancellation. Your Platinum membership is cancelled as of today. Your Platinum access has ended, and no further charges will be made. The Platinum plays, tools and the Sharp Club are now closed on your account.
+This confirms your cancellation. Your Sharp Edge membership is cancelled as of today. Your Sharp Edge access has ended, and no further charges will be made. The Sharp Edge plays, tools and the Sharp Club are now closed on your account.
 
 MEMBERSHIP SUMMARY
-Membership: Platinum
+Membership: Sharp Edge
 Status: Cancelled
-Platinum access: Ended
+Sharp Edge access: Ended
 Your account: Free \u2014 still active
 Future charges: $0.00
 
@@ -2859,8 +2859,8 @@ WHAT YOU KEEP
 - You keep the Dashboard with the daily FREE and GOLD plays.
 - You keep My Bets, your personal tracker and your full history.
 
-REJOIN PLATINUM
-Your Platinum is already ON \u2014 free for your first month, starting today. Every play, every tool: it\u2019s all open on your Dashboard.
+REJOIN SHARP EDGE
+Your Sharp Edge is already ON \u2014 free for your first month, starting today. Every play, every tool: it\u2019s all open on your Dashboard.
 https://buy.stripe.com/5kQdRbfFmgHideubEQefC07
 
 If you have any questions or need anything at all, please text us at (862) 307-0404 \u2014 put us to the test. We're here to help you.
@@ -2875,10 +2875,10 @@ CANCELLATION_HTML = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
-<title>Your Platinum Membership Has Been Cancelled — The Sharp Team</title>
+<title>Your Sharp Edge Membership Has Been Cancelled — The Sharp Team</title>
 </head>
 <body style="margin:0;padding:0;background-color:#eef1f6;-webkit-text-size-adjust:100%;">
-<div style="margin:0;padding:23.8px 11.9px;background:#eef1f6;font-family:Arial,Helvetica,sans-serif;color:#10141f;"><div style="max-width:554.4px;margin:0 auto;background:#ffffff;border:1.1px solid #dfe3ea;border-radius:15.8px;overflow:hidden;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="560" style="display:block;width:100%;height:auto;"><div style="padding:25.7px 29.7px 27.7px;"><div style="text-align:center;margin:2px 0 9.9px;"><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">YOUR</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">PLATINUM</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">SUBSCRIPTION</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">HAS BEEN</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">CANCELLED</div></div><p style="font-size:13.4px;color:#5b6472;text-align:center;line-height:1.5;margin:0 0 17.8px;">Your Platinum membership cancellation has been successfully processed.</p><div style="height:1.1px;background:#e3e6ec;margin:0 0 19.8px;"></div><p style="font-size:14.3px;margin:0 0 11.9px;">Hi __NOMBRE__,</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 11.9px;">We've received and processed your request to cancel your Platinum membership.</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 19.8px;">Your Platinum access has now ended, and you will not be charged again.</p><div style="background:#edf0f5;border-radius:11.9px;padding:17.8px 19.8px;margin:0 0 21.8px;"><p style="font-size:15.2px;font-weight:700;margin:0 0 11.9px;">Membership Summary</p><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Membership</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Platinum</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Status</td><td align="right" style="padding:5px 0;"><span style="background:#d9f2e3;color:#0c7a3d;font-size:11.6px;font-weight:700;border-radius:989px;padding:4px 10.9px;">Cancelled</span></td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Platinum Access</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Ended</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Future Charges</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">$0.00</td></tr></table></div><p style="font-size:16.9px;font-weight:700;margin:0 0 9.9px;">Changed your mind?</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 17.8px;">We'd love to have you stay. You can reactivate your Platinum membership anytime.</p><div style="background:#0d1526;border-radius:11.9px;padding:23.8px 19.8px;text-align:center;margin:0 0 19.8px;"><p style="font-size:18.7px;font-weight:800;color:#ffffff;margin:0 0 5.9px;">Your next winning opportunity awaits.</p><p style="font-size:12.4px;color:#a7b0c2;margin:0 0 15.8px;">Come back whenever you're ready.</p><a href="https://www.thesharpteam.bet/cuenta" style="display:inline-block;background:#d9a92c;color:#10141f;font-size:13.4px;font-weight:800;letter-spacing:0.4px;text-decoration:none;padding:12.9px 29.7px;border-radius:7.9px;">REACTIVATE MEMBERSHIP</a></div><p style="font-size:13.4px;line-height:1.55;color:#39415a;margin:0 0 15.8px;">Thank you for being part of The Sharp Team. We appreciate your support and wish you the best.</p><p style="font-size:15.2px;font-weight:700;margin:0 0 5.9px;">The Sharp Team</p><p style="font-size:11.6px;color:#5b6472;margin:0;">Gamble smart. Stay disciplined. Play the long game.</p><div style="height:1.1px;background:#e3e6ec;margin:19.8px 0 15.8px;"></div><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0 0 5.9px;">21+. Play responsibly. If you or someone you know has a gambling problem, call or text 1-800-GAMBLER.</p><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0;">The Sharp Team provides information and entertainment only and is not a sportsbook. Past results do not guarantee future performance.</p></div><div style="background:#10141D;padding:25.7px 23.8px 31.7px;text-align:center;font-family:Arial,Helvetica,sans-serif;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:217.8px;max-width:217.8px;height:auto;border:0;margin:0 auto;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:19.8px auto 5.9px auto;"><tr><td style="padding:0 5.9px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td></tr></table><div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:15.8px;">The Sharp Team &middot; Wallington, NJ</div><div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:5.9px;">You are receiving this email because you created an account with The Sharp Team.</div><div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table></div></div><p style="text-align:center;font-size:10.7px;color:#8a93a5;margin:13.9px 0 0;">&copy; 2026 The Sharp Team. All rights reserved.</p></div>
+<div style="margin:0;padding:23.8px 11.9px;background:#eef1f6;font-family:Arial,Helvetica,sans-serif;color:#10141f;"><div style="max-width:554.4px;margin:0 auto;background:#ffffff;border:1.1px solid #dfe3ea;border-radius:15.8px;overflow:hidden;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="560" style="display:block;width:100%;height:auto;"><div style="padding:25.7px 29.7px 27.7px;"><div style="text-align:center;margin:2px 0 9.9px;"><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">YOUR</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">SHARP EDGE</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">SUBSCRIPTION</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">HAS BEEN</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">CANCELLED</div></div><p style="font-size:13.4px;color:#5b6472;text-align:center;line-height:1.5;margin:0 0 17.8px;">Your Sharp Edge membership cancellation has been successfully processed.</p><div style="height:1.1px;background:#e3e6ec;margin:0 0 19.8px;"></div><p style="font-size:14.3px;margin:0 0 11.9px;">Hi __NOMBRE__,</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 11.9px;">We've received and processed your request to cancel your Sharp Edge membership.</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 19.8px;">Your Sharp Edge access has now ended, and you will not be charged again.</p><div style="background:#edf0f5;border-radius:11.9px;padding:17.8px 19.8px;margin:0 0 21.8px;"><p style="font-size:15.2px;font-weight:700;margin:0 0 11.9px;">Membership Summary</p><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Membership</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Sharp Edge</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Status</td><td align="right" style="padding:5px 0;"><span style="background:#d9f2e3;color:#0c7a3d;font-size:11.6px;font-weight:700;border-radius:989px;padding:4px 10.9px;">Cancelled</span></td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Sharp Edge Access</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Ended</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Future Charges</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">$0.00</td></tr></table></div><p style="font-size:16.9px;font-weight:700;margin:0 0 9.9px;">Changed your mind?</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 17.8px;">We'd love to have you stay. You can reactivate your Sharp Edge membership anytime.</p><div style="background:#0d1526;border-radius:11.9px;padding:23.8px 19.8px;text-align:center;margin:0 0 19.8px;"><p style="font-size:18.7px;font-weight:800;color:#ffffff;margin:0 0 5.9px;">Your next winning opportunity awaits.</p><p style="font-size:12.4px;color:#a7b0c2;margin:0 0 15.8px;">Come back whenever you're ready.</p><a href="https://www.thesharpteam.bet/cuenta" style="display:inline-block;background:#d9a92c;color:#10141f;font-size:13.4px;font-weight:800;letter-spacing:0.4px;text-decoration:none;padding:12.9px 29.7px;border-radius:7.9px;">REACTIVATE MEMBERSHIP</a></div><p style="font-size:13.4px;line-height:1.55;color:#39415a;margin:0 0 15.8px;">Thank you for being part of The Sharp Team. We appreciate your support and wish you the best.</p><p style="font-size:15.2px;font-weight:700;margin:0 0 5.9px;">The Sharp Team</p><p style="font-size:11.6px;color:#5b6472;margin:0;">Gamble smart. Stay disciplined. Play the long game.</p><div style="height:1.1px;background:#e3e6ec;margin:19.8px 0 15.8px;"></div><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0 0 5.9px;">21+. Play responsibly. If you or someone you know has a gambling problem, call or text 1-800-GAMBLER.</p><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0;">The Sharp Team provides information and entertainment only and is not a sportsbook. Past results do not guarantee future performance.</p></div><div style="background:#10141D;padding:25.7px 23.8px 31.7px;text-align:center;font-family:Arial,Helvetica,sans-serif;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:217.8px;max-width:217.8px;height:auto;border:0;margin:0 auto;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:19.8px auto 5.9px auto;"><tr><td style="padding:0 5.9px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td></tr></table><div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:15.8px;">The Sharp Team &middot; Wallington, NJ</div><div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:5.9px;">You are receiving this email because you created an account with The Sharp Team.</div><div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table></div></div><p style="text-align:center;font-size:10.7px;color:#8a93a5;margin:13.9px 0 0;">&copy; 2026 The Sharp Team. All rights reserved.</p></div>
 </body>
 </html>
 """
@@ -3066,7 +3066,7 @@ MONTHLY_HTML = """<!DOCTYPE html>
 </tr></table>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:2.2px 0 0;background:#ffffff;border:1.1px solid #e5e7eb;border-radius:13.2px;"><tr><td style="padding:15.4px 17.6px;">
 <p style="margin:0;font-size:9.2px;font-weight:800;letter-spacing:2.2px;color:#6b7280;">BY LEVEL</p>
-<p style="margin:8.8px 0 0;font-size:11.8px;color:#111111;">&#11088; <strong>Platinum</strong> &mdash; __PLATINUM__</p>
+<p style="margin:8.8px 0 0;font-size:11.8px;color:#111111;">&#11088; <strong>Sharp Edge</strong> &mdash; __PLATINUM__</p>
 <p style="margin:6.6px 0 0;font-size:11.8px;color:#111111;">&#9898; <strong>Sharp Free</strong> &mdash; __GOLD__</p>
 </td></tr></table>
 </div>
@@ -3097,7 +3097,7 @@ Record: __RECORD__ (__WINRATE__ win rate)
 Net profit: __PROFIT__
 ROI: __ROI__
 
-Platinum: __PLATINUM__
+Sharp Edge: __PLATINUM__
 Sharp Free: __GOLD__
 
 View your full record: https://www.thesharpteam.bet/records
@@ -3129,7 +3129,7 @@ def monthly_member_stats(db, user_id: int, ym: str) -> dict:
     # Desglose por nivel (tres pisos desde la Opción B, 2026-10-30:
     # FREE PICKS / GOLD / PLATINUM con sus nombres visibles propios)
     niveles = {}
-    for lvl, tag in (("ELITE", "Platinum"), ("GOLD", "Gold"),
+    for lvl, tag in (("ELITE", "Sharp Edge"), ("GOLD", "Gold"),
                      ("FREE", "Free Picks")):
         g = [t for t in graded if (t["nivel"] or "").upper() in (lvl, "PLATINUM" if lvl == "ELITE" else lvl)]
         w = sum(1 for t in g if t["resultado"] == "W")
@@ -3151,7 +3151,7 @@ def monthly_member_stats(db, user_id: int, ym: str) -> dict:
         "profit_color": "#16a34a" if profit >= 0 else "#dc2626",
         "roi": f"{base['roi']:.1f}%",
         "risked": base["risked"],
-        "platinum": niveles.get("Platinum", "0-0, $0.00"),
+        "platinum": niveles.get("Sharp Edge", "0-0, $0.00"),
         "gold": niveles.get("Gold", "0-0, $0.00"),
         "free": niveles.get("Free Picks", "0-0, $0.00"),
     }
@@ -3166,7 +3166,7 @@ def build_monthly_html(nombre: str, ym: str, st: dict) -> str:
         color = "#16a34a" if p >= 0 else "#dc2626"
         marca = "&#10003;" if t["resultado"] == "W" else "&#10007;"
         _nv1700 = (t["nivel"] or "").upper()
-        nivel = ("PLATINUM" if _nv1700 in ("ELITE", "PLATINUM")
+        nivel = ("SHARP EDGE" if _nv1700 in ("ELITE", "PLATINUM")
                  else ("FREE PICK" if _nv1700 == "FREE" else "GOLD"))
         rows.append(
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
@@ -3738,7 +3738,7 @@ def tirita_record10():
         # Paso 1: niveles + programa junto.
         cands = []
         for nombre, seq, ventanas, etiqueta in (
-                ("Platinum", seq_plat, (7, 10), "Platinum Plays"),
+                ("Sharp Edge", seq_plat, (7, 10), "Sharp Edge Plays"),
                 ("Gold", seq_gold, (7, 10), "Gold Plays"),
                 ("", seq_prog, (7, 10, 20), "Official plays")):
             for v in _ventanas(seq, ventanas):
@@ -3806,7 +3806,7 @@ def hot_home_cards():
                     continue
                 niv = (j.get("nivel") or "").upper()
                 if niv in ("ELITE", "PLATINUM"):
-                    lvl = "Platinum"
+                    lvl = "Sharp Edge"
                 elif niv in ("GOLD", "FREE"):
                     lvl = "Gold"
                 elif niv == "VAULT":
@@ -3826,13 +3826,13 @@ def hot_home_cards():
             return []
         tira = tirita_record10() or {}
         ambitos = []
-        for lv in ("Platinum", "Gold", "Vault"):
+        for lv in ("Sharp Edge", "Gold", "Vault"):
             for lg in ("NFL", "NCAAF", "NBA", "NHL", "CBB", "MLB"):
                 it = [s for s in seq
                       if s["lvl"] == lv and s["liga"] == lg]
                 if it:
                     ambitos.append((lv, lg, it))
-        for lv in ("Platinum", "Gold", "Vault"):
+        for lv in ("Sharp Edge", "Gold", "Vault"):
             it = [s for s in seq if s["lvl"] == lv]
             if it:
                 ambitos.append((lv, "ALL SPORTS", it))
@@ -3905,11 +3905,11 @@ def hot_home_cards():
             # «GOLD PLAYS» que era solo Gold NBA): con liga, la
             # pastilla nombra nivel Y liga; sin liga, como siempre.
             if tag != "ALL SPORTS":
-                base = {"Platinum": "PLATINUM", "Gold": "GOLD",
+                base = {"Sharp Edge": "SHARP EDGE", "Gold": "GOLD",
                         "Vault": "SHARP EDGE",
                         "Program": "OFFICIAL"}[nombre]
                 return f"{base} {tag}"
-            return {"Platinum": "PLATINUM SELECTIONS",
+            return {"Sharp Edge": "SHARP EDGE SELECTIONS",
                     "Gold": "GOLD PLAYS", "Vault": "SHARP EDGE PLAYS",
                     "Program": "OFFICIAL PLAYS"}[nombre]
 
@@ -3965,8 +3965,8 @@ def hot_home_cards():
                 w, l = _rec(it, n)
                 if not _caliente(w, l, n):
                     continue
-                if (tira.get("etiqueta") == "Platinum Plays"
-                        and nombre == "Platinum" and tag == "ALL SPORTS"
+                if (tira.get("etiqueta") == "Sharp Edge Plays"
+                        and nombre == "Sharp Edge" and tag == "ALL SPORTS"
                         and n == 10):
                     continue  # esa cifra ya la dice la tirita superior
                 _vn = it[-n:]
@@ -4666,7 +4666,7 @@ def official_tracker_full():
             return {"fecha": _f, "pick": _j.get("pick") or "",
                     "resultado": _j.get("resultado") or "",
                     "comprobante": _j.get("comprobante") or "",
-                    "nivel_label": "PLATINUM" if _nv in ("ELITE", "PLATINUM") else (_nv or "FREE"),
+                    "nivel_label": "SHARP EDGE" if _nv in ("ELITE", "PLATINUM") else (_nv or "FREE"),
                     "stake_display": ("$" + f"{int(round(float(_j.get('stake_monto') or 0))):,}") if _j.get("stake_monto") else "",
                     "profit_display": (("+$" if _p > 0 else ("-$" if _p < 0 else "$"))
                                        + f"{abs(int(round(_p))):,}"),
@@ -6379,9 +6379,10 @@ app.jinja_env.globals.update(fmt_money=fmt_money, fmt_units=fmt_units, fmt_odds=
 
 def nivel_display(nivel) -> str:
     """Nombre VISIBLE de un nivel (2026-10-14, bug visto por Alex): el
-    valor interno 'ELITE' se muestra SIEMPRE como 'PLATINUM' (renombre del
-    2026-10-06). Solo capa de presentación — JSON, BD, crons y scripts
-    siguen usando ELITE/GOLD como valores internos."""
+    valor interno 'ELITE' se muestra SIEMPRE como 'SHARP EDGE' (renombre
+    del 2026-12-11; antes 'PLATINUM', renombre del 2026-10-06). Solo capa
+    de presentación — JSON, BD, crons y scripts siguen usando ELITE/GOLD
+    como valores internos."""
     n = (nivel or "").upper()
     if n in ("ELITE", "PLATINUM"):
         return "SHARP EDGE"
@@ -6727,7 +6728,7 @@ def inject_user():
         dias_miembro = max(1, (datetime.now() - creado).days + 1) if creado else 1
     except (ValueError, TypeError, KeyError, IndexError):
         dias_miembro = 1
-    etiqueta = "Platinum Member" if platinum_unlocked_for(cu) else "Member"
+    etiqueta = "Sharp Edge Member" if platinum_unlocked_for(cu) else "Member"
     try:
         past_due = bool(cu and cu["stripe_past_due"])
     except (KeyError, IndexError, TypeError):
@@ -7260,7 +7261,7 @@ def _public_stats():
     return wins, losses, total, roi
 
 
-_NIVEL_PUBLICO = {"ELITE": "PLATINUM", "PLAT": "PLATINUM", "PLATINUM": "PLATINUM",
+_NIVEL_PUBLICO = {"ELITE": "SHARP EDGE", "PLAT": "SHARP EDGE", "PLATINUM": "SHARP EDGE",
                   "GOLD": "GOLD", "FREE": "FREE"}
 
 
@@ -7759,9 +7760,9 @@ def hot_run_cards(value_rows):
     cards = []
     for badge, tag, seq, scope, color, always in (
         ("OFFICIAL PLAYS", "ALL", seq_of(lambda j: True), "official", "#2ee6a8", True),
-        ("PLATINUM", "ALL",
+        ("SHARP EDGE", "ALL",
          seq_of(lambda j: (j.get("nivel") or "").upper() in ("ELITE", "PLATINUM")),
-         "Platinum", "#e8c766", True),
+         "Sharp Edge", "#e8c766", True),
         ("GOLD", "ALL",
          seq_of(lambda j: (j.get("nivel") or "").upper() == "GOLD"), "Gold plays",
          "#aebdd4", True),
@@ -8378,9 +8379,9 @@ def home():
     _ayer = None
     try:
         _hoy_iso2 = datetime.now(TZ).strftime("%Y-%m-%d")
-        _MAP_NIVEL_Y = {"ELITE": "PLATINUM", "PLATINUM": "PLATINUM",
-                        "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "SHARP EDGE"}
-        _ORDEN_NIVEL_Y = ["PLATINUM", "GOLD", "SHARP EDGE"]
+        _MAP_NIVEL_Y = {"ELITE": "ELITE", "PLATINUM": "ELITE",
+                        "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "VAULT"}
+        _ORDEN_NIVEL_Y = ["ELITE", "GOLD", "VAULT"]
         # El archive NO viene ordenado por fecha (las liquidaciones se
         # agregan al final): hay que recorrerlo del día más reciente al
         # más viejo, o la sección se queda pegada en el primer día del
@@ -8403,7 +8404,7 @@ def home():
                     continue
                 _pr = float(_j.get("profit") or 0)
                 _g = _grupos_y.setdefault(
-                    _nv, {"nivel": _nv, "w": 0, "l": 0, "profit": 0.0,
+                    _nv, {"nivel": nivel_display(_nv), "w": 0, "l": 0, "profit": 0.0,
                           "plays": []})
                 if _j["resultado"] == "WON":
                     _g["w"] += 1
@@ -8416,7 +8417,7 @@ def home():
                     _match = f"{_j['team_name']}{_sep}{_j['opp_name']}"
                 _u = round(_pr / 100.0, 2)
                 _g["plays"].append({
-                    "nivel": _nv,
+                    "nivel": nivel_display(_nv),
                     "liga": _j.get("liga") or "",
                     "pick": _j.get("pick") or "",
                     "matchup": _match,
@@ -8490,7 +8491,7 @@ def home():
             _t += f" · {_gw}–{len(_gr) - _gw} graded"
         _partes = [f"{len(plays)} play" + ("s" if len(plays) != 1 else "")]
         if _np:
-            _partes.append(f"{_np} Platinum")
+            _partes.append(f"{_np} Sharp Edge")
         if _ng:
             _partes.append(f"{_ng} Gold")
         if _nv:
@@ -8585,7 +8586,7 @@ def prueba_tarjeta():
     if not es_dueno_for(user):
         abort(404)
     _program, plays = load_data()
-    niveles = {"ELITE": "Platinum", "PLATINUM": "Platinum",
+    niveles = {"ELITE": "Sharp Edge", "PLATINUM": "Sharp Edge",
                "GOLD": "Gold", "VAULT": "Sharp Edge",
                "SHARP EDGE": "Sharp Edge", "FREE": "Free"}
     salida = []
@@ -11137,7 +11138,7 @@ def previa_market_report():
             except Exception:
                 pass
             _niv = (j.get("nivel") or "").upper()
-            _niv = {"ELITE": "PLATINUM", "VAULT": "SHARP EDGE"}.get(
+            _niv = {"ELITE": "SHARP EDGE", "VAULT": "SHARP EDGE"}.get(
                 _niv, _niv)
             filas.append({
                 "pick": pick,
@@ -12233,7 +12234,7 @@ def market_report():
             except Exception:
                 pass
             _niv = (j.get("nivel") or "").upper()
-            _niv = {"ELITE": "PLATINUM", "VAULT": "SHARP EDGE"}.get(
+            _niv = {"ELITE": "SHARP EDGE", "VAULT": "SHARP EDGE"}.get(
                 _niv, _niv)
             filas.append({
                 "pick": pick,
@@ -12764,7 +12765,7 @@ def previa_dashboard_limpio():
     _nf = sum(1 for p in plays if (p.get("nivel") or "").upper() == "FREE")
     _partes = []
     if _np:
-        _partes.append(f"Platinum: {_np} play" + ("s" if _np != 1 else ""))
+        _partes.append(f"Sharp Edge: {_np} play" + ("s" if _np != 1 else ""))
     if _ng:
         _partes.append(f"Gold: {_ng} play" + ("s" if _ng != 1 else ""))
     if _nv:
@@ -12865,9 +12866,9 @@ def previa_dashboard_limpio():
     _ayer = None
     try:
         _hoy_iso2 = datetime.now(TZ).strftime("%Y-%m-%d")
-        _MAP_NIVEL_Y = {"ELITE": "PLATINUM", "PLATINUM": "PLATINUM",
-                        "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "SHARP EDGE"}
-        _ORDEN_NIVEL_Y = ["PLATINUM", "GOLD", "SHARP EDGE"]
+        _MAP_NIVEL_Y = {"ELITE": "ELITE", "PLATINUM": "ELITE",
+                        "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "VAULT"}
+        _ORDEN_NIVEL_Y = ["ELITE", "GOLD", "VAULT"]
         # Igual que en el home: el archive no viene ordenado por
         # fecha; se recorre del día más reciente al más viejo.
         for _d in sorted(load_archive(),
@@ -12888,7 +12889,7 @@ def previa_dashboard_limpio():
                     continue
                 _pr = float(_j.get("profit") or 0)
                 _g = _grupos_y.setdefault(
-                    _nv, {"nivel": _nv, "w": 0, "l": 0, "profit": 0.0,
+                    _nv, {"nivel": nivel_display(_nv), "w": 0, "l": 0, "profit": 0.0,
                           "plays": []})
                 if _j["resultado"] == "WON":
                     _g["w"] += 1
@@ -12901,7 +12902,7 @@ def previa_dashboard_limpio():
                     _match = f"{_j['team_name']}{_sep}{_j['opp_name']}"
                 _u = round(_pr / 100.0, 2)
                 _g["plays"].append({
-                    "nivel": _nv,
+                    "nivel": nivel_display(_nv),
                     "liga": _j.get("liga") or "",
                     "pick": _j.get("pick") or "",
                     "matchup": _match,
@@ -13902,7 +13903,7 @@ def _stripe_payment_history(user, limit=20):
             except Exception:
                 pass
             if not desc:
-                desc = inv.get("description") or "The Sharp Team — Platinum Weekly"
+                desc = inv.get("description") or "The Sharp Team — Sharp Edge Weekly"
             created = inv.get("created")
             fecha = (datetime.fromtimestamp(created, tz=timezone.utc)
                      .astimezone(TZ).strftime("%Y-%m-%d") if created else "")
@@ -14241,12 +14242,12 @@ def app_settings():
 
     trial_ends = _u("platinum_trial_ends")
     if _u("stripe_subscription_id"):
-        plan_name, plan_sub = "Platinum", "Platinum plays · paid subscription"
+        plan_name, plan_sub = "Sharp Edge", "Sharp Edge plays · paid subscription"
     elif plat and trial_ends:
-        plan_name = "Platinum trial"
-        plan_sub = f"Platinum plays · trial ends {str(trial_ends)[:10]}"
+        plan_name = "Sharp Edge trial"
+        plan_sub = f"Sharp Edge plays · trial ends {str(trial_ends)[:10]}"
     elif plat:
-        plan_name, plan_sub = "Platinum", "Platinum plays"
+        plan_name, plan_sub = "Sharp Edge", "Sharp Edge plays"
     else:
         plan_name, plan_sub = "Free", "Sharp Free plays"
     notifs = []
@@ -14474,13 +14475,13 @@ def send_cancellation_confirmed_email(nombre, email, fecha_fin_txt=None):
         hasta_txt = "the end of your current period"
         acceso_caja = "End of current period"
     _unsub = "{{{RESEND_UNSUBSCRIBE_URL}}}"
-    subject = "Your Platinum Cancellation Is Confirmed"
+    subject = "Your Sharp Edge Cancellation Is Confirmed"
     text = (f"{saludo}\n\n"
             "We've processed your request. You'll keep full access to "
-            f"every Platinum benefit until {hasta_txt}. After that, "
+            f"every Sharp Edge benefit until {hasta_txt}. After that, "
             "your plan ends and you won't be charged again.\n\n"
             "MEMBERSHIP SUMMARY\n"
-            "Plan: Platinum\n"
+            "Plan: Sharp Edge\n"
             "Status: Cancellation scheduled\n"
             f"Access until: {acceso_caja}\n"
             "Future charges: $0.00\n\n"
@@ -14519,13 +14520,13 @@ def send_cancellation_confirmed_email(nombre, email, fecha_fin_txt=None):
         '<p style="font-size:20.7px;font-weight:800;color:#f1f5f9;'
         'text-align:center;margin:0 0 8px;">Cancellation confirmed</p>'
         '<p style="font-size:11.5px;color:#94a3b8;text-align:center;'
-        'line-height:1.5;margin:0 0 18px;">Your Platinum membership '
+        'line-height:1.5;margin:0 0 18px;">Your Sharp Edge membership '
         'cancellation has been processed.</p>'
         '<div style="height:1px;background:#262c36;margin:0 0 20px;"></div>'
         f'<p style="font-size:12.2px;margin:0 0 12px;">{saludo}</p>'
         '<p style="font-size:12.2px;line-height:1.55;margin:0 0 20px;">'
         "We've processed your request. You'll keep full access to "
-        f'every Platinum benefit until <b>{hasta_txt}</b>. After that, '
+        f'every Sharp Edge benefit until <b>{hasta_txt}</b>. After that, '
         "your plan ends and you won't be charged again.</p>"
         '<div style="background:#1d2029;border:1px solid #262c36;'
         'border-radius:12px;padding:18px 20px;margin:0 0 22px;">'
@@ -14534,7 +14535,7 @@ def send_cancellation_confirmed_email(nombre, email, fecha_fin_txt=None):
         '<table width="100%" cellpadding="0" cellspacing="0">'
         '<tr><td style="font-size:11.5px;color:#94a3b8;padding:5px 0;">'
         'Plan</td><td align="right" style="font-size:11.5px;'
-        'font-weight:700;color:#f1f5f9;padding:5px 0;">Platinum</td></tr>'
+        'font-weight:700;color:#f1f5f9;padding:5px 0;">Sharp Edge</td></tr>'
         '<tr><td style="font-size:11.5px;color:#94a3b8;padding:5px 0;">'
         'Status</td><td align="right" style="padding:5px 0;">'
         '<span style="background:#0d3320;color:#11cb87;font-size:9.9px;'
@@ -14737,7 +14738,7 @@ def cuenta_reactivar():
     # había programado al final del período, se retira.
     if user:
         _stripe_set_cancel_at_period_end(user, False)
-    flash("Welcome back to your Platinum membership.", "ok")
+    flash("Welcome back to your Sharp Edge membership.", "ok")
     return redirect(url_for("cuenta"))
 
 
@@ -16527,7 +16528,7 @@ def preview_my_action():
     por_nivel = {}
     for r in rows:
         _nvp = (r["nivel"] or "").upper()
-        niv = ("Platinum" if _nvp in ("ELITE", "PLATINUM")
+        niv = ("Sharp Edge" if _nvp in ("ELITE", "PLATINUM")
                else ("Free Picks" if _nvp == "FREE" else "Gold"))
         d = por_nivel.setdefault(niv, {"w": 0, "l": 0, "profit": 0.0})
         if r["resultado"] == "W":
@@ -16744,7 +16745,7 @@ def tracker_export():
         off = oficiales.get((f, (t["pick"] or "").strip().lower()), {})
         res = t["resultado"] or ""
         nivel = (t["nivel"] or "").upper()
-        nivel_txt = ("PLATINUM" if nivel in ("ELITE", "PLATINUM")
+        nivel_txt = ("SHARP EDGE" if nivel in ("ELITE", "PLATINUM")
                      else ("FREE PICK" if nivel == "FREE" else nivel))
         try:
             fecha_corta = datetime.strptime(f, "%Y-%m-%d").strftime("%b %d") if f else "—"
@@ -19495,7 +19496,7 @@ def admin_api_push_test_admin():
         "cancelacion": ("TEST · ⚠️ Cancellation requested",
                         "Test alert — Test Member (test@example.com) asked to cancel their membership."),
         "baja": ("TEST · 🔴 Subscription ended",
-                 "Test alert — Test Member (test@example.com) — their Platinum subscription has ended."),
+                 "Test alert — Test Member (test@example.com) — their Sharp Edge subscription has ended."),
     }
     if tipo not in muestras:
         return jsonify({"error": "tipo required: registro|cancelacion|baja"}), 400
@@ -21487,7 +21488,7 @@ def _tira_actual():
                     "abbr": _j.get("abbr") or "",
                     "opp_abbr": _j.get("opp_abbr") or "",
                     "liga": (_j.get("liga") or "").upper(),
-                    "nivel_label": "PLATINUM" if _nv in ("ELITE", "PLATINUM") else (_nv or "FREE"),
+                    "nivel_label": "SHARP EDGE" if _nv in ("ELITE", "PLATINUM") else (_nv or "FREE"),
                     "profit_display": _signo + format(abs(int(round(_p))), ","),
                     "profit_u": (("+" if _p > 0 else ("-" if _p < 0 else ""))
                                  + f"{abs(_p) / 100.0:.2f}u"),
@@ -21557,7 +21558,7 @@ def official_tracker():
         liga_filtro = ""
     if programa == "platinum":
         libro = [x for x in t["historial"] if x["nivel"] in ("ELITE", "PLATINUM")]
-        libro_stats, libro_titulo = t["por_nivel"]["ELITE"], "Platinum plays"
+        libro_stats, libro_titulo = t["por_nivel"]["ELITE"], "Sharp Edge plays"
     elif programa == "gold":
         libro = [x for x in t["historial"] if x["nivel"] == "GOLD"]
         libro_stats, libro_titulo = t["por_nivel"]["GOLD"], "Gold plays"
@@ -26793,7 +26794,7 @@ def api_new_subscribers():
             subs.append({
                 "nombre": r["nombre"] or "Member",
                 "email": r["email"] or "",
-                "plan": "Platinum" if r["platinum_unlocked"] else "Free",
+                "plan": "Sharp Edge" if r["platinum_unlocked"] else "Free",
                 "created_at": r["created_at"] or "",
             })
     except Exception:
@@ -27230,13 +27231,13 @@ def stripe_webhook():
             if era_nuevo and not duplicado:
                 try:
                     log_notificacion(db, "platinum",
-                                     f"New Platinum: {row['nombre'] or email}", email)
+                                     f"New Sharp Edge: {row['nombre'] or email}", email)
                 except Exception:
                     pass
                 _dest = admin_email()
                 if _dest:
-                    _subj = f"The Sharp Team: new Platinum — {row['nombre'] or email}"
-                    _txt = (f"A new Platinum subscription was activated:\n\n"
+                    _subj = f"The Sharp Team: new Sharp Edge — {row['nombre'] or email}"
+                    _txt = (f"A new Sharp Edge subscription was activated:\n\n"
                             f"Name: {row['nombre'] or ''}\n"
                             f"Email: {email}\n"
                             f"Via: {origen}\n"
@@ -27261,7 +27262,7 @@ def stripe_webhook():
                         _nombre1 = ((row["nombre"] or "A member").strip().split(" ")[0]) or "A member"
                         _push_admin_alex(
                             "🦈",
-                            f"💎 New Platinum member: {_nombre1} just started a subscription 🎉")
+                            f"💎 New Sharp Edge member: {_nombre1} just started a subscription 🎉")
                 except Exception:
                     pass
             # Pedido Alex 2026-09-30: al pagar le llega el email bonito de
@@ -27506,7 +27507,7 @@ def stripe_webhook():
                     try:
                         _push_admin_alex(
                             "🔴 Subscription ended",
-                            f"{_nm} ({email}) — their Platinum subscription has ended.")
+                            f"{_nm} ({email}) — their Sharp Edge subscription has ended.")
                     except Exception:
                         pass
                 else:
@@ -28012,7 +28013,7 @@ def _coach_answer(question):
                 "today's card and the official record. Try:\n"
                 "• \"What are today's plays?\"\n"
                 "• \"What's the program record?\"\n"
-                "• \"Platinum record\" or \"record by level\"\n"
+                "• \"Sharp Edge record\" or \"record by level\"\n"
                 "• \"How do units work?\"\n"
                 "• \"What is Sharp Edge?\"\n"
                 "• \"How do I track a play?\"")
@@ -28023,7 +28024,7 @@ def _coach_answer(question):
                  "a day, and only when a play clears a high bar: the model gives it at "
                  "least a 55% win probability with real positive expected value. It is "
                  "never filled just to have one. Sharp Edge plays are sized $100 or $50 "
-                 "by confidence, and they stay locked unless you're Platinum."]
+                 "by confidence, and they stay locked unless you're Sharp Edge."]
         rec = _coach_level_records().get("Sharp Edge")
         if rec and (rec["w"] + rec["l"]):
             lines.append("Its record so far, at program stakes:")
@@ -28045,8 +28046,8 @@ def _coach_answer(question):
         return ("How staking works here:\n"
                 "• 1 unit (1u) = $100. The program sizes off a $10,000 reference "
                 "bankroll, so 1u is 1%.\n"
-                "• Platinum plays are $100 (1.0u). Gold plays are $60 (0.6u). "
-                "Sharp Edge plays are $100 or $50, by confidence.\n"
+                "• Sharp Edge plays are $100 (1.0u). Gold plays are $60 (0.6u). "
+                "The Sharp Edge Play — our main play of the day — is $100 or $50, by confidence.\n"
                 "• Your own money, your own size: when you track a play you can set "
                 "any amount with Change stake. A simple rule that keeps you safe — "
                 "keep your 1u near 1% of your own bankroll.")
