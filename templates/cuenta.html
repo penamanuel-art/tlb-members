@@ -52,10 +52,10 @@
 <div class="acct-pane" id="pane-overview">
   <div class="acct-card">
     <p class="acct-k">YOUR PLAN</p>
-    {% if past_due %}<span class="acct-badge" style="background:rgba(248,113,113,.18);color:#f87171;">PAST DUE</span>{% elif platinum %}<span class="acct-badge">PLATINUM</span>{% else %}<span class="acct-badge-gold">SHARP FREE</span>{% endif %}
+    {% if past_due %}<span class="acct-badge" style="background:rgba(248,113,113,.18);color:#f87171;">PAST DUE</span>{% elif platinum %}<span class="acct-badge">SHARP EDGE</span>{% else %}<span class="acct-badge-gold">SHARP FREE</span>{% endif %}
     <p class="acct-k" style="margin-top:18px;">WHAT YOU HAVE ACCESS TO</p>
     {% if platinum %}
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; The Sharp Edge Play — our main play of the day, inside Platinum — and every official play, every day</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; The Sharp Edge Play — our main play of the day, inside Sharp Edge — and every official play, every day</p>
     <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; EV Board, Parlay Builder &amp; Brain</p>
     <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#14C8B4;">●</span>&nbsp; Sharp Free Plays &amp; full record</p>
     {% else %}
@@ -68,14 +68,14 @@
   <div class="acct-card">
     <p class="acct-k">BILLING</p>
     {% if past_due %}
-    <p style="font-size:13px;line-height:1.35;color:#f2f5fb;margin:0;"><span style="color:#FBBF24;font-weight:400;">Your last payment didn't go through.</span><br>Your Platinum membership is past due and access is paused. Update your card to restore it right away.</p>
+    <p style="font-size:13px;line-height:1.35;color:#f2f5fb;margin:0;"><span style="color:#FBBF24;font-weight:400;">Your last payment didn't go through.</span><br>Your Sharp Edge membership is past due and access is paused. Update your card to restore it right away.</p>
     {% elif cancel_at %}
     <p style="font-size:15px;color:#9AA1AE;margin:0;">Your membership is cancelled. You keep full access until the end of your current billing period — you won't be charged again.</p>
     {% elif platinum %}
     <p style="font-size:15px;color:#9AA1AE;margin:0;">You're paid up — your plan renews automatically.</p>
     <p class="acct-muted" style="margin-top:8px;">Your access runs through the end of your current term.</p>
     {% else %}
-    <p style="font-size:15px;color:#9AA1AE;margin:0;">You're on the free plan. Unlock Platinum — $15.99/week.</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:0;">You're on the free plan. Unlock Sharp Edge — $15.99/week.</p>
     {% endif %}
   </div>
 
@@ -112,7 +112,7 @@
     <p class="acct-k">YOUR MEMBERSHIP</p>
     {% if past_due %}
     <span class="acct-badge" style="background:rgba(248,113,113,.18);color:#f87171;">PAST DUE</span>
-    <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">Your last payment didn't go through and your Platinum access is paused. Update your card to restore it right away.</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">Your last payment didn't go through and your Sharp Edge access is paused. Update your card to restore it right away.</p>
     <a href="{{ (billing.pay_url if billing else None) or url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Update card &amp; restore access →</a>
     {% elif cancel_at %}
     <p style="font-size:15px;color:#9AA1AE;margin:0 0 14px;">Your membership is cancelled. You keep full access until the end of your current period — you won't be charged again.</p>
@@ -121,17 +121,17 @@
       <button class="acct-btn acct-btn-block" type="submit">Keep my membership</button>
     </form>
     {% elif platinum %}
-    <span class="acct-badge">PLATINUM</span>
+    <span class="acct-badge">SHARP EDGE</span>
     {% if u and u.platinum_trial_ends %}
-    <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">Your free month is active — Platinum is on us until {{ u.platinum_trial_ends[:10] }}.</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">Your free month is active — Sharp Edge is on us until {{ u.platinum_trial_ends[:10] }}.</p>
     {% else %}
     <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">You're paid up — your plan renews automatically.</p>
     {% endif %}
     <a href="{{ url_for('cuenta_cancelar') }}" class="acct-btn-danger">Cancel membership</a>
     {% else %}
     <span class="acct-badge-gold">SHARP FREE</span>
-    <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">You're on the free plan. Unlock Platinum — $15.99/week.</p>
-    <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Unlock Platinum →</a>
+    <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">You're on the free plan. Unlock Sharp Edge — $15.99/week.</p>
+    <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Unlock Sharp Edge →</a>
     {% endif %}
   </div>
   {# Todo lo de pagos/suscripcion vive ahora dentro de Membership (2026-11-13, orden de Alex: membresia y suscripcion son lo mismo pa'l miembro) #}
@@ -141,7 +141,7 @@
     {% if sub_info %}
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div>
-        <div style="font-size:16px;font-weight:700;color:#fff;">The Sharp Team — Platinum</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;">The Sharp Team — Sharp Edge</div>
         <div style="font-size:13px;color:#9AA1AE;margin-top:2px;">{% if sub_info.price %}${{ '%.2f' % sub_info.price }}/{{ sub_info.interval or 'month' }} · {% endif %}Status: {{ sub_info.status }}{% if sub_info.next_billing %} · Next billing {{ sub_info.next_billing }}{% endif %}</div>
       </div>
       {% if past_due %}<span class="acct-fail">Past Due</span>{% elif cancel_at or sub_info.cancel_at_period_end %}<span class="acct-fail">Cancels at term end</span>{% else %}<span class="acct-ok">Active</span>{% endif %}
@@ -149,7 +149,7 @@
     {% elif platinum %}
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
       <div>
-        <div style="font-size:16px;font-weight:700;color:#fff;">The Sharp Team — Platinum</div>
+        <div style="font-size:16px;font-weight:700;color:#fff;">The Sharp Team — Sharp Edge</div>
         <div style="font-size:13px;color:#9AA1AE;margin-top:2px;">Active access</div>
       </div>
       <span class="acct-ok">Active</span>
@@ -157,8 +157,8 @@
     <p class="acct-muted" style="margin-top:12px;">This membership doesn't auto-renew, so there's nothing to cancel.</p>
     {% else %}
     <p style="font-size:15px;color:#9AA1AE;margin:0;">No active subscription.</p>
-    <p class="acct-muted" style="margin-top:8px;">Unlock Platinum to get every official play plus the pro tools.</p>
-    <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn" style="margin-top:12px;">Unlock Platinum →</a>
+    <p class="acct-muted" style="margin-top:8px;">Unlock Sharp Edge to get every official play plus the pro tools.</p>
+    <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn" style="margin-top:12px;">Unlock Sharp Edge →</a>
     {% endif %}
   </div>
   {% if past_due and billing and billing.card_last4 %}
@@ -225,7 +225,7 @@
     <p class="acct-k">✈️ TELEGRAM</p>
     {% if tg_linked %}
     <p style="font-size:15px;color:#9AA1AE;margin:0 0 8px;">Status: <b style="color:#34D399;">Connected</b></p>
-    <p class="acct-muted" style="margin:0 0 12px;">Your Telegram is linked to your membership. If you cancel, you'll be removed from the private Platinum channel automatically.</p>
+    <p class="acct-muted" style="margin:0 0 12px;">Your Telegram is linked to your membership. If you cancel, you'll be removed from the private Sharp Edge channel automatically.</p>
     <div style="display:grid;gap:12px;">
       <div>
         <p class="acct-muted" style="margin:0 0 6px;">🟡 <b>Public Card channel (free):</b> daily free picks, open to everyone.</p>
@@ -233,8 +233,8 @@
       </div>
       {% if platinum %}
       <div id="elite-join-wrap">
-        <p class="acct-muted" style="margin:0 0 6px;">⭐ <b>Platinum channel:</b> tap to get your personal invite link and join.</p>
-        <button id="elite-join-btn" class="acct-btn acct-btn-block" type="button">Join Platinum →</button>
+        <p class="acct-muted" style="margin:0 0 6px;">⭐ <b>Sharp Edge channel:</b> tap to get your personal invite link and join.</p>
+        <button id="elite-join-btn" class="acct-btn acct-btn-block" type="button">Join Sharp Edge →</button>
         <p id="elite-join-msg" class="acct-muted" style="display:none;margin-top:8px;"></p>
       </div>
       <script>
@@ -260,21 +260,21 @@
                 msg.textContent = 'Something went wrong, try again.';
               }
               btn.disabled = false;
-              btn.textContent = 'Join Platinum →';
+              btn.textContent = 'Join Sharp Edge →';
             })
             .catch(function(){
               msg.style.display = 'block';
               msg.textContent = 'Something went wrong, try again.';
               btn.disabled = false;
-              btn.textContent = 'Join Platinum →';
+              btn.textContent = 'Join Sharp Edge →';
             });
         });
       })();
       </script>
       {% else %}
       <div>
-        <p class="acct-muted" style="margin:0 0 6px;">⭐ <b>Platinum channel:</b> unlock your Platinum membership to get your personal invite.</p>
-        <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Unlock Platinum →</a>
+        <p class="acct-muted" style="margin:0 0 6px;">⭐ <b>Sharp Edge channel:</b> unlock your Sharp Edge membership to get your personal invite.</p>
+        <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Unlock Sharp Edge →</a>
       </div>
       {% endif %}
     </div>
@@ -289,7 +289,7 @@
       <button type="submit" class="danger-link foto-remove">Generate a new link</button>
     </form>
     {% else %}
-    <p class="acct-muted" style="margin:0 0 12px;">Link your Telegram so we can manage your access to the private <b>Platinum</b> channel automatically.</p>
+    <p class="acct-muted" style="margin:0 0 12px;">Link your Telegram so we can manage your access to the private <b>Sharp Edge</b> channel automatically.</p>
     <form method="post" action="{{ url_for('cuenta_telegram_link') }}">
       <button class="acct-btn acct-btn-block" type="submit">Connect Telegram</button>
     </form>
@@ -419,7 +419,7 @@
   var ALL=[
     {ch:'home',sel:null,title:"Welcome to The Sharp Team",body:"This tour walks your WHOLE system: your plays, how to set your capital, your personal tracker and our full record. Keep tapping Next — I will take you page by page."},
     {ch:'home',sel:[".tst-playshead"],title:"Your plays",body:"Today's official plays live here. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time."},
-    {ch:'home',sel:[".tst-playslevels"],title:"Two levels",body:"Gold is free and open to everyone. Platinum is the paid level — Platinum members see every play, every day."},
+    {ch:'home',sel:[".tst-playslevels"],title:"Two levels",body:"Gold is free and open to everyone. Sharp Edge is the paid level — Sharp Edge members see every play, every day."},
     {ch:'home',sel:[".v5c"],title:"A play card",body:"Each card is one play: the team, the price, the game and the start time. The percent is our model's chance of winning — an estimate, never a promise."},
     {ch:'home',sel:[".v5wu"],title:"Why we like it",body:"This block shows the homework: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {ch:'home',sel:[".v5timg",".v5c-tk"],title:"The real ticket",body:"Every play carries the photo of our real betting receipt. Tap it to see it full size. If there is no ticket, it is not an official play."},
@@ -427,7 +427,7 @@
     {ch:'home',sel:[".v5big-track",".v5c-track"],title:"Track the play",body:"Tap Track to make the play yours. A strip appears with your amount — tap Change stake to set your own amount instead. Once tracked, the play locks in: it cannot be removed, and it grades itself in your My Bets when the game ends."},
     {ch:'home',sel:["a.balance"],title:"Your bankroll",body:"This pill is your money: the total across your sportsbooks. In a moment I will take you to your account to set your capital — the number every stake is sized from."},
     {ch:'home',sel:[".rh-head","#rhRail"],title:"Hot right now",body:"How the program's last 10 graded plays went, by level. Win or lose, every result stays public — later in this tour I will show you the full record page."},
-    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Platinum only."},
+    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Sharp Edge only."},
     {ch:'home',sel:["#tour-alerts"],title:"Turn on your alerts",body:"Plays and results can come straight to your phone. Switch push notifications on for this device, join the Telegram channel and keep the daily email on — and you will never miss a play."},
     {ch:'home',sel:["#tour-academy"],title:"The Masterclass",body:"Your 30-day academy: one short lesson a day that teaches you how to read a play card, what the odds mean, how to manage your bankroll and how to use every tool here. Tap OPEN to start, or to pick up where you left off."},
     {ch:'home',sel:[".tst-yhead"],title:"Yesterday",body:"Yesterday's plays with their final results and their tickets. Nothing gets deleted after a loss — the whole history stays up."},
