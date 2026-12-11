@@ -8562,6 +8562,14 @@ def home():
         # en turquesa con escalera de tonos pa' todo el mundo).
         tema_paleta=(request.args.get("prueba") == "paleta-verde"
                      and es_dueno_for(user)),
+        # Teaser Platinum Selection + Sharp Edge SOLO prueba
+        # owner-only (2026-12-11, orden de Alex: «Eso no va más»,
+        # refiriéndose al ticket bloqueado/borroso — solo la tarjeta).
+        # /home?prueba=teaser-platinum: el no-Platinum ve los
+        # teasers con el conteo en vivo, sin ticket ni pick.
+        # Sin el parámetro todo sigue igual.
+        teaser_platinum=(request.args.get("prueba") == "teaser-platinum"
+                         and es_dueno_for(user)),
         previa_tarjetas=_previa_tarjetas,
     )
 
