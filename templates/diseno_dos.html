@@ -256,9 +256,9 @@
     <div class="d2-lgs" style="margin-top:10px">
       {% for nv in stats.niveles %}
       <div class="d2-lg{% if loop.last and loop.length is odd %} wide{% endif %}">
-        <div class="d2-lg-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Sharp Edge{% else %}🔒 Vault{% endif %}</div>
+        <div class="d2-lg-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Sharp Edge{% else %}🔒 Sharp Edge · history{% endif %}</div>
         <div class="d2-lg-rec">{{ nv.w }}–{{ nv.l }}</div>
-        <div class="d2-lg-meta"><span>{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% else %}One play max{% endif %}</span><span class="{{ 'pos' if nv.profit > 0 else ('neg' if nv.profit < 0 else '') }}">{{ nv.profit_txt }}</span></div>
+        <div class="d2-lg-meta"><span>{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% else %}History{% endif %}</span><span class="{{ 'pos' if nv.profit > 0 else ('neg' if nv.profit < 0 else '') }}">{{ nv.profit_txt }}</span></div>
       </div>
       {% endfor %}
     </div>
