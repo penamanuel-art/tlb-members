@@ -102,7 +102,7 @@ body.has-bottomnav{padding-bottom:0!important}
 
   <h1>The Sharp Team<br><span class="mint">graded plays ledger</span></h1>
   <p class="sub">Every play since September with its graded ticket photo, win or lose.</p>
-  <p class="intro">Last graded play added {{ ultima_fmt }}. This is The Sharp Team graded plays ledger: every Platinum and Gold play graded since {{ primera_fmt }} that has its ticket photo on file, wins and losses alike, newest first — plus the Sharp Edge plays from when Sharp Edge ran as its own level, kept here as history. Tap any ticket to open it full size. Every play on this page was posted before game time — that is the rule, and this page is the proof.</p>
+  <p class="intro">Last graded play added {{ ultima_fmt }}. This is The Sharp Team graded plays ledger: every Sharp Edge and Gold play graded since {{ primera_fmt }} that has its ticket photo on file, wins and losses alike, newest first — plus the Sharp Edge plays from when Sharp Edge ran as its own level, kept here as history. Tap any ticket to open it full size. Every play on this page was posted before game time — that is the rule, and this page is the proof.</p>
 
   <p class="countline"><b>{{ total }}</b> plays graded since {{ primera_fmt }} · <b>{{ con_foto }}</b> with ticket photos. <span id="ledShowing">Showing 1 to {{ [50, total]|min }}.</span></p>
   <a class="career" href="{{ url_for('career_record') }}">Career record →</a>
@@ -111,7 +111,7 @@ body.has-bottomnav{padding-bottom:0!important}
   <div class="flabel">LEVEL</div>
   <div class="pills" data-group="level">
     <button class="pill on" data-val="ALL">All levels<span class="n">{{ total }}</span></button>
-    <button class="pill" data-val="PLATINUM">Platinum<span class="n">{{ counts_level.PLATINUM }}</span></button>
+    <button class="pill" data-val="PLATINUM">Sharp Edge<span class="n">{{ counts_level.PLATINUM }}</span></button>
     <button class="pill" data-val="GOLD">Gold<span class="n">{{ counts_level.GOLD }}</span></button>
     <button class="pill" data-val="VAULT">Sharp Edge · history<span class="n">{{ counts_level.VAULT }}</span></button>
   </div>
@@ -146,7 +146,7 @@ body.has-bottomnav{padding-bottom:0!important}
       {% endif %}
       <div class="led-body">
         <div class="led-top">
-          <span class="led-chip {{ g.nivel }}">{{ 'SHARP EDGE' if g.nivel == 'VAULT' else g.nivel }}</span>
+          <span class="led-chip {{ g.nivel }}">{{ 'SHARP EDGE · HISTORY' if g.nivel == 'VAULT' else ('SHARP EDGE' if g.nivel == 'PLATINUM' else g.nivel) }}</span>
           <span class="led-meta">{{ sport_disp.get(g.liga, g.liga) }} · {{ g.fecha_fmt }}</span>
           <span class="led-res {{ g.res }}">{{ g.res }}</span>
         </div>
@@ -170,7 +170,7 @@ body.has-bottomnav{padding-bottom:0!important}
     <h2>About this ledger</h2>
     <div class="led-qa"><h3>How are the plays graded?</h3><p>Every play is posted in the Dashboard before the game, with its ticket. After the game it is graded against the official final score at the price on the ticket. Wins and losses are shown as they settle; a push returns the stake, and a void returns it too.</p></div>
     <div class="led-qa"><h3>Why does every row have a ticket photo?</h3><p>The photo is the proof. It shows the book, the line, the odds and the stake exactly as the bet was placed, before the result was known. If a row ever disagrees with its photo, the photo is the record. The plays from the program's first weeks, before ticket photos were archived, are listed at the end without a photo — they are shown, never hidden and never removed.</p></div>
-    <div class="led-qa"><h3>What are the Platinum, Gold and Sharp Edge plays?</h3><p>The program has two levels: Platinum and Gold. Platinum is the members' card, Gold is the free play of the day, and The Sharp Edge Play is our main play of the day, inside Platinum — the single strongest setup when one qualifies (probability 55%+ and EV +2%+). The Sharp Edge plays in this ledger are from when Sharp Edge ran as its own level; that record stands on its own at 6-4, +$54.80 and is never mixed into Platinum's. All plays are graded with the same rules, so their results can be compared.</p></div>
+    <div class="led-qa"><h3>What are the Sharp Edge, Gold and historic Sharp Edge plays?</h3><p>The program has two levels: Sharp Edge and Gold. Sharp Edge is the members' card, Gold is the free play of the day, and The Sharp Edge Play is our main play of the day, inside Sharp Edge — the single strongest setup when one qualifies (probability 55%+ and EV +2%+). The historic Sharp Edge plays in this ledger are from when Sharp Edge ran as its own level; that record stands on its own at 6-4, +$54.80 and is never mixed into the current Sharp Edge record. All plays are graded with the same rules, so their results can be compared.</p></div>
     <div class="led-qa"><h3>Why does the ledger start on September 22, 2026?</h3><p>That is the day the program's graded record begins. Every official play since that day is listed here, wins and losses alike.</p></div>
     <div class="led-qa"><h3>Where is the career record?</h3><p>The totals by level and by league are at the top of this page and on the home page. This ledger is the play-by-play detail behind those totals.</p></div>
     <div class="led-links">
@@ -204,7 +204,7 @@ body.has-bottomnav{padding-bottom:0!important}
 
   <div class="led-sec" id="how-graded">
     <h2>How a play is graded</h2>
-    <p class="led-p">A play posted at -110 for 1 unit wins 0.91 units and loses 1 unit. A push returns the stake. One unit in this program is $100 — the Platinum stake — and the ledger counts the profit from the price on the ticket, not a flat amount per win.</p>
+    <p class="led-p">A play posted at -110 for 1 unit wins 0.91 units and loses 1 unit. A push returns the stake. One unit in this program is $100 — the Sharp Edge stake — and the ledger counts the profit from the price on the ticket, not a flat amount per win.</p>
     <p class="led-p">The ledger lists the price at the time the play was posted, so you can check it against the closing number.</p>
     <p class="led-p">The numbers above are an illustration of the math, not a prediction or a result.</p>
   </div>
