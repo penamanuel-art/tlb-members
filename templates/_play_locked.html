@@ -13,7 +13,7 @@
   {% set _hora = (p.game_time_et or p.hora) if _hay_juego else '' %}
   <div class="lkc-topsec">
     <div class="lkc-top">
-      <span class="lkc-pill">💎 PLATINUM</span>
+      <span class="lkc-pill">💎 SHARP EDGE</span>
       <span class="lkc-kind">Sharp Edge play</span>
       {% if _hay_juego %}<span class="lkc-meta">{{ p.liga }}{% if _hora %} · {{ _hora }}{% endif %}</span>{% endif %}
     </div>
@@ -31,13 +31,13 @@
     {% if locked_ticket_url %}
     <div class="lkc-ticket">
       <img class="lkc-ticket-img" src="{{ locked_ticket_url }}" alt="Members-only ticket" loading="lazy">
-      <span class="lkc-lockpill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>PLATINUM PICK</span>
+      <span class="lkc-lockpill"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>SHARP EDGE PICK</span>
     </div>
     {% else %}
     <div class="lkc-panel">
       <span class="lkc-lock-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
       <div>
-        <div class="lkc-panel-t">Platinum pick</div>
+        <div class="lkc-panel-t">Sharp Edge pick</div>
         <div class="lkc-panel-s">Members only</div>
       </div>
     </div>
@@ -49,8 +49,8 @@
     </div>
     {% endif %}
     {% if last_elite_win %}
-    <p class="lkc-proof">✓ Last Platinum win paid +${{ last_elite_win }}</p>
+    <p class="lkc-proof">✓ Last Sharp Edge win paid +${{ last_elite_win }}</p>
     {% endif %}
-    <a class="locked-cta" href="{{ url_for('desbloquear_platinum') }}">Unlock Platinum &rarr;</a>
+    <a class="locked-cta" href="{{ url_for('desbloquear_platinum') }}">Unlock Sharp Edge &rarr;</a>
   </div>
 </article>
