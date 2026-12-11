@@ -2231,7 +2231,7 @@ Dashboard access: Restored
 WHAT'S BACK
 - Platinum plays — our top play of the day, unlocked in your Dashboard with its original bet ticket.
 - Gold plays — a second play on the card every day, included.
-- Sharp Edge — our extra value play when it qualifies, included with your Platinum membership at no extra cost.
+- The Sharp Edge Play — our main play of the day, inside Platinum.
 - Your full Dashboard — the complete card, the full record and every tool, nothing locked.
 - The Platinum Telegram channel — our private channel for Platinum members, linked inside your Dashboard.
 - Tools and alerts — the +EV Board, the Game Center, price alerts, and My Bets: your tracker, with its full history untouched.
