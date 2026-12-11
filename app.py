@@ -5439,6 +5439,19 @@ def load_splits():
     if isinstance(data, dict):
         return data.get("games") or {}
     return {}
+
+
+def load_live_graded():
+    """Resultados en vivo (WON/LOST) por play_id, desde data-board.
+
+    Lo publica hidden_files/live-graded-overlay.py cada vez que un juego
+    oficial termina. Alimenta la pastilla WON/LOST de la tarjeta en /home
+    (merge Opcion B, 2026-10-30) y hot_run_cards(): sin esto, la tarjeta
+    nunca se entera de que el juego termino hasta la liquidacion nocturna.
+    (2026-12-10: la cabecera `def` se habia perdido y el cuerpo quedo
+    como codigo muerto tras el `return` de load_splits, asi que cada
+    llamada fallaba en silencio dentro de su try/except.)
+    """
     # Cache-buster por minuto: el CDN de raw.githubusercontent puede servir
     # una copia vieja por varios minutos y el conteo del home se atrasaba
     # (visto 2026-11-19: Denver gano y el home seguia en 1-0). Con la URL
