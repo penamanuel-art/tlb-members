@@ -965,7 +965,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% set _p = _j.profit or 0 %}
     <div class="dn-notif-item">
       <span class="dn-ni">{% if _j.resultado == 'WON' %}✅{% else %}❌{% endif %}</span>
-      <span class="dn-ni-tx"><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Platinum' if _j.nivel in ('ELITE', 'PLATINUM') else ('Sharp Edge' if _j.nivel == 'VAULT' else 'Gold') }}</span></span>
+      <span class="dn-ni-tx"><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Sharp Edge' if _j.nivel in ('ELITE', 'PLATINUM', 'VAULT') else 'Gold' }}</span></span>
       <span class="dn-amt {% if _p >= 0 %}win{% else %}loss{% endif %}">{% if _p >= 0 %}+{% else %}−{% endif %}${{ '%.2f'|format(_p|abs) }}</span>
     </div>
         {% set _ns.n = _ns.n + 1 %}
@@ -1045,7 +1045,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
         {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
         {% set _partes = [] %}
-        {% if _np %}{% set _ = _partes.append('Platinum: ' ~ _np ~ ' play' ~ ('s' if _np != 1 else '')) %}{% endif %}
+        {% if _np %}{% set _ = _partes.append('Sharp Edge: ' ~ _np ~ ' play' ~ ('s' if _np != 1 else '')) %}{% endif %}
         {% if _ng %}{% set _ = _partes.append('Gold: ' ~ _ng ~ ' play' ~ ('s' if _ng != 1 else '')) %}{% endif %}
         {% if _nf %}{% set _ = _partes.append('Free: ' ~ _nf ~ ' play' ~ ('s' if _nf != 1 else '')) %}{% endif %}
         <div class="pdl-status-t">Today's board is posted</div>
@@ -1074,7 +1074,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
   <section class="tst-tb" id="dnTonightsBoard">
     <div class="dn-sec-head"><h2>Tonight's board</h2></div>
-    <p class="tst-tb-sub">Up to 2 documented plays a day · The Sharp Edge Play is our main play, inside Platinum · $1 for your first week</p>
+    <p class="tst-tb-sub">Up to 2 documented plays a day · The Sharp Edge Play is our main play · $1 for your first week</p>
     <div class="tst-tb-card">
       <div class="tst-tb-top">
         <div>
@@ -1094,7 +1094,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         </div>
         <span class="tst-tb-lock">🔒</span>
       </div>
-      <div class="tst-tb-rec">{% if stats.plat10 %}Platinum plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Platinum plays: no results yet{% endif %}</div>
+      <div class="tst-tb-rec">{% if stats.plat10 %}Sharp Edge plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Sharp Edge plays: no results yet{% endif %}</div>
       {% if _tb_plat %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
       {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
     </div>
@@ -1212,7 +1212,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
          tienen que salir dos las gratis. La que es platinum no sale.
          Sale la tarjetita abajo»). #}
       {% else %}
-      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
+      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% for p in plats %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
@@ -1233,10 +1233,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           <span class="tst-teaser-lock">🔒</span>
           <div>
             <div class="tst-teaser-title">The Sharp Edge Play is on today's board</div>
-            <div class="tst-teaser-sub">A Platinum Selection, included with a Platinum membership.</div>
+            <div class="tst-teaser-sub">A Sharp Edge play, included with a Sharp Edge membership.</div>
           </div>
         </div>
-        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Platinum Selections&nbsp;↗</a>
+        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Sharp Edge Plays&nbsp;↗</a>
       </div>
       {% endif %}
       {% endif %}
@@ -1566,7 +1566,7 @@ function dnHotClose(){
     <div class="dn-tiers">
       {% for nv in stats.niveles %}
       <div class="dn-tier">
-        <span class="dn-t-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Platinum{% else %}🔒 Sharp Edge{% endif %}</span>
+        <span class="dn-t-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Sharp Edge{% else %}🔒 Sharp Edge{% endif %}</span>
         <span class="dn-t-sub">{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% else %}One play max{% endif %}</span>
         <span class="dn-t-rec">{{ nv.w }}–{{ nv.l }}</span>
         <span class="dn-t-pf {{ 'pos' if nv.profit > 0 else ('neg' if nv.profit < 0 else '') }}">{{ nv.profit_txt }}</span>
@@ -1664,7 +1664,7 @@ function dnHotClose(){
       </div>
       {% if miembro_platinum %}
       <div class="dn-mem hot">
-        <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">✓ YOU'RE IN</span></div>
+        <div class="dn-m-top"><span class="dn-m-name">💎 SHARP EDGE</span><span class="dn-m-price">✓ YOU'RE IN</span></div>
         <p>The top tier — The Sharp Edge Play, our main play of the day, at a $100 fixed stake, every member tool and the full record. Only the strongest setup posts — probability 55%+ with real value.</p>
       </div>
       {% endif %}
@@ -1686,7 +1686,7 @@ function dnHotClose(){
     <div class="dn-sec-head"><h2>Bankroll protocol</h2></div>
     <div class="dn-bank">
       <div class="dn-b-row"><b>1 unit</b><span>= $100 — 1% of a $10,000 reference bankroll.</span></div>
-      <div class="dn-b-row"><b>Gold</b><span>$60 fixed stake. Platinum $100 fixed. Stakes do not move with wins or losses.</span></div>
+      <div class="dn-b-row"><b>Gold</b><span>$60 fixed stake. Sharp Edge $100 fixed. Stakes do not move with wins or losses.</span></div>
       <div class="dn-b-row"><b>Rule one</b><span>Defend the bankroll first: no chasing, no doubling up, no impulse plays. A day with no value is a day with no bet.</span></div>
     </div>
   </section>
@@ -1695,7 +1695,7 @@ function dnHotClose(){
     <div class="dn-sec-head"><h2>FAQ</h2></div>
     <div class="dn-faq">
       <div class="dn-q2"><b>When do the plays post?</b><span>2:00 PM ET on weekdays and 11:00 AM ET on weekends — here first, then Telegram and email once the tickets are in.</span></div>
-      <div class="dn-q2"><b>What is the difference between Gold and Platinum?</b><span>Gold is free and open to everyone. Platinum is the top tier: The Sharp Edge Play, our main play of the day, every tool, and the full record.</span></div>
+      <div class="dn-q2"><b>What is the difference between Gold and Sharp Edge?</b><span>Gold is free and open to everyone. Sharp Edge is the top tier: The Sharp Edge Play, our main play of the day, every tool, and the full record.</span></div>
       <div class="dn-q2"><b>Where can I see the full record?</b><span>In the Official Tracker and the Full Record — every official play since September 22, 2026, with its ticket.</span></div>
       <div class="dn-q2"><b>Do my tracked plays affect the program record?</b><span>No. Your tracker is yours alone; the program record only counts official plays.</span></div>
       <a class="dn-more" href="{{ url_for('faqs_page') }}">See all FAQs →</a>
@@ -1728,7 +1728,7 @@ function dnHotClose(){
           <a href="/faqs">FAQs</a>
           <a href="/testimonials">Testimonials</a>
           <a href="/contact">Contact</a>
-          {% if not miembro_platinum %}<a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum</a>{% endif %}
+          {% if not miembro_platinum %}<a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Sharp Edge</a>{% endif %}
         </div>
         <div class="dn-fsec"><h4>Learn</h4>
           <a href="{{ url_for('masterclass') }}">Masterclass</a>
@@ -2395,7 +2395,7 @@ function dnHotClose(){
   <div class="dn-menu" id="dnMenu" hidden>
     <div class="dn-menu-card">
       <button class="dn-menu-x" type="button" id="dnMenuX" aria-label="Close menu">✕</button>
-      {% if not miembro_platinum %}<a class="dn-mi mint" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum</a>{% endif %}
+      {% if not miembro_platinum %}<a class="dn-mi mint" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Sharp Edge</a>{% endif %}
       <a class="dn-mi" href="{{ url_for('game_center') }}">Betting Lines</a>
       <a class="dn-mi" href="{{ url_for('balances') }}">Sportsbooks</a>
       <a class="dn-mi" href="{{ url_for('masterclass') }}">Masterclass</a>
@@ -2459,7 +2459,7 @@ function dnHotClose(){
     {sel:null,title:"Welcome to The Sharp Team",body:"This is your new Dashboard. Tap Next and I will walk you through it part by part: where your plays live, how to read a play card, and where everything else sits."},
     {sel:[".pdl-board"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
     {sel:[".dn-live"],title:"Live scores and games",body:"Every game today, with live scores. Tap a game to see every book's price, the line moves and the splits for that matchup."},
-    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level, with The Sharp Edge Play — our main play of the day."},
+    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Sharp Edge is the paid level, with The Sharp Edge Play — our main play of the day."},
     {sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price and the start time. The percent is our model's chance of winning, an estimate, never a promise."},
     {sel:[".v5wu"],title:"Why we like it",body:"The homework, right on the card: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {sel:[".v5timg",".v5c-matched"],title:"The real ticket",body:"Tap Receipt on a card and the original ticket opens: the real price, the real stake, the book. That is the proof that the play we publish is the same play we bet ourselves. No ticket, no official play."},
@@ -2468,7 +2468,7 @@ function dnHotClose(){
     {sel:[".dn-tabs a[href=\"{{ url_for('tracker_plays') }}\"]"],title:"Your personal tracker",body:"Down here is Tracker, your personal tracker: every play you track, plus your own bets, all in one place. It settles on its own and keeps your record and your profit up to date."},
     {sel:["sec:Hot right now"],title:"Hot right now",body:"The program's current runs, from graded plays only. Tap a run to see every play in it, wins and losses. Nothing hidden."},
     {sel:["sec:Performance"],title:"Performance",body:"How the program is doing: the recent run in units, and the record by level and by league. The full record is always open, every play, win or lose."},
-    {sel:["sec:Your tools"],title:"Your tools",body:"Nine tools live here, and each one earns its keep. Tap Next and I will show you what every tool does and how to use it. Some are Platinum only."},
+    {sel:["sec:Your tools"],title:"Your tools",body:"Nine tools live here, and each one earns its keep. Tap Next and I will show you what every tool does and how to use it. Some are Sharp Edge only."},
     {sel:[".dn-tool[href=\"{{ url_for('records') }}\"]"],title:"Full Record",body:"Every official play we have ever posted, graded win or lose. Open it anytime to check the program's complete history \u2014 nothing is hidden."},
     {sel:[".dn-tool[href=\"{{ url_for('official_tracker') }}\"]"],title:"Official Tracker",body:"The program's official record, day by day: every card, every result, every unit. This is the scoreboard the whole program is judged by."},
     {sel:[".dn-tool[href=\"{{ url_for('ev_board') }}\"]"],title:"+EV Board",body:"Games where our model's price beats the market's. The bigger the edge, the higher it ranks. Tap any row to open the game and compare every book's price."},
@@ -2479,7 +2479,7 @@ function dnHotClose(){
     {sel:[".dn-tool[href=\"{{ url_for('sharp') }}\"]"],title:"Sharp Money",body:"Where the sharp money is moving, tracked on the exchanges. When the pros pile into one side, you see it here first."},
     {sel:[".dn-tool[href=\"{{ url_for('tools_line_moves') }}\"]"],title:"Line Moves",body:"How each line has moved since it opened. A price that keeps shortening is telling you where the money is going."},
     {sel:["sec:Get alerts"],title:"Get alerts",body:"Turn on push alerts for this device and join the Telegram channel, and you will never miss a play."},
-    {sel:["sec:Membership"],title:"Membership",body:"Your plan lives here. Platinum unlocks every play and all the tools."},
+    {sel:["sec:Membership"],title:"Membership",body:"Your plan lives here. Sharp Edge unlocks every play and all the tools."},
     {sel:["#dnBell"],title:"Notifications",body:"The bell shows your latest results: every graded play, won or lost, with what it paid or what it cost."},
     {sel:["#dnMenuBtn"],title:"The menu",body:"Everything also lives in the menu: Betting Lines, Sportsbooks, the Masterclass, your tools, My Bets and your account. And you can replay this tour anytime from the Watch how it works button."},
     {sel:[".dn-tabs"],title:"The bottom bar",body:"Home, Odds, Tools and Tracker, always one tap away at the bottom."},
