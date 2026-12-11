@@ -825,7 +825,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    referencia (fecha, saludo con SU nombre como el nuestro,
    «Today's board» en dos tonos, pastilla del tour y caja verde
    de estado con los conteos por nivel). El loop de jugadas trae
-   la agrupacion corregida (Sharp Edge con su propio encabezado).
+   la agrupacion VAULT bajo PLATINUM (colapso a 2 niveles, 2026-12-11).
    De la etapa de color solo sobrevive la geometria suave:
    esquinas +4px y sombras difusas. Alex la aprobó en la previa el 2026-11-30 ~00:06 con un solo
    ajuste: la línea verde de las tarjetas de jugada a la IZQUIERDA,
@@ -851,14 +851,14 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-empty{background:linear-gradient(180deg,#171C26,#03141B);border:1px solid #2A2E3A;border-radius:20px;padding:26px 22px;text-align:center;margin-top:12px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
 .pdl-empty h3{font-family:'Unbounded',sans-serif;font-size:17px;font-weight:700;margin:0 0 10px;color:#F2F5FB}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
-/* ===== TEASER Platinum Selection / Sharp Edge (2026-12-11, orden
+/* ===== TEASER Platinum Selection (2026-12-11, orden
    de Alex: el ticket bloqueado/borroso no va más — solo la tarjeta.
    Valores MEDIDOS en vivo en wiseguyteam.com/app/today (02:11-02:16
    ET): fondo #181A20, borde 1px dorado #5D4D24, radio 10px, padding
    21px 16px 20px, candado 38px #382F1A, título 14px, subtítulo 12px
    #9A9A9A, botón #23262F / #DDDDDD 13px. Sin título arriba: el
    título ES la línea grande dentro de la tarjeta. Solo pa'
-   no-Platinum; Platinum ve sus 3 tarjetas reales, sin teaser. ===== */
+   no-Platinum; Platinum ve sus 2 tarjetas reales, sin teaser. ===== */
 .tst-teaser{background:#181A20;border:1.2px solid #5D4D24;border-radius:12px;padding:25px 19px 23.5px;margin:0 0 12px}
 .tst-teaser-top{display:flex;gap:16.5px;align-items:flex-start}
 .tst-teaser-lock{flex:0 0 auto;width:45px;height:45px;border-radius:9.5px;background:#382F1A;display:flex;align-items:center;justify-content:center;font-size:25px;line-height:1}
@@ -866,12 +866,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .tst-teaser-sub{color:#9A9A9A;font-size:14px;line-height:1.45;margin-top:6px}
 .tst-teaser-btn{display:block;text-align:center;text-decoration:none;color:#DDDDDD;background:#23262F;border:1.2px solid #2A2E3A;border-radius:12px;font-size:15.5px;font-weight:700;padding:14px 12px;margin-top:19px}
 /* ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
-   pon lo que está en el homepage como ellos»): las 3 tarjetas de
+   pon lo que está en el homepage como ellos»; 2026-12-11 ~12:18 ET,
+   colapso a 2 niveles: solo Gold + Platinum): las 2 tarjetas de
    nivel con datos REALES nuestros — record en vivo de stats (gold10 /
-   plat10 / vault10, ultimas 10 liquidadas del merge archivo+card) y
+   plat10, ultimas 10 liquidadas del merge archivo+card) y
    pastillita segun haya jugada de ese nivel hoy en `plays`. NUNCA
    conteo de premium, ni pick, equipo, linea, cuota, stake ni ticket.
-   NO hay cuarta tarjeta: ni Bonus ni Owner Selection. Mismo lenguaje
+   NO hay tercera tarjeta: ni Sharp Edge, ni Bonus ni Owner Selection. Mismo lenguaje
    que la tarjetita teaser (fondo #181A20, titulo 16.5px CSS = 14px
    visual con el zoom .85 de .dn-wrap); borde neutro + rayita turquesa
    #14C8B4 a la izquierda, como la tarjeta oficial. ===== */
@@ -1042,12 +1043,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% if plays %}
         {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
         {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
-        {% set _nv = plays|selectattr('nivel','equalto','VAULT')|list|length %}
         {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
         {% set _partes = [] %}
         {% if _np %}{% set _ = _partes.append('Platinum: ' ~ _np ~ ' play' ~ ('s' if _np != 1 else '')) %}{% endif %}
         {% if _ng %}{% set _ = _partes.append('Gold: ' ~ _ng ~ ' play' ~ ('s' if _ng != 1 else '')) %}{% endif %}
-        {% if _nv %}{% set _ = _partes.append('Sharp Edge: ' ~ _nv ~ ' play' ~ ('s' if _nv != 1 else '')) %}{% endif %}
         {% if _nf %}{% set _ = _partes.append('Free: ' ~ _nf ~ ' play' ~ ('s' if _nf != 1 else '')) %}{% endif %}
         <div class="pdl-status-t">Today's board is posted</div>
         <p class="pdl-status-p">{{ _partes|join('. ') }}. On the board right now.</p>
@@ -1060,22 +1059,22 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   </section>
 
   {# ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
-     pon lo que está en el homepage como ellos»): las 3 tarjetas de
-     nivel con datos REALES nuestros. Records en vivo de stats
-     (gold10 / plat10 / vault10 — ultimas 10 liquidadas del merge
+     pon lo que está en el homepage como ellos»; 2026-12-11 ~12:18 ET,
+     colapso a 2 niveles: solo Gold + Platinum, Platinum es la top):
+     las 2 tarjetas de nivel con datos REALES nuestros. Records en
+     vivo de stats (gold10 / plat10 — ultimas 10 liquidadas del merge
      archivo+card en _diseno_stats). Pastillita segun haya jugada de
-     ese nivel hoy en `plays` (GOLD/FREE, ELITE/PLATINUM, VAULT):
-     nunca conteo de premium, ni pick, equipo, linea, cuota, stake
-     ni ticket. NO hay cuarta tarjeta: ni Bonus ni Owner Selection.
-     El boton de Platinum/Sharp Edge es Unlock pa' quien no es
+     ese nivel hoy en `plays` (GOLD/FREE, ELITE/PLATINUM): nunca
+     conteo de premium, ni pick, equipo, linea, cuota, stake ni
+     ticket. NO hay tercera tarjeta: ni Sharp Edge, ni Bonus ni Owner
+     Selection. El boton de Platinum es Unlock pa' quien no es
      Platinum; el miembro Platinum ve «View on dashboard». ===== #}
   {% set _tb_plays = plays|default([], true) %}
   {% set _tb_gold = _tb_plays|selectattr('nivel','in',['GOLD','FREE'])|list|length %}
   {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
-  {% set _tb_vault = _tb_plays|selectattr('nivel','equalto','VAULT')|list|length %}
   <section class="tst-tb" id="dnTonightsBoard">
     <div class="dn-sec-head"><h2>Tonight's board</h2></div>
-    <p class="tst-tb-sub">Up to 3 documented plays a day · A Sharp Edge play posts only when one qualifies · Platinum is $1 for your first week</p>
+    <p class="tst-tb-sub">Up to 2 documented plays a day · Platinum is our top play · $1 for your first week</p>
     <div class="tst-tb-card">
       <div class="tst-tb-top">
         <div>
@@ -1091,24 +1090,12 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <div class="tst-tb-top">
         <div>
           <div class="tst-tb-title">💎 PLATINUM SELECTION</div>
-          <div class="tst-tb-tag">The strongest plays of the day</div>
+          <div class="tst-tb-tag">Our strongest play of the day</div>
         </div>
         <span class="tst-tb-lock">🔒</span>
       </div>
       <div class="tst-tb-rec">{% if stats.plat10 %}Platinum plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Platinum plays: no results yet{% endif %}</div>
       {% if _tb_plat %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
-      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
-    </div>
-    <div class="tst-tb-card">
-      <div class="tst-tb-top">
-        <div>
-          <div class="tst-tb-title">🔒 SHARP EDGE</div>
-          <div class="tst-tb-tag">Our most valuable play</div>
-        </div>
-        <span class="tst-tb-lock">🔒</span>
-      </div>
-      <div class="tst-tb-rec">{% if stats.vault10 %}Sharp Edge plays: {{ stats.vault10.w }}-{{ stats.vault10.l }} in the last 10{% else %}Sharp Edge plays: no results yet{% endif %}</div>
-      {% if _tb_vault %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
       {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
     </div>
   </section>
@@ -1122,8 +1109,8 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
      tarjeta de TODOS los miembros. El bloque de previa del dueño se
      retiró; aquí quedan SOLO las fuentes y los CSS .v8-* que usa el
      parcial _play_card_v8.html en el loop de jugadas de abajo. La
-     visibilidad NO cambia: Gold pa' todos; Platinum y Sharp Edge
-     bloqueadas (parcial _play_card_locked.html) pa' quien no es
+     visibilidad NO cambia: Gold pa' todos; Platinum bloqueada
+     (parcial _play_card_locked.html) pa' quien no es
      Platinum, como siempre. ===== #}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1203,15 +1190,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     .v8-btn.share{flex:0 0 38px;font-size:14px}
   </style>
 
-  {# Loop de jugadas con la agrupación CORREGIDA de la previa: la
-     Sharp Edge (VAULT) lleva su propio grupo y encabezado; el grupo
-     PLATINUM solo junta ELITE/PLATINUM (el home en vivo mete VAULT
-     bajo el encabezado Platinum). #}
+  {# Loop de jugadas (2026-12-11 ~12:18 ET, colapso a 2 niveles):
+     VAULT se agrupa bajo PLATINUM — la jugada dura es la jugada
+     Platinum; Sharp Edge ya no lleva grupo ni encabezado propio. #}
   {% if plays %}
       {% set frees = plays|selectattr('nivel','equalto','FREE')|list %}
       {% set golds = plays|selectattr('nivel','equalto','GOLD')|list %}
-      {% set plats = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list %}
-      {% set vaults = plays|selectattr('nivel','equalto','VAULT')|list %}
+      {% set plats = plays|selectattr('nivel','in',['ELITE','PLATINUM','VAULT'])|list %}
       {% if frees %}<div class="pdl-board-sub"><span class="pdl-state">FREE</span><span class="pdl-count">{{ frees|length }} play{{ 's' if frees|length != 1 }}</span></div>{% endif %}
       {% for p in frees %}
         {% if miembro_platinum %}{% include "_play_card_v8.html" %}{% else %}{% include "_play_card_locked.html" %}{% endif %}
@@ -1221,31 +1206,27 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% include "_play_card_v8.html" %}
       {% endfor %}
       {% if teaser_platinum and not miembro_platinum %}
-      {# Nada inline por los plays Platinum/Sharp Edge: la jugada
-         Platinum NO sale ni se ve; sus tarjetitas teaser van ABAJO,
-         después de las Gold (orden de Alex 2026-12-11, prueba en
-         vivo: «Nada más tienen que salir dos las gratis. La que es
-         platinum no sale. Sale la tarjetita abajo»). #}
+      {# Nada inline por los plays Platinum: la jugada Platinum NO
+         sale ni se ve; su tarjetita teaser va ABAJO, después de las
+         Gold (orden de Alex 2026-12-11, prueba en vivo: «Nada más
+         tienen que salir dos las gratis. La que es platinum no sale.
+         Sale la tarjetita abajo»). #}
       {% else %}
       {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% for p in plats %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
-      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
-      {% for p in vaults %}
-        {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
-      {% endfor %}
       {% endif %}
       {% if teaser_platinum and not miembro_platinum %}
-      {# Teasers ABAJO (2026-12-11, orden de Alex: debajo de las
+      {# Teaser ABAJO (2026-12-11, orden de Alex: debajo de las
          dos Gold gratis va la tarjetita Platinum Selection;
-         Sharp Edge va después, SOLO si hay jugada Sharp Edge
-         (conteo > 0). NO hay tarjeta Bonus y Sharp Edge NO es
-         un bonus. El ticket bloqueado/borroso no va más — solo
-         la tarjeta, con el conteo en vivo y el botón a pagar
+         2026-12-11 ~12:18 ET, colapso a 2 niveles: el teaser
+         Sharp Edge se quitó — solo queda el de Platinum. NO hay
+         tarjeta Bonus. El ticket bloqueado/borroso no va más —
+         solo la tarjeta, con el conteo en vivo y el botón a pagar
          Platinum. Sin pick, equipo, línea, cuota, stake ni ticket.
          Sin encabezado arriba: en la referencia no hay título sobre
-         la tarjetita y el espacio entre las dos tarjetitas es 10px. #}
+         la tarjetita. #}
       {% if plats %}
       <div class="tst-teaser">
         <div class="tst-teaser-top">
@@ -1256,18 +1237,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           </div>
         </div>
         <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Platinum Selections&nbsp;↗</a>
-      </div>
-      {% endif %}
-      {% if vaults %}
-      <div class="tst-teaser">
-        <div class="tst-teaser-top">
-          <span class="tst-teaser-lock">🔒</span>
-          <div>
-            <div class="tst-teaser-title">{{ vaults|length }} Sharp Edge play{{ 's' if vaults|length != 1 }} on today's board</div>
-            <div class="tst-teaser-sub">Included with a Platinum membership. Platinum members only.</div>
-          </div>
-        </div>
-        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Sharp Edge Plays&nbsp;↗</a>
       </div>
       {% endif %}
       {% endif %}
@@ -1693,14 +1662,10 @@ function dnHotClose(){
         <div class="dn-m-top"><span class="dn-m-name">👑 GOLD</span><span class="dn-m-price">FREE</span></div>
         <p>2–3 Gold plays a day, open to every member in the Dashboard, on Telegram and by email. No card, ever.</p>
       </div>
-      <div class="dn-mem">
-        <div class="dn-m-top"><span class="dn-m-name">🔒 SHARP EDGE</span><span class="dn-m-price">WITH PLATINUM</span></div>
-        <p>The Sharp Edge Play: the single strongest setup of the day when one qualifies — probability 55%+ with real value. Never filled just to fill it.</p>
-      </div>
       {% if miembro_platinum %}
       <div class="dn-mem hot">
         <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">✓ YOU'RE IN</span></div>
-        <p>The top tier — up to 2 Platinum plays a day at a $100 fixed stake, every member tool and the full record. The Sharp Edge Play is included with Platinum.</p>
+        <p>The top tier — our strongest play of the day at a $100 fixed stake, every member tool and the full record. Only the strongest setup posts — probability 55%+ with real value.</p>
       </div>
       {% endif %}
     </div>
@@ -1730,7 +1695,7 @@ function dnHotClose(){
     <div class="dn-sec-head"><h2>FAQ</h2></div>
     <div class="dn-faq">
       <div class="dn-q2"><b>When do the plays post?</b><span>2:00 PM ET on weekdays and 11:00 AM ET on weekends — here first, then Telegram and email once the tickets are in.</span></div>
-      <div class="dn-q2"><b>What is the difference between Gold and Platinum?</b><span>Gold is free and open to everyone. Platinum is the top tier: the strongest plays of the day, every tool, and Sharp Edge.</span></div>
+      <div class="dn-q2"><b>What is the difference between Gold and Platinum?</b><span>Gold is free and open to everyone. Platinum is the top tier: the strongest play of the day, every tool, and the full record.</span></div>
       <div class="dn-q2"><b>Where can I see the full record?</b><span>In the Official Tracker and the Full Record — every official play since September 22, 2026, with its ticket.</span></div>
       <div class="dn-q2"><b>Do my tracked plays affect the program record?</b><span>No. Your tracker is yours alone; the program record only counts official plays.</span></div>
       <a class="dn-more" href="{{ url_for('faqs_page') }}">See all FAQs →</a>
@@ -2494,7 +2459,7 @@ function dnHotClose(){
     {sel:null,title:"Welcome to The Sharp Team",body:"This is your new Dashboard. Tap Next and I will walk you through it part by part: where your plays live, how to read a play card, and where everything else sits."},
     {sel:[".pdl-board"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
     {sel:[".dn-live"],title:"Live scores and games",body:"Every game today, with live scores. Tap a game to see every book's price, the line moves and the splits for that matchup."},
-    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level. Sharp Edge is the special play of the day, for Platinum members."},
+    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level, with our strongest play of the day."},
     {sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price and the start time. The percent is our model's chance of winning, an estimate, never a promise."},
     {sel:[".v5wu"],title:"Why we like it",body:"The homework, right on the card: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {sel:[".v5timg",".v5c-matched"],title:"The real ticket",body:"Tap Receipt on a card and the original ticket opens: the real price, the real stake, the book. That is the proof that the play we publish is the same play we bet ourselves. No ticket, no official play."},
@@ -2514,7 +2479,7 @@ function dnHotClose(){
     {sel:[".dn-tool[href=\"{{ url_for('sharp') }}\"]"],title:"Sharp Money",body:"Where the sharp money is moving, tracked on the exchanges. When the pros pile into one side, you see it here first."},
     {sel:[".dn-tool[href=\"{{ url_for('tools_line_moves') }}\"]"],title:"Line Moves",body:"How each line has moved since it opened. A price that keeps shortening is telling you where the money is going."},
     {sel:["sec:Get alerts"],title:"Get alerts",body:"Turn on push alerts for this device and join the Telegram channel, and you will never miss a play."},
-    {sel:["sec:Membership"],title:"Membership",body:"Your plan lives here. Platinum unlocks every play, Sharp Edge and all the tools."},
+    {sel:["sec:Membership"],title:"Membership",body:"Your plan lives here. Platinum unlocks every play and all the tools."},
     {sel:["#dnBell"],title:"Notifications",body:"The bell shows your latest results: every graded play, won or lost, with what it paid or what it cost."},
     {sel:["#dnMenuBtn"],title:"The menu",body:"Everything also lives in the menu: Betting Lines, Sportsbooks, the Masterclass, your tools, My Bets and your account. And you can replay this tour anytime from the Watch how it works button."},
     {sel:[".dn-tabs"],title:"The bottom bar",body:"Home, Odds, Tools and Tracker, always one tap away at the bottom."},
