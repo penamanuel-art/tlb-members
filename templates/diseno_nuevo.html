@@ -1058,7 +1058,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </section>
 
-  {# ===== YOUR PLAYS (antes «Tonight's board»; 2026-12-11, orden de Alex: «en el homepage
+  {# ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
      pon lo que está en el homepage como ellos»; 2026-12-11 ~12:18 ET,
      colapso a 2 niveles: solo Gold + Platinum, Platinum es la top):
      las 2 tarjetas de nivel con datos REALES nuestros. Records en
@@ -1072,8 +1072,8 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   {% set _tb_plays = plays|default([], true) %}
   {% set _tb_gold = _tb_plays|selectattr('nivel','in',['GOLD','FREE'])|list|length %}
   {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
-  <section class="tst-tb" id="dnYourPlays">
-    <div class="dn-sec-head"><h2>Your plays</h2></div>
+  <section class="tst-tb" id="dnTonightsBoard">
+    <div class="dn-sec-head"><h2>Tonight's board</h2></div>
     <p class="tst-tb-sub">Up to 2 documented plays a day · Platinum is our top play · $1 for your first week</p>
     <div class="tst-tb-card">
       <div class="tst-tb-top">
@@ -1100,6 +1100,9 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </section>
 
+  <div class="pdl-plays-head" id="dnYourPlays">
+    <h2>Your plays</h2>
+  </div>
   {# ===== TARJETA OFICIAL v8 (2026-12-05, orden de Alex ~7:04 PM ET:
      «Sí, ponla como la tarjeta oficial pa' todos»): la previa aprobada
      en vivo (.v6prev, commits 06a141de/3fa647c/1cf9b2b) pasa a ser la
@@ -2456,7 +2459,7 @@ function dnHotClose(){
     {sel:null,title:"Welcome to The Sharp Team",body:"This is your new Dashboard. Tap Next and I will walk you through it part by part: where your plays live, how to read a play card, and where everything else sits."},
     {sel:[".pdl-board"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
     {sel:[".dn-live"],title:"Live scores and games",body:"Every game today, with live scores. Tap a game to see every book's price, the line moves and the splits for that matchup."},
-    {sel:["#dnYourPlays"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level, with our strongest play of the day."},
+    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level, with our strongest play of the day."},
     {sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price and the start time. The percent is our model's chance of winning, an estimate, never a promise."},
     {sel:[".v5wu"],title:"Why we like it",body:"The homework, right on the card: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {sel:[".v5timg",".v5c-matched"],title:"The real ticket",body:"Tap Receipt on a card and the original ticket opens: the real price, the real stake, the book. That is the proof that the play we publish is the same play we bet ourselves. No ticket, no official play."},
