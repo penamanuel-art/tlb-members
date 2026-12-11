@@ -2399,7 +2399,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
                 <td valign="top" width="30" style="font-size:16px;line-height:22px;">&#9889;</td>
-                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">Sharp Edge</span> &mdash; our extra value play when it qualifies, included with your Platinum membership at no extra cost.</td>
+                <td class="body" style="font-size:14.9px;line-height:22px;color:#444444;"><span class="hl" style="font-family:Georgia,'Times New Roman',serif;font-size:13.8px;font-weight:700;color:#14181F;">The Sharp Edge Play</span> &mdash; our main play of the day, inside Platinum.</td>
               </tr>
             </table>
           </td>
