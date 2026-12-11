@@ -875,18 +875,20 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    pastillita segun haya jugada de ese nivel hoy en `plays`. NUNCA
    conteo de premium, ni pick, equipo, linea, cuota, stake ni ticket.
    NO hay tercera tarjeta: ni Sharp Edge, ni Bonus ni Owner Selection. Mismo lenguaje
-   que la tarjetita teaser (fondo #181A20, titulo 16.5px CSS = 14px
+   que la tarjeta oficial v8 (fondo #051B24, titulo 16.5px CSS = 14px
    visual con el zoom .85 de .dn-wrap); borde neutro + rayita turquesa
    #14C8B4 a la izquierda, como la tarjeta oficial. ===== */
 .tst-tb{margin-top:22px}
 .tst-tb-sub{color:#9AA1AE;font-size:14px;line-height:1.5;margin:6px 0 13px}
-.tst-tb-card{background:#181A20;border:1.2px solid #2A2E3A;border-left:3px solid #14C8B4;border-radius:12px;padding:18px 19px 17px;margin:0 0 12px}
+.tst-tb-card{background:#051B24;border:1.2px solid #2A2E3A;border-left:3px solid #14C8B4;border-radius:12px;padding:18px 19px 17px;margin:0 0 12px}
 .tst-tb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .tst-tb-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
 /* Orden Alex 2026-12-11 ~3:03 PM ET: conteo en vivo al ladito del título de cada tarjeta resumen — Gold «1 play», Sharp Edge «0 plays today» hoy; el número sale de _tb_gold/_tb_plat (jugadas publicadas hoy por nivel), nunca fijo. */
 .tst-tb-count{font-size:12.5px;font-weight:600;color:#9AA1AE;margin-left:6px;white-space:nowrap}
 .tst-tb-lock{flex:0 0 auto;font-size:18px;line-height:1.3}
 .tst-tb-tag{color:#9AA1AE;font-size:14px;line-height:1.45;margin-top:4px}
+/* Orden Alex 2026-12-11 ~3:06-3:09 PM ET: mensajito al miembro que ya paga, en la tarjeta Sharp Edge desbloqueada. */
+.tst-tb-member{color:#14C8B4;font-size:13.5px;font-weight:700;margin-top:6px}
 .tst-tb-rec{color:#F2F5FB;font-size:15px;font-weight:600;margin-top:11px}
 .tst-tb-pill{display:inline-block;font-size:13px;font-weight:700;color:#9AA1AE;background:rgba(255,255,255,.02);border:1px solid #2A2E3A;border-radius:999px;padding:5px 11px;margin-top:10px}
 .tst-tb-pill.on{color:#14C8B4;background:rgba(20,200,180,.07);border-color:rgba(20,200,180,.32)}
@@ -1230,7 +1232,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
      conteo de premium, ni pick, equipo, linea, cuota, stake ni
      ticket. NO hay tercera tarjeta: ni Sharp Edge, ni Bonus ni Owner
      Selection. El boton de Platinum es Unlock pa' quien no es
-     Platinum; el miembro Platinum ve «View on dashboard». ===== #}
+     Platinum; el miembro Platinum ve «View plays» + «You're already a member». ===== #}
   {% set _tb_plays = plays|default([], true) %}
   {% set _tb_gold = _tb_plays|selectattr('nivel','in',['GOLD','FREE'])|list|length %}
   {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
@@ -1246,23 +1248,22 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       </div>
       <div class="tst-tb-rec">{% if stats.gold10 %}Gold plays: {{ stats.gold10.w }}-{{ stats.gold10.l }} in the last 10{% else %}Gold plays: no results yet{% endif %}</div>
       {% if _tb_gold %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
-      <a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>
+      <a class="tst-tb-btn" href="#dnYourPlays">View plays</a>
     </div>
-    {# Orden Alex 2026-12-11 ~2:58 PM ET (con su foto de las dos tarjetas): esta tarjeta resumen NUNCA sale pa' quien ya pagó Sharp Edge — se borra pa' ellos; solo pa' nuevos sin membresía, bloqueada con 🔒 + Unlock for $1 (ese estado ya existía adentro). La Gold de arriba no se toca. #}
-    {% if not miembro_platinum %}
+    {# Orden Alex 2026-12-11 ~3:06-3:09 PM ET (REVISA la orden de las 2:58 PM): la tarjeta resumen Sharp Edge sale pa' TODOS en dos versiones — sin membresía: bloqueada con 🔒 + «Unlock for $1 →» (invita a desbloquear la 1ª semana por $1, nunca gratis); miembro que paga: desbloqueada (sin 🔒) con «You're already a member» + botón «View plays». Mismo fondo que la tarjeta oficial v8 (#051B24). #}
     <div class="tst-tb-card">
       <div class="tst-tb-top">
         <div>
           <div class="tst-tb-title">💎 THE SHARP EDGE PLAY <span class="tst-tb-count">{{ _tb_plat }} play{{ 's' if _tb_plat != 1 }} today</span></div>
           <div class="tst-tb-tag">Our main play of the day</div>
+          {% if miembro_platinum %}<div class="tst-tb-member">You're already a member</div>{% endif %}
         </div>
         {% if not miembro_platinum %}<span class="tst-tb-lock">🔒</span>{% endif %}
       </div>
       <div class="tst-tb-rec">{% if stats.plat10 %}Sharp Edge plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Sharp Edge plays: no results yet{% endif %}</div>
       {% if _tb_plat %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
-      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View on dashboard →</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
+      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View plays</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
     </div>
-    {% endif %}
   </section>
 
   {# 2026-12-05: la cáscara del panel (encabezado «Today Projection»
