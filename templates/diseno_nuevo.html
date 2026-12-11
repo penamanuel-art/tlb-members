@@ -1628,7 +1628,12 @@ function dnHotClose(){
         <p>The top tier — up to 2 Platinum plays a day at a $100 fixed stake, every member tool and the full record. The Sharp Edge Play is included with Platinum.</p>
       </div>
       {% endif %}
-      {% if not miembro_platinum %}
+      {# 2026-12-11 auditoría hallazgo 1: si la tarjetita teaser está visible
+         (hay jugada Platinum o Sharp Edge: teaser_platinum + plats/vaults),
+         el botón grande de Membership NO sale a la vez — el teaser ya lleva
+         a /desbloquear-platinum. Sin jugada Platinum/Sharp Edge la tarjeta
+         grande sigue saliendo como siempre. #}
+      {% if not miembro_platinum and not (teaser_platinum and (plats or vaults)) %}
       <div class="dn-mem hot big">
         <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">TOP TIER</span></div>
         <div class="dn-u-div"></div>
@@ -1719,7 +1724,8 @@ function dnHotClose(){
     </div>
     <div class="dn-f-contact">📞 <a href="tel:+12393768798">(239) 376-8798</a> &middot; ✉️ <a href="mailto:thesharpteam8@gmail.com">thesharpteam8@gmail.com</a></div>
     <div class="dn-f-socials">
-      <a href="https://t.me/thesharpteam" target="_blank" rel="noopener">Telegram</a>
+      {# 2026-12-11 auditoría hallazgo 2: Telegram ya está en el botón de
+         «Your channels» arriba — se quita el duplicado del pie. #}
       <a href="https://instagram.com/thesharp_team" target="_blank" rel="noopener">Instagram</a>
       <a href="https://x.com/TheSharpTeamBet" target="_blank" rel="noopener">X</a>
       <a href="https://facebook.com/thesharpteam" target="_blank" rel="noopener">Facebook</a>
