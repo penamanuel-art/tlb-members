@@ -516,7 +516,7 @@
           {% if r.source == 'own' %}
           <span class="wgt-nivel own">MY BET</span><span class="tkc-kind">{{ r.mercado }}{% if r.liga %} · {{ r.liga }}{% endif %}</span>
           {% else %}
-          <span class="wgt-nivel {{ r.nivel|lower }}">{{ nivel_display(r.nivel) }}</span><span class="tkc-kind">{{ 'Platinum' if r.nivel in ['ELITE','PLATINUM'] else 'Gold' }} play</span>
+          <span class="wgt-nivel {{ r.nivel|lower }}">{{ nivel_display(r.nivel) }}</span><span class="tkc-kind">{{ 'Sharp Edge' if r.nivel in ['ELITE','PLATINUM'] else 'Gold' }} play</span>
           {% endif %}
           {% if r.clv_pts is not none %}<span class="mb-clv {{ 'pos' if r.clv_pts >= 0 else 'neg' }}">CLV {{ '%+.2f' % r.clv_pts }} pts</span>{% endif %}
         </div>
@@ -674,7 +674,7 @@
   var ALL=[
     {ch:'home',sel:null,title:"Welcome to The Sharp Team",body:"This tour walks your WHOLE system: your plays, how to set your capital, your personal tracker and our full record. Keep tapping Next — I will take you page by page."},
     {ch:'home',sel:[".tst-playshead"],title:"Your plays",body:"Today's official plays live here. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time."},
-    {ch:'home',sel:[".tst-playslevels"],title:"Three levels",body:"Free Picks are for everyone. Gold and Platinum are the paid levels — Platinum members see every play, every day."},
+    {ch:'home',sel:[".tst-playslevels"],title:"Three levels",body:"Free Picks are for everyone. Gold and Sharp Edge are the paid levels — Sharp Edge members see every play, every day."},
     {ch:'home',sel:[".v5c"],title:"A play card",body:"Each card is one play: the team, the price, the game and the start time. The percent is our model's chance of winning — an estimate, never a promise."},
     {ch:'home',sel:[".v5wu"],title:"Why we like it",body:"This block shows the homework: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {ch:'home',sel:[".v5timg",".v5c-tk"],title:"The real ticket",body:"Every play carries the photo of our real betting receipt. Tap it to see it full size. If there is no ticket, it is not an official play."},
@@ -682,7 +682,7 @@
     {ch:'home',sel:[".v5big-track",".v5c-track"],title:"Track the play",body:"Tap Track to make the play yours. A strip appears with your amount — tap Change stake to set your own amount instead. Once tracked, the play locks in: it cannot be removed, and it grades itself in your My Bets when the game ends."},
     {ch:'home',sel:["a.balance"],title:"Your bankroll",body:"This pill is your money: the total across your sportsbooks. In a moment I will take you to your account to set your capital — the number every stake is sized from."},
     {ch:'home',sel:[".rh-head","#rhRail"],title:"Hot right now",body:"How the program's last 10 graded plays went, by level. Win or lose, every result stays public — later in this tour I will show you the full record page."},
-    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Platinum only."},
+    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Sharp Edge only."},
     {ch:'home',sel:["#tour-alerts"],title:"Turn on your alerts",body:"Plays and results can come straight to your phone. Switch push notifications on for this device, join the Telegram channel and keep the daily email on — and you will never miss a play."},
     {ch:'home',sel:["#tour-academy"],title:"The Masterclass",body:"Your 30-day academy: one short lesson a day that teaches you how to read a play card, what the odds mean, how to manage your bankroll and how to use every tool here. Tap OPEN to start, or to pick up where you left off."},
     {ch:'home',sel:[".tst-yhead"],title:"Yesterday",body:"Yesterday's plays with their final results and their tickets. Nothing gets deleted after a loss — the whole history stays up."},
