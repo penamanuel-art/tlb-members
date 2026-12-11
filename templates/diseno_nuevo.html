@@ -1092,7 +1092,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           <div class="tst-tb-title">💎 THE SHARP EDGE PLAY</div>
           <div class="tst-tb-tag">Our main play of the day</div>
         </div>
-        <span class="tst-tb-lock">🔒</span>
+        {% if not miembro_platinum %}<span class="tst-tb-lock">🔒</span>{% endif %}
       </div>
       <div class="tst-tb-rec">{% if stats.plat10 %}Sharp Edge plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Sharp Edge plays: no results yet{% endif %}</div>
       {% if _tb_plat %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
