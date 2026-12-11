@@ -1628,26 +1628,6 @@ function dnHotClose(){
         <p>The top tier — up to 2 Platinum plays a day at a $100 fixed stake, every member tool and the full record. The Sharp Edge Play is included with Platinum.</p>
       </div>
       {% endif %}
-      {# 2026-12-11 auditoría hallazgo 1: si la tarjetita teaser está visible
-         (hay jugada Platinum o Sharp Edge: teaser_platinum + plats/vaults),
-         el botón grande de Membership NO sale a la vez — el teaser ya lleva
-         a /desbloquear-platinum. Sin jugada Platinum/Sharp Edge la tarjeta
-         grande sigue saliendo como siempre. #}
-      {% if not miembro_platinum and not (teaser_platinum and (plats or vaults)) %}
-      <div class="dn-mem hot big">
-        <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">TOP TIER</span></div>
-        <div class="dn-u-div"></div>
-        <p>The top tier of The Sharp Team — the strongest plays of the day, every tool open, and Sharp Edge included.</p>
-        <div class="dn-u-get">WHAT YOU GET</div>
-        <div class="dn-u-row"><span class="dn-u-ck">✓</span><div><b>Platinum plays</b><span>The strongest plays of the day, posted with the real ticket</span></div></div>
-        <div class="dn-u-row"><span class="dn-u-ck">✓</span><div><b>The Sharp Edge Play</b><span>Our most valuable play, included with Platinum</span></div></div>
-        <div class="dn-u-row last"><span class="dn-u-ck">✓</span><div><b>Sharp Club on Telegram</b><span>Platinum plays the moment they post</span></div></div>
-        <div class="dn-u-head">EVERY TOOL, UNLOCKED INSTANTLY</div>
-        <div class="dn-u-chips"><span>+EV Board</span><span>Player Props</span><span>Sharp Money</span><span>Betting Lines</span><span>Compare Books</span><span>Line Moves</span><span>Price Alerts</span><span>+EV Parlay Builder</span><span>Bet Tracker</span><span>Masterclass</span><span>AI Assistant</span><span>Full Record</span></div>
-        <a class="dn-cta" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock Platinum — $1 — your first week — then $15.99/week →</a>
-        <div class="dn-u-fine">Cancel anytime from your account page.</div>
-      </div>
-      {% endif %}
     </div>
   </section>
 
