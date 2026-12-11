@@ -965,7 +965,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% set _p = _j.profit or 0 %}
     <div class="dn-notif-item">
       <span class="dn-ni">{% if _j.resultado == 'WON' %}✅{% else %}❌{% endif %}</span>
-      <span class="dn-ni-tx"><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Sharp Edge' if _j.nivel in ('ELITE', 'PLATINUM', 'VAULT') else 'Gold' }}</span></span>
+      <span class="dn-ni-tx"><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Sharp Edge · history' if _j.nivel == 'VAULT' else ('Sharp Edge' if _j.nivel in ('ELITE', 'PLATINUM') else 'Gold') }}</span></span>
       <span class="dn-amt {% if _p >= 0 %}win{% else %}loss{% endif %}">{% if _p >= 0 %}+{% else %}−{% endif %}${{ '%.2f'|format(_p|abs) }}</span>
     </div>
         {% set _ns.n = _ns.n + 1 %}
@@ -1566,8 +1566,8 @@ function dnHotClose(){
     <div class="dn-tiers">
       {% for nv in stats.niveles %}
       <div class="dn-tier">
-        <span class="dn-t-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Sharp Edge{% else %}🔒 Sharp Edge{% endif %}</span>
-        <span class="dn-t-sub">{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% else %}One play max{% endif %}</span>
+        <span class="dn-t-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Sharp Edge{% elif nv.nivel == 'VAULT' %}🔒 Sharp Edge · history{% else %}🔒 Sharp Edge{% endif %}</span>
+        <span class="dn-t-sub">{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% elif nv.nivel == 'VAULT' %}History{% else %}One play max{% endif %}</span>
         <span class="dn-t-rec">{{ nv.w }}–{{ nv.l }}</span>
         <span class="dn-t-pf {{ 'pos' if nv.profit > 0 else ('neg' if nv.profit < 0 else '') }}">{{ nv.profit_txt }}</span>
       </div>
