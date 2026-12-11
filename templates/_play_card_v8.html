@@ -294,12 +294,15 @@
 .v5info{margin-top:12px;background:#20232D;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 14px 12px}
 .v5info-game{font-size:18px;font-weight:600;letter-spacing:-.2px;color:#fff;line-height:1.2}
 .v5info-starts{font-size:13.5px;font-weight:400;color:#9BA0AC;margin-top:4px}
-.v5info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.v5info-cell{background:#20232D;border-radius:8px;padding:10px 12px;text-align:center}
+.v5info-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:12px}
+.v5info-cell{background:#20232D;border-radius:0;padding:10px 12px;text-align:center;box-sizing:border-box}
+/* Divisorias internas entre los 4 cuadritos (2026-12-11, orden de Alex: se habían perdido al quitar el tinte verde de las celdas en v8 — la rejilla solo tenía gap:9px sin líneas). Verde #69DC9E como las divisorias de la cara de la tarjeta; el borde EXTERIOR de .v5info sigue casi invisible (rgba(255,255,255,.06)). */
+.v5info-cell:nth-child(odd){border-right:1px solid #69DC9E}
+.v5info-cell:nth-child(-n+2){border-bottom:1px solid #69DC9E}
 .v5info-k{font-size:13px;font-weight:400;color:#9BA0AC}
 .v5info-v{font-size:17px;font-weight:500;color:#fff;margin-top:3px;line-height:1.2;min-height:44px}
 .v5info-v .v5info-usd{display:block;font-size:13px;font-weight:500;color:#69DC9E;margin-top:2px}
-.v5info-book{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.v5info-book{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;justify-content:center}/* 2026-12-11, orden de Alex: «Placed at» y Novig muy despegados — el flex centraba el contenido verticalmente en la caja de 44px (min-height) y el Novig quedaba ~12px más abajo que el valor de la celda vecina; con flex-start queda pegado a la etiqueta como las demás celdas. */
 .v5info-placed{display:block;color:#fff;font-weight:600;font-size:13.5px;white-space:nowrap;line-height:1.2}
 .v5book-ico{width:20px;height:20px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .v5book-ico img{width:13px;height:13px;border-radius:3px;display:block}
