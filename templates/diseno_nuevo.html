@@ -1074,7 +1074,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
   <section class="tst-tb" id="dnTonightsBoard">
     <div class="dn-sec-head"><h2>Tonight's board</h2></div>
-    <p class="tst-tb-sub">Up to 2 documented plays a day · Platinum is our top play · $1 for your first week</p>
+    <p class="tst-tb-sub">Up to 2 documented plays a day · The Sharp Edge Play is our main play, inside Platinum · $1 for your first week</p>
     <div class="tst-tb-card">
       <div class="tst-tb-top">
         <div>
@@ -1090,7 +1090,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <div class="tst-tb-top">
         <div>
           <div class="tst-tb-title">💎 PLATINUM SELECTION</div>
-          <div class="tst-tb-tag">Our strongest play of the day</div>
+          <div class="tst-tb-tag">The Sharp Edge Play — our main play of the day</div>
         </div>
         <span class="tst-tb-lock">🔒</span>
       </div>
@@ -1232,8 +1232,8 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         <div class="tst-teaser-top">
           <span class="tst-teaser-lock">🔒</span>
           <div>
-            <div class="tst-teaser-title">{{ plats|length }} Platinum Selection{{ 's' if plats|length != 1 }} on today's board</div>
-            <div class="tst-teaser-sub">Included with a Platinum membership. Platinum members only.</div>
+            <div class="tst-teaser-title">The Sharp Edge Play is on today's board</div>
+            <div class="tst-teaser-sub">A Platinum Selection, included with a Platinum membership.</div>
           </div>
         </div>
         <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Platinum Selections&nbsp;↗</a>
@@ -1665,7 +1665,7 @@ function dnHotClose(){
       {% if miembro_platinum %}
       <div class="dn-mem hot">
         <div class="dn-m-top"><span class="dn-m-name">💎 PLATINUM</span><span class="dn-m-price">✓ YOU'RE IN</span></div>
-        <p>The top tier — our strongest play of the day at a $100 fixed stake, every member tool and the full record. Only the strongest setup posts — probability 55%+ with real value.</p>
+        <p>The top tier — The Sharp Edge Play, our main play of the day, at a $100 fixed stake, every member tool and the full record. Only the strongest setup posts — probability 55%+ with real value.</p>
       </div>
       {% endif %}
     </div>
@@ -1695,7 +1695,7 @@ function dnHotClose(){
     <div class="dn-sec-head"><h2>FAQ</h2></div>
     <div class="dn-faq">
       <div class="dn-q2"><b>When do the plays post?</b><span>2:00 PM ET on weekdays and 11:00 AM ET on weekends — here first, then Telegram and email once the tickets are in.</span></div>
-      <div class="dn-q2"><b>What is the difference between Gold and Platinum?</b><span>Gold is free and open to everyone. Platinum is the top tier: the strongest play of the day, every tool, and the full record.</span></div>
+      <div class="dn-q2"><b>What is the difference between Gold and Platinum?</b><span>Gold is free and open to everyone. Platinum is the top tier: The Sharp Edge Play, our main play of the day, every tool, and the full record.</span></div>
       <div class="dn-q2"><b>Where can I see the full record?</b><span>In the Official Tracker and the Full Record — every official play since September 22, 2026, with its ticket.</span></div>
       <div class="dn-q2"><b>Do my tracked plays affect the program record?</b><span>No. Your tracker is yours alone; the program record only counts official plays.</span></div>
       <a class="dn-more" href="{{ url_for('faqs_page') }}">See all FAQs →</a>
@@ -2459,7 +2459,7 @@ function dnHotClose(){
     {sel:null,title:"Welcome to The Sharp Team",body:"This is your new Dashboard. Tap Next and I will walk you through it part by part: where your plays live, how to read a play card, and where everything else sits."},
     {sel:[".pdl-board"],title:"Today's card",body:"This card tells you the state of the board. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time. When the board is live, today's plays and the count show right here."},
     {sel:[".dn-live"],title:"Live scores and games",body:"Every game today, with live scores. Tap a game to see every book's price, the line moves and the splits for that matchup."},
-    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level, with our strongest play of the day."},
+    {sel:[".pdl-plays-head"],title:"Your plays",body:"Your plays sit here, grouped by level. Gold is free and open to everyone. Platinum is the paid level, with The Sharp Edge Play — our main play of the day."},
     {sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price and the start time. The percent is our model's chance of winning, an estimate, never a promise."},
     {sel:[".v5wu"],title:"Why we like it",body:"The homework, right on the card: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {sel:[".v5timg",".v5c-matched"],title:"The real ticket",body:"Tap Receipt on a card and the original ticket opens: the real price, the real stake, the book. That is the proof that the play we publish is the same play we bet ourselves. No ticket, no official play."},
