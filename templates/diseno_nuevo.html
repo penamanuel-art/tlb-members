@@ -853,15 +853,18 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-empty p{color:#9AA1AE;font-size:15px;margin:0}
 /* ===== TEASER Platinum Selection / Sharp Edge (2026-12-11, orden
    de Alex: el ticket bloqueado/borroso no va más — solo la tarjeta.
-   Forma medida de la foto que mandó: tarjeta oscura, borde dorado
-   apagado, candado dorado en cuadrito. Solo sale con
-   ?prueba=teaser-platinum y solo pa' no-Platinum. ===== */
-.tst-teaser{background:#18191E;border:2px solid #564D2E;border-radius:9px;padding:18px 16px 16px;margin:0 0 15px}
+   Valores MEDIDOS en vivo en wiseguyteam.com/app/today (02:11-02:16
+   ET): fondo #181A20, borde 1px dorado #5D4D24, radio 10px, padding
+   21px 16px 20px, candado 38px #382F1A, título 14px, subtítulo 12px
+   #9A9A9A, botón #23262F / #DDDDDD 13px. Sin título arriba: el
+   título ES la línea grande dentro de la tarjeta. Solo pa'
+   no-Platinum; Platinum ve sus 3 tarjetas reales, sin teaser. ===== */
+.tst-teaser{background:#181A20;border:1px solid #5D4D24;border-radius:10px;padding:21px 16px 20px;margin:0 0 10px}
 .tst-teaser-top{display:flex;gap:14px;align-items:flex-start}
-.tst-teaser-lock{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:#38301B;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
-.tst-teaser-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
-.tst-teaser-sub{color:#9AA1AE;font-size:12.5px;line-height:1.45;margin-top:5px}
-.tst-teaser-btn{display:block;text-align:center;text-decoration:none;color:#FFFFFF;background:#1C2029;border:1px solid #2A2E3A;border-radius:10px;font-size:15.5px;font-weight:700;padding:12px 10px;margin-top:16px}
+.tst-teaser-lock{flex:0 0 auto;width:38px;height:38px;border-radius:8px;background:#382F1A;display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1}
+.tst-teaser-title{color:#FFFFFF;font-size:14px;font-weight:700;line-height:1.3}
+.tst-teaser-sub{color:#9A9A9A;font-size:12px;line-height:1.45;margin-top:5px}
+.tst-teaser-btn{display:block;text-align:center;text-decoration:none;color:#DDDDDD;background:#23262F;border:1px solid #2A2E3A;border-radius:10px;font-size:13px;font-weight:700;padding:12px 10px;margin-top:16px}
 /* ===== PANEL EN VIVO «Today's plays» (2026-12-04, aprobado por
    Alex con su captura de Action: solo la información de las
    jugadas, sin el menú de abajo). Letra NORMAL del sistema en todo
@@ -1165,8 +1168,9 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
          (conteo > 0). NO hay tarjeta Bonus y Sharp Edge NO es
          un bonus. El ticket bloqueado/borroso no va más — solo
          la tarjeta, con el conteo en vivo y el botón a pagar
-         Platinum. Sin pick, equipo, línea, cuota, stake ni ticket. #}
-      {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
+         Platinum. Sin pick, equipo, línea, cuota, stake ni ticket.
+         Sin encabezado arriba: en la referencia no hay título sobre
+         la tarjetita y el espacio entre las dos tarjetitas es 10px. #}
       {% if plats %}
       <div class="tst-teaser">
         <div class="tst-teaser-top">
@@ -1179,7 +1183,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Platinum Selections&nbsp;↗</a>
       </div>
       {% endif %}
-      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
       {% if vaults %}
       <div class="tst-teaser">
         <div class="tst-teaser-top">
