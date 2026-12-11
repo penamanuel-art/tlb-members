@@ -438,7 +438,7 @@
 {% elif _bt in ['ML', 'MONEYLINE'] %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, ' (ML)') %}
 {% elif _bt == 'SPREAD' %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, (' ' ~ _bt_label if _bt_label else '') ~ ' (Spread)') %}
 {% else %}{% set _titulo_cara = _title_face %}{% endif %}
-{% set _nivel_txt = 'Platinum' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Sharp Edge' if is_vault else 'Gold'))) %}
+{% set _nivel_txt = 'Sharp Edge' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Sharp Edge' if is_vault else 'Gold'))) %}
 {% set _posted_txt = '' %}
 {% if p.datos_fecha is defined and p.datos_fecha and p.posted is defined and p.posted %}
 {% set _meses = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
@@ -669,9 +669,9 @@
     <div class="v5grab"></div>
     <div class="v5shead">
       <div style="flex:1;min-width:0">
-        <div class="v5kick{% if not is_vip and not is_vault %} gold{% endif %}">{{ '💎 PLATINUM' if is_vip else ('🔒 THE SHARP EDGE PLAY' if is_vault else ('💎 VALUE PLAY' if is_value else ('FREE PICK' if is_free else 'GOLD'))) }}</div>
+        <div class="v5kick{% if not is_vip and not is_vault %} gold{% endif %}">{{ '💎 THE SHARP EDGE PLAY' if is_vip else ('🔒 THE SHARP EDGE PLAY' if is_vault else ('💎 VALUE PLAY' if is_value else ('FREE PICK' if is_free else 'GOLD'))) }}</div>
         <div class="v5stitle">{% if _bt in ['ML', 'MONEYLINE'] %}{{ p.team_name or p.abbr }} <span class="v5s-type">{{ _bt_label or 'Moneyline' }}</span>{% else %}{{ _title }}{% endif %}</div>{# En ML la etiqueta del tipo va en su propio span (.v5s-type, 28px) pa' que se vea un poco más grande que el resto del título (orden de Alex 2026-12-06 ~2:22 PM ET); con bettype «ML» el texto visible no cambia («… ML»), con «MONEYLINE» sale deletreado. Spread/Total siguen con _title intacto. #}
-        <div class="v5ssub">{{ 'Platinum play' if is_vip else ('Sharp Edge play' if is_vault else ('Value play' if is_value else ('Free Pick play' if is_free else 'Gold play'))) }} &middot; {{ p.liga or '' }}</div>
+        <div class="v5ssub">{{ 'Sharp Edge play' if is_vip else ('Sharp Edge play' if is_vault else ('Value play' if is_value else ('Free Pick play' if is_free else 'Gold play'))) }} &middot; {{ p.liga or '' }}</div>
         {% if _explain %}<div class="v5sexplain">{{ _explain }}</div>{% endif %}
       </div>
       <button class="v5x" data-v5-close aria-label="Cerrar">&times;</button>
