@@ -328,7 +328,7 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 <div class="ask" id="ask"><label for="nm">What should we call you?</label><div><input id="nm" type="text" maxlength="40" placeholder="Your first name" autocomplete="given-name"><button class="btn pri" id="sv">Enter</button></div></div>
 <a class="tourbtn" href="/home?tour=1">Take the tour</a></div>
 </div>
-<div class="card3 status" id="statusCard"><div class="stx" id="stA" hidden><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10CC87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="st-tx"><div class="st-t">Not posted yet</div><p class="st-l">Alex posts the board by <b>2:00 PM ET</b> on weekdays and by <b>11:00 AM ET</b> on weekends.</p></div></div><div class="stx" id="stB"><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10CC87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></div><div class="st-tx"><div class="st-t">Today's board is posted</div><p class="st-l"><b>4 plays today</b> · Total risk <b>$279</b> · Program, last 10: <b>3–7</b> · Platinum, last 10: <b>7–3</b></p></div></div></div>
+<div class="card3 status" id="statusCard"><div class="stx" id="stA" hidden><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10CC87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="st-tx"><div class="st-t">Not posted yet</div><p class="st-l">Alex posts the board by <b>2:00 PM ET</b> on weekdays and by <b>11:00 AM ET</b> on weekends.</p></div></div><div class="stx" id="stB"><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10CC87" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></div><div class="st-tx"><div class="st-t">Today's board is posted</div><p class="st-l"><b>4 plays today</b> · Total risk <b>$279</b> · Program, last 10: <b>3–7</b> · Sharp Edge, last 10: <b>7–3</b></p></div></div></div>
 <div class="sum">
 <div><small>YOUR BANKROLL</small><input id="bk" type="number" inputmode="decimal" value="10000" min="0" aria-label="Bankroll in dollars"><span>Edit it. Everything updates.</span></div>
 <div><small>ONE UNIT</small><b id="u">$100</b><span>1% of your bankroll</span></div>
@@ -338,8 +338,8 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 
 <section id="desk">
 <div class="sh"><span class="eyebrow">The desk · 4 plays today</span><h2>Priced by our ratings model, checked against the market</h2><p>Each play shows our estimated win chance, the chance the price needs, and the gap between them — printed on every card, including the rare override, which is always declared as one.</p></div>
-<div class="read"><div><b>1. Check the edge.</b> It is our chance minus the price’s break-even chance.</div><div><b>2. Check the stake.</b> Stakes are fixed by tier — $100 Platinum, $60 Gold — and never grow to chase a loss.</div><div><b>3. Open the math.</b> Every number can be traced to a formula.</div></div>
-<div class="tabs" role="group" aria-label="Filter"><button aria-pressed="true" data-f="all">All plays</button><button aria-pressed="false" data-f="gold">Gold</button><button aria-pressed="false" data-f="plat">Platinum</button></div>
+<div class="read"><div><b>1. Check the edge.</b> It is our chance minus the price’s break-even chance.</div><div><b>2. Check the stake.</b> Stakes are fixed by tier — $100 Sharp Edge, $60 Gold — and never grow to chase a loss.</div><div><b>3. Open the math.</b> Every number can be traced to a formula.</div></div>
+<div class="tabs" role="group" aria-label="Filter"><button aria-pressed="true" data-f="all">All plays</button><button aria-pressed="false" data-f="gold">Gold</button><button aria-pressed="false" data-f="plat">Sharp Edge</button></div>
 <div class="list" id="plays"></div>
 </section>
 
@@ -356,7 +356,7 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 <div class="sh"><span class="eyebrow">Performance</span><h2>Every result, graded in public</h2><p>We grade each play win or lose at the price we posted. Wins and losses sit side by side, because trust comes from showing both.</p></div>
 <div class="two">
 <div class="box"><h3>Units, last 10 plays</h3><div class="cv"><canvas id="ch" aria-label="Units chart" role="img"></canvas></div><p style="font-size:12.5px">Each point is one graded play, in units — profit divided by its stake. A loss is always −1.</p></div>
-<div class="box"><h3>Reading the form</h3><p><b style="color:var(--t)">Platinum: 7–3 (70%).</b> Our top-conviction tier is running well above break-even.</p><p><b style="color:var(--t)">Official plays, last 10: 3–7 (30%).</b> A hard stretch. Ten plays is a short window, and short windows are noisy.</p><p><b style="color:var(--t)">All-time: 64–46 (58%).</b> 110 official plays graded since September 22, 2026 — every one at the price on its real ticket.</p><p>This is why we stake in small, fixed units and never chase a bad week.</p></div>
+<div class="box"><h3>Reading the form</h3><p><b style="color:var(--t)">Sharp Edge: 7–3 (70%).</b> Our top-conviction tier is running well above break-even.</p><p><b style="color:var(--t)">Official plays, last 10: 3–7 (30%).</b> A hard stretch. Ten plays is a short window, and short windows are noisy.</p><p><b style="color:var(--t)">All-time: 64–46 (58%).</b> 110 official plays graded since September 22, 2026 — every one at the price on its real ticket.</p><p>This is why we stake in small, fixed units and never chase a bad week.</p></div>
 </div>
 <h3 style="font-size:28px;margin:34px 0 12px">Record by league</h3>
 <div class="tb"><table><thead><tr><th>League</th><th>Record</th><th>Win rate</th><th>Sample</th></tr></thead><tbody id="lg"></tbody></table></div>
@@ -375,7 +375,7 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 <div class="sh"><span class="eyebrow">Bankroll protocol</span><h2>Edge wins only if you survive the variance</h2><p>Here is what today could look like at your bankroll, and the three rules we ask every member to follow.</p></div>
 <div class="tb"><table><thead><tr><th>Scenario</th><th>Profit / loss</th><th>Bankroll after</th></tr></thead><tbody id="sc"></tbody></table></div>
 <div class="rules">
-<div class="rule"><h3>One unit, one percent</h3><p>One unit is 1% of the $10,000 reference bankroll: Platinum stakes $100, Gold $60. Fixed sizes keep one bad night from becoming a bad month.</p></div>
+<div class="rule"><h3>One unit, one percent</h3><p>One unit is 1% of the $10,000 reference bankroll: Sharp Edge stakes $100, Gold $60. Fixed sizes keep one bad night from becoming a bad month.</p></div>
 <div class="rule"><h3>Cap the day</h3><p>We keep daily exposure near 2–3% of bankroll. Add no extra plays to chase a loss.</p></div>
 <div class="rule"><h3>Track everything</h3><p>Use “+ Track” so each bet is graded at your own size. What you measure, you improve.</p></div>
 </div>
@@ -393,10 +393,10 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 </section>
 
 <section id="membership">
-<div class="sh"><span class="eyebrow">Membership</span><h2>Two levels of access</h2><p>Every member sees the full record. Gold is free and open to everyone; Platinum adds the top tier, every member tool — and The Sharp Edge Play, our main play of the day, inside Platinum.</p></div>
+<div class="sh"><span class="eyebrow">Membership</span><h2>Two levels of access</h2><p>Every member sees the full record. Gold is free and open to everyone; Sharp Edge adds the top tier, every member tool — and The Sharp Edge Play, our main play of the day, inside Sharp Edge.</p></div>
 <div class="tiers">
 <div class="tier"><span class="for">Gold</span><h3>The daily card</h3><ul><li>2–3 Gold plays a day with full analysis — free, open to every member</li><li>The full record and every ticket, in the open</li><li>The plays email when the card posts</li><li><a href="/registro">Create your free account</a></li></ul></div>
-<div class="tier feat"><span class="for">Platinum</span><h3>The high-conviction tier</h3><ul><li>Everything in Gold</li><li>The Sharp Edge Play — our main play of the day, the single strongest setup when one qualifies: model probability 55%+ and EV +2%+, $100 fixed stake</li><li>Never forced — a day with no Sharp Edge play is a valid day</li><li>All member tools: +EV board, player props, line moves</li><li>The Sharp Team Academy — the 30-day Masterclass</li><li>First month free — then $15.99/week</li><li><a href="/desbloquear-platinum">Unlock Platinum</a></li></ul></div>
+<div class="tier feat"><span class="for">Sharp Edge</span><h3>The high-conviction tier</h3><ul><li>Everything in Gold</li><li>The Sharp Edge Play — our main play of the day, the single strongest setup when one qualifies: model probability 55%+ and EV +2%+, $100 fixed stake</li><li>Never forced — a day with no Sharp Edge play is a valid day</li><li>All member tools: +EV board, player props, line moves</li><li>The Sharp Team Academy — the 30-day Masterclass</li><li>First month free — then $15.99/week</li><li><a href="/desbloquear-platinum">Unlock Sharp Edge</a></li></ul></div>
 </div>
 </section>
 
@@ -406,7 +406,7 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 <details><summary>What is break-even probability?</summary><p>The win chance a price needs for the bet to make no money over time. At −125 it is about 55.6%. If the true chance is higher, the bet has value.</p></details>
 <details><summary>What is a unit?</summary><p>A standard stake equal to 1% of your bankroll. Units keep risk proportional, whether you hold $500 or $50,000.</p></details>
 <details><summary>What is expected value (EV)?</summary><p>The average result per bet if you could place it many times. Positive EV does not guarantee a win today. It means a profit across many bets.</p></details>
-<details><summary>Gold versus Platinum?</summary><p>Gold is the free daily card, open to every member. Platinum plays clear the highest bar — the largest model edge — so they are fewer, and they stake a fixed $100 against Gold’s $60.</p></details>
+<details><summary>Gold versus Sharp Edge?</summary><p>Gold is the free daily card, open to every member. Sharp Edge plays clear the highest bar — the largest model edge — so they are fewer, and they stake a fixed $100 against Gold’s $60.</p></details>
 </section>
 <p class="disc">The Sharp Team provides information and analysis, not financial advice. Past results do not guarantee future results. Bet only what you can afford to lose. If gambling stops being fun, call 1-800-GAMBLER.</p>
 <p class="disc" style="margin-top:14px;padding-top:0;border-top:0">The Sharp Team · New York, NY · <a href="https://x.com/TheSharpTeamBet" target="_blank" rel="noopener">X @TheSharpTeamBet</a> · <a href="https://instagram.com/thesharp_team" target="_blank" rel="noopener">Instagram @thesharp_team</a> · <a href="https://facebook.com/thesharpteam" target="_blank" rel="noopener">Facebook /thesharpteam</a> · <a href="https://t.me/thesharpteam" target="_blank" rel="noopener">Telegram t.me/thesharpteam</a></p>
@@ -416,7 +416,7 @@ var plays=[
 {t:'gold',lg:'NCAAF',pick:'West Virginia Mountaineers ML',g:'Kansas Jayhawks @ West Virginia Mountaineers · 3:30 PM ET',c:'img/comprobantes/2026-11-14-west-virginia-mountaineers.jpg',inj:0,o:-125,mo:57.9,u:.59,r:'l',th:'The market rates Kansas the stronger side, but our model rates West Virginia higher on form and matchup, with a clean injury report on both sides. The edge is small, so the stake stays at the standard Gold size.'},
 {t:'gold',lg:'NCAAF',pick:'Washington Huskies ML',g:'Washington Huskies @ Michigan State Spartans · 5:30 PM ET',c:'img/comprobantes/2026-11-14-washington-huskies.jpg',inj:0,o:-130,mo:59.4,u:.6,r:'w',th:'The highest win probability on today’s board at −130, against a Michigan State side missing 10 players, including its top tackler. A favorite with an edge is a calmer way to use a small advantage.'},
 {t:'gold',lg:'NHL',pick:'Montréal Canadiens ML',g:'Colorado Avalanche @ Montréal Canadiens · 7:00 PM ET',c:'img/comprobantes/2026-11-14-montreal-canadiens.jpg',inj:10,o:-117,mo:54,u:.6,r:'l',th:'On the card by Alex’s direct order — declared as an override, not a model play. At the published price the model sat just below break-even (edge −0.3, EV −0.6%); the morning Sharp Money flow backed Montréal.'},
-{t:'plat',lg:'NCAAF',pick:'Utah Utes ML',g:'Utah Utes @ Arizona Wildcats · 10:30 PM ET',c:'img/comprobantes/2026-11-14-utah-utes.jpg',inj:0,wx:{t:58,v:'Casino Del Sol Stadium'},o:-104,mo:56.4,u:1,r:'p',th:'Utah is 9–0 and No. 2 nationally, with QB Devon Dampier healthy (27 total TDs) against an Arizona secondary thinned by injuries. The edge clears the Platinum entry band, so the stake is a full unit.'}];
+{t:'plat',lg:'NCAAF',pick:'Utah Utes ML',g:'Utah Utes @ Arizona Wildcats · 10:30 PM ET',c:'img/comprobantes/2026-11-14-utah-utes.jpg',inj:0,wx:{t:58,v:'Casino Del Sol Stadium'},o:-104,mo:56.4,u:1,r:'p',th:'Utah is 9–0 and No. 2 nationally, with QB Devon Dampier healthy (27 total TDs) against an Arizona secondary thinned by injuries. The edge clears the Sharp Edge entry band, so the stake is a full unit.'}];
 var _stA=document.getElementById('stA'),_stB=document.getElementById('stB');
 if(plays.length){_stA.hidden=true;_stB.hidden=false}else{_stA.hidden=false;_stB.hidden=true}
 var lgs=[['MLB',19,6],['NFL',12,9],['NCAAF',10,5],['NHL',13,15],['NBA',9,11]];
@@ -443,7 +443,7 @@ var rs=p.r==='w'?'<span class="res w">WON +'+$2(tw)+'</span>':p.r==='l'?'<span c
 var be=p.o<0?(-p.o)+' ÷ ('+(-p.o)+' + 100)':'100 ÷ ('+p.o+' + 100)';
 var evp=s>0?(e/s*100):0;
 var pills='';if(p.wx)pills+='<span class="pill2">🌥 <b>'+p.wx.t+'°</b> · '+p.wx.v+'</span>';if(p.inj!=null)pills+='<span class="pill2">✚ Injuries <b>'+p.inj+'</b></span>';if(pills)pills='<div class="pills">'+pills+'</div>';
-h+='<article class="pick '+p.t+'"><div class="ph"><b>'+(p.t==='gold'?'👑 GOLD PLAY':'💎 PLATINUM PLAY')+'</b><span class="lgc">'+p.lg+'</span></div><div class="pb"><h3>'+p.pick+'</h3><div class="gm">'+p.g+'</div>'+pills+rs+'</div>'
+h+='<article class="pick '+p.t+'"><div class="ph"><b>'+(p.t==='gold'?'👑 GOLD PLAY':'💎 SHARP EDGE PLAY')+'</b><span class="lgc">'+p.lg+'</span></div><div class="pb"><h3>'+p.pick+'</h3><div class="gm">'+p.g+'</div>'+pills+rs+'</div>'
 +'<div class="px"><div><small>PRICE POSTED</small><b>'+pr(p.o)+'</b><em style="color:var(--m)">Novig · ticket matched ✓</em></div><div><small>STAKE</small><b>'+$(s)+'</b><em>'+p.u+'u · ticket matched ✓</em></div></div>'
 +'<div class="ac"><a class="btn pri" href="https://novig.com" target="_blank" rel="noopener">↗ Place at Novig</a><button class="btn" data-share="'+p.pick+'">Share</button>'+(p.c?'<a class="btn" href="/static/'+p.c+'" target="_blank" rel="noopener">🎫 Receipt</a>':'')+'<button class="btn'+(tr[i]?' on':'')+'" data-t="'+i+'">'+(tr[i]?'✓ Tracked':'+ Track')+'</button></div>'
 +'<button class="wy" data-x="'+i+'"><span>WHY WE LIKE IT · Model '+p.mo.toFixed(1)+'% · Edge '+(ed>=0?'+':'')+ed.toFixed(1)+' · EV '+(evp>=0?'+':'−')+Math.abs(evp).toFixed(1)+'%</span><span style="color:var(--au)">Open the analysis ▾</span></button><div class="more" id="x'+i+'">'
