@@ -114,7 +114,7 @@
       <div class="mr-gap"><div class="gv">{{ '+' if s.gap > 0 }}{{ s.gap }}</div><div class="gl">GAP</div></div>
     </div>
     {% endfor %}
-    {% else %}
+    {% elif most_bet %}
     <p class="mr-none">Not posted yet — no splits are in for today's card so far. When the first one posts, every side lands here.</p>
     {% endif %}
   </div>
