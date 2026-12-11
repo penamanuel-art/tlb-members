@@ -59,7 +59,7 @@
       <span class="yw-thumb-fallback">THE<br>SHARP<br>TEAM</span>
       {% endif %}
       <span class="yw-main">
-        <span class="yw-meta"><span class="yw-badge {{ 'yw-b-plat' if es_plat else 'yw-b-gold' }}">{{ 'PLATINUM' if es_plat else 'SHARP PICKS FREE' }}</span><span class="yw-kind">{{ 'Platinum' if es_plat else 'Sharp Picks Free' }} play{% if j.liga %} · {{ j.liga }}{% endif %}</span></span>
+        <span class="yw-meta"><span class="yw-badge {{ 'yw-b-plat' if es_plat else 'yw-b-gold' }}">{{ 'SHARP EDGE' if es_plat else 'SHARP PICKS FREE' }}</span><span class="yw-kind">{{ 'Sharp Edge' if es_plat else 'Sharp Picks Free' }} play{% if j.liga %} · {{ j.liga }}{% endif %}</span></span>
         <span class="yw-pick">{{ partes[0] }}</span>
         {% if j.abbr and j.opp_abbr %}<span class="yw-match">{{ j.abbr }} vs {{ j.opp_abbr }}</span>{% endif %}
         {% if j.comprobante %}<span class="yw-view">🎫 View ticket</span>{% endif %}
@@ -81,7 +81,7 @@
         <p class="ticket-pick">{{ j.pick }} {{ fmt_odds(j.cuota) }}</p>
         <div class="ticket-rows">
           <div><span>Date</span><b>{{ d.fecha }}</b></div>
-          <div><span>Level</span><b>{{ 'PLATINUM' if es_plat else 'SHARP PICKS FREE' }}</b></div>
+          <div><span>Level</span><b>{{ 'SHARP EDGE' if es_plat else 'SHARP PICKS FREE' }}</b></div>
           <div><span>Result</span><b class="{{ 'pos' if won else 'neg' }}">{{ 'WON' if won else 'LOST' }}{% if j.profit is not none %} · {{ ('+$%.2f' % j.profit) if j.profit >= 0 else ('-$%.2f' % -j.profit) }}{% endif %}</b></div>
         </div>
         <p class="ticket-note">Original receipt not uploaded for this play.</p>
@@ -129,7 +129,7 @@
   </details>
   <details class="acc-item">
     <summary class="acc-head"><span class="acc-titulo">How do I unlock the Sharp Edge Play?</span></summary>
-    <div class="acc-body"><p>Use the "Unlock" button on the Platinum card to activate your weekly access.</p></div>
+    <div class="acc-body"><p>Use the "Unlock" button on the Sharp Edge card to activate your weekly access.</p></div>
   </details>
 </div>
 
