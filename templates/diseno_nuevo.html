@@ -1236,8 +1236,26 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   {% set _tb_plays = plays|default([], true) %}
   {% set _tb_gold = _tb_plays|selectattr('nivel','in',['GOLD','FREE'])|list|length %}
   {% set _tb_plat = _tb_plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+  {# Orden Alex 2026-12-11 ~3:21 PM ET: título DINÁMICO según el juego más temprano de hoy — antes de las 5:00 PM ET «Today's Plays, by Program»; 5:00 PM o después «Tonight's Plays, by Program»; sin hora conocida, Tonight's por defecto. La hora sale de game_time_et/hora de cada jugada de hoy (plays); si no hay jugadas publicadas, plays trae las pendientes pa'l admin o viene vacío (miembros) y cae en el defecto. #}
+  {% set _tb_ns = namespace(earliest=1440) %}
+  {% for _p in _tb_plays %}
+    {% set _gt = ((_p.game_time_et|default('', true) or _p.hora|default('', true) or '')|string).replace(' ET', '')|trim %}
+    {% if _gt %}
+      {% set _pp = _gt.split(' ') %}
+      {% if _pp|length >= 2 %}
+        {% set _hh = _pp[-2].split(':') %}
+        {% set _h24 = (_hh[0]|int % 12) + (12 if _pp[-1]|upper == 'PM' else 0) %}
+        {% set _mins = _h24 * 60 + (_hh[1]|int if _hh|length > 1 else 0) %}
+        {% if _mins < _tb_ns.earliest %}{% set _tb_ns.earliest = _mins %}{% endif %}
+      {% elif _pp[0].replace(':', '').isdigit() %}
+        {% set _hh = _pp[0].split(':') %}
+        {% set _mins = (_hh[0]|int) * 60 + (_hh[1]|int if _hh|length > 1 else 0) %}
+        {% if _mins < _tb_ns.earliest %}{% set _tb_ns.earliest = _mins %}{% endif %}
+      {% endif %}
+    {% endif %}
+  {% endfor %}
   <section class="tst-tb" id="dnTonightsBoard">
-    <div class="dn-sec-head"><h2>Tonight's board</h2></div>
+    <div class="dn-sec-head"><h2>{% if _tb_ns.earliest < 1020 %}Today's Plays, by Program{% else %}Tonight's Plays, by Program{% endif %}</h2></div>
     <p class="tst-tb-sub">Up to 2 documented plays a day · The Sharp Edge Play is our main play · $1 for your first week</p>
     <div class="tst-tb-card">
       <div class="tst-tb-top">
