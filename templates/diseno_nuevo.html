@@ -875,12 +875,12 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    pastillita segun haya jugada de ese nivel hoy en `plays`. NUNCA
    conteo de premium, ni pick, equipo, linea, cuota, stake ni ticket.
    NO hay tercera tarjeta: ni Sharp Edge, ni Bonus ni Owner Selection. Mismo lenguaje
-   que la tarjeta oficial v8 (fondo #051B24, titulo 16.5px CSS = 14px
+   que la tarjeta oficial en vivo (fondo degradado 135deg #0A2E3A->#07242F, titulo 16.5px CSS = 14px
    visual con el zoom .85 de .dn-wrap); borde neutro + rayita turquesa
    #14C8B4 a la izquierda, como la tarjeta oficial. ===== */
 .tst-tb{margin-top:22px}
 .tst-tb-sub{color:#9AA1AE;font-size:14px;line-height:1.5;margin:6px 0 13px}
-.tst-tb-card{background:#051B24;border:1.2px solid #2A2E3A;border-left:3px solid #14C8B4;border-radius:12px;padding:18px 19px 17px;margin:0 0 12px}
+.tst-tb-card{background:linear-gradient(135deg,#0A2E3A,#07242F);border:1.2px solid #2A2E3A;border-left:3px solid #14C8B4;border-radius:12px;padding:18px 19px 17px;margin:0 0 12px}
 .tst-tb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .tst-tb-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
 /* Orden Alex 2026-12-11 ~3:03 PM ET: conteo en vivo al ladito del título de cada tarjeta resumen — Gold «1 play», Sharp Edge «0 plays today» hoy; el número sale de _tb_gold/_tb_plat (jugadas publicadas hoy por nivel), nunca fijo. */
@@ -1250,7 +1250,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% if _tb_gold %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
       <a class="tst-tb-btn" href="#dnYourPlays">View plays</a>
     </div>
-    {# Orden Alex 2026-12-11 ~3:06-3:09 PM ET (REVISA la orden de las 2:58 PM): la tarjeta resumen Sharp Edge sale pa' TODOS en dos versiones — sin membresía: bloqueada con 🔒 + «Unlock for $1 →» (invita a desbloquear la 1ª semana por $1, nunca gratis); miembro que paga: desbloqueada (sin 🔒) con «You're already a member» + botón «View plays». Mismo fondo que la tarjeta oficial v8 (#051B24). #}
+    {# Orden Alex 2026-12-11 ~3:06-3:09 PM ET (REVISA la orden de las 2:58 PM): la tarjeta resumen Sharp Edge sale pa' TODOS en dos versiones — sin membresía: bloqueada con 🔒 + «Unlock for $1 →» (invita a desbloquear la 1ª semana por $1, nunca gratis); miembro que paga: desbloqueada (sin 🔒) con «You're already a member» + botón «View plays». Mismo fondo que la tarjeta oficial en vivo (degradado 135deg #0A2E3A->#07242F). #}
     <div class="tst-tb-card">
       <div class="tst-tb-top">
         <div>
