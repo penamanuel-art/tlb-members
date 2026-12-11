@@ -1064,7 +1064,7 @@ def _resend_send(to: str, subject: str, text_body: str, html_body=None) -> tuple
     # en vez de «The Sharp Team» — el nombre va SIEMPRE.
     if "<" not in from_addr:
         from_addr = f"The Sharp Team <{from_addr}>"
-    reply_to = (os.environ.get("EMAIL_USER") or "thesharpteam8@gmail.com").strip()
+    reply_to = (os.environ.get("EMAIL_USER") or "support@thesharpteam.bet").strip()
     payload = {"from": from_addr, "to": [to], "subject": subject,
                "reply_to": reply_to, "text": text_body}
     _baja_hdr = _baja_url(to)
