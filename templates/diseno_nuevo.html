@@ -1159,26 +1159,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% endfor %}
       {% endif %}
       {% if teaser_platinum and not miembro_platinum %}
-      {# Teasers ABAJO, en el orden de ellos (2026-12-11, revisión en
-         vivo: Bonus primero, Owner Selection después): Sharp Edge
-         primero y Platinum Selection después. El ticket
-         bloqueado/borroso no va más — solo la tarjeta, con el
-         conteo en vivo y el botón a pagar Platinum. Cada teaser
-         solo sale si su conteo es mayor que 0. Sin pick, equipo,
-         línea, cuota, stake ni ticket. #}
-      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
-      {% if vaults %}
-      <div class="tst-teaser">
-        <div class="tst-teaser-top">
-          <span class="tst-teaser-lock">🔒</span>
-          <div>
-            <div class="tst-teaser-title">{{ vaults|length }} Sharp Edge play{{ 's' if vaults|length != 1 }} on today's board</div>
-            <div class="tst-teaser-sub">Included with a Platinum membership. Platinum members only.</div>
-          </div>
-        </div>
-        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Sharp Edge Plays&nbsp;↗</a>
-      </div>
-      {% endif %}
+      {# Teasers ABAJO (2026-12-11, orden de Alex: debajo de las
+         dos Gold gratis va la tarjetita Platinum Selection;
+         Sharp Edge va después, SOLO si hay jugada Sharp Edge
+         (conteo > 0). NO hay tarjeta Bonus y Sharp Edge NO es
+         un bonus. El ticket bloqueado/borroso no va más — solo
+         la tarjeta, con el conteo en vivo y el botón a pagar
+         Platinum. Sin pick, equipo, línea, cuota, stake ni ticket. #}
       {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% if plats %}
       <div class="tst-teaser">
@@ -1190,6 +1177,19 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           </div>
         </div>
         <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Platinum Selections&nbsp;↗</a>
+      </div>
+      {% endif %}
+      {% if vaults %}<div class="pdl-board-sub"><span class="pdl-state">SHARP EDGE</span><span class="pdl-count">{{ vaults|length }} play{{ 's' if vaults|length != 1 }}</span></div>{% endif %}
+      {% if vaults %}
+      <div class="tst-teaser">
+        <div class="tst-teaser-top">
+          <span class="tst-teaser-lock">🔒</span>
+          <div>
+            <div class="tst-teaser-title">{{ vaults|length }} Sharp Edge play{{ 's' if vaults|length != 1 }} on today's board</div>
+            <div class="tst-teaser-sub">Included with a Platinum membership. Platinum members only.</div>
+          </div>
+        </div>
+        <a class="tst-teaser-btn" href="{{ url_for('desbloquear_platinum') }}">See Sharp Edge Plays&nbsp;↗</a>
       </div>
       {% endif %}
       {% endif %}
