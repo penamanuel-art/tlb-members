@@ -880,19 +880,19 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    #14C8B4 a la izquierda, como la tarjeta oficial. ===== */
 .tst-tb{margin-top:22px}
 .tst-tb-sub{color:#9BA0AC;font-size:14px;line-height:1.5;margin:6px 0 13px}
-.tst-tb-card{background:#20232D;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:18px;padding:18px 19px 17px;margin:0 0 12px}
+.tst-tb-card{background-color:#151922;background-image:linear-gradient(90deg,#37311B 0%,#241F16 20%,#1B1B1B 35%,#151922 55%,#151922 100%);border:1px solid #5C4C2B;border-radius:18px;padding:18px 19px 17px;margin:0 0 12px}
 .tst-tb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .tst-tb-title{color:#FFFFFF;font-size:16.5px;font-weight:700;line-height:1.3}
 /* Orden Alex 2026-12-11 ~3:03 PM ET: conteo en vivo al ladito del título de cada tarjeta resumen — Gold «1 play», Sharp Edge «0 plays today» hoy; el número sale de _tb_gold/_tb_plat (jugadas publicadas hoy por nivel), nunca fijo. */
 .tst-tb-count{font-size:12.5px;font-weight:600;color:#9BA0AC;margin-left:6px;white-space:nowrap}
-.tst-tb-lock{flex:0 0 auto;font-size:18px;line-height:1.3}
+.tst-tb-lock{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:#37311B;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
 .tst-tb-tag{color:#9BA0AC;font-size:14px;line-height:1.45;margin-top:4px}
 /* Orden Alex 2026-12-11 ~3:06-3:09 PM ET: mensajito al miembro que ya paga, en la tarjeta Sharp Edge desbloqueada. */
 .tst-tb-member{color:#69DC9E;font-size:13.5px;font-weight:700;margin-top:6px}
 .tst-tb-rec{color:#FFFFFF;font-size:15px;font-weight:600;margin-top:11px}
 .tst-tb-pill{display:inline-block;font-size:13px;font-weight:700;color:#9BA0AC;background:rgba(255,255,255,.02);border:1px solid #2A3348;border-radius:8px;padding:5px 11px;margin-top:10px}
 .tst-tb-pill.on{color:#69DC9E;background:rgba(94,201,140,.07);border-color:rgba(94,201,140,.32)}
-.tst-tb-btn{display:block;text-align:center;text-decoration:none;color:#D1D5DB;background:#20232D;border:1.2px solid #2A3348;border-radius:12px;font-size:15.5px;font-weight:700;padding:14px 12px;margin-top:14px}
+.tst-tb-btn{display:block;text-align:center;text-decoration:none;color:#D1D5DB;background:#1C202B;border:1.2px solid #2A3348;border-radius:12px;font-size:15.5px;font-weight:700;padding:14px 12px;margin-top:14px}
 /* ===== PANEL EN VIVO «Today's plays» (2026-12-04, aprobado por
    Alex con su captura de Action: solo la información de las
    jugadas, sin el menú de abajo). Letra NORMAL del sistema en todo
@@ -2896,7 +2896,7 @@ body .tstf-card,body .pdl-status,body .dn-chan-card,body .dn-hero-card,
 body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
 body .dnaf,body .dnaf-block,body .dnaf-bar,body .dnaf-srow,body .dn-board,body .pdl-empty,body .dn-sheet-sum,body .dn-mem.big{background:#1D2028 !important;background-image:none !important;border-color:#414553 !important}
 body .tstf-card{border-left:3px solid #69DC9E !important}
-body .tstf-datos{background:#20232D !important;border-color:#2A3348 !important}
+body .tstf-datos{background:#20232D !important;border-color:#69DC9E !important}
 body .tstf-btn{background:#1D2028 !important;border-color:#414553 !important}
 body .tstf-pill{background:#0C2E26 !important;color:#69DC9E !important}
 body .tstf-track{background:#5EC98C !important;border-color:#5EC98C !important;color:#000000 !important}
@@ -2990,7 +2990,7 @@ body .tstf-abajo{background:#20232D !important}
    va del MISMO color de la division de abajo (desde las rayitas),
    no del tono de arriba. Track turquesa se queda como esta. */
 body .tstf-btn{background:#1D2028 !important;border-color:#414553 !important}
-body .tstf-datos{background:#20232D !important;border-color:#2A3348 !important}
+body .tstf-datos{background:#20232D !important;border-color:#69DC9E !important}
 body .tstf-perfo{border-top-color:rgba(105,220,158,.45) !important}
 body .tstf-perfo::before,body .tstf-perfo::after{
   background:#0D0F15 !important;border-color:#2A3348 !important}
@@ -3142,15 +3142,34 @@ body #tstSheet .pt-ico svg path{fill:#1ED18A !important}
    bloque va al final del documento, SIN condición, pa' que mande sobre
    todos los grupos de tema: el grupo de tonos pisaba la rayita Hot con
    #2A3348 y la rayita de jugada quedaba en #5EC98C, muy suave a 402px.
-   .cold se respeta en rojo (#F87171) como antes. #}
+   .cold se respeta en rojo (#F87171) como antes.
+   SEGUIMIENTO 2026-12-11 ~5:10 PM ET: la verificación en vivo midió lo
+   VIEJO (rayita 1px #5EC98C, divisorias #2A3348, Hot 4px #2A3348) porque
+   corrió 22:06-22:09 UTC, pegada al push 96d0c12 (22:06:10Z), antes de
+   que el deploy de Render propagara; el CSS de master ya estaba bien.
+   Se añaden las divisorias (.v8-divider/.v8-pdiv/.v8-hdrband) a este
+   bloque, que eran las únicas sin re-afirmación.
+   BANNER 2026-12-11 ~5:08 PM ET (foto de Alex, tarjetas Bonus/Owner de
+   WGT): las 2 tarjetas de programa llevan el brillo dorado a la
+   izquierda que se apaga (#37311B -> #151922), borde dorado oliva
+   #5C4C2B, candado sobre baldosa #37311B y botón interior #1C202B.
+   La rayita verde de resumen se quita en estas dos tarjetas (el banner
+   no la lleva); las tarjetas de jugada conservan su rayita #69DC9E. #}
 <style>
 body .dn-hot-card{border-left:5px solid #69DC9E !important}
 body .dn-hot-card.cold{border-left-color:#F87171 !important}
 body .tstf-card{border-left:3px solid #69DC9E !important}
 body .tstf-bloque{border-left-color:#69DC9E !important}
 body .v5m{border-left:3px solid #69DC9E !important}
-body .tst-tb-card{border-left:3px solid #69DC9E !important}
+body .tst-tb-card{border:1px solid #5C4C2B !important;background-color:#151922 !important;background-image:linear-gradient(90deg,#37311B 0%,#241F16 20%,#1B1B1B 35%,#151922 55%,#151922 100%) !important}
+body .tst-tb-lock{background:#37311B !important}
+body .tst-tb-btn{background:#1C202B !important}
 body .tstf-perfo{border-top-color:rgba(105,220,158,.45) !important}
+body .v8-divider{background:#69DC9E !important}
+body .v8-pdiv{background:#69DC9E !important}
+body .v8-hdrband{border-bottom-color:#69DC9E !important}
+body .tstf-div{background:#69DC9E !important}
+body .tstf-datos{border-color:#69DC9E !important}
 </style>
 </body>
 </html>
