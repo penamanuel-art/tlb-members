@@ -8871,6 +8871,11 @@ def _diseno_stats(plays_card):
     profit = round(sum(m[3] for m in merged), 2)
     settled = ganadas + perdidas
     plat = [m[0] for m in merged if m[1] in ("ELITE", "PLATINUM")][-10:]
+    # Tonight's board (2026-12-11): Gold y Sharp Edge (VAULT) en sus
+    # ultimas 10, mismo patron que plat10 — GOLD/FREE -> GOLD, como en
+    # «niveles» arriba. El render calcula en vivo, nada hardcodeado.
+    gold = [m[0] for m in merged if m[1] in ("GOLD", "FREE")][-10:]
+    vault = [m[0] for m in merged if m[1] == "VAULT"][-10:]
     # Serie de unidades de las ultimas 14 liquidadas (grafico de la
     # seccion Performance de los disenos) y record por nivel, con el
     # mismo mapeo de /records (ELITE/PLATINUM -> PLATINUM, GOLD/FREE
@@ -8933,6 +8938,10 @@ def _diseno_stats(plays_card):
         "win_rate": round(ganadas / settled * 100, 1) if settled else 0.0,
         "plat10": ({"w": plat.count("WON"), "l": plat.count("LOST")}
                    if plat else None),
+        "gold10": ({"w": gold.count("WON"), "l": gold.count("LOST")}
+                   if gold else None),
+        "vault10": ({"w": vault.count("WON"), "l": vault.count("LOST")}
+                    if vault else None),
         "ligas": ligas,
         "ultimas": ultimas,
         "ultimas_u": round(sum(x["u"] for x in ultimas), 2),
