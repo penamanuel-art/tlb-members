@@ -6384,7 +6384,7 @@ def nivel_display(nivel) -> str:
     siguen usando ELITE/GOLD como valores internos."""
     n = (nivel or "").upper()
     if n in ("ELITE", "PLATINUM"):
-        return "PLATINUM"
+        return "SHARP EDGE"
     if n == "FREE":
         return "FREE PICK"
     if n == "VAULT":
