@@ -1,6 +1,6 @@
 {% extends "base_v2.html" %}
 {% block title %}Unlock Platinum — The Sharp Team{% endblock %}
-{# Página de aterrizaje de la membresía Platinum (2026-12-12, orden de Alex: «una parecida» a la de la referencia, con nuestra marca, datos y precios): pastilla «Every play graded in public», titular «One membership. Every pick, every tool.», tarjeta de prueba con el récord oficial en vivo (base oficiales desde _desbloquear_board(); la historia vieja Sharp Edge/VAULT 6-4 va separada) y dos tickets ganados reales, precios (Platinum $1 primera semana → $15.99/semana; cuenta gratis $0), barra de primera semana, fila de confianza, «What is included», tarjeta de pago, bloque de miembro, FAQ, enlaces y pie legal — mismo orden de secciones que la landing de la referencia (orden de Alex 2026-12-12 13:12 ET: las opciones incluidas van tras la barra y la confianza, sin el pago metido entre la tarjeta de precio y las opciones). El pago sigue INCRUSTADO aquí: Payment Element en modo diferido (cargar la página NO crea nada en Stripe; la suscripción nace al pulsar pagar) con los campos billingDetails en «never» pasados en confirmParams (nombre/email/teléfono — arreglo 2026-12-01, no tocar). Confirmación post-pago y red de seguridad intactas. #}
+{# Página de aterrizaje de la membresía Platinum (2026-12-12, orden de Alex: «una parecida» a la de la referencia, con nuestra marca, datos y precios): pastilla «Every play graded in public», titular «One membership. Every pick, every tool.», tarjeta de prueba con el récord oficial en vivo (base oficiales desde _desbloquear_board(); la historia vieja Sharp Edge/VAULT 6-4 va separada) y dos tickets ganados reales, precios (Platinum 7 días gratis → $15.99/semana; cuenta gratis $0), barra de primera semana, fila de confianza, «What is included», tarjeta de pago, bloque de miembro, FAQ, enlaces y pie legal — mismo orden de secciones que la landing de la referencia (orden de Alex 2026-12-12 13:12 ET: las opciones incluidas van tras la barra y la confianza, sin el pago metido entre la tarjeta de precio y las opciones). Sin pago incrustado (2026-12-12, orden de Alex): el botón «Start my free week» lleva a /checkout, donde vive el Payment Element. Confirmación post-pago y red de seguridad intactas pa' vueltas viejas. #}
 {% block content %}
 {% if checkout_ok %}
 {# CONFIRMACIÓN POST-PAGO (2026-11-30, tras el caso de Alex del
@@ -45,7 +45,7 @@
     <div class="upl-done-check" aria-hidden="true">✓</div>
     <p class="upl-done-kick">PLATINUM MEMBERSHIP</p>
     <h2 class="upl-done-h">You're Platinum!</h2>
-    <p class="upl-done-price">${{ fb_purchase or ('1.00' if entrada_1 else '15.99') }} charged today · then $15.99/week — cancel anytime</p>
+    <p class="upl-done-price">{% if entrada_1 and not fb_purchase %}$0 charged today · 7-day free trial · first charge $15.99 on {{ first_charge_date }}{% else %}${{ fb_purchase or '15.99' }} charged today · then $15.99/week{% endif %} — cancel anytime</p>
     <ul class="upl-done-inc">
       <li><span class="ck">✓</span> Every Platinum play — plus the Gold plays, all on one card</li>
       <li><span class="ck">✓</span> The Sharp Edge Play — our main play of the day</li>
@@ -255,7 +255,7 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
     <div class="lp-card plat">
       <p class="lp-clabel">PLATINUM</p>
       {% if entrada_1 or anonimo %}
-      <p class="lp-cprice">$1 <small>first week</small></p>
+      <p class="lp-cprice">$0 <small>7 day free trial</small></p>
       <p class="lp-csub">then $15.99/week</p>
       {% else %}
       <p class="lp-cprice">$15.99 <small>per week</small></p>
@@ -263,9 +263,9 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
       {% endif %}
       <p class="lp-ctext">Everything below is included — every play, every tool. Cancel online anytime, no contracts.</p>
       {% if anonimo %}
-      <a class="lp-btn" href="{{ url_for('register') }}">Start Platinum — $1 first week →</a>
+      <a class="lp-btn" href="{{ url_for('register') }}">Start my free week →</a>
       {% else %}
-      <a class="lp-btn" href="#upl-buy">Start Platinum — {% if entrada_1 %}$1 first week{% else %}$15.99/week{% endif %} →</a>
+      <a class="lp-btn" href="{{ url_for('checkout_platinum') }}">{% if entrada_1 %}Start my free week{% else %}Start Platinum — $15.99/week{% endif %} →</a>
       {% endif %}
     </div>
     <div class="lp-card">
@@ -284,7 +284,7 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
 
 
   {% if entrada_1 or anonimo %}
-  <div class="lp-week"><b>Start for $1.</b> Your first week of Platinum is $1 today — full access from the moment you join. Cancel before it renews and you never pay the $15.99.</div>
+  <div class="lp-week"><b>Start free.</b> Your first 7 days of Platinum are free — full access from the moment you join. Cancel before the trial ends and you never pay the $15.99.</div>
   {% else %}
   <div class="lp-week"><b>$15.99/week, cancel anytime.</b> Cancel online whenever you want — your access stays on until the end of the week you paid for.</div>
   {% endif %}
@@ -322,174 +322,6 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
     </div>
   </section>
 
-  <section class="lp-pay" id="upl-buy">
-    <h2 class="lp-pay-h">Complete your Platinum</h2>
-    <p class="lp-pay-sub">{% if entrada_1 or anonimo %}$1 today · then $15.99/week{% else %}$15.99/week from today{% endif %} · cancel anytime</p>
-    {% if not anonimo %}
-    <div class="upl-disc"><b>Recurring billing disclosure:</b> {% if entrada_1 %}You pay $1 today for your first week; Platinum then continues at $15.99/week, renewing automatically every week until you cancel.{% else %}You pay $15.99 today; Platinum continues at $15.99/week, renewing automatically every week until you cancel.{% endif %} Cancel anytime from your account — no contracts, no cancellation fees. {% if entrada_1 %}Your price — $1 today, then $15.99/week — is the whole price, shown at checkout before you pay{% else %}$15.99/week is the whole price, shown at checkout before you pay{% endif %} — no calls, no retention scripts. Payments are processed securely by Stripe; your card is held by Stripe — we never see or store your card number.</div>
-    {% endif %}
-    {% if user_email %}<div class="upl-as"><div class="upl-as-in"><span class="e">✓ {{ user_email }}</span><span class="o">Not you? <a href="{{ url_for('logout') }}">Log out</a></span></div></div>{% endif %}
-    {% if past_due %}
-    <div class="upl-duenote">⚠ Your Platinum is paused — a card payment failed. <a href="{{ url_for('cuenta') }}">Update your card in your account</a> to restore access, or start fresh below.</div>
-    {% endif %}
-    {% if anonimo %}
-    <div style="margin:14px 0 0;text-align:center;">
-      <a class="upl-cta" href="{{ url_for('register') }}">Get started — $1 first week &rarr;</a>
-      <p style="margin:10px 0 0;font-size:13px;color:#9BA0AC;">It takes a minute — create your account, confirm your email, and Platinum unlocks for $1 for your first week. Already a member? <a href="{{ url_for('login', next=url_for('desbloquear_platinum')) }}" style="color:#69DC9E;font-weight:800;">Log in</a></p>
-    </div>
-    {% elif stripe_embed_ok %}
-    <div class="upl-brands"><span class="upl-brand visa">VISA</span><span class="upl-brand mc"><i>●</i><b>●</b>&nbsp;MasterCard</span><span class="upl-brand disc">DISCOVER</span><span class="upl-brand amex">AMEX</span></div>
-    <div class="upl-embbox" id="upl-emb-box">
-      <p class="upl-embload" id="upl-emb-loading">Loading secure payment form…</p>
-      <div id="upl-pe-form"></div>
-      <p class="upl-pe-err" id="upl-pe-error"></p>
-    </div>
-    <button class="upl-cta" id="upl-pay-btn" type="button" style="display:none">Start Platinum - {% if entrada_1 %}$1 first week{% else %}$15.99/week{% endif %} →</button>
-    <a class="upl-cta" id="upl-emb-fallback" href="{% if entrada_1 %}{{ url_for('desbloquear_platinum') }}{% else %}{{ stripe_url }}{% endif %}" target="_blank" rel="noopener" style="display:none">Start Platinum - {% if entrada_1 %}$1 first week{% else %}$15.99/week{% endif %} →</a>
-    <noscript><a class="upl-cta" href="{% if entrada_1 %}{{ url_for('desbloquear_platinum') }}{% else %}{{ stripe_url }}{% endif %}" target="_blank" rel="noopener">Start Platinum - {% if entrada_1 %}$1 first week{% else %}$15.99/week{% endif %} →</a></noscript>
-    {% else %}
-    <div class="upl-brands"><span class="upl-brand visa">VISA</span><span class="upl-brand mc"><i>●</i><b>●</b>&nbsp;MasterCard</span><span class="upl-brand disc">DISCOVER</span><span class="upl-brand amex">AMEX</span></div>
-    <a class="upl-cta" href="{% if entrada_1 %}{{ url_for('desbloquear_platinum') }}{% else %}{{ stripe_url }}{% endif %}" target="_blank" rel="noopener">Start Platinum - {% if entrada_1 %}$1 first week{% else %}$15.99/week{% endif %} →</a>
-    {% endif %}
-    {% if not anonimo %}
-    <p class="upl-under">✓ {% if entrada_1 %}$1 first week, then $15.99/week{% else %}$15.99/week{% endif %} · cancel anytime, no hassle</p>
-    <div class="upl-next"><b>What happens next:</b> the moment your payment clears, Platinum turns on automatically — every play, board and tool unlocks right here in your Dashboard, and every official play is posted before game time. No setup, no waiting, no calls.</div>
-    <p class="upl-trust">🔒 256-bit SSL · Stripe secured · Cancel anytime</p>
-    {% endif %}
-  </section>
-  {% if stripe_embed_ok and not anonimo %}
-  <script src="https://js.stripe.com/v3"></script>
-  <script>
-  (function(){
-    var box=document.getElementById('upl-emb-box'),
-        fb=document.getElementById('upl-emb-fallback'),
-        load=document.getElementById('upl-emb-loading'),
-        btn=document.getElementById('upl-pay-btn'),
-        err=document.getElementById('upl-pe-error'),
-        pagoUrl="{{ url_for('desbloquear_platinum') }}",
-        cancelUrl="{{ url_for('desbloquear_cancel_attempt') }}";
-    function fallback(){
-      if(box){box.style.display='none';}
-      if(btn){btn.style.display='none';}
-      if(fb){fb.style.display='block';}
-    }
-    function showErr(msg){
-      if(err){err.textContent=msg;err.style.display='block';}
-    }
-    function limpiarIntento(){
-      // El pago NO se cobró (2026-11-25, orden de Alex: nadie queda
-      // en Stripe sin pagar): se avisa al servidor pa' que cancele
-      // la suscripción del intento y borre el cliente si quedó como
-      // cascarón sin pagos. keepalive: el aviso sale aunque el
-      // miembro cierre o recargue la página justo después del fallo.
-      try{
-        fetch(cancelUrl,{method:"POST",credentials:"same-origin",keepalive:true}).catch(function(){});
-      }catch(e){}
-    }
-    if(!window.Stripe||!btn){fallback();return;}
-    var stripe=Stripe({{ stripe_pk|tojson }}),
-        elements=null,
-        clientSecret=null;
-    // CREACIÓN DIFERIDA (2026-11-11, orden de Alex: «solo quiero
-    // clientes en Stripe cuando paguen»): el formulario monta en modo
-    // diferido (mode subscription, $15.99) SIN llamar a ningún
-    // endpoint — cargar esta página NO crea NADA en Stripe. El
-    // Customer y la Subscription nacen SOLO cuando el miembro pulsa
-    // el botón de pagar: ahí elements.submit() valida el formulario y
-    // el POST al endpoint crea la suscripción y devuelve el
-    // client_secret (ver el handler del botón, más abajo).
-    elements=stripe.elements({mode:"subscription",amount:{{ 100 if entrada_1 else 1599 }},currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:{theme:"stripe"}});
-    var pe=elements.create("payment",{
-          layout:{type:"tabs",defaultCollapsed:false},
-          // Apple Pay EN AUTO (2026-11-11, orden de Alex por voz ~10:26 PM
-          // ET — revierte su orden de las 9:37 PM de quitarlo): la
-          // pestaña «Apple Pay» sale junto a «Card» como en el formulario
-          // de WGT, en dispositivos Apple con wallet. Los dominios
-          // thesharpteam.bet y www.thesharpteam.bet están registrados en
-          // Stripe con apple_pay ACTIVE (verificado vía API). Google Pay
-          // sigue apagado: la foto de referencia solo trae Card/Apple Pay.
-          // Link APAGADO (2026-11-28, orden de Alex: «el formulario más
-          // corto como el de ellos»): sin link:"never", Stripe monta
-          // sobre la tarjeta su sección «Save my information for faster
-          // checkout» pidiendo email y teléfono — eso alargaba el
-          // formulario. Con esto el form queda solo con los campos de
-          // la tarjeta, como el de la referencia.
-          wallets:{applePay:"auto",googlePay:"never",link:"never"},
-          fields:{billingDetails:{name:"never",email:"never",phone:"never",
-            address:{country:"auto",postalCode:"auto",line1:"auto",line2:"never",city:"auto",state:"auto"}}}
-        });
-    var listo=false;
-    pe.on("ready",function(){
-      listo=true;
-      if(load){load.style.display='none';}
-      btn.style.display='block';
-    });
-    pe.on("loaderror",function(ev){
-      console.error("[upl-pe] loaderror: "+((ev&&ev.error&&ev.error.message)||"unknown"));
-      showErr("The secure payment form could not load. Please refresh the page.");
-    });
-    pe.mount("#upl-pe-form");
-    setTimeout(function(){
-      if(!listo){console.error("[upl-pe] timeout sin ready en 20s");fallback();}
-    },20000);
-    btn.addEventListener("click",function(){
-      if(!elements||btn.disabled){return;}
-      btn.disabled=true;
-      var original=btn.textContent;
-      btn.textContent="Processing\u2026";
-      if(err){err.style.display='none';}
-      var submitPromise=elements.submit?elements.submit():Promise.resolve({});
-      submitPromise.then(function(sub){
-        if(sub&&sub.error){throw sub.error;}
-        // RECIÉN AQUÍ — con el formulario ya validado por
-        // elements.submit() — el servidor crea el Customer y la
-        // Subscription en Stripe y devuelve el client_secret.
-        return fetch("{{ url_for('desbloquear_checkout_session') }}",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({flow:"payment_element"}),credentials:"same-origin"});
-      }).then(function(r){
-        if(!r.ok){console.error("[upl-pe] endpoint HTTP "+r.status);throw new Error("We could not start your payment. Please try again.");}
-        return r.json();
-      }).then(function(d){
-        if(!d.clientSecret){console.error("[upl-pe] endpoint sin clientSecret");throw new Error("We could not start your payment. Please try again.");}
-        clientSecret=d.clientSecret;
-        // El formulario no recoge nombre, email ni teléfono (fields
-        // billingDetails en "never", pa' que el form quede corto) —
-        // Stripe EXIGE al confirmar CADA campo que esté en "never":
-        // sin pasarlos aquí, confirmPayment rebota uno a uno con el
-        // error «You specified "never" for fields.billing_details.X…»
-        // y el pago NO pasa (lo cazó Alex en vivo DOS veces,
-        // 2026-12-01: primero el nombre, después el teléfono). Se
-        // pasan los tres datos de la cuenta del miembro.
-        var pmName=({{ (user_nombre or "")|tojson }}||"").trim()||({{ (user_email or "")|tojson }}||"").split("@")[0]||"Member";
-        return stripe.confirmPayment({
-          elements:elements,
-          clientSecret:clientSecret,
-          confirmParams:{return_url:window.location.origin+pagoUrl+"?checkout=pi",
-            payment_method_data:{billing_details:{name:pmName,email:{{ (user_email or "")|tojson }},phone:{{ (user_phone or "")|tojson }}}}},
-          redirect:"if_required"
-        });
-      }).then(function(res){
-        if(res&&res.error){limpiarIntento();throw res.error;}
-        var pi=res&&res.paymentIntent;
-        if(pi&&(pi.status==="succeeded"||pi.status==="processing")){
-          window.location.replace(pagoUrl+"?checkout=pi&payment_intent="+pi.id+"&redirect_status="+pi.status);
-          return;
-        }
-        throw new Error("Your payment was not completed. Please try again.");
-      }).catch(function(e){
-        // Si el servidor YA había creado el cliente/suscripción
-        // (hay clientSecret) y el pago no se cobró, se limpia el
-        // intento en Stripe. Sin clientSecret no se creó nada y no
-        // hay nada que limpiar.
-        if(clientSecret){limpiarIntento();}
-        btn.disabled=false;
-        btn.textContent=original;
-        showErr((e&&e.message)||"Your payment could not be completed. Please check your card and try again.");
-      });
-    });
-  })();
-  </script>
-  {% endif %}
-
   <section class="lp-member">
     <h2>Already with us?</h2>
     <p><b>Already a member?</b> Your price doesn't change — Platinum is your plan, nothing to redo and nothing to re-buy. <a href="{{ url_for('cuenta') }}">Manage your account →</a></p>
@@ -501,7 +333,7 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
     <div class="lp-faq">
       <details>
         <summary>How much does Platinum cost?</summary>
-        <p>{% if entrada_1 or anonimo %}Platinum is $1 for your first week, then $15.99/week.{% else %}Platinum is $15.99/week.{% endif %} One plan with everything included — cancel anytime from your account, and your free account stays free forever.</p>
+        <p>{% if entrada_1 or anonimo %}Platinum starts with a 7-day free trial, then $15.99/week.{% else %}Platinum is $15.99/week.{% endif %} One plan with everything included — cancel anytime from your account, and your free account stays free forever.</p>
       </details>
       <details>
         <summary>What does Platinum include?</summary>
@@ -516,11 +348,11 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
         <p>If you're not happy, write to support@thesharpteam.bet within 7 days of your charge and we'll make it right. Canceling takes one click from your account page — no lock-in, ever.</p>
       </details>
       <details>
-        <summary>How does the $1 first week work?</summary>
+        <summary>How does the 7-day free trial work?</summary>
         {% if entrada_1 or anonimo %}
-        <p>You pay $1 today — a real $1 charge through Stripe, not a hold — and Platinum is fully on for 7 days. When the week ends, it continues at $15.99/week. Cancel before the renewal and you never pay the $15.99.</p>
+        <p>You add your card to start — $0 is charged today — and Platinum is fully on for 7 days. When the trial ends, it continues at $15.99/week. Cancel before the trial ends and you never pay the $15.99.</p>
         {% else %}
-        <p>The $1 first week is for first-time Platinum members. Your plan starts at $15.99/week today, billed weekly until you cancel — the same full Platinum, no lock-in.</p>
+        <p>The 7-day free trial is for first-time Platinum members. Your plan starts at $15.99/week today, billed weekly until you cancel — the same full Platinum, no lock-in.</p>
         {% endif %}
       </details>
       <details>
@@ -529,7 +361,7 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
       </details>
       <details>
         <summary>When am I charged?</summary>
-        <p>{% if entrada_1 or anonimo %}$1 today for your first week, then $15.99 every week on the same day until you cancel.{% else %}$15.99 today, then $15.99 every week on the same day until you cancel.{% endif %} Payments run through Stripe — your card is held by Stripe; we never see or store your card number.</p>
+        <p>{% if entrada_1 or anonimo %}$0 today for your 7-day free trial, then $15.99 every week on the same day until you cancel.{% else %}$15.99 today, then $15.99 every week on the same day until you cancel.{% endif %} Payments run through Stripe — your card is held by Stripe; we never see or store your card number.</p>
       </details>
       <details>
         <summary>What if my card payment fails?</summary>
@@ -546,7 +378,7 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
 
   <footer class="upl-foot">
     {% if entrada_1 or anonimo %}
-    <p>First week $1, then $15.99/week billed weekly until cancelled. Recurring weekly subscription — cancel anytime from your account, no contracts. All prices in USD.</p>
+    <p>7-day free trial, then $15.99/week billed weekly until cancelled. Recurring weekly subscription — cancel anytime from your account, no contracts. All prices in USD.</p>
     {% else %}
     <p>Recurring $15.99/week billed weekly until cancelled. Cancel anytime from your account, no contracts. All prices in USD.</p>
     {% endif %}
@@ -556,9 +388,9 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
   </footer>
 
   {% if anonimo %}
-  <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t"><b>$1 first week</b> · then $15.99/week</span><a class="upl-sticky-btn" href="{{ url_for('register') }}">Get started →</a></div></div>
+  <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t"><b>7-day free trial</b> · then $15.99/week</span><a class="upl-sticky-btn" href="{{ url_for('register') }}">Get started →</a></div></div>
   {% else %}
-  <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t">{% if entrada_1 %}<b>$1 first week</b> · then $15.99/week{% else %}<b>$15.99/week</b> · cancel anytime{% endif %}</span><a class="upl-sticky-btn" href="#upl-buy">Unlock Platinum →</a></div></div>
+  <div class="upl-sticky v2-sticky"><div class="upl-sticky-in"><span class="upl-sticky-t">{% if entrada_1 %}<b>7-day free trial</b> · then $15.99/week{% else %}<b>$15.99/week</b> · cancel anytime{% endif %}</span><a class="upl-sticky-btn" href="{{ url_for('checkout_platinum') }}">Unlock Platinum →</a></div></div>
   {% endif %}
 </div>
 <script>
