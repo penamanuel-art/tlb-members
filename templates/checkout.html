@@ -1,6 +1,6 @@
 {% extends "base_v2.html" %}
 {% block title %}Checkout — Platinum · The Sharp Team{% endblock %}
-{# Página de pago de Platinum (2026-12-12, orden de Alex: «créame la página de pago» en la forma de la referencia): encabezado PLATINUM con diamante, tarjeta resumen (7 day free trial $0.00 / After Trial, billed starting hoy+7), divisor OR PAY WITH CARD, tarjeta Credit Card con el Payment Element, botón «Start 7 day free trial» y legales nuestros debajo. Interruptor mensual (orden de Alex el mismo día): apagado = $15.99/semana; prendido = $47.62/mes ($10.99/semana, pastilla «Save $22» with monthly billing). Letra fina como la referencia. La prueba recoge la tarjeta al inicio con SetupIntent; quien ya se suscribió antes paga directo el plan elegido. La activación sigue siendo SOLO del webhook. #}
+{# Página de pago de Platinum (2026-12-12, orden de Alex: «créame la página de pago» en la forma de la referencia): encabezado PLATINUM con diamante, tarjeta resumen (7 day free trial $0.00 / After Trial, billed starting hoy+7), divisor OR PAY WITH CARD, tarjeta Credit Card con el Payment Element, botón «Start 7 day free trial» y legales nuestros debajo. Interruptor mensual (orden de Alex el mismo día): apagado = $15.99/semana; prendido = $47.62/mes ($10.99/semana, pastilla «Save $22» with monthly billing). Letra fina como la referencia. La prueba recoge la tarjeta al inicio con SetupIntent; quien ya se suscribió antes paga directo el plan elegido. La activación se confirma al arrancar la suscripción viva y el webhook la respalda de forma idempotente. #}
 {% block content %}
 <style>
 .v2-topbar{display:none!important}
@@ -67,6 +67,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 .co-done-sub{margin:10px auto 0;max-width:380px;font-size:14px;line-height:1.6;color:#9BA0AC}
 .co-done-price{display:inline-block;margin:14px 0 0;font-size:13px;font-weight:600;color:#FFFFFF;background:rgba(105,220,158,.08);border:1px solid rgba(105,220,158,.35);border-radius:999px;padding:8px 14px;line-height:1.45}
 .co-done-btn{display:block;margin:20px auto 0;max-width:380px;background:#5EC98C;color:#0D0F15!important;text-align:center;font-size:15px;font-weight:700;padding:14px 12px;border-radius:10px;text-decoration:none}
+.co-done-btn.alt{background:#24272F;color:#FFFFFF!important;border:1px solid #414553;margin-top:10px}
 .co-spin{width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #414553;border-top-color:#69DC9E;animation:cospin .9s linear infinite}
 @keyframes cospin{to{transform:rotate(360deg)}}
 .co-checkmark{width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:rgba(105,220,158,.12);border:2px solid #69DC9E;color:#69DC9E;font-size:28px;line-height:58px;font-weight:700}
@@ -82,11 +83,15 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   {% if checkout_ok %}
   <div class="co-done" id="co-done" data-activa="{{ 1 if (ya_desbloqueada and not past_due) else 0 }}">
     <div id="co-done-wait"{% if ya_desbloqueada and not past_due %} style="display:none"{% endif %}>
-      <div class="co-spin" aria-hidden="true"></div>
+      <div class="co-spin" id="co-done-spin" aria-hidden="true"></div>
       <p class="co-done-kick">PLATINUM MEMBERSHIP</p>
-      <h2 class="co-done-h">{% if trial_eligible %}Your free trial is starting…{% else %}Confirming your payment…{% endif %}</h2>
-      <p class="co-done-sub">{% if trial_eligible %}Your card is confirmed and your 7-day free trial is being turned on right now. This usually takes a few seconds, and this screen updates itself.{% else %}Your payment went through — we're turning on your Platinum access right now. This usually takes a few seconds, and this screen updates itself.{% endif %}</p>
+      <h2 class="co-done-h" id="co-done-head">{% if trial_eligible %}Your free trial is starting…{% else %}Confirming your payment…{% endif %}</h2>
+      <p class="co-done-sub" id="co-done-sub">{% if trial_eligible %}Your card is confirmed and your 7-day free trial is being turned on right now. This usually takes a few seconds, and this screen updates itself.{% else %}Your payment went through — we're turning on your Platinum access right now. This usually takes a few seconds, and this screen updates itself.{% endif %}</p>
       <p class="co-done-price">{% if trial_eligible %}$0 charged today · first charge {{ conf_amount }} on {{ first_charge_date }} · then {{ conf_then }}{% else %}${{ fb_purchase or conf_amount[1:] }} charged today · then {{ conf_then }}{% endif %}</p>
+      <div id="co-done-slow" style="display:none">
+        <p class="co-done-sub">Activation is taking longer than usual. Your card is confirmed, and we're still turning on Platinum. You can open your Dashboard now; if it still looks locked in a few minutes, contact support and we'll fix it right away.</p>
+        <a class="co-done-btn alt" href="/contact">Contact support</a>
+      </div>
       <a class="co-done-btn" href="{{ url_for('home') }}">Go to your Dashboard</a>
     </div>
     <div id="co-done-ok"{% if not (ya_desbloqueada and not past_due) %} style="display:none"{% endif %}>
@@ -103,13 +108,29 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   (function(){
     var box=document.getElementById('co-done');
     if(!box||box.getAttribute('data-activa')==='1'){return;}
-    var wait=document.getElementById('co-done-wait'), ok=document.getElementById('co-done-ok'), url="{{ url_for('desbloquear_estado') }}", tries=0;
+    var wait=document.getElementById('co-done-wait'), ok=document.getElementById('co-done-ok'),
+        slow=document.getElementById('co-done-slow'), spin=document.getElementById('co-done-spin'),
+        head=document.getElementById('co-done-head'), sub=document.getElementById('co-done-sub'),
+        url="{{ url_for('desbloquear_estado') }}", tries=0, slowShown=false;
+    function showSlow(){
+      if(slowShown){return;}
+      slowShown=true;
+      if(spin){spin.style.display='none';}
+      if(head){head.textContent="We're still turning on your Platinum";}
+      if(sub){sub.textContent="Your card is confirmed. Activation is taking a little longer than usual, so we're checking again in the background.";}
+      if(slow){slow.style.display='block';}
+    }
+    function next(){
+      if(tries<20){setTimeout(poll,3000); return;}
+      showSlow();
+      if(tries<40){setTimeout(poll,15000);}
+    }
     function poll(){
       tries++;
       fetch(url,{credentials:"same-origin",headers:{"Accept":"application/json"}}).then(function(r){return r.json();}).then(function(d){
         if(d&&d.platinum){ if(wait){wait.style.display='none';} if(ok){ok.style.display='block';} return; }
-        if(tries<40){setTimeout(poll,3000);}
-      }).catch(function(){ if(tries<40){setTimeout(poll,3000);} });
+        next();
+      }).catch(function(){ next(); });
     }
     setTimeout(poll,2500);
   })();
@@ -265,8 +286,10 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
           var si=res&&res.setupIntent;
           if(!si||si.status!=="succeeded"){ limpiarSetup(); throw new Error("Your card could not be confirmed. Please try again."); }
           return fetch(startUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({setupIntent:si.id,plan:plan}),credentials:"same-origin"}).then(function(r){
-            if(!r.ok){throw new Error("We could not start your free trial. Please try again.");}
-            return r.json();
+            return r.json().catch(function(){return {};}).then(function(d){
+              if(!r.ok){throw new Error((d&&d.error)||"We could not start your free trial. Please try again.");}
+              return d;
+            });
           }).then(function(d){
             if(!d||!d.ok||!d.subscription){throw new Error("We could not start your free trial. Please try again.");}
             window.location.replace(checkoutUrl+"?checkout=trial&sub="+encodeURIComponent(d.subscription)+"&plan="+encodeURIComponent(d.plan||plan));
