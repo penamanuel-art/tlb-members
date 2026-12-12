@@ -8946,16 +8946,124 @@ def admin_preview_home():
     return render_template("preview_home.html")
 
 
+def _members_hub_stats():
+    """Cifras de rendimiento EN VIVO pa' la Members Hub (arreglo
+    2026-12-12, auditoria de paginas: la pagina traia 7-3, 3-7,
+    64-46/110 y la tabla por liga escritos a mano y congelados).
+    Sale del archivo (data/archive.json) fusionado con las jugadas
+    ya calificadas de la card actual que el archivo aun no absorbio
+    (mismo merge de _diseno_stats, sin contar dos veces). Solo
+    jugadas oficiales: fuera bloqueadas, solo WON/LOST, y el
+    historico VAULT (6-4) va SIEMPRE separado — no entra en
+    ninguna cifra de esta pagina."""
+    orden = ["MLB", "NFL", "NBA", "NHL", "NCAAF", "CBB", "SOCCER"]
+    merged = []  # (resultado, nivel, liga, profit, stake, fecha)
+    ids_arch = set()
+    fechas_arch = set()
+    dias = sorted(load_archive(), key=lambda d: d.get("fecha") or "")
+    for d in dias:
+        fechas_arch.add(d.get("fecha"))
+        for j in d.get("jugadas", []) or []:
+            if j.get("resultado") not in ("WON", "LOST") or j.get("bloqueada"):
+                continue
+            nv = (j.get("nivel") or "").upper()
+            if nv == "VAULT":
+                continue
+            if j.get("id"):
+                ids_arch.add(j["id"])
+            merged.append((j["resultado"], nv,
+                           (j.get("liga") or "").upper(),
+                           float(j.get("profit") or 0.0),
+                           float(j.get("stake_monto") or 0.0),
+                           d.get("fecha") or ""))
+    try:
+        _raw = _json_remoto_o_local(PLAYS_RAW_URL, PLAYS_PATH)
+        _card_fecha = _raw.get("fecha") if isinstance(_raw, dict) else None
+        _card_plays = _raw.get("plays") if isinstance(_raw, dict) else []
+    except Exception:
+        _card_fecha, _card_plays = None, []
+    if _card_fecha not in fechas_arch:
+        for p in _card_plays or []:
+            _r = p.get("resultado")
+            if _r not in ("W", "L"):
+                continue
+            if p.get("id") and p["id"] in ids_arch:
+                continue
+            nv = (p.get("nivel") or "").upper()
+            if nv == "VAULT":
+                continue
+            merged.append(("WON" if _r == "W" else "LOST", nv,
+                           (p.get("liga") or "").upper(),
+                           float(p.get("profit") or 0.0),
+                           float(p.get("stake_monto") or 0.0),
+                           _card_fecha or ""))
+
+    def _rec(ps):
+        w = sum(1 for m in ps if m[0] == "WON")
+        l = sum(1 for m in ps if m[0] == "LOST")
+        n = w + l
+        if not n:
+            return None
+        return {"w": w, "l": l, "n": n, "pct": int(w / n * 100 + 0.5)}
+
+    se = [m for m in merged if m[1] in ("ELITE", "PLATINUM")]
+    desde = ""
+    if merged and merged[0][5]:
+        try:
+            desde = datetime.strptime(
+                merged[0][5], "%Y-%m-%d").strftime("%B %-d, %Y")
+        except Exception:
+            desde = merged[0][5]
+    alltime = _rec(merged)
+    if alltime:
+        alltime["desde"] = desde
+    agg = {}
+    for _res, _nv, _lg, _pf, _st, _fe in merged:
+        if not _lg:
+            continue
+        a = agg.setdefault(_lg, [0, 0])
+        a[0 if _res == "WON" else 1] += 1
+    ligas = []
+    for _lg in orden + sorted(
+            (k for k in agg if k not in orden),
+            key=lambda k: -(agg[k][0] + agg[k][1])):
+        if _lg in agg:
+            w, l = agg.pop(_lg)
+            ligas.append({"liga": _lg, "w": w, "l": l, "n": w + l,
+                          "pct": int(w / (w + l) * 100 + 0.5) if w + l else 0})
+    chart_units = []
+    for _res, _nv, _lg, _pf, _st, _fe in merged[-10:]:
+        if _st > 0:
+            chart_units.append(round(_pf / _st, 2))
+        elif _res == "LOST":
+            chart_units.append(-1.0)
+        else:
+            chart_units.append(round(_pf / 100.0, 2))
+    _mapa = {x["liga"]: x for x in ligas}
+    return {
+        "prog10": _rec(merged[-10:]),
+        "se10": _rec(se[-10:]),
+        "alltime": alltime,
+        "ligas": ligas,
+        "lgs_js": [[x["liga"], x["w"], x["l"]] for x in ligas],
+        "chart_units": chart_units,
+        "mlb": _mapa.get("MLB"),
+        "nba": _mapa.get("NBA"),
+    }
+
+
 @app.route("/admin/members-hub")
 @login_required
 def admin_members_hub():
     """Diseno Vantage 'Members Hub' montado TAL CUAL lo subio Alex
     (2026-11-15: «monta eso igual, sin cambiar nada, solo para mi»).
-    Se sirve el archivo crudo, byte por byte, sin pasar por Jinja;
     PUBLICADA a todos los miembros el 2026-11-15 (orden de Alex:
-    «Publicala»): puerta normal de miembro via login_required."""
-    with open(os.path.join(BASE_DIR, "templates", "members_hub.html"), "rb") as f:
-        return Response(f.read(), mimetype="text/html")
+    «Publicala»): puerta normal de miembro via login_required.
+    Arreglo 2026-12-12 (auditoria de paginas, orden de Alex
+    «Arreglalo»): las cifras de rendimiento ya no van escritas a
+    mano — salen en vivo de _members_hub_stats() (archivo real);
+    el diseno y el resto de la pagina quedan tal cual."""
+    return render_template("members_hub.html", mh=_members_hub_stats())
 
 
 def _diseno_stats(plays_card):
