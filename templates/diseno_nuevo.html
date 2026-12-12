@@ -233,8 +233,9 @@ fbq('track', 'PageView');
      desliza por dentro. Solo #dnSheet; las demas hojas no se tocan. */
   #dnSheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
   #dnSheet[hidden]{display:none}
-  #dnSheetList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .dn-sheet-foot{flex:0 0 auto;background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+  #dnSheet>.dn-sheet-handle,#dnSheet>.dn-sheet-head,#dnSheet>.dn-sheet-sum,#dnSheet>.dn-sheet-line{flex:0 0 auto}
+  #dnSheetList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+  .dn-sheet-foot{flex:0 0 auto;background:transparent;padding:10px 0 12px}
   .dn-sheet-foot .dn-sheet-done{margin-top:0}
   .dn-hot-foot{display:flex;align-items:center;gap:10px}
   .dn-hot-note{color:var(--mut);font-size:15px}
@@ -1575,7 +1576,7 @@ function dnHotOpen(i){
   document.getElementById('dnSheetList').innerHTML = html;
   sh.hidden = false;
   document.body.style.overflow = 'hidden';
-  sh.scrollTop = 0;
+  document.getElementById('dnSheetList').scrollTop = 0;
 }
 function dnHotClose(){
   document.getElementById('dnSheet').hidden = true;
