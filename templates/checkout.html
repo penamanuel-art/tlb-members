@@ -132,7 +132,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     {% else %}
     <div class="co-row r1"><div><div class="lab">Platinum</div><div class="sub" id="co-billed">Billed Weekly Starting Today</div></div><div class="amt"><span class="big" id="co-amt">$15.99/week</span><div class="sub" id="co-total">$15.99 total</div></div></div>
     {% endif %}
-    <div class="co-row r3"><button class="co-switch" id="co-plan-switch" type="button" role="switch" aria-checked="false" aria-label="Save ${{ monthly_save_dollars }} with monthly billing"><span class="knob"></span></button><span class="co-save">Save ${{ monthly_save_dollars }}</span><span class="co-plan-txt">with monthly billing</span></div>
+    <div class="co-row r3"><button class="co-switch" id="co-plan-switch" type="button" role="switch" aria-checked="{{ 'true' if plan=='monthly' else 'false' }}" aria-label="Save ${{ monthly_save_dollars }} with monthly billing"><span class="knob"></span></button><span class="co-save">Save ${{ monthly_save_dollars }}</span><span class="co-plan-txt">with monthly billing</span></div>
   </section>
 
 
@@ -180,7 +180,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
         payUrl="{{ url_for('desbloquear_checkout_session') }}",
         cancelUrl="{{ url_for('desbloquear_cancel_attempt') }}",
         trial={{ 'true' if trial_eligible else 'false' }},
-        plan="weekly",
+        plan="{{ plan }}",
         weeklyCents={{ weekly_cents }}, monthlyCents={{ monthly_cents }},
         planTxt={
           weekly:{amt:"$15.99/week", total:"$15.99 total",
@@ -210,6 +210,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     }
     var swEl=document.getElementById('co-plan-switch');
     if(swEl){ swEl.addEventListener("click",function(){ setPlan(plan==="monthly"?"weekly":"monthly"); }); }
+    if(plan!=="weekly"){ setPlan(plan); }
     function showErr(msg){ if(err){err.textContent=msg;err.style.display='block';} }
     function billing(){
       var email=(emailEl&&emailEl.value||"").trim();
@@ -225,7 +226,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     if(trial){
       elements=stripe.elements({mode:"setup",currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:appearance});
     }else{
-      elements=stripe.elements({mode:"subscription",amount:{{ weekly_cents }},currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:appearance});
+      elements=stripe.elements({mode:"subscription",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:appearance});
     }
     var pe=elements.create("payment",{layout:{type:"tabs",defaultCollapsed:false},wallets:{applePay:"never",googlePay:"never",link:"never"},fields:fields});
     pe.on("ready",function(){ listo=true; if(load){load.style.display='none';} btn.style.display='block'; });
