@@ -14089,39 +14089,81 @@ def _stripe_set_cancel_at_period_end(user, cancel=True):
     """Aplica (o revierte) en Stripe la cancelación al final del período de
     la suscripción del miembro (2026-10-30, orden de Alex: si el cliente
     pide cancelar, no se le cobra más — sin que nadie tenga que procesarla
-    a mano). Nunca rompe: devuelve True solo si Stripe confirmó el cambio."""
+    a mano). Nunca rompe: devuelve True solo si Stripe confirmó el cambio.
+
+    2026-12-12 (orden de Alex: «alguien cancele y que no se le cancele y
+    que se cobre» no puede pasar): las suscripciones del flujo $1 nacen
+    de un SubscriptionSchedule y Stripe rechaza el modify directo de
+    cancel_at_period_end sobre ellas. Si el modify rebota y la sub trae
+    schedule, se libera el schedule y se reintenta — la misma lógica de
+    la ruta admin members-cancel-subscription. Además la sub viva se
+    busca por cliente cuando el id guardado falta o apunta a una sub
+    muerta (hueco basil), y el id guardado se repara."""
     if not stripe_configurado() or not user:
         return False
-    sub_id = ""
+    import stripe
+    stripe.api_key = STRIPE_SECRET_KEY
     try:
-        sub_id = (user["stripe_subscription_id"] or "").strip()
+        sub_guardada = (user["stripe_subscription_id"] or "").strip()
     except Exception:
-        sub_id = ""
-    if not sub_id:
-        try:
-            customer_id = (user["stripe_customer_id"] or "").strip()
-        except Exception:
-            customer_id = ""
-        if not customer_id:
-            return False
-        try:
-            import stripe
-            stripe.api_key = STRIPE_SECRET_KEY
-            subs = stripe.Subscription.list(customer=customer_id, limit=1)
-            if not subs or not subs.data:
-                return False
-            sub_id = subs.data[0].get("id") or ""
-        except Exception:
-            return False
+        sub_guardada = ""
+    try:
+        customer_id = (user["stripe_customer_id"] or "").strip()
+    except Exception:
+        customer_id = ""
+    sub = None
+    try:
+        if sub_guardada:
+            try:
+                _s = stripe.Subscription.retrieve(sub_guardada)
+                if (_s.get("status") or "") not in ("canceled",
+                                                    "incomplete_expired"):
+                    sub = _s
+            except Exception:
+                sub = None
+        if sub is None and customer_id:
+            _subs = stripe.Subscription.list(
+                customer=customer_id, status="all", limit=10).data
+            _vivas = [s for s in _subs
+                      if (s.get("status") or "") not in
+                      ("canceled", "incomplete_expired")]
+            if _vivas:
+                def _rango(s):
+                    st = s.get("status") or ""
+                    return (0 if st in ("active", "trialing") else
+                            1 if st == "past_due" else 2)
+                sub = sorted(_vivas, key=_rango)[0]
+    except Exception:
+        return False
+    if sub is None:
+        return False
+    sub_id = sub.get("id") or ""
     if not sub_id:
         return False
     try:
-        import stripe
-        stripe.api_key = STRIPE_SECRET_KEY
-        stripe.Subscription.modify(sub_id, cancel_at_period_end=bool(cancel))
-        return True
+        stripe.Subscription.modify(sub_id,
+                                   cancel_at_period_end=bool(cancel))
     except Exception:
-        return False
+        _sched = sub.get("schedule")
+        if not _sched:
+            return False
+        try:
+            stripe.SubscriptionSchedule.release(_sched)
+            stripe.Subscription.modify(sub_id,
+                                       cancel_at_period_end=bool(cancel))
+        except Exception:
+            return False
+    # Repara el enlace guardado si la sub viva era otra (fail-safe).
+    try:
+        if sub_id != sub_guardada:
+            _db = get_db()
+            _db.execute(
+                "UPDATE users SET stripe_subscription_id = ? WHERE id = ?",
+                (sub_id, user["id"]))
+            _db.commit()
+    except Exception:
+        pass
+    return True
 
 
 def _stripe_payment_history(user, limit=20):
@@ -20463,6 +20505,152 @@ def admin_api_members_confirm_email():
     db.commit()
     return jsonify({"ok": True, "email": email,
                     "email_verified": True, "already_verified": False})
+
+
+@app.route("/admin/api/members-cancel-subscription", methods=["POST"])
+def admin_api_members_cancel_subscription():
+    """Cancela la suscripción de Stripe de un miembro por API admin
+    (2026-12-12: Alex ordenó cancelar la suya, pena.manuel@myyahoo.com,
+    pa' que el cobro del Dec 18 no pase; el flujo de miembro
+    /cuenta/cancelar exige su sesión y no había vía de admin). Busca
+    las suscripciones VIVAS del cliente en Stripe (el
+    stripe_subscription_id guardado puede estar vacío o apuntar a una
+    suscripción vieja ya cancelada — hueco basil detectado el
+    2026-12-12) y les aplica la cancelación al final del período. Las
+    suscripciones que nacieron de un SubscriptionSchedule (flujo $1)
+    rechazan el modify directo: se libera el schedule y se reintenta.
+    Repara el id guardado, marca cancel_requested_at y manda el email
+    de confirmación si Stripe confirma. Idempotente. NO toca
+    platinum_unlocked ni precios. Auth: sesión admin O X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or request.form.get("email") or "").strip().lower()
+    if not email:
+        return jsonify({"error": "email required"}), 400
+    db = get_db()
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    if not target:
+        return jsonify({"error": "not found"}), 404
+    if not stripe_configurado():
+        return jsonify({"ok": False, "email": email,
+                        "stripe": "no_configurado"}), 502
+    try:
+        sub_id_guardado = (target["stripe_subscription_id"] or "").strip()
+    except Exception:
+        sub_id_guardado = ""
+    try:
+        customer_id = (target["stripe_customer_id"] or "").strip()
+    except Exception:
+        customer_id = ""
+    import stripe
+    from datetime import datetime as _dt
+    stripe.api_key = STRIPE_SECRET_KEY
+    _candidatas = []
+    try:
+        if sub_id_guardado:
+            _candidatas.append(stripe.Subscription.retrieve(sub_id_guardado))
+    except Exception:
+        pass
+    try:
+        if customer_id:
+            for _s in stripe.Subscription.list(
+                    customer=customer_id, status="all", limit=10).data:
+                if all(_s.get("id") != _c.get("id") for _c in _candidatas):
+                    _candidatas.append(_s)
+    except Exception:
+        pass
+
+    def _fin_de(_s):
+        _ts = _s.get("cancel_at") or _s.get("current_period_end")
+        if not _ts:
+            _items = (_s.get("items") or {}).get("data") or []
+            if _items:
+                _ts = _items[0].get("current_period_end")
+        return (_dt.fromtimestamp(int(_ts), TZ).strftime("%B %d, %Y")
+                if _ts else None)
+
+    _diag = []
+    _vivas = []
+    for _s in _candidatas:
+        _diag.append({
+            "status": _s.get("status"),
+            "cancel_at_period_end": bool(_s.get("cancel_at_period_end")),
+            "fin": _fin_de(_s),
+            "schedule": bool(_s.get("schedule")),
+        })
+        if _s.get("status") not in ("canceled", "incomplete_expired"):
+            _vivas.append(_s)
+    if not _candidatas:
+        return jsonify({"ok": True, "email": email, "stripe": "sin_sub",
+                        "cancel_at_period_end": False, "fin": None,
+                        "subs": _diag})
+    if not _vivas:
+        return jsonify({"ok": True, "email": email,
+                        "stripe": "sin_sub_viva",
+                        "cancel_at_period_end": False, "fin": None,
+                        "subs": _diag})
+    _ya = all(bool(_s.get("cancel_at_period_end")) for _s in _vivas)
+    _acciones = []
+    for _s in _vivas:
+        _sid = _s.get("id")
+        if _s.get("cancel_at_period_end"):
+            _acciones.append("ya_cancelada")
+            continue
+        try:
+            stripe.Subscription.modify(_sid, cancel_at_period_end=True)
+            _acciones.append("cancelada")
+            continue
+        except Exception as _e1:
+            _err1 = str(_e1)[:200]
+        _sched = _s.get("schedule")
+        if _sched:
+            try:
+                stripe.SubscriptionSchedule.release(_sched)
+                stripe.Subscription.modify(_sid, cancel_at_period_end=True)
+                _acciones.append("cancelada_tras_liberar_schedule")
+                continue
+            except Exception as _e2:
+                _acciones.append(f"error_schedule: {str(_e2)[:160]}")
+                continue
+        _acciones.append(f"error: {_err1}")
+    _principal = _vivas[0]
+    try:
+        if _principal.get("id") and _principal.get("id") != sub_id_guardado:
+            db.execute("UPDATE users SET stripe_subscription_id = ? WHERE id = ?",
+                       (_principal.get("id"), target["id"]))
+            db.commit()
+    except Exception:
+        pass
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    _estado, _fin = _stripe_cancel_status(target)
+    if _estado == "ok":
+        try:
+            if not target["cancel_requested_at"]:
+                db.execute("UPDATE users SET cancel_requested_at = ? WHERE id = ?",
+                           (now_iso(), target["id"]))
+                db.commit()
+        except Exception:
+            pass
+        try:
+            log_notificacion(db, "cancelacion",
+                             f"Cancelación aplicada por admin: {target['nombre'] or email}",
+                             email)
+        except Exception:
+            pass
+        try:
+            send_cancellation_confirmed_email(target["nombre"], email, _fin)
+        except Exception:
+            pass
+        return jsonify({"ok": True, "email": email, "stripe": "ok",
+                        "cancel_at_period_end": True, "fin": _fin,
+                        "already_cancelled": _ya, "subs": _diag,
+                        "acciones": _acciones})
+    return jsonify({"ok": False, "email": email, "stripe": _estado,
+                    "cancel_at_period_end": False, "fin": _fin,
+                    "subs": _diag, "acciones": _acciones}), 502
 
 
 @app.route("/admin/api/members-reset-link", methods=["POST"])
