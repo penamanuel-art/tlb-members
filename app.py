@@ -1144,7 +1144,7 @@ def admin_email() -> str:
     return (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
 
 
-def _resend_send(to: str, subject: str, text_body: str, html_body=None) -> tuple:
+def _resend_send(to: str, subject: str, text_body: str, html_body=None, reply_to_override=None) -> tuple:
     """Envía un email vía Resend HTTP API (HTTPS/443, funciona en Render free
     donde el SMTP está bloqueado). Devuelve (ok, detalle)."""
     import urllib.request
@@ -1158,10 +1158,14 @@ def _resend_send(to: str, subject: str, text_body: str, html_body=None) -> tuple
     # en vez de «The Sharp Team» — el nombre va SIEMPRE.
     if "<" not in from_addr:
         from_addr = f"The Sharp Team <{from_addr}>"
-    reply_to = (os.environ.get("EMAIL_USER") or "support@thesharpteam.bet").strip()
+    reply_to = (reply_to_override
+                or os.environ.get("EMAIL_USER")
+                or "support@thesharpteam.bet").strip()
     payload = {"from": from_addr, "to": [to], "subject": subject,
                "reply_to": reply_to, "text": text_body}
-    _baja_hdr = _baja_url(to)
+    # Con override (formulario de contacto) el correo va a la casa, no a un
+    # miembro: sin cabecera de baja.
+    _baja_hdr = None if reply_to_override else _baja_url(to)
     if _baja_hdr:
         payload["headers"] = {"List-Unsubscribe": f"<{_baja_hdr}>"}
     if html_body:
@@ -7641,9 +7645,87 @@ def legal_page():
     return render_template("legal.html")
 
 
-@app.route("/contact")
+# Formulario de contacto (2026-12-12, orden de Alex «créame esa página»):
+# el mensaje llega a support@thesharpteam.bet por Resend con reply-to del
+# visitante. Anti-spam básico: honeypot + trampa de tiempo + límite por IP.
+_CONTACT_HITS = {}
+
+
+def _contact_rate_ok(ip):
+    import time as _t
+    now = _t.time()
+    hits = [h for h in _CONTACT_HITS.get(ip, []) if now - h < 3600]
+    _CONTACT_HITS[ip] = hits
+    return len(hits) < 5
+
+
+@app.route("/contact", methods=["GET", "POST"])
 def contact_page():
-    return render_template("contact.html")
+    import time as _t
+    form = {}
+    err = None
+    if request.method == "POST":
+        form = {"name": (request.form.get("name") or "").strip()[:80],
+                "email": (request.form.get("email") or "").strip()[:120],
+                "phone": (request.form.get("phone") or "").strip()[:30],
+                "message": (request.form.get("message") or "").strip()[:4000]}
+        # Honeypot + trampa de tiempo: bots fuera sin dar pistas.
+        try:
+            _ts = float(request.form.get("ts") or 0)
+        except (TypeError, ValueError):
+            _ts = 0
+        if (request.form.get("website") or "").strip() or _ts <= 0 or (_t.time() - _ts < 3):
+            return redirect(url_for("contact_page", sent=1) + "#send")
+        ip = (request.headers.get("X-Forwarded-For") or request.remote_addr
+              or "?").split(",")[0].strip()
+        email_ok = ("@" in form["email"] and "." in form["email"].split("@")[-1]
+                    and " " not in form["email"])
+        if not form["name"] or not email_ok or len(form["message"]) < 5:
+            err = ("Please add your name, a valid email and a short message, "
+                   "then try again.")
+        elif not _contact_rate_ok(ip):
+            err = ("You've sent several messages in a row. Please wait a "
+                   "bit and try again, or email support@thesharpteam.bet.")
+        else:
+            cu = None
+            try:
+                cu = current_user()
+            except Exception:
+                cu = None
+            member = ""
+            if cu is not None:
+                try:
+                    member = (f"\nMember account: {cu['nombre']} "
+                              f"<{cu['email']}> (id {cu['id']})")
+                except Exception:
+                    member = ""
+            body = (f"New message from the contact form at "
+                    f"thesharpteam.bet/contact\n\n"
+                    f"Name: {form['name']}\n"
+                    f"Email: {form['email']}\n"
+                    f"Phone: {form['phone'] or '(not given)'}{member}\n\n"
+                    f"Message:\n{form['message']}\n")
+            ok, _det = _resend_send(
+                "support@thesharpteam.bet",
+                f"Contact form: {form['name']}",
+                body,
+                reply_to_override=form["email"],
+            )
+            if ok:
+                _CONTACT_HITS.setdefault(ip, []).append(_t.time())
+                return redirect(url_for("contact_page", sent=1) + "#send")
+            err = ("We couldn't send your message just now. Please try "
+                   "again, or email support@thesharpteam.bet directly.")
+    else:
+        try:
+            cu = current_user()
+            if cu is not None:
+                form = {"name": cu["nombre"] or "", "email": cu["email"] or ""}
+        except Exception:
+            pass
+    return render_template("contact.html", form=form, err=err,
+                           sent=bool(request.args.get("sent")),
+                           ts=int(_t.time()))
 
 
 def compute_ticker_days():
