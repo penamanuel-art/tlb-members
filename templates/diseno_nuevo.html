@@ -1277,7 +1277,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       </div>
       <div class="tst-tb-rec">{% if stats.plat10 %}Platinum plays: {{ stats.plat10.w }}-{{ stats.plat10.l }} in the last 10{% else %}Platinum plays: no results yet{% endif %}</div>
       {% if _tb_plat %}<span class="tst-tb-pill on">Posted today</span>{% else %}<span class="tst-tb-pill">None posted yet today</span>{% endif %}
-      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View plays</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}">Unlock for $1 →</a>{% endif %}
+      {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View plays</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock for $1 →</a>{% endif %}
     </div>
   </section>
 
