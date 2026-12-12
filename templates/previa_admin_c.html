@@ -78,7 +78,7 @@ body.v2 { background: #0D0F15 !important; }
       <div class="adm-mini">
         <div class="adm-tile"><span class="l">Free</span><span class="n">{{ conteo_miembros.free }}</span></div>
         <div class="adm-tile"><span class="l">On trial</span><span class="n">{{ conteo_miembros.trial }}</span></div>
-        <div class="adm-tile"><span class="l">Platinum</span><span class="n">{{ conteo_miembros.plat }}</span></div>
+        <div class="adm-tile"><span class="l">Sharp Edge</span><span class="n">{{ conteo_miembros.plat }}</span></div>
       </div>
       <a class="adm-link" href="{{ url_for('admin_miembros') }}">View member list ›</a>
     </div>
@@ -88,7 +88,7 @@ body.v2 { background: #0D0F15 !important; }
   <details class="pc-tile">
     <summary>
       <span class="bx-ic"><svg viewBox="0 0 24 24"><path d="M7 4h10l3 5-8 11L4 9l3-5z"/><path d="M4 9h16"/><path d="M12 20L8.5 9 12 4l3.5 5L12 20"/></svg></span>
-      <span class="bx-l">Platinum</span>
+      <span class="bx-l">Sharp Edge</span>
       <span class="bx-n hot">{{ conteo_miembros.plat }}</span>
       <span class="bx-ch">›</span>
     </summary>
@@ -97,10 +97,10 @@ body.v2 { background: #0D0F15 !important; }
       {% for m in paying %}
       <div class="mrow">
         <span class="mn">{{ m.nombre }}<span class="ms">{{ m.email }}</span></span>
-        <span class="mb" style="color:#69DC9E;border-color:#69DC9E;">PLATINUM</span>
+        <span class="mb" style="color:#69DC9E;border-color:#69DC9E;">SHARP EDGE</span>
       </div>
       {% else %}
-      <p class="adm-muted" style="margin:0;">No paying Platinum members yet.</p>
+      <p class="adm-muted" style="margin:0;">No paying Sharp Edge members yet.</p>
       {% endfor %}
     </div>
   </details>
