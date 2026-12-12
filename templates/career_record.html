@@ -77,7 +77,7 @@ main.container{max-width:none;padding:0}
   </div>
 
   <div class="cr-card plain">
-    <div class="cr-label">PLATINUM</div>
+    <div class="cr-label">SHARP EDGE</div>
     <div class="cr-big">{{ plat.w }}-{{ plat.l }}</div>
     <p class="cr-profit{% if plat.profit < 0 %} neg{% endif %}">{% if plat.profit > 0 %}+{% elif plat.profit < 0 %}−{% endif %}{{ '%.2f'|format((plat.profit/100)|abs) }}u</p>
     <p class="cr-sub">{{ '%.1f'|format(plat.wr) }}% win rate · {{ plat.n }} plays graded</p>
@@ -96,8 +96,8 @@ main.container{max-width:none;padding:0}
 
   {% if plat_window %}
   <div class="cr-panel">
-    <h2>🔥 Platinum: {{ platw.w }}-{{ platw.l }} in the last {{ platw.n }} plays across all sports</h2>
-    <p class="note">Platinum plays only — our top level, counted on its own, never mixed with Gold or Sharp Edge. Every play below was posted before its game with its ticket photo, most recent first.</p>
+    <h2>🔥 Sharp Edge: {{ platw.w }}-{{ platw.l }} in the last {{ platw.n }} plays across all sports</h2>
+    <p class="note">Sharp Edge plays only — our top level, counted on its own, never mixed with Gold or the Sharp Edge history. Every play below was posted before its game with its ticket photo, most recent first.</p>
     {% for r in plat_window %}
     <div class="cr-wl">
       <span class="box {{ r.res }}">{{ 'W' if r.res == 'WON' else 'L' }}</span>
