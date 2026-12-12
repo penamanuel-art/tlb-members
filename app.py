@@ -14651,7 +14651,7 @@ def cuenta_cancelar():
                 if _sub_a:
                     _estado_a = "Paying member (Stripe subscription)"
                 elif _trial_a:
-                    _estado_a = ("Free month — Platinum trial until "
+                    _estado_a = ("Free month — Sharp Edge trial until "
                                  f"{_trial_a[:10]} (never paid)")
                 else:
                     _estado_a = "Free account (no subscription)"
@@ -19432,11 +19432,11 @@ def admin_toggle_platinum():
         target = db.execute("SELECT email, nombre FROM users WHERE id = ?", (user_id,)).fetchone()
         if target:
             if nuevo:
-                log_notificacion(db, "platinum", f"Platinum activated: {target['nombre']}", target["email"])
+                log_notificacion(db, "platinum", f"Sharp Edge activated: {target['nombre']}", target["email"])
             else:
-                log_notificacion(db, "platinum", f"Platinum removed: {target['nombre']}", target["email"])
+                log_notificacion(db, "platinum", f"Sharp Edge removed: {target['nombre']}", target["email"])
         flash(
-            "Platinum access activated." if nuevo else "Platinum access deactivated.",
+            "Sharp Edge access activated." if nuevo else "Sharp Edge access deactivated.",
             "ok",
         )
     return redirect(url_for("admin_miembros"))
@@ -19932,7 +19932,7 @@ def admin_api_email_exclusion_apply():
             continue
         if u["platinum_unlocked"]:
             resultados.append({"email": email, "ok": False,
-                               "motivo": "tiene acceso Platinum"})
+                               "motivo": "tiene acceso Sharp Edge"})
             continue
         if u["stripe_customer_id"] or u["stripe_subscription_id"] \
                 or email in paid_emails:
@@ -20417,7 +20417,7 @@ def admin_api_members_revoke_platinum():
             (target["id"],),
         )
         log_notificacion(db, "platinum",
-                         f"Platinum removed: {target['nombre']}", email)
+                         f"Sharp Edge removed: {target['nombre']}", email)
         procesados.append(email)
     db.commit()
     return jsonify({"ok": True, "procesados": procesados,
@@ -20462,7 +20462,7 @@ def admin_api_members_grant_platinum():
             (target["id"],),
         )
         log_notificacion(db, "platinum",
-                         f"Platinum activated: {target['nombre']}", email)
+                         f"Sharp Edge activated: {target['nombre']}", email)
         procesados.append(email)
     db.commit()
     return jsonify({"ok": True, "procesados": procesados,
@@ -20593,7 +20593,7 @@ def admin_api_members_set_stakes():
         plat = float(data.get("platinum"))
         gold = float(data.get("gold"))
     except (TypeError, ValueError):
-        return jsonify({"error": "platinum and gold amounts required"}), 400
+        return jsonify({"error": "sharp edge and gold amounts required"}), 400
     if not email or plat < 0 or gold < 0:
         return jsonify({"error": "invalid amounts"}), 400
     db = get_db()
@@ -20957,7 +20957,7 @@ def admin_test_simulate_cancel():
             (row["id"],),
         )
         db.commit()
-        flash(f"Simulated cancellation for {email}: Platinum off, ban pending.", "ok")
+        flash(f"Simulated cancellation for {email}: Sharp Edge off, ban pending.", "ok")
     return redirect(url_for("admin_miembros"))
 
 
@@ -20982,7 +20982,7 @@ def admin_test_simulate_reactivate():
             (row["id"],),
         )
         db.commit()
-        flash(f"Simulated reactivation for {email}: Platinum on, past-due cleared, unban pending.", "ok")
+        flash(f"Simulated reactivation for {email}: Sharp Edge on, past-due cleared, unban pending.", "ok")
     return redirect(url_for("admin_miembros"))
 
 
@@ -22855,11 +22855,11 @@ def admin_control_grant():
         fin = (_dt3.now(_tz3.utc) + _td3(days=dias)).isoformat()
         db.execute("UPDATE users SET platinum_unlocked = 1, platinum_trial_ends = ? WHERE id = ?",
                    (fin, u["id"]))
-        detalle = f"Platinum activo hasta el {fin[:10]}"
+        detalle = f"Sharp Edge activo hasta el {fin[:10]}"
     else:
         db.execute("UPDATE users SET platinum_unlocked = 1, platinum_trial_ends = NULL WHERE id = ?",
                    (u["id"],))
-        detalle = "Platinum permanente (sin reloj)"
+        detalle = "Sharp Edge permanente (sin reloj)"
     db.commit()
     flash(f"🎁 {email}: {detalle}.", "success")
     return redirect(url_for("admin_dashboard"))
@@ -23121,7 +23121,7 @@ def admin_actividad():
         elif m["platinum_trial_ends"]:
             estado = "Mes gratis hasta " + str(m["platinum_trial_ends"])[:10]
         elif m["platinum_unlocked"]:
-            estado = "Platinum permanente"
+            estado = "Sharp Edge permanente"
         else:
             estado = "Gratis (Sharp Free)"
         datos.append({
@@ -23342,15 +23342,15 @@ def admin_platinum_pagina():
         abort(404)
     ctx = _datos_previa_admin()
     filas = [{"titulo": m.get("nombre") or "—", "sub": m.get("email") or "",
-              "meta": "Platinum activo"}
+              "meta": "Sharp Edge activo"}
              for m in (ctx.get("miembros_lista") or [])
              if m.get("platinum") and not m.get("trial")]
-    return render_template("admin_destino.html", titulo="Clientes Platinum",
+    return render_template("admin_destino.html", titulo="Clientes Sharp Edge",
                            numero=len(filas),
-                           detalle="Miembros Platinum pagando, sin contar pruebas.",
+                           detalle="Miembros Sharp Edge pagando, sin contar pruebas.",
                            filas=filas,
-                           vacio_t="Sin clientes Platinum todavía",
-                           vacio_s="Cuando un miembro pague su Platinum, aparece aquí con su nombre.")
+                           vacio_t="Sin clientes Sharp Edge todavía",
+                           vacio_s="Cuando un miembro pague su Sharp Edge, aparece aquí con su nombre.")
 
 
 @app.route("/admin/app")
@@ -27949,11 +27949,11 @@ def _coach_level_name(nivel):
     """Archive/plays nivel -> public level name."""
     n = (nivel or "").upper()
     if n in ("ELITE", "PLATINUM"):
-        return "Platinum"
+        return "Sharp Edge"
     if n in ("GOLD", "FREE"):
         return "Gold"
     if n == "VAULT":
-        return "Sharp Edge"
+        return "Sharp Edge · history"
     return "Play"
 
 
@@ -28057,12 +28057,12 @@ def _coach_answer(question):
     # ---- record by level (one level, or the full breakdown) ----
     _lvl_hit = None
     if "platinum" in q:
-        _lvl_hit = "Platinum"
+        _lvl_hit = "Sharp Edge"
     elif "gold" in q:
         _lvl_hit = "Gold"
     if ("record" in q or "by level" in q or "each level" in q or "per level" in q
             or "stats" in q or "doing" in q) and (_lvl_hit or "level" in q):
-        order = ["Platinum", "Gold", "Sharp Edge"]
+        order = ["Sharp Edge", "Gold", "Sharp Edge · history"]
         if _lvl_hit and "level" not in q:
             r = levels.get(_lvl_hit)
             if not r or not (r["w"] + r["l"]):
@@ -28092,7 +28092,7 @@ def _coach_answer(question):
                  "profit at program stakes.",
                  f"Last 30 days: {s.get('w30', 0)}–{s.get('l30', 0)}. "
                  f"Current streak: {s.get('streak_tipo', '—')}{s.get('streak_n', 0)}."]
-        order = ["Platinum", "Gold", "Sharp Edge"]
+        order = ["Sharp Edge", "Gold", "Sharp Edge · history"]
         lvl_lines = [_coach_record_line(n, levels[n]) for n in order
                      if levels.get(n) and (levels[n]["w"] + levels[n]["l"])]
         if lvl_lines:
