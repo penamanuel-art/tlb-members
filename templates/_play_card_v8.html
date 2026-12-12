@@ -504,6 +504,12 @@
 .tstf-badge.won{color:#69DC9E;border-color:#223334;background:rgba(94,201,140,.10)}
 .tstf-badge.lost{color:#F87171;border-color:#8A2F2F;background:rgba(248,113,113,.10)}
 .tstf-btns{display:flex;gap:10px}
+/* Tirita en vivo al fondo de la tarjeta (orden de Alex 2026-12-11
+   ~8:51 PM ET): solo con el juego corriendo; la tarjeta crece lo
+   que la tirita necesita, con su aire, sin apretar lo demas.
+   Letra fina, familia de la seccion de abajo. */
+.tstf-livestrip{display:flex;align-items:center;justify-content:center;margin-top:14px;padding:6px 0 2px;background:#14171F;color:#FFFFFF;font-size:15px;font-weight:500;letter-spacing:.01em;white-space:nowrap}
+.tstf-livestrip[hidden]{display:none}
 .tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
 .tstf-place{flex:2.2}
 .tstf-icon{flex:1.15}
@@ -568,8 +574,41 @@
       {% endif %}
     {% endif %}
   </div>
+  <div class="tstf-livestrip" data-live-strip="{{ p.id }}" hidden><span class="tstf-live-txt"></span></div>
   </div>
 </div>
+<script>
+(function(){
+  if (window.__tstfLiveStripInit) return;
+  window.__tstfLiveStripInit = true;
+  var lastTs = 0;
+  function paint(d){
+    if (d && d.updated_ts) lastTs = d.updated_ts;
+    var stale = !lastTs || (Date.now()/1000 - lastTs > 120);
+    var byId = {};
+    if (!stale && d && d.rows) d.rows.forEach(function(r){
+      if (r.play_id && r.state === 'in' && r.strip_txt) byId[r.play_id] = r.strip_txt;
+    });
+    document.querySelectorAll('[data-live-strip]').forEach(function(el){
+      var txt = byId[el.getAttribute('data-live-strip')];
+      if (txt) {
+        el.querySelector('.tstf-live-txt').textContent = txt;
+        el.hidden = false;
+      } else {
+        el.hidden = true;
+      }
+    });
+  }
+  function tick(){
+    fetch('{{ url_for('api_live_panel') }}', {headers:{'Accept':'application/json'}})
+      .then(function(resp){ return resp.ok ? resp.json() : null; })
+      .then(paint)
+      .catch(function(){ paint(null); });
+  }
+  tick();
+  setInterval(tick, 20000);
+})();
+</script>
 
 
 {# Ventanitas de las pastillas (orden Alex 2026-12-09 ~4:05 PM ET, sus
