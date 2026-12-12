@@ -1771,7 +1771,7 @@ def _trial_confirmation_ok(to: str, subject: str, trial_token) -> bool:
 
 def _dispatch_email(to: str, subject: str, text_body: str, html_body=None,
                     from_header=None, activation_token: str = None,
-                    welcome_token: str = None, welcome_sub_token: str = None, welcome_admin_token: str = None, billing_token: str = None, back_token: str = None, cancel_token: str = None, trial_token: str = None, idempotency_key: str = None, from_override: str = None) -> tuple:
+                    welcome_token: str = None, welcome_sub_token: str = None, welcome_admin_token: str = None, billing_token: str = None, back_token: str = None, cancel_token: str = None, trial_token: str = None, idempotency_key: str = None, from_override: str = None, reply_to_override: str = None) -> tuple:
     """Despacha un email: Resend si hay API key (producción en Render),
     si no SMTP Gmail (desarrollo local). Devuelve (ok, detalle)."""
     if not _destino_email_permitido(to):
@@ -1823,6 +1823,7 @@ def _dispatch_email(to: str, subject: str, text_body: str, html_body=None,
             html_body = html_body.replace("{{{RESEND_UNSUBSCRIBE_URL}}}", _baja)
     if (os.environ.get("RESEND_API_KEY") or "").strip():
         return _resend_send(to, subject, text_body, html_body,
+                            reply_to_override=reply_to_override,
                             from_override=from_override,
                             idempotency_key=idempotency_key)
     return _smtp_send(to, subject, text_body, html_body, from_header)
@@ -3193,7 +3194,7 @@ def _trial_confirmation_content(user, snap, test=False):
     first = (nombre.split(" ")[0] if nombre else "there") or "there"
     if test:
         first = "there"
-    dash_url = _dash_url(email) or f"{SITE_URL}/home"
+    dash_url = f"{SITE_URL}/home" if test else (_dash_url(email) or f"{SITE_URL}/home")
     cuenta_url = f"{SITE_URL}/cuenta"
     contact_url = f"{SITE_URL}/contact"
     inv = snap.get("invoice") or {}
@@ -3495,7 +3496,8 @@ def _send_trial_confirmation_email(db, user, sub=None, force=False,
         ok, detail = _dispatch_email(
             email, subject, text, html, trial_token=sub_id,
             idempotency_key=f"trial-confirmation-{sub_id}",
-            from_override=TRIAL_CONFIRMATION_FROM)
+            from_override=TRIAL_CONFIRMATION_FROM,
+            reply_to_override="support@thesharpteam.bet")
         email_id = None
         try:
             m = re.search(r'"id"\s*:\s*"([^"]+)"', detail or "")
@@ -22624,6 +22626,7 @@ def admin_api_checkout_trial_receipt():
             target, snap, test=True)
         ok_t, det_t = _resend_send(
             test_to, "[TEST] " + _subj, _text, _html,
+            reply_to_override="support@thesharpteam.bet",
             from_override=TRIAL_CONFIRMATION_FROM,
             idempotency_key=f"trial-confirmation-test-{int(time.time())}")
         eid_t = None
