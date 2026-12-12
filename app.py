@@ -20470,14 +20470,16 @@ def admin_api_members_cancel_subscription():
     """Cancela la suscripción de Stripe de un miembro por API admin
     (2026-12-12: Alex ordenó cancelar la suya, pena.manuel@myyahoo.com,
     pa' que el cobro del Dec 18 no pase; el flujo de miembro
-    /cuenta/cancelar exige su sesión y no había vía de admin). Busca la
-    suscripción VIVA del cliente en Stripe (el stripe_subscription_id
-    guardado puede estar vacío o apuntar a una suscripción vieja ya
-    cancelada — hueco basil detectado el 2026-12-12), le aplica la
-    cancelación al final del período, repara el id guardado, marca
-    cancel_requested_at y manda el email de confirmación si Stripe
-    confirma. Idempotente. NO toca platinum_unlocked ni precios.
-    Auth: sesión admin O header X-Admin-Key."""
+    /cuenta/cancelar exige su sesión y no había vía de admin). Busca
+    las suscripciones VIVAS del cliente en Stripe (el
+    stripe_subscription_id guardado puede estar vacío o apuntar a una
+    suscripción vieja ya cancelada — hueco basil detectado el
+    2026-12-12) y les aplica la cancelación al final del período. Las
+    suscripciones que nacieron de un SubscriptionSchedule (flujo $1)
+    rechazan el modify directo: se libera el schedule y se reintenta.
+    Repara el id guardado, marca cancel_requested_at y manda el email
+    de confirmación si Stripe confirma. Idempotente. NO toca
+    platinum_unlocked ni precios. Auth: sesión admin O X-Admin-Key."""
     if not _admin_api_autorizado():
         return jsonify({"error": "admin only"}), 403
     data = request.get_json(silent=True) or {}
@@ -20517,19 +20519,24 @@ def admin_api_members_cancel_subscription():
                     _candidatas.append(_s)
     except Exception:
         pass
-    _diag = []
-    _vivas = []
-    for _s in _candidatas:
+
+    def _fin_de(_s):
         _ts = _s.get("cancel_at") or _s.get("current_period_end")
         if not _ts:
             _items = (_s.get("items") or {}).get("data") or []
             if _items:
                 _ts = _items[0].get("current_period_end")
+        return (_dt.fromtimestamp(int(_ts), TZ).strftime("%B %d, %Y")
+                if _ts else None)
+
+    _diag = []
+    _vivas = []
+    for _s in _candidatas:
         _diag.append({
             "status": _s.get("status"),
             "cancel_at_period_end": bool(_s.get("cancel_at_period_end")),
-            "fin": (_dt.fromtimestamp(int(_ts), TZ).strftime("%B %d, %Y")
-                    if _ts else None),
+            "fin": _fin_de(_s),
+            "schedule": bool(_s.get("schedule")),
         })
         if _s.get("status") not in ("canceled", "incomplete_expired"):
             _vivas.append(_s)
@@ -20545,15 +20552,27 @@ def admin_api_members_cancel_subscription():
     _ya = all(bool(_s.get("cancel_at_period_end")) for _s in _vivas)
     _acciones = []
     for _s in _vivas:
+        _sid = _s.get("id")
         if _s.get("cancel_at_period_end"):
             _acciones.append("ya_cancelada")
             continue
         try:
-            stripe.Subscription.modify(_s.get("id"),
-                                       cancel_at_period_end=True)
+            stripe.Subscription.modify(_sid, cancel_at_period_end=True)
             _acciones.append("cancelada")
-        except Exception:
-            _acciones.append("error")
+            continue
+        except Exception as _e1:
+            _err1 = str(_e1)[:200]
+        _sched = _s.get("schedule")
+        if _sched:
+            try:
+                stripe.SubscriptionSchedule.release(_sched)
+                stripe.Subscription.modify(_sid, cancel_at_period_end=True)
+                _acciones.append("cancelada_tras_liberar_schedule")
+                continue
+            except Exception as _e2:
+                _acciones.append(f"error_schedule: {str(_e2)[:160]}")
+                continue
+        _acciones.append(f"error: {_err1}")
     _principal = _vivas[0]
     try:
         if _principal.get("id") and _principal.get("id") != sub_id_guardado:
