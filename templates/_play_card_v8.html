@@ -526,9 +526,9 @@
    El envoltorio lleva el aire de 28px de siempre entre tarjetas. */
 .tstf-wrap{margin-bottom:28px}
 .tstf-wrap .tstf-card{margin-bottom:0}
-.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;padding:12px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:17.85px;font-weight:700;letter-spacing:0;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~10:05 PM ET, orden final de Alex: se queda la letra del LIVE NOW (JetBrains Mono 700, como b958bcb; la reversion a Inter de las ~10:04 PM queda sin efecto) pero un chin mas grande (15px -> 17px) y los numeros mas pegados al nombre de cada equipo: letter-spacing 1.5px -> 0 y .tstf-live-num con margin-left:-3px (gap nombre->numero 8.94px -> 6.14px visual a 402px, medido; peor caso SA 105 - BOS 109 4th Quarter cabe sin overflow). *//* 2026-12-11 ~10:10-10:13 PM ET, orden de Alex: TODO lo de adentro +5% parejo (letra/numeros/nombres 17px -> 17.85px, loguitos 21px -> 22.05px), sin achicar numeros ni letras, y la tirita un chin mas estrecha de alto (padding vertical 14px -> 12px; alto visual 45.3px -> ~42.9px a 402px, ancho igual 374.8px). Gap interno 6px -> 4px, lo minimo medido pa' que el peor caso (SA 105 - BOS 109 4th Quarter 0:59) quepa sin overflow con el contenido 5% mas grande. */
+.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;padding:12px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#69DC9E;font-family:'JetBrains Mono',monospace;font-size:17.85px;font-weight:700;letter-spacing:0;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~10:05 PM ET, orden final de Alex: se queda la letra del LIVE NOW (JetBrains Mono 700, como b958bcb; la reversion a Inter de las ~10:04 PM queda sin efecto) pero un chin mas grande (15px -> 17px) y los numeros mas pegados al nombre de cada equipo: letter-spacing 1.5px -> 0 y .tstf-live-num con margin-left:-3px (gap nombre->numero 8.94px -> 6.14px visual a 402px, medido; peor caso SA 105 - BOS 109 4th Quarter cabe sin overflow). *//* 2026-12-11 ~10:10-10:13 PM ET, orden de Alex: TODO lo de adentro +5% parejo (letra/numeros/nombres 17px -> 17.85px, loguitos 21px -> 22.05px), sin achicar numeros ni letras, y la tirita un chin mas estrecha de alto (padding vertical 14px -> 12px; alto visual 45.3px -> ~42.9px a 402px, ancho igual 374.8px). Gap interno 6px -> 4px, lo minimo medido pa' que el peor caso (SA 105 - BOS 109 4th Quarter 0:59) quepa sin overflow con el contenido 5% mas grande. *//* 2026-12-11 ~10:14 PM ET, orden de Alex: todas las letras y numeros del cuadrito en el colorcito menta del LIVE NOW (#69DC9E, mismo verde de la divisora de punticos); solo el color del texto. */
 .tstf-livestrip[hidden]{display:none}
-.tstf-live-num{margin-left:-3px}
+.tstf-live-num{margin-left:-4px}/* 2026-12-11 ~10:18 PM ET, orden de Alex: los numeros un chin chin mas pegaditos al nombre del equipo, los dos lados sin tocarse (-3px -> -4px). */
 .tstf-live-logo{height:22.05px;width:auto;max-width:25.2px;object-fit:contain;flex:none;margin-right:-2px}
 .tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
 .tstf-place{flex:2.2}
@@ -617,6 +617,35 @@
       img.className = 'tstf-live-logo';
       img.alt = '';
       img.onerror = function(){ img.remove(); };
+      // Igualar el espacio VISUAL logo->nombre en los dos lados
+      // (orden de Alex 2026-12-11 ~10:20 PM ET: «el logo de Boston
+      // esta pegado mas de Boston que el de San Antonio y su
+      // logo»). Los PNG traen aire transparente distinto (SA
+      // 60/500 a la derecha, BOS 20/500): con el mismo CSS el gap
+      // visual salia SA 3.95px vs BOS 2.45px a 402px. Se mide el
+      // aire derecho real de cada logo y se ajusta su margin-right
+      // pa' que el gap visual sea el mismo en los dos lados
+      // (referencia: aire 40/500; ancho total sin cambio). Si el
+      // canvas no se puede leer, queda el CSS de siempre (-2px).
+      img.crossOrigin = 'anonymous';
+      img.onload = function(){
+        try {
+          var W = 100, H = Math.max(1, Math.round(100 * img.naturalHeight / img.naturalWidth));
+          var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, W, H);
+          var px = cx.getImageData(0, 0, W, H).data, right = -1;
+          for (var x = W - 1; x >= 0 && right < 0; x--) {
+            for (var y = 0; y < H; y++) {
+              if (px[(y * W + x) * 4 + 3] > 10) { right = x; break; }
+            }
+          }
+          if (right >= 0) {
+            var padFrac = (W - 1 - right) / W;
+            var cssW = Math.min(25.2, 22.05 * img.naturalWidth / img.naturalHeight);
+            img.style.marginRight = (-2 + (0.08 - padFrac) * cssW).toFixed(2) + 'px';
+          }
+        } catch (e) {}
+      };
       img.src = url;
       return img;
     }
