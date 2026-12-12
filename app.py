@@ -23784,7 +23784,7 @@ def _panel_email_miembros(last_click):
     hoy = datetime.now(TZ).date()
     ahora_utc = datetime.now(timezone.utc)
     casa = {"pena.manuel@myyahoo.com", "thesharpteam8@gmail.com",
-            "system@value.local"}
+            "system@value.local", "alexpena1509@gmail.com"}
     out = {"total": 0, "platinum": 0, "gratis": 0,
            "activos": 0, "dormidos": 0, "muertos": 0}
     for r in rows:
