@@ -20465,6 +20465,133 @@ def admin_api_members_confirm_email():
                     "email_verified": True, "already_verified": False})
 
 
+@app.route("/admin/api/members-cancel-subscription", methods=["POST"])
+def admin_api_members_cancel_subscription():
+    """Cancela la suscripción de Stripe de un miembro por API admin
+    (2026-12-12: Alex ordenó cancelar la suya, pena.manuel@myyahoo.com,
+    pa' que el cobro del Dec 18 no pase; el flujo de miembro
+    /cuenta/cancelar exige su sesión y no había vía de admin). Busca la
+    suscripción VIVA del cliente en Stripe (el stripe_subscription_id
+    guardado puede estar vacío o apuntar a una suscripción vieja ya
+    cancelada — hueco basil detectado el 2026-12-12), le aplica la
+    cancelación al final del período, repara el id guardado, marca
+    cancel_requested_at y manda el email de confirmación si Stripe
+    confirma. Idempotente. NO toca platinum_unlocked ni precios.
+    Auth: sesión admin O header X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or request.form.get("email") or "").strip().lower()
+    if not email:
+        return jsonify({"error": "email required"}), 400
+    db = get_db()
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    if not target:
+        return jsonify({"error": "not found"}), 404
+    if not stripe_configurado():
+        return jsonify({"ok": False, "email": email,
+                        "stripe": "no_configurado"}), 502
+    try:
+        sub_id_guardado = (target["stripe_subscription_id"] or "").strip()
+    except Exception:
+        sub_id_guardado = ""
+    try:
+        customer_id = (target["stripe_customer_id"] or "").strip()
+    except Exception:
+        customer_id = ""
+    import stripe
+    from datetime import datetime as _dt
+    stripe.api_key = STRIPE_SECRET_KEY
+    _candidatas = []
+    try:
+        if sub_id_guardado:
+            _candidatas.append(stripe.Subscription.retrieve(sub_id_guardado))
+    except Exception:
+        pass
+    try:
+        if customer_id:
+            for _s in stripe.Subscription.list(
+                    customer=customer_id, status="all", limit=10).data:
+                if all(_s.get("id") != _c.get("id") for _c in _candidatas):
+                    _candidatas.append(_s)
+    except Exception:
+        pass
+    _diag = []
+    _vivas = []
+    for _s in _candidatas:
+        _ts = _s.get("cancel_at") or _s.get("current_period_end")
+        if not _ts:
+            _items = (_s.get("items") or {}).get("data") or []
+            if _items:
+                _ts = _items[0].get("current_period_end")
+        _diag.append({
+            "status": _s.get("status"),
+            "cancel_at_period_end": bool(_s.get("cancel_at_period_end")),
+            "fin": (_dt.fromtimestamp(int(_ts), TZ).strftime("%B %d, %Y")
+                    if _ts else None),
+        })
+        if _s.get("status") not in ("canceled", "incomplete_expired"):
+            _vivas.append(_s)
+    if not _candidatas:
+        return jsonify({"ok": True, "email": email, "stripe": "sin_sub",
+                        "cancel_at_period_end": False, "fin": None,
+                        "subs": _diag})
+    if not _vivas:
+        return jsonify({"ok": True, "email": email,
+                        "stripe": "sin_sub_viva",
+                        "cancel_at_period_end": False, "fin": None,
+                        "subs": _diag})
+    _ya = all(bool(_s.get("cancel_at_period_end")) for _s in _vivas)
+    _acciones = []
+    for _s in _vivas:
+        if _s.get("cancel_at_period_end"):
+            _acciones.append("ya_cancelada")
+            continue
+        try:
+            stripe.Subscription.modify(_s.get("id"),
+                                       cancel_at_period_end=True)
+            _acciones.append("cancelada")
+        except Exception:
+            _acciones.append("error")
+    _principal = _vivas[0]
+    try:
+        if _principal.get("id") and _principal.get("id") != sub_id_guardado:
+            db.execute("UPDATE users SET stripe_subscription_id = ? WHERE id = ?",
+                       (_principal.get("id"), target["id"]))
+            db.commit()
+    except Exception:
+        pass
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    _estado, _fin = _stripe_cancel_status(target)
+    if _estado == "ok":
+        try:
+            if not target["cancel_requested_at"]:
+                db.execute("UPDATE users SET cancel_requested_at = ? WHERE id = ?",
+                           (now_iso(), target["id"]))
+                db.commit()
+        except Exception:
+            pass
+        try:
+            log_notificacion(db, "cancelacion",
+                             f"Cancelación aplicada por admin: {target['nombre'] or email}",
+                             email)
+        except Exception:
+            pass
+        try:
+            send_cancellation_confirmed_email(target["nombre"], email, _fin)
+        except Exception:
+            pass
+        return jsonify({"ok": True, "email": email, "stripe": "ok",
+                        "cancel_at_period_end": True, "fin": _fin,
+                        "already_cancelled": _ya, "subs": _diag,
+                        "acciones": _acciones})
+    return jsonify({"ok": False, "email": email, "stripe": _estado,
+                    "cancel_at_period_end": False, "fin": _fin,
+                    "subs": _diag, "acciones": _acciones}), 502
+
+
 @app.route("/admin/api/members-reset-link", methods=["POST"])
 def admin_api_members_reset_link():
     """Genera un enlace de un solo uso para que un miembro cree una
@@ -27564,34 +27691,6 @@ def stripe_webhook():
         except Exception:
             pass
 
-    def _sub_id_de_factura(data):
-        """Id de la suscripción de una factura, en la API basil de
-        Stripe (2025-03-31): invoice.subscription ya no viene; el id
-        vive en parent.subscription_details.subscription (y en cada
-        línea, parent.subscription_item_details.subscription). Se
-        acepta también la ubicación vieja por si un payload antiguo
-        la trae. Sin esto, _activar_elite guardaba
-        stripe_subscription_id=NULL y el webhook de cancelación no
-        encontraba la fila del miembro (hueco cazado 2026-12-12)."""
-        try:
-            sub = (data.get("subscription") or "").strip()
-            if sub:
-                return sub
-            parent = data.get("parent") or {}
-            det = parent.get("subscription_details") or {}
-            sub = (det.get("subscription") or "").strip()
-            if sub:
-                return sub
-            for _ln in ((data.get("lines") or {}).get("data") or []):
-                _lp = (_ln or {}).get("parent") or {}
-                _ld = _lp.get("subscription_item_details") or {}
-                sub = (_ld.get("subscription") or "").strip()
-                if sub:
-                    return sub
-        except Exception:
-            pass
-        return ""
-
     def _activar_elite(email, customer_id, sub_id, origen, offer=""):
         """Activa Elite al miembro con ese email. Idempotente."""
         email = (email or "").strip().lower()
@@ -27625,8 +27724,8 @@ def stripe_webhook():
             _params_act = (now_iso(),) if verificaba_ahora else ()
             db.execute(
                 "UPDATE users SET platinum_unlocked = 1, email_verified = 1, activation_token = NULL"
-                + _set_act + ", stripe_customer_id = COALESCE(?, stripe_customer_id), "
-                "stripe_subscription_id = COALESCE(?, stripe_subscription_id), stripe_past_due = 0, stripe_past_due_since = NULL, cancel_requested_at = NULL, platinum_trial_ends = NULL WHERE id = ?",
+                + _set_act + ", stripe_customer_id = ?, "
+                "stripe_subscription_id = ?, stripe_past_due = 0, stripe_past_due_since = NULL, cancel_requested_at = NULL, platinum_trial_ends = NULL WHERE id = ?",
                 _params_act + (customer_id or None, sub_id or None, uid),
             )
             # Inglés forzado en las páginas de Stripe del miembro.
@@ -27848,12 +27947,10 @@ def stripe_webhook():
             _auditar("", "suscripción creada: estado y trial de Stripe registrados")
         elif etype == "invoice.paid":
             # Factura de suscripción pagada (inicial o renovación): activar Elite.
-            # Basil: el sub id ya no viene en data["subscription"];
-            # _sub_id_de_factura lo lee de parent.subscription_details.
             _activar_elite(
                 data.get("customer_email") or "",
                 data.get("customer") or "",
-                _sub_id_de_factura(data),
+                data.get("subscription") or "",
                 "invoice.paid",
             )
             # CAPI Purchase (2026-10-30): cada factura PAGADA es una compra
@@ -27913,29 +28010,6 @@ def stripe_webhook():
             if sub_id:
                 row = db.execute("SELECT id, email, nombre, cancel_requested_at, platinum_unlocked FROM users WHERE stripe_subscription_id = ?",
                                  (sub_id,)).fetchone()
-            # Respaldo por cliente (2026-12-12, hueco basil): si la
-            # fila del miembro quedó con stripe_subscription_id vacío
-            # (activaciones viejas por invoice.paid sin sub id), la
-            # búsqueda por sub id no lo encuentra y su cancelación se
-            # perdería — seguiría Platinum sin pagar. Solo pa'
-            # eventos terminales reales (deleted/canceled/unpaid;
-            # incomplete_expired queda fuera: son cascarones de
-            # prueba que nunca pagaron, regla 2026-11-12) y solo si
-            # la fila localizada por cliente NO tiene otra suscripción
-            # viva guardada.
-            _fallback_cliente = False
-            if row is None and (etype == "customer.subscription.deleted"
-                                or status in ("canceled", "unpaid")) \
-                    and status != "incomplete_expired":
-                _cust = data.get("customer") or ""
-                if _cust:
-                    row = db.execute(
-                        "SELECT id, email, nombre, cancel_requested_at, platinum_unlocked FROM users "
-                        "WHERE stripe_customer_id = ? AND "
-                        "(stripe_subscription_id IS NULL OR stripe_subscription_id = '') "
-                        "ORDER BY id LIMIT 1", (_cust,)).fetchone()
-                    if row:
-                        _fallback_cliente = True
             if row:
                 email = row["email"]
                 if etype == "customer.subscription.deleted" or status in (
@@ -27957,9 +28031,7 @@ def stripe_webhook():
                         "UPDATE users SET telegram_ban_pending = 1, telegram_unban_pending = 0"
                         " WHERE id = ? AND telegram_user_id IS NOT NULL", (row["id"],))
                     db.commit()
-                    _auditar(email, f"Elite desactivada ({etype}, status={status}, sub {sub_id or 'n/a'})"
-                             + (" [localizado por stripe_customer_id: la fila tenía el sub id vacío]"
-                                if _fallback_cliente else ""))
+                    _auditar(email, f"Elite desactivada ({etype}, status={status}, sub {sub_id or 'n/a'})")
                     # Gerenciales (2026-10-25): aviso INTERNO de que la
                     # suscripción terminó (no afirma que el cliente
                     # canceló: pudo vencer, expirar o quedar unpaid).
@@ -28013,8 +28085,7 @@ def stripe_webhook():
                     _auditar("", f"{etype} sin miembro vinculado (sub {sub_id[:20] if sub_id else 'n/a'})"
                              " — cascarón de desbloqueo borrado por webhook (nunca pagó)")
                 else:
-                    _auditar("", f"{etype} sin miembro vinculado (sub {sub_id[:20] if sub_id else 'n/a'}, "
-                             f"cliente {(data.get('customer') or 'n/a')[:20]}, status={status})")
+                    _auditar("", f"{etype} sin miembro vinculado (sub {sub_id[:20] if sub_id else 'n/a'})")
         elif etype == "invoice.payment_failed":
             # Cobro fallido: dunning estilo WGT al miembro (una vez por factura,
             # porque Stripe reintenta y manda payment_failed en cada intento).
@@ -29098,4 +29169,3 @@ def api_set_balance_alex():
     db.commit()
     return jsonify({"ok": True, "action": action, "book": book, "balance": balance})
 # Force redeploy Sat Oct 10 11:17:29 EDT 2026
-
