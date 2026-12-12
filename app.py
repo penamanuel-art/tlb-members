@@ -17648,22 +17648,17 @@ def _desbloquear_board():
     board = {"w": 0, "l": 0, "total": 0, "win_rate": 0.0,
              "record": "0–0", "teasers": [], "tickets": []}
     try:
+        g = official_tracker_full().get("general") or {}
+        board.update({"w": g.get("w", 0), "l": g.get("l", 0),
+                      "total": g.get("n", 0),
+                      "win_rate": g.get("win_rate", 0.0),
+                      "record": g.get("record", "0–0")})
         dias = sorted(load_archive(), key=lambda d: d.get("fecha") or "")
         settled = []
         for d in dias:
             for j in d.get("jugadas", []) or []:
                 if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
                     settled.append((d.get("fecha") or "", j))
-        # Récord de la tarjeta de prueba (2026-12-12, landing Platinum):
-        # base OFICIALES — la historia vieja Sharp Edge/VAULT (6-4) va
-        # separada y no se mezcla (misma base que Members Hub).
-        oficiales = [it for it in settled
-                     if (it[1].get("nivel") or "").upper() != "VAULT"]
-        _w = sum(1 for _, j in oficiales if j["resultado"] == "WON")
-        _l = len(oficiales) - _w
-        board.update({"w": _w, "l": _l, "total": _w + _l,
-                      "win_rate": round(_w / (_w + _l) * 100, 1) if (_w + _l) else 0.0,
-                      "record": f"{_w}–{_l}"})
         newest = list(reversed(settled))
 
         def _wl(items):
@@ -17696,22 +17691,15 @@ def _desbloquear_board():
         board["teasers"] = teasers[:3]
         tickets = []
         for fecha, j in newest:
-            if (j.get("resultado") == "WON" and j.get("comprobante")
-                    and (j.get("nivel") or "").upper() != "VAULT"):
+            if j.get("resultado") == "WON" and j.get("comprobante"):
                 p = float(j.get("profit") or 0)
                 try:
                     f_txt = datetime.strptime(fecha, "%Y-%m-%d").strftime("%b %d")
                 except Exception:
                     f_txt = fecha
-                _pick = j.get("pick") or ""
-                _corto = _pick.split(" — ")[-1].strip() if " — " in _pick else _pick
-                _tn = (j.get("team_name") or "").strip()
-                _on = (j.get("opp_name") or "").strip()
                 tickets.append({
                     "img": j["comprobante"],
-                    "pick": _pick,
-                    "pick_corto": _corto or _pick,
-                    "matchup": (f"{_tn} vs {_on}" if _tn and _on else ""),
+                    "pick": j.get("pick") or "",
                     "fecha": f_txt,
                     "profit": ("+$" + (f"{p:,.0f}" if p == int(p) else f"{p:,.2f}")),
                 })
@@ -20419,6 +20407,43 @@ def admin_api_members_clear_app():
                (target["id"],))
     db.commit()
     return jsonify({"ok": True, "email": email, "app_borrada": True})
+
+
+@app.route("/admin/api/members-confirm-email", methods=["POST"])
+def admin_api_members_confirm_email():
+    """Confirma el email de un miembro por API admin (2026-12-12: la
+    cuenta gratis de prueba muse-sharp-team@muse.ai no pudo abrir su
+    enlace de activación por las rutas de navegador disponibles y
+    hacía falta confirmar por admin pa' verificar la vista de miembro
+    gratis). Aplica la misma marca que el enlace de activación
+    (email_verified = 1, activation_token = NULL, activated_at =
+    ahora) SOLO a la cuenta indicada. Idempotente: si ya estaba
+    verificada no escribe nada y lo reporta. No otorga Platinum ni
+    toca ningún otro campo. Auth: sesión admin O header X-Admin-Key
+    (mismo patrón que members-set-name)."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or request.form.get("email") or "").strip().lower()
+    if not email:
+        return jsonify({"error": "email required"}), 400
+    db = get_db()
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    if not target:
+        return jsonify({"error": "not found"}), 404
+    try:
+        _ya = bool(target["email_verified"])
+    except Exception:
+        _ya = False
+    if _ya:
+        return jsonify({"ok": True, "email": email,
+                        "email_verified": True, "already_verified": True})
+    db.execute("UPDATE users SET email_verified = 1, activation_token = NULL, activated_at = ? WHERE id = ?",
+               (now_iso(), target["id"]))
+    db.commit()
+    return jsonify({"ok": True, "email": email,
+                    "email_verified": True, "already_verified": False})
 
 
 @app.route("/admin/api/members-reset-link", methods=["POST"])
