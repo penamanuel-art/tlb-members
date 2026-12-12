@@ -81,7 +81,7 @@
 
 <div class="recrow">
   <a class="rec" href="{{ url_for('admin_record_pagina') }}">
-    <div class="rk">Platinum</div>
+    <div class="rk">Sharp Edge</div>
     <div class="rv">{{ ppl.w }}–{{ ppl.l }}</div>
     <div class="rd {{ 'pos' if ppl.profit >= 0 else 'neg' }}">{{ '+' if ppl.profit >= 0 else '−' }}${{ '%.2f'|format(ppl.profit|abs) }}</div>
   </a>
@@ -114,7 +114,7 @@
     <span class="go">Ver miembros →</span>
   </a>
   <a class="stat" href="{{ url_for('admin_platinum_pagina') }}">
-    <div class="k"><span class="ic">💳</span> Platinum pagando</div>
+    <div class="k"><span class="ic">💳</span> Sharp Edge pagando</div>
     <div class="v">{{ cm.plat|default(0) }}</div>
     <div class="d">Suscripciones activas cobrando</div>
     <span class="go">Ver →</span>
@@ -175,7 +175,7 @@
 </div>
 
 {% if (cm.plat|default(0)) == 0 %}
-<div class="warn">⚠️ Nadie está pagando Platinum todavía. La puerta de pago ya cobra bien — el trabajo es convertir miembros gratis en pagando.</div>
+<div class="warn">⚠️ Nadie está pagando Sharp Edge todavía. La puerta de pago ya cobra bien — el trabajo es convertir miembros gratis en pagando.</div>
 {% endif %}
 
 <div class="sec-t">Acciones</div>
