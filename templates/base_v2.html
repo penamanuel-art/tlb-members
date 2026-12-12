@@ -282,7 +282,7 @@ main.v2-wrap,main{margin-top:0!important}
 </header>
 <div class="v2-menu-drop" id="v2menuDrop" hidden>
         {# MENÚ — estructura de la foto de Wise Guy (2026-11-13): lista plana, sin grupos. Idéntico en home_lux.html, base.html y base_v2.html. Las herramientas viven dentro de «My Tools». #}
-        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#69DC9E;">Unlock Sharp Edge</a>{% endif %}
+        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#69DC9E;">Unlock Platinum</a>{% endif %}
         <a href="{{ url_for('game_center') }}" style="font-size:15px;">Betting Lines</a>
         <a href="{{ url_for('balances') }}" style="font-size:15px;">Sportsbooks</a>
         <a href="{{ url_for('masterclass') }}" style="font-size:15px;">Masterclass</a>
@@ -322,7 +322,7 @@ main.v2-wrap,main{margin-top:0!important}
       <button class="v2-icon-btn" id="v2menuBtn" aria-label="Menu">☰</button>
       <div class="v2-menu-drop" id="v2menuDrop" hidden>
         {# MENÚ — estructura de la foto de Wise Guy (2026-11-13): lista plana, sin grupos. Idéntico en home_lux.html, base.html y base_v2.html. Las herramientas viven dentro de «My Tools». #}
-        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#69DC9E;">Unlock Sharp Edge</a>{% endif %}
+        {% if not miembro_platinum %}        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="font-size:15px;font-weight:600;color:#69DC9E;">Unlock Platinum</a>{% endif %}
         <a href="{{ url_for('game_center') }}" style="font-size:15px;">Betting Lines</a>
         <a href="{{ url_for('balances') }}" style="font-size:15px;">Sportsbooks</a>
         <a href="{{ url_for('masterclass') }}" style="font-size:15px;">Masterclass</a>
@@ -510,7 +510,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
       var subs = (d && d.subscribers) || [];
       if (!subs.length) return;
       var s = subs[0];
-      var isPlat = (s.plan === 'Sharp Edge');
+      var isPlat = (s.plan === 'Platinum');
       var box = document.createElement('div');
       box.id = 'tstSubNotif';
       box.innerHTML =
@@ -529,7 +529,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
         '</style>' +
         '<div class="tst-sub-notif">' +
         '<div class="tst-sub-head"><div class="tst-sub-ico">' + (isPlat ? '💎' : '🎉') + '</div>' +
-        '<div class="tst-sub-title">' + (isPlat ? 'New Sharp Edge subscriber!' : 'New member joined!') + '</div>' +
+        '<div class="tst-sub-title">' + (isPlat ? 'New Platinum subscriber!' : 'New member joined!') + '</div>' +
         '<button class="tst-sub-x" onclick="document.getElementById(\'tstSubNotif\').remove()">✕</button></div>' +
         '<div class="tst-sub-row"><span class="tst-sub-lbl">Name</span><span class="tst-sub-val">' + (s.nombre || 'Member') + '</span></div>' +
         '<div class="tst-sub-row"><span class="tst-sub-lbl">Plan</span><span class="tst-sub-val ' + (isPlat ? 'gold' : 'green') + '">' + (s.plan || 'Free') + '</span></div>' +
