@@ -54,21 +54,21 @@
    Dashboard: NUNCA pantalla en blanco ni el formulario otra vez.
    La activación sigue siendo SOLO del webhook; esto es pantalla. #}
 <style>
-.upl-done{max-width:520px;margin:26px auto 34px;background:linear-gradient(165deg,#171B26 0%,#10141D 100%);border:1px solid rgba(26,224,153,.45);border-radius:22px;padding:28px 20px 24px;text-align:center;color:#f2f5fb;box-shadow:0 18px 44px rgba(0,0,0,.45),0 12px 34px rgba(16,204,135,.10)}
+.upl-done{max-width:520px;margin:26px auto 34px;background:linear-gradient(165deg,#171B26 0%,#10141D 100%);border:1px solid rgba(105,220,158,.45);border-radius:22px;padding:28px 20px 24px;text-align:center;color:#f2f5fb;box-shadow:0 18px 44px rgba(0,0,0,.45),0 12px 34px rgba(94,201,140,.10)}
 .upl-done-logo{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 16px}
 .upl-done-logo .coin{width:44px;height:44px}
 .upl-done-logo .letters{height:32px;width:auto}
-.upl-done-kick{margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#1AE099}
+.upl-done-kick{margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#69DC9E}
 .upl-done-h{margin:10px 0 0;font-size:30px;line-height:1.15;font-weight:900;letter-spacing:-.3px;color:#fff}
 .upl-done-sub{margin:10px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:#9AA1AE}
-.upl-done-slow{margin:12px auto 0;max-width:420px;font-size:13px;line-height:1.6;color:#f2f5fb;background:rgba(26,224,153,.07);border:1px solid rgba(26,224,153,.35);border-radius:10px;padding:9px 11px;text-align:left}
-.upl-done-price{display:inline-block;margin:14px 0 0;font-size:14px;font-weight:800;color:#fff;background:rgba(26,224,153,.08);border:1px solid rgba(26,224,153,.35);border-radius:999px;padding:8px 15px}
+.upl-done-slow{margin:12px auto 0;max-width:420px;font-size:13px;line-height:1.6;color:#f2f5fb;background:rgba(105,220,158,.07);border:1px solid rgba(105,220,158,.35);border-radius:10px;padding:9px 11px;text-align:left}
+.upl-done-price{display:inline-block;margin:14px 0 0;font-size:14px;font-weight:800;color:#fff;background:rgba(105,220,158,.08);border:1px solid rgba(105,220,158,.35);border-radius:999px;padding:8px 15px}
 .upl-done-inc{list-style:none;margin:18px auto 0;padding:0;max-width:420px;text-align:left}
 .upl-done-inc li{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;color:#f2f5fb;padding:10px 12px;margin:0 0 8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:12px}
-.upl-done-inc .ck{flex:none;width:19px;height:19px;border-radius:50%;background:rgba(26,224,153,.16);color:#1AE099;font-size:11px;font-weight:900;line-height:19px;text-align:center;margin-top:1px}
-.upl-done-btn{display:block;margin:20px auto 0;max-width:420px;background:linear-gradient(180deg,#12D98E,#0DBF7E);color:#0C0F16!important;text-align:center;font-size:16px;font-weight:900;padding:15px 12px;border-radius:14px;text-decoration:none;box-shadow:0 10px 24px rgba(16,204,135,.25)}
-.upl-done-check{width:66px;height:66px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(26,224,153,.28),rgba(26,224,153,.07));border:2px solid #1AE099;color:#1AE099;font-size:30px;line-height:62px;font-weight:900;box-shadow:0 0 0 6px rgba(26,224,153,.06),0 8px 22px rgba(16,204,135,.22)}
-.upl-done-spin{width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #2A2E3A;border-top-color:#1AE099;animation:uplspin .9s linear infinite}
+.upl-done-inc .ck{flex:none;width:19px;height:19px;border-radius:50%;background:rgba(105,220,158,.16);color:#69DC9E;font-size:11px;font-weight:900;line-height:19px;text-align:center;margin-top:1px}
+.upl-done-btn{display:block;margin:20px auto 0;max-width:420px;background:linear-gradient(180deg,#12D98E,#0DBF7E);color:#0D0F15!important;text-align:center;font-size:16px;font-weight:900;padding:15px 12px;border-radius:14px;text-decoration:none;box-shadow:0 10px 24px rgba(94,201,140,.25)}
+.upl-done-check{width:66px;height:66px;margin:0 auto 4px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(105,220,158,.28),rgba(105,220,158,.07));border:2px solid #69DC9E;color:#69DC9E;font-size:30px;line-height:62px;font-weight:900;box-shadow:0 0 0 6px rgba(105,220,158,.06),0 8px 22px rgba(94,201,140,.22)}
+.upl-done-spin{width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #2A2E3A;border-top-color:#69DC9E;animation:uplspin .9s linear infinite}
 @keyframes uplspin{to{transform:rotate(360deg)}}
 </style>
 <div class="upl-done" id="upl-done" data-activa="{{ 1 if (ya_desbloqueada and not past_due) else 0 }}" data-sim="{{ sim_estado or '' }}">
@@ -142,7 +142,7 @@
 .upl-hero{position:relative;text-align:center;padding:26px 6px 8px}
 /* Línea de confianza CENTRADA en su franja (2026-11-11, orden de Alex: «está chocando con la línea de abajo, súbelo más para el medio»): arriba quedan ~10px (padding-top del wrap 6 + margen 4) y abajo la línea aportaba 10 de margen + 26 de padding-top del héroe + 4 del avatar = ~40px medidos en navegador. Con sesión el héroe usa .upl-hero-up (padding-top 8) y la línea margen inferior 2: hueco inferior = 2+8+4 = 14px, parejo con el superior. La variante anónima no lleva la línea y conserva el héroe con sus 26px. */
 .upl-hero.upl-hero-up{padding-top:8px}
-.upl-hero::before{content:"";position:absolute;left:0;right:0;top:-6px;height:250px;background:radial-gradient(ellipse 72% 92% at 50% 0%,rgba(26,224,153,.10),rgba(26,224,153,0) 70%);pointer-events:none}
+.upl-hero::before{content:"";position:absolute;left:0;right:0;top:-6px;height:250px;background:radial-gradient(ellipse 72% 92% at 50% 0%,rgba(105,220,158,.10),rgba(105,220,158,0) 70%);pointer-events:none}
 .upl-avatar{position:relative;display:block;margin:4px auto 0;width:158px;height:158px;border-radius:50%;object-fit:cover;border:3px solid #2A2E3A;box-shadow:0 0 0 7px rgba(154,161,174,.07),0 16px 38px rgba(0,0,0,.5)}
 .upl-logolock{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;margin:6px auto 0}
 .upl-logolock .coin{height:62px;width:auto;display:block}
@@ -151,50 +151,50 @@
 .upl-who b{color:#fff;font-weight:800}
 .upl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
 .upl-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#1D2029,#1D2029);border:1px solid #2A2E3A;border-radius:12px;padding:8px 4px 7px;text-align:center}
-.upl-stat b{display:block;font-size:25.2px;line-height:1.1;font-weight:500;color:#1AE099}
+.upl-stat b{display:block;font-size:25.2px;line-height:1.1;font-weight:500;color:#69DC9E}
 .upl-stat.plain b{color:#fff;font-size:18.9px}
 .upl-stat span{display:block;margin-top:3px;font-size:9.97px;letter-spacing:.4px;line-height:1.35;color:#9AA1AE;font-weight:400}
-.upl-disc{margin:12px 0 0;background:#0C0F16;border:1px dashed #2A2E3A;border-radius:10px;padding:10px 12px;font-size:11.55px;line-height:1.6;color:#9AA1AE}
+.upl-disc{margin:12px 0 0;background:#0D0F15;border:1px dashed #2A2E3A;border-radius:10px;padding:10px 12px;font-size:11.55px;line-height:1.6;color:#9AA1AE}
 .upl-disc b{color:#f2f5fb}
-.upl-billed{margin:9px 0 0;font-size:12.08px;font-weight:800;letter-spacing:.6px;color:#1AE099}
-.upl-kicker{position:relative;margin:22px 0 0;font-size:11.03px;font-weight:800;letter-spacing:3.5px;color:#1AE099}
+.upl-billed{margin:9px 0 0;font-size:12.08px;font-weight:800;letter-spacing:.6px;color:#69DC9E}
+.upl-kicker{position:relative;margin:22px 0 0;font-size:11.03px;font-weight:800;letter-spacing:3.5px;color:#69DC9E}
 .upl-h1{position:relative;margin:12px 0 0;font-size:30.45px;line-height:1.16;font-weight:900;color:#fff}
-.upl-h1 .dollar{color:#1AE099}
+.upl-h1 .dollar{color:#69DC9E}
 .upl-sub{position:relative;margin:12px auto 0;max-width:430px;font-size:14.18px;line-height:1.65;color:#9AA1AE}
 .upl-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:16px 0 0}
 .upl-tile{background:linear-gradient(180deg,#1D2029,#1D2029);border:1px solid #2A2E3A55;border-radius:12px;padding:11px 4px;text-align:center}
 .upl-tile b{display:block;font-size:19.95px;color:#fff;font-weight:900}
 .upl-tile span{display:block;margin-top:2px;font-size:9.97px;letter-spacing:1.2px;color:#9AA1AE;font-weight:700}
 .upl-graded{margin:12px 0 0;text-align:center;font-size:12.08px;color:#9AA1AE;font-weight:700}
-.upl-graded .cg{color:#1AE099;font-weight:800}
-.upl-what{margin:16px 0 0;background:linear-gradient(180deg,#1D2029,#1D2029);border:1px solid #1AE09955;border-radius:16px;padding:16px 15px 14px}
+.upl-graded .cg{color:#69DC9E;font-weight:800}
+.upl-what{margin:16px 0 0;background:linear-gradient(180deg,#1D2029,#1D2029);border:1px solid #69DC9E55;border-radius:16px;padding:16px 15px 14px}
 .upl-what h2{margin:0;font-size:19.95px;font-weight:900;color:#fff}
 .upl-what .lead{margin:8px 0 0;font-size:14.18px;line-height:1.6;color:#9AA1AE}
 .upl-what .note{margin:12px 0 0;font-size:13.12px;line-height:1.6;color:#9AA1AE}
-.upl-what .note b{color:#1AE099}
-.upl-card{margin:16px 0 0;background:linear-gradient(180deg,#1D2029,#1D2029 60%,#171A21);border:1px solid #1AE09955;border-radius:16px;padding:16px 15px 14px}
-.upl-pill{display:inline-block;background:rgba(16,204,135,.16);color:#1AE099;border:1px solid rgba(26,224,153,.35);font-size:10.5px;font-weight:900;letter-spacing:1.6px;padding:4px 10px;border-radius:999px}
+.upl-what .note b{color:#69DC9E}
+.upl-card{margin:16px 0 0;background:linear-gradient(180deg,#1D2029,#1D2029 60%,#171A21);border:1px solid #69DC9E55;border-radius:16px;padding:16px 15px 14px}
+.upl-pill{display:inline-block;background:rgba(94,201,140,.16);color:#69DC9E;border:1px solid rgba(105,220,158,.35);font-size:10.5px;font-weight:900;letter-spacing:1.6px;padding:4px 10px;border-radius:999px}
 .upl-price{margin:10px 0 0;font-size:17.85px;font-weight:800;color:#fff}
 .upl-price .big{font-size:48.3px;font-weight:900;vertical-align:-9px;margin-right:3px}
 .upl-then{margin:3px 0 0;font-size:13.12px;color:#9AA1AE}
 .upl-live{margin:12px 0 0;font-size:12.6px;color:#f2f5fb}
-.upl-live .dot{color:#1AE099}
+.upl-live .dot{color:#69DC9E}
 .upl-as{margin:12px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:10px;padding:10px 12px;text-align:center}
 .upl-as .t{font-size:9.97px;letter-spacing:1.6px;color:#9AA1AE;font-weight:800}
 .upl-as .e{margin-top:3px;font-size:14.18px;font-weight:800;color:#fff}
 .upl-as .o{margin-top:6px;font-size:12.08px;color:#9AA1AE}
-.upl-as a{color:#1AE099}
+.upl-as a{color:#69DC9E}
 .upl-duenote{margin:12px 0 0;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45);border-radius:10px;padding:9px 11px;font-size:12.08px;line-height:1.55;color:#f87171}
 .upl-duenote a{color:#fff;font-weight:800}
 .upl-board{margin:14px 0 0;border-top:1px solid #2A2E3A;padding-top:12px}
-.upl-board h3{margin:0;font-size:11.03px;letter-spacing:2px;color:#1AE099;font-weight:900}
+.upl-board h3{margin:0;font-size:11.03px;letter-spacing:2px;color:#69DC9E;font-weight:900}
 .upl-teaser{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;padding:9px 2px;border-bottom:1px solid #2A2E3A44}
 .upl-teaser:last-of-type{border-bottom:0}
 .upl-teaser .t{font-size:14.18px;font-weight:800;color:#fff}
 .upl-teaser .s{font-size:11.03px;color:#9AA1AE;margin-top:1px}
-.upl-teaser .arr{color:#1AE099;font-size:15.75px}
+.upl-teaser .arr{color:#69DC9E;font-size:15.75px}
 .upl-recon{margin:8px 0 0;font-size:11.03px;color:#9AA1AE;font-style:italic}
-.upl-cta{display:block;margin:14px 0 0;background:#10CC87;color:#0C0F16 !important;text-align:center;font-size:17.85px;font-weight:900;padding:14px 12px;border-radius:12px;text-decoration:none}
+.upl-cta{display:block;margin:14px 0 0;background:#5EC98C;color:#0D0F15 !important;text-align:center;font-size:17.85px;font-weight:900;padding:14px 12px;border-radius:12px;text-decoration:none}
 .upl-embbox{margin:8px 0 0;background:#ffffff;border-radius:12px;padding:0;overflow:hidden}
 .upl-brands{display:flex;gap:6px;margin:14px 0 0}
 .upl-brand{flex:1;display:flex;align-items:center;justify-content:center;background:#ffffff;border-radius:6px;padding:5px 2px;font-size:9.97px;font-weight:900;letter-spacing:.3px;line-height:1}
@@ -203,7 +203,7 @@
 .upl-brand.mc i{font-style:normal;color:#eb001b}
 .upl-brand.mc b{color:#f79e1b;font-weight:900}
 .upl-brand.disc{color:#f48120}
-.upl-brand.amex{background:#10CC87;color:#ffffff}
+.upl-brand.amex{background:#5EC98C;color:#ffffff}
 .upl-embload{margin:6px 0;text-align:center;font-size:13.12px;font-weight:700;color:#2A2E3A}
 #upl-pe-form{padding:12px}
 .upl-pe-err{display:none;margin:0 12px 12px;font-size:13.12px;line-height:1.5;color:#f87171;font-weight:700}
@@ -212,29 +212,29 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
 .upl-under{margin:9px 0 0;text-align:center;font-size:12.6px;color:#f2f5fb;font-weight:700}
 .upl-fine{margin:7px 0 0;text-align:center;font-size:11.03px;line-height:1.55;color:#9AA1AE}
 .upl-trust{margin:11px 0 0;text-align:center;font-size:11.03px;color:#9AA1AE}
-.upl-record{margin:9px 0 0;text-align:center;font-size:12.08px;color:#1AE099;font-weight:800}
-.upl-emailnote{margin:11px 0 0;font-size:11.55px;line-height:1.55;color:#1AE099;background:rgba(26,224,153,.07);border:1px solid #1AE099;border-radius:10px;padding:9px 11px}
+.upl-record{margin:9px 0 0;text-align:center;font-size:12.08px;color:#69DC9E;font-weight:800}
+.upl-emailnote{margin:11px 0 0;font-size:11.55px;line-height:1.55;color:#69DC9E;background:rgba(105,220,158,.07);border:1px solid #69DC9E;border-radius:10px;padding:9px 11px}
 .upl-sec{margin:22px 0 0}
 .upl-sec h2{margin:0;font-size:16.8px;font-weight:900;color:#fff}
 .upl-sec .lead{margin:5px 0 0;font-size:12.6px;color:#9AA1AE;line-height:1.55}
 .upl-tix{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 4px;scroll-snap-type:x mandatory}
 .upl-tix figure{margin:0;flex:0 0 96%;scroll-snap-align:center}
-.upl-tix .ph{position:relative;border-radius:12px;overflow:hidden;border:1px solid #2A2E3A;background:#0C0F16}
+.upl-tix .ph{position:relative;border-radius:12px;overflow:hidden;border:1px solid #2A2E3A;background:#0D0F15}
 .upl-tix img{width:100%;height:auto;object-fit:contain;display:block}
-.upl-won{position:absolute;top:6px;left:6px;background:#34D399;color:#0C0F16;font-size:9.45px;font-weight:900;letter-spacing:1px;padding:2px 7px;border-radius:999px}
+.upl-won{position:absolute;top:6px;left:6px;background:#69DC9E;color:#0D0F15;font-size:9.45px;font-weight:900;letter-spacing:1px;padding:2px 7px;border-radius:999px}
 .upl-tix figcaption{margin-top:5px;font-size:10.5px;line-height:1.45;color:#9AA1AE}
-.upl-tix figcaption b{color:#1AE099}
+.upl-tix figcaption b{color:#69DC9E}
 .upl-bens{list-style:none;margin:12px 0 0;padding:0}
 .upl-bens li{display:flex;gap:9px;padding:7px 0;font-size:13.65px;line-height:1.5;color:#f2f5fb;border-bottom:1px solid #2A2E3A33}
 .upl-bens li:last-child{border-bottom:0}
-.upl-bens .ck{color:#1AE099;font-weight:900}
+.upl-bens .ck{color:#69DC9E;font-weight:900}
 .upl-value{margin:12px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:12px;padding:12px 13px;font-size:13.12px;line-height:1.6;color:#9AA1AE;text-align:center}
 .upl-dont{list-style:none;margin:12px 0 0;padding:0}
 .upl-dont li{display:flex;gap:9px;padding:7px 0;font-size:13.65px;line-height:1.55;color:#f2f5fb}
 .upl-dont .x{color:#f87171;font-weight:900}
-.upl-dont .ok{color:#1AE099;font-weight:900}
+.upl-dont .ok{color:#69DC9E;font-weight:900}
 .upl-faq{margin:12px 0 0}
-.upl-faq details{background:linear-gradient(180deg,#0C0F16,#0C0F16);border:1px solid #2A2E3A55;border-radius:11px;padding:11px 13px;margin:0 0 8px}
+.upl-faq details{background:linear-gradient(180deg,#0D0F15,#0D0F15);border:1px solid #2A2E3A55;border-radius:11px;padding:11px 13px;margin:0 0 8px}
 .upl-faq summary{font-size:13.65px;font-weight:800;color:#fff;cursor:pointer;list-style:none}
 .upl-faq p{margin:8px 0 0;font-size:13.12px;line-height:1.6;color:#9AA1AE}
 /* PIE DE PÁGINA (2026-11-28, orden de Alex: «el pie de página ponla bien bonita», con el estilo del Dashboard): bloque de cierre estructurado con el trato del pie del Dashboard (.dn-foot) — filete superior #2A2E3A, 34px de aire arriba como .dn-foot, líneas cada 12px como .dn-f-legal, texto suave #9AA1AE con la marca en #f2f5fb y los enlaces en menta en su propia fila con huecos parejos (como .dn-f-socials). Sustituye los párrafos sueltos .upl-legal. El margen inferior de 64px se conserva: es el despeje sobre la barra fija. */
@@ -242,18 +242,18 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
 .upl-foot p{margin:0 0 12px;font-size:12.6px;line-height:1.65}
 .upl-foot b{color:#f2f5fb}
 .upl-f-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin:16px 0 14px;font-size:13.12px}
-.upl-foot .upl-f-links a{color:#1AE099;text-decoration:none;font-weight:700}
-.upl-tile .ck{display:block;font-size:19.95px;color:#1AE099;font-weight:900}
+.upl-foot .upl-f-links a{color:#69DC9E;text-decoration:none;font-weight:700}
+.upl-tile .ck{display:block;font-size:19.95px;color:#69DC9E;font-weight:900}
 .upl-how{list-style:none;margin:12px 0 0;padding:0;counter-reset:how}
 .upl-how li{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #2A2E3A33;font-size:13.65px;line-height:1.55;color:#f2f5fb}
 .upl-how li:last-child{border-bottom:0}
-.upl-how .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#10CC87;color:#0C0F16;font-weight:900;font-size:14.18px;display:flex;align-items:center;justify-content:center}
+.upl-how .n{flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:#5EC98C;color:#0D0F15;font-weight:900;font-size:14.18px;display:flex;align-items:center;justify-content:center}
 .upl-how b{color:#fff}
 .upl-sticky{position:fixed;left:0;right:0;bottom:0;z-index:80;background:linear-gradient(180deg,#2A2E3A,#1D2029);border-top:1px solid #2A2E3A;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 .upl-sticky-in{max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 20px calc(14px + env(safe-area-inset-bottom))}
 .upl-sticky-t{font-size:14.7px;line-height:1.25;color:#9AA1AE;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .upl-sticky-t b{color:#fff;font-size:16.28px}
-.upl-sticky-btn{background:#10CC87;color:#0C0F16 !important;font-size:15.23px;font-weight:800;white-space:nowrap;padding:11px 17px;line-height:1.2;border-radius:999px;text-decoration:none;text-align:center;flex:none}
+.upl-sticky-btn{background:#5EC98C;color:#0D0F15 !important;font-size:15.23px;font-weight:800;white-space:nowrap;padding:11px 17px;line-height:1.2;border-radius:999px;text-decoration:none;text-align:center;flex:none}
 .upl-as{padding:8px 12px;text-align:left}
 .upl-as .e{margin-top:0}
 .upl-as .o{margin-top:0;white-space:nowrap}
@@ -273,8 +273,8 @@ main.v2-wrap{padding-bottom:0}
 /* FONDO OSCURO FORZADO (2026-11-28, foto de Alex: en su telefono la pagina
    salia con el fondo blanco y el texto de arriba no se veia): la pagina de
    pago pinta SU propio fondo oscuro, sin depender de la base. */
-html,body{background:#0C0F16!important;color-scheme:dark}
-main.v2-wrap{background:#0C0F16!important}
+html,body{background:#0D0F15!important;color-scheme:dark}
+main.v2-wrap{background:#0D0F15!important}
 /* ANCHO COMPLETO (2026-11-28, orden de Alex: «no llena los lados», «espacio
    de los lados finos»): la columna de la pagina de pago llena el ancho util
    del telefono con margenes laterales finos; el tope de 720px solo aplica
@@ -290,15 +290,15 @@ main.v2-wrap{max-width:none!important;padding-left:0!important;padding-right:0!i
 .upl-sticky{bottom:0!important}
 body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 /* SALIDA DISCRETA (2026-11-11, orden de Alex: «¿cómo sale de esa página?» / «Pon la salida discreta arriba»): la página standalone no trae chrome del sitio, así que un cliente que no quiere pagar quedaba atrapado. Lleva su propia ✕ fija en la esquina superior DERECHA que devuelve al Dashboard (/home): círculo oscuro semitransparente de 34px, ✕ en gris claro, z-index sobre todo el contenido de la página pero sin competir con el diseño. La línea de confianza (centrada) recibe aire lateral (padding 0 46px) pa' que su texto nunca corra debajo del botón. Solo esta plantilla. */
-.upl-exit{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:200;width:34px;height:34px;border-radius:50%;background:rgba(12,15,22,.72);border:1px solid rgba(154,161,174,.35);color:#9AA1AE;font-size:15.75px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.upl-exit:active{background:rgba(12,15,22,.92);color:#fff}
+.upl-exit{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:200;width:34px;height:34px;border-radius:50%;background:rgba(13,15,21,.72);border:1px solid rgba(154,161,174,.35);color:#9AA1AE;font-size:15.75px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.upl-exit:active{background:rgba(13,15,21,.92);color:#fff}
 .upl-trusttop{padding:0 46px}
 /* FORMA CORTA Y GRANDE (2026-11-28, reconstrucción estilo la referencia): titular y precio más grandes, y la lista compacta de lo que incluye dentro de la tarjeta del plan. */
 .upl-h1{font-size:34px}
 .upl-price .big{font-size:64px;vertical-align:-13px}
 .upl-inc{list-style:none;margin:14px 0 0;padding:12px 2px 0;border-top:1px solid #2A2E3A}
 .upl-inc li{display:flex;gap:9px;padding:6px 0;font-size:14.18px;line-height:1.5;color:#f2f5fb}
-.upl-inc .ck{color:#1AE099;font-weight:900}
+.upl-inc .ck{color:#69DC9E;font-weight:900}
 /* (El pie viejo .upl-legal quedó sustituido por .upl-foot: ver la regla junto a .upl-faq.) */
 .upl-next{margin:14px 0 0;background:#1D2029;border:1px solid #2A2E3A;border-radius:14px;padding:13px 14px;font-size:13.12px;line-height:1.55;color:#9AA1AE;text-align:left}
 .upl-next b{color:#fff}
@@ -386,7 +386,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     {% if anonimo %}
     <div style="margin:14px 0 0;text-align:center;">
       <a class="upl-cta" href="{{ url_for('register') }}">Get started — $1 first week &rarr;</a>
-      <p style="margin:10px 0 0;font-size:13.12px;color:#9AA1AE;">It takes a minute — create your account, confirm your email, and Sharp Edge unlocks for $1 for your first week. Already a member? <a href="{{ url_for('login', next=url_for('desbloquear_platinum')) }}" style="color:#1AE099;font-weight:800;">Log in</a></p>
+      <p style="margin:10px 0 0;font-size:13.12px;color:#9AA1AE;">It takes a minute — create your account, confirm your email, and Sharp Edge unlocks for $1 for your first week. Already a member? <a href="{{ url_for('login', next=url_for('desbloquear_platinum')) }}" style="color:#69DC9E;font-weight:800;">Log in</a></p>
     </div>
     {% elif stripe_embed_ok %}
     <div class="upl-brands"><span class="upl-brand visa">VISA</span><span class="upl-brand mc"><i>●</i><b>●</b>&nbsp;MasterCard</span><span class="upl-brand disc">DISCOVER</span><span class="upl-brand amex">AMEX</span></div>
@@ -424,23 +424,23 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   .pln-head h2{margin:0;font-size:21px;font-weight:800;color:#fff}
   .pln-head p{margin:6px 0 0;font-size:13.65px;color:#9AA1AE}
   .pln-card{border-radius:20px;padding:24px 22px 20px;margin:18px 0 0}
-  .pln-plat{background:#1D2029;border:1.5px solid #1AE099}
+  .pln-plat{background:#1D2029;border:1.5px solid #69DC9E}
   .pln-free{background:#1D2029;border:1px solid #2A2E3A}
   .pln-top{display:flex;justify-content:space-between;align-items:center}
   .pln-kick{font-size:13.12px;font-weight:800;letter-spacing:2.2px;color:#9AA1AE}
-  .pln-plat .pln-kick{color:#1AE099}
-  .pln-badge{background:#1AE099;color:#0C0F16;font-size:12.08px;font-weight:900;letter-spacing:.6px;padding:6px 10px;border-radius:8px}
-  .pln-badge-free{background:#10CC87;color:#0C0F16}
+  .pln-plat .pln-kick{color:#69DC9E}
+  .pln-badge{background:#69DC9E;color:#0D0F15;font-size:12.08px;font-weight:900;letter-spacing:.6px;padding:6px 10px;border-radius:8px}
+  .pln-badge-free{background:#5EC98C;color:#0D0F15}
   .pln-price{font-size:46.2px;font-weight:900;color:#fff;margin:14px 0 2px}
   .pln-price small{font-size:15.75px;font-weight:600;color:#9AA1AE}
   .pln-tag{font-size:15.23px;color:#f2f5fb;line-height:1.45;margin:6px 0}
   .pln-list{list-style:none;margin:8px 0 0;padding:0}
   .pln-list li{font-size:15.23px;line-height:1.4;color:#f2f5fb;padding:11px 0 11px 30px;position:relative;border-top:1px solid rgba(255,255,255,.07)}
-  .pln-list li::before{content:"✓";position:absolute;left:2px;top:10px;font-weight:900;color:#1AE099}
-  .pln-plat .pln-list li::before{color:#1AE099}
+  .pln-list li::before{content:"✓";position:absolute;left:2px;top:10px;font-weight:900;color:#69DC9E}
+  .pln-plat .pln-list li::before{color:#69DC9E}
   .pln-cta{display:block;text-align:center;text-decoration:none;font-size:17.32px;font-weight:800;padding:15px;border-radius:12px;margin-top:18px}
-  .pln-cta-plat{background:#10CC87;color:#fff}
-  .pln-status{background:#f2f5fb;color:#0C0F16;cursor:default}
+  .pln-cta-plat{background:#5EC98C;color:#fff}
+  .pln-status{background:#f2f5fb;color:#0D0F15;cursor:default}
   .pln-fine{font-size:13.12px;color:#9AA1AE;text-align:center;margin-top:12px;line-height:1.45}
   </style>
 
@@ -623,7 +623,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   {# Secciones completas debajo del formulario: visibles pa' TODOS (2026-11-28, orden de Alex — el miembro con sesión no las veía porque vivían solo en la variante anónima) #}
   {% if board.tickets %}
   <div class="upl-sec">
-    <h2><span style="color:#1AE099">●</span> Recent winning tickets</h2>
+    <h2><span style="color:#69DC9E">●</span> Recent winning tickets</h2>
     <p class="lead">Pulled straight from the graded board. Every result, win or loss, is posted.</p>
     <div class="upl-tix">
       {% for tk in board.tickets %}
@@ -638,7 +638,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 
   <div class="upl-sec">
     <h2>Everything inside Sharp Edge</h2>
-    <p class="lead">Sharp Edge is full access to The Sharp Team — every official play, every board and every tool, with nothing locked. Gold members see the Gold plays only; <b style="color:#1AE099;">Sharp Edge unlocks everything.</b></p>
+    <p class="lead">Sharp Edge is full access to The Sharp Team — every official play, every board and every tool, with nothing locked. Gold members see the Gold plays only; <b style="color:#69DC9E;">Sharp Edge unlocks everything.</b></p>
     <ul class="upl-bens">
       <li><span class="ck">✓</span>Every official play with its verified real ticket — the Sharp Edge plays plus the Gold plays, all in one card</li>
       <li><span class="ck">✓</span>The Sharp Edge Play — our main play of the day</li>
@@ -752,9 +752,9 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     if(!wrap||document.getElementById("upl-done")){return;}
     var card=document.createElement("div");
     card.id="upl-done-net";
-    card.setAttribute("style","max-width:520px;margin:26px auto 10px;background:#1D2029;border:1px solid rgba(26,224,153,.35);border-radius:16px;padding:26px 20px 22px;text-align:center;color:#f2f5fb");
-    card.innerHTML='<div style="width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #2A2E3A;border-top-color:#1AE099;animation:uplspin .9s linear infinite"></div>'
-      +'<p style="margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#1AE099">SHARP EDGE MEMBERSHIP</p>'
+    card.setAttribute("style","max-width:520px;margin:26px auto 10px;background:#1D2029;border:1px solid rgba(105,220,158,.35);border-radius:16px;padding:26px 20px 22px;text-align:center;color:#f2f5fb");
+    card.innerHTML='<div style="width:44px;height:44px;margin:2px auto 14px;border-radius:50%;border:3px solid #2A2E3A;border-top-color:#69DC9E;animation:uplspin .9s linear infinite"></div>'
+      +'<p style="margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#69DC9E">SHARP EDGE MEMBERSHIP</p>'
       +'<h2 style="margin:10px 0 0;font-size:26px;line-height:1.2;font-weight:800;color:#fff">Confirming your payment\u2026</h2>'
       +'<p style="margin:10px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:#9AA1AE">Your payment went through \u2014 we are turning on your Sharp Edge access right now. This screen updates itself; you do not need to do anything.</p>'
       +'<style>@keyframes uplspin{to{transform:rotate(360deg)}}</style>';
@@ -764,11 +764,11 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
       tries++;
       fetch(url,{credentials:"same-origin",headers:{"Accept":"application/json"}}).then(function(r){return r.json();}).then(function(d){
         if(d&&d.platinum){
-          card.innerHTML='<div style="width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:rgba(16,204,135,.15);border:2px solid #1AE099;color:#1AE099;font-size:30px;line-height:58px;font-weight:900">\u2713</div>'
-            +'<p style="margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#1AE099">SHARP EDGE MEMBERSHIP</p>'
+          card.innerHTML='<div style="width:62px;height:62px;margin:0 auto 4px;border-radius:50%;background:rgba(94,201,140,.15);border:2px solid #69DC9E;color:#69DC9E;font-size:30px;line-height:58px;font-weight:900">\u2713</div>'
+            +'<p style="margin:0;font-size:11px;font-weight:800;letter-spacing:2.6px;color:#69DC9E">SHARP EDGE MEMBERSHIP</p>'
             +'<h2 style="margin:10px 0 0;font-size:26px;line-height:1.2;font-weight:800;color:#fff">You are Sharp Edge!</h2>'
             +'<p style="margin:10px auto 0;max-width:420px;font-size:14px;line-height:1.6;color:#9AA1AE">Your Sharp Edge access is on \u2014 every play, board and tool is unlocked.</p>'
-            +'<a href="{{ url_for('home') }}" style="display:block;margin:20px auto 0;max-width:420px;background:#10CC87;color:#0C0F16;text-align:center;font-size:16px;font-weight:900;padding:14px 12px;border-radius:12px;text-decoration:none">Go to your Dashboard</a>';
+            +'<a href="{{ url_for('home') }}" style="display:block;margin:20px auto 0;max-width:420px;background:#5EC98C;color:#0D0F15;text-align:center;font-size:16px;font-weight:900;padding:14px 12px;border-radius:12px;text-decoration:none">Go to your Dashboard</a>';
           return;
         }
         if(tries<40){setTimeout(poll,3000);}
