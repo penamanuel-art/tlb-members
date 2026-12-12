@@ -24,11 +24,11 @@
    menú ☰) y el botón ☰. «Academy» vive en el menú ☰. El 2026-10-23 Alex ordenó
    que View plays lleve el MISMO estilo que el botón Balance: fondo
    pizarra #20232D, borde verde fino, letras finas sin negrita. */
-.v2-view-plays{display:inline-flex;align-items:center;background:#20232D;border:1px solid rgba(105,220,158,.45);color:#69DC9E;font-weight:400;font-size:11.5px;line-height:1;padding:10px 11px;border-radius:14px;text-decoration:none;white-space:nowrap;flex:none}
+.v2-view-plays{display:inline-flex;align-items:center;background:#20232D;border:1px solid rgba(105,220,158,.45);color:#69DC9E;font-weight:400;font-size:11px;line-height:1;padding:10px 11px;border-radius:14px;text-decoration:none;white-space:nowrap;flex:none}
 .v2-view-plays:hover{background:#20232D}
 .v2-view-plays:active{transform:translateY(1px);background:#20232D}
 /* Franja de racha: fina, a todo el ancho, verde muy oscuro. */
-.v2-streak-strip{background:#0D0F15;color:#69DC9E;text-align:center;font-size:13.5px;font-weight:600;letter-spacing:.2px;padding:7px 12px}
+.v2-streak-strip{background:#0D0F15;color:#69DC9E;text-align:center;font-size:13px;font-weight:600;letter-spacing:.2px;padding:7px 12px}
 </style>
 {% if request.path == '/home' %}
 <script>
@@ -49,7 +49,7 @@
 .tst-skel-overlay{display:none}
 html.tst-skel .tst-skel-overlay{display:block;position:fixed;left:0;right:0;top:58px;bottom:0;z-index:995;background:var(--v2-bg,#0D0F15);padding:14px 14px 110px;box-sizing:border-box;animation:tstSkelKill .4s ease 6s forwards}
 html.tst-skel-off .tst-skel-overlay{opacity:0;transition:opacity .25s ease;pointer-events:none}
-.tst-sk-block{position:relative;overflow:hidden;background:var(--v2-surface-2,rgba(255,255,255,.09));border-radius:18px;margin-bottom:14px}
+.tst-sk-block{position:relative;overflow:hidden;background:var(--v2-surface-2,rgba(255,255,255,.09));border-radius:20px;margin-bottom:14px}
 .tst-sk-block::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.09) 50%,transparent 80%);transform:translateX(-100%);animation:tstOnda 1.15s infinite}
 .tst-sk-hero{height:172px}
 .tst-sk-card{height:196px}
@@ -92,16 +92,16 @@ twq('config','rhgk7');
 .dn-strip-top,.dn-top{--line:#2A3348;--panel:#20232D;--txt:#FFFFFF;--acc:#69DC9E;--gold:#69DC9E}
 .dn-strip-top{max-width:none;margin:0;padding:0}
 .dn-strip-top .dn-strip{margin-top:0}
-.dn-strip{margin-top:0;background:#0D0F15;border-top:1px solid rgba(105,220,158,.28);border-bottom:1px solid rgba(105,220,158,.28);border-radius:0;padding:11px 6px;text-align:center;font-size:16.5px;font-weight:300;color:var(--gold);white-space:nowrap;overflow:hidden;font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.dn-strip{margin-top:0;background:#0D0F15;border-top:1px solid rgba(105,220,158,.28);border-bottom:1px solid rgba(105,220,158,.28);border-radius:0;padding:11px 6px;text-align:center;font-size:16px;font-weight:300;color:var(--gold);white-space:nowrap;overflow:hidden;font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .dn-strip b{font-weight:300}
 .dn-strip .dn-off{font-size:1.1em;font-weight:500}
-@media (max-width:480px){.dn-strip{font-size:15px;padding:10px 4px}}
+@media (max-width:480px){.dn-strip{font-size:13px;padding:10px 4px}}
 .dn-top{position:sticky;top:0;z-index:60;background:rgba(14,16,20,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);font-family:'Roboto',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 .dn-top-in{max-width:640px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:8px}
 .dn-top-right{margin-left:auto;display:flex;align-items:center;gap:7px}
 .dn-iconbtn{width:38.5px;height:38.5px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
-.dn-viewpicks{background:#5EC98C;color:#0D0F15;font-weight:700;font-size:14px;padding:11px 14px;border-radius:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
-.dn-menubtn{width:47.1px;height:47.1px;border-radius:13px;border:1.5px solid #2A3348;background:transparent;color:var(--txt);font-size:20.3px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.dn-viewpicks{background:#5EC98C;color:#0D0F15;font-weight:700;font-size:15px;padding:11px 14px;border-radius:14px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.dn-menubtn{width:47.1px;height:47.1px;border-radius:13px;border:1.5px solid #2A3348;background:transparent;color:var(--txt);font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
 @media (max-width:480px){.dn-lg-coin{height:51px !important}.dn-lg-letters{height:36px !important}.dn-viewpicks{padding:10px 11px}.dn-menubtn{width:42.8px;height:42.8px}.dn-iconbtn{width:36.4px;height:36.4px}.dn-top-in{padding:10px 12px}.dn-top-right{gap:6px}}
 @media (max-width:360px){.dn-lg-coin{height:44px !important}.dn-lg-letters{height:32px !important}.dn-viewpicks{padding:10px 9px}}
 .dn-top{zoom:.85}
@@ -145,7 +145,7 @@ html.tst-android .dn-top .dn-top-in > div:first-child{margin-right:18px}
 html.tst-android .dn-top-right{gap:4px}
 html.tst-android .dn-iconbtn{width:32px;height:32px}
 html.tst-android .dn-menubtn{width:38px;height:38px}
-html.tst-android .dn-viewpicks{font-size:12.5px;padding:8px 8px}
+html.tst-android .dn-viewpicks{font-size:13px;padding:8px 8px}
 html.tst-android .v2-lang-btn,html.tst-android .lang-btn{display:none!important}
 html.tst-android .dn-top-in{padding-left:9px;padding-right:9px}
 }
@@ -153,7 +153,7 @@ html.tst-android .dn-top-in{padding-left:9px;padding-right:9px}
 html.tst-android .dn-top-in{padding-left:8px;padding-right:8px}
 html.tst-android .dn-iconbtn{width:31px;height:31px}
 html.tst-android .dn-menubtn{width:36px;height:36px}
-html.tst-android .dn-viewpicks{font-size:12px;padding:7px 7px}
+html.tst-android .dn-viewpicks{font-size:13px;padding:7px 7px}
 }
 
 /* ===== BARRA INFERIOR — LA MISMA DEL DASHBOARD EN TODAS LAS PAGINAS
@@ -162,7 +162,7 @@ html.tst-android .dn-viewpicks{font-size:12px;padding:7px 7px}
    Tools · Picks · My Bets, sin Admin ni Account abajo) ===== */
 .dn-tabs{position:fixed;left:0;right:0;bottom:0;z-index:1001;background:var(--bg,#0D0F15);border-top:1px solid var(--line,#2A3348);padding-bottom:env(safe-area-inset-bottom);zoom:.85}
 .dn-tabs-in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.dn-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 9px;color:#9AA1AE;font-size:13.5px;font-weight:500;text-decoration:none}
+.dn-tab{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 9px;color:#9AA1AE;font-size:13px;font-weight:500;text-decoration:none}
 .dn-tab svg{display:block}
 .dn-tab.on{color:var(--acc,#69DC9E)}
 .dn-tab .dn-pip{width:4px;height:4px;border-radius:50%;background:transparent}
@@ -233,7 +233,7 @@ body,body.v2{padding-top:0!important;margin-top:0!important}
 main.v2-wrap,main{margin-top:0!important}
 .adm-bar{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(13,15,21,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(105,220,158,.25)}
 .adm-bar img{height:34px;width:auto}
-.adm-bar .t{font-weight:900;letter-spacing:.4px;color:#fff;font-size:.92rem;line-height:1.1}
+.adm-bar .t{font-weight:800;letter-spacing:.4px;color:#fff;font-size:.92rem;line-height:1.1}
 .adm-bar .t small{display:block;color:#69DC9E;font-size:.58rem;letter-spacing:2.5px;font-weight:800}
 .adm-bar .btns{margin-left:auto;display:flex;gap:8px}
 .adm-bar .b{border:1px solid rgba(105,220,158,.55);color:#69DC9E;font-weight:800;font-size:.78rem;padding:8px 13px;border-radius:999px;text-decoration:none;white-space:nowrap}
@@ -246,7 +246,7 @@ main.v2-wrap,main{margin-top:0!important}
 <div class="adm-bar">
   <img src="{{ url_for('static', filename='img/sharp-team-logo.png') }}" alt="The Sharp Team">
   <div class="t">THE SHARP TEAM<small>ADMIN</small></div>
-  <div class="btns">{% if request.endpoint != 'admin_dashboard' %}<a class="b main" href="{{ url_for('admin_dashboard') }}">← Panel</a>{% endif %}<a href="{{ url_for('home') }}" aria-label="Switch to member Dashboard" title="Member Dashboard" style="position:relative;display:inline-block;width:56px;height:30px;border-radius:999px;background:#20232D;border:1px solid rgba(105,220,158,.6);flex:0 0 auto;vertical-align:middle;text-decoration:none;"><span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px;line-height:1;">👤</span><span style="position:absolute;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#69DC9E;box-shadow:0 1px 4px rgba(0,0,0,.55);right:3px;"></span></a>{% if request.endpoint == 'admin_dashboard' %}<a class="b" href="{{ url_for('logout') }}">Salir</a>{% endif %}</div>
+  <div class="btns">{% if request.endpoint != 'admin_dashboard' %}<a class="b main" href="{{ url_for('admin_dashboard') }}">← Panel</a>{% endif %}<a href="{{ url_for('home') }}" aria-label="Switch to member Dashboard" title="Member Dashboard" style="position:relative;display:inline-block;width:56px;height:30px;border-radius:999px;background:#20232D;border:1px solid rgba(105,220,158,.6);flex:0 0 auto;vertical-align:middle;text-decoration:none;"><span style="position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:13px;line-height:1;">👤</span><span style="position:absolute;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:#69DC9E;box-shadow:0 1px 4px rgba(0,0,0,.55);right:3px;"></span></a>{% if request.endpoint == 'admin_dashboard' %}<a class="b" href="{{ url_for('logout') }}">Salir</a>{% endif %}</div>
 </div>
 <nav class="adm-nav"><a href="{{ url_for('admin_dashboard') }}">Panel</a><a href="/admin/miembros">Miembros</a><a href="/admin/notificaciones">Notificaciones</a><a href="/admin/tracker-oficial">Tracker</a><a href="/admin/actividad">Actividad</a><a href="/admin/en-vivo">En vivo</a><a href="/admin/subir-ticket">Subir ticket</a><a href="/admin/trakeos">Trakeos</a><a href="/admin/crear-push">Push</a></nav>
 {% endif %}
@@ -289,13 +289,13 @@ main.v2-wrap,main{margin-top:0!important}
         <a href="{{ url_for('balances') }}" style="font-size:15px;">Sportsbooks</a>
         <a href="{{ url_for('masterclass') }}" style="font-size:15px;">Masterclass</a>
         <a href="{{ url_for('about') }}" style="font-size:15px;">About</a>
-        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(105,220,158,.45);border-radius:999px;color:#69DC9E;font-size:12.5px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
+        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(105,220,158,.45);border-radius:999px;color:#69DC9E;font-size:13px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
         <a href="{{ url_for('tools') }}" style="font-size:15px;">My Tools</a>
         <a href="{{ url_for('tracker_plays') }}" style="font-size:15px;">My Bets</a>
         <a href="{{ url_for('cuenta') }}" style="font-size:15px;">Account</a>
         {% if is_alex %}<a href="{{ url_for('admin_dashboard') }}" style="font-size:15px;">Admin</a>{% endif %}
         <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#5EC98C;color:#0D0F15;font-weight:700;font-size:15px;padding:11px;border-radius:12px;margin:8px 0 4px;">View picks →</a>
-        <a href="{{ url_for('logout') }}" style="font-size:13.5px;color:#9AA1AE;">Log out</a>
+        <a href="{{ url_for('logout') }}" style="font-size:13px;color:#9AA1AE;">Log out</a>
 </div>
 <script>
 /* La campana del encabezado: su panel de resultados vive en el Dashboard
@@ -329,13 +329,13 @@ main.v2-wrap,main{margin-top:0!important}
         <a href="{{ url_for('balances') }}" style="font-size:15px;">Sportsbooks</a>
         <a href="{{ url_for('masterclass') }}" style="font-size:15px;">Masterclass</a>
         <a href="{{ url_for('about') }}" style="font-size:15px;">About</a>
-        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(105,220,158,.45);border-radius:999px;color:#69DC9E;font-size:12.5px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
+        {% if racha_dias and racha_dias >= 2 %}<div style="padding:6px 12px;"><span style="display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:1px solid rgba(105,220,158,.45);border-radius:999px;color:#69DC9E;font-size:13px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
         <a href="{{ url_for('tools') }}" style="font-size:15px;">My Tools</a>
         <a href="{{ url_for('tracker_plays') }}" style="font-size:15px;">My Bets</a>
         <a href="{{ url_for('cuenta') }}" style="font-size:15px;">Account</a>
         {% if is_alex %}<a href="{{ url_for('admin_dashboard') }}" style="font-size:15px;">Admin</a>{% endif %}
         <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#5EC98C;color:#0D0F15;font-weight:700;font-size:15px;padding:11px;border-radius:12px;margin:8px 0 4px;">View picks →</a>
-        <a href="{{ url_for('logout') }}" style="font-size:13.5px;color:#9AA1AE;">Log out</a>
+        <a href="{{ url_for('logout') }}" style="font-size:13px;color:#9AA1AE;">Log out</a>
       </div>
     </div>
     {% else %}
@@ -522,7 +522,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
         '.tst-sub-notif .tst-sub-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}' +
         '.tst-sub-notif .tst-sub-ico{font-size:26px;}' +
         '.tst-sub-notif .tst-sub-title{font-size:15px;font-weight:800;color:#fff;flex:1;}' +
-        '.tst-sub-notif .tst-sub-x{background:rgba(255,255,255,.1);border:none;color:#9AA1AE;width:28px;height:28px;border-radius:50%;font-size:14px;cursor:pointer;flex-shrink:0;}' +
+        '.tst-sub-notif .tst-sub-x{background:rgba(255,255,255,.1);border:none;color:#9AA1AE;width:28px;height:28px;border-radius:50%;font-size:15px;cursor:pointer;flex-shrink:0;}' +
         '.tst-sub-notif .tst-sub-row{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid #20232D;font-size:13px;}' +
         '.tst-sub-notif .tst-sub-lbl{color:#9AA1AE;}' +
         '.tst-sub-notif .tst-sub-val{color:#fff;font-weight:700;}' +
@@ -535,7 +535,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
         '<button class="tst-sub-x" onclick="document.getElementById(\'tstSubNotif\').remove()">✕</button></div>' +
         '<div class="tst-sub-row"><span class="tst-sub-lbl">Name</span><span class="tst-sub-val">' + (s.nombre || 'Member') + '</span></div>' +
         '<div class="tst-sub-row"><span class="tst-sub-lbl">Plan</span><span class="tst-sub-val ' + (isPlat ? 'gold' : 'green') + '">' + (s.plan || 'Free') + '</span></div>' +
-        '<div class="tst-sub-row"><span class="tst-sub-lbl">Email</span><span class="tst-sub-val" style="font-size:12px;">' + (s.email || '') + '</span></div>' +
+        '<div class="tst-sub-row"><span class="tst-sub-lbl">Email</span><span class="tst-sub-val" style="font-size:13px;">' + (s.email || '') + '</span></div>' +
         '<div class="tst-sub-row"><span class="tst-sub-lbl">Joined</span><span class="tst-sub-val" style="font-weight:400;color:#9AA1AE;">' + (s.created_at || 'just now') + '</span></div>' +
         '</div>';
       document.body.appendChild(box);
@@ -575,7 +575,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
         '@keyframes tstToastIn{from{transform:translateY(-120%);opacity:0}to{transform:translateY(0);opacity:1}}' +
         '.tst-result-toast.out{transition:opacity .5s,transform .5s;opacity:0;transform:translateY(-120%);}' +
         '.tst-result-toast .tst-rt-row{display:flex;align-items:center;gap:10px;}' +
-        '.tst-result-toast .tst-rt-ico{font-size:24px;}' +
+        '.tst-result-toast .tst-rt-ico{font-size:20px;}' +
         '.tst-result-toast .tst-rt-txt{color:#fff;font-size:15px;font-weight:800;flex:1;}';
       box.appendChild(st);
       var inner = document.createElement('div');
@@ -690,10 +690,10 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
   </span>
   <span style="flex:1;min-width:0">
-    <span style="display:block;font-size:12.5px;font-weight:800;color:#fff">New version available</span>
-    <span style="display:block;font-size:10.5px;color:#9AA1AE">We just added something new.</span>
+    <span style="display:block;font-size:13px;font-weight:800;color:#fff">New version available</span>
+    <span style="display:block;font-size:11px;color:#9AA1AE">We just added something new.</span>
   </span>
-  <button id="tst-nv-btn" type="button" style="flex:none;background:#5EC98C;color:#0D0F15;font-size:12px;font-weight:800;border:none;border-radius:999px;padding:7px 13px;cursor:pointer">Update</button>
+  <button id="tst-nv-btn" type="button" style="flex:none;background:#5EC98C;color:#0D0F15;font-size:13px;font-weight:800;border:none;border-radius:999px;padding:7px 13px;cursor:pointer">Update</button>
 </div>
 <script>
 (function(){
@@ -768,10 +768,10 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
 .tst-unlock-card{background:#20232D;border:1px solid #2A3348;border-radius:22px 22px 0 0;width:100%;max-width:460px;padding:18px 20px calc(12px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
 @media (min-width:560px){.tst-unlock-ov{align-items:center;padding:20px}.tst-unlock-card{border-radius:22px}}
 .tst-unlock-ico{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;background:rgba(105,220,158,.14);border:1px solid rgba(105,220,158,.35);display:flex;align-items:center;justify-content:center}
-.tst-unlock-h{color:#fff;font-size:18px;font-weight:700;margin:0 0 6px}
-.tst-unlock-p{color:#9AA1AE;font-size:13.5px;line-height:1.4;margin:0 0 16px}
-.tst-unlock-go{display:block;width:100%;background:#5EC98C;color:#0D0F15;font-size:15.5px;font-weight:700;border:0;border-radius:14px;padding:12px 0;cursor:pointer}
-.tst-unlock-no{display:block;width:100%;background:none;border:0;color:#9AA1AE;font-size:14px;font-weight:600;padding:10px 0 0;cursor:pointer}
+.tst-unlock-h{color:#fff;font-size:16px;font-weight:700;margin:0 0 6px}
+.tst-unlock-p{color:#9AA1AE;font-size:13px;line-height:1.4;margin:0 0 16px}
+.tst-unlock-go{display:block;width:100%;background:#5EC98C;color:#0D0F15;font-size:15px;font-weight:700;border:0;border-radius:14px;padding:12px 0;cursor:pointer}
+.tst-unlock-no{display:block;width:100%;background:none;border:0;color:#9AA1AE;font-size:15px;font-weight:600;padding:10px 0 0;cursor:pointer}
 </style>
 <div class="tst-unlock-ov" id="tstUnlockOv" role="dialog" aria-modal="true">
   <div class="tst-unlock-card">
