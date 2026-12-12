@@ -526,8 +526,9 @@
    El envoltorio lleva el aire de 28px de siempre entre tarjetas. */
 .tstf-wrap{margin-bottom:28px}
 .tstf-wrap .tstf-card{margin-bottom:0}
-.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:14px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#FFFFFF;font-family:'Inter',sans-serif;font-size:17px;font-weight:500;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~10:04 PM ET, orden de Alex: «Ponlo con las letras de antes» — reversion de la mono del LIVE NOW (b958bcb), vuelve Inter 500 17px sin letter-spacing. */
+.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:14px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:700;letter-spacing:0;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~10:05 PM ET, orden final de Alex: se queda la letra del LIVE NOW (JetBrains Mono 700, como b958bcb; la reversion a Inter de las ~10:04 PM queda sin efecto) pero un chin mas grande (15px -> 17px) y los numeros mas pegados al nombre de cada equipo: letter-spacing 1.5px -> 0 y .tstf-live-num con margin-left:-3px (gap nombre->numero 8.94px -> 6.14px visual a 402px, medido; peor caso SA 105 - BOS 109 4th Quarter cabe sin overflow). */
 .tstf-livestrip[hidden]{display:none}
+.tstf-live-num{margin-left:-3px}
 .tstf-live-logo{height:21px;width:auto;max-width:24px;object-fit:contain;flex:none;margin-right:-2px}
 .tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
 .tstf-place{flex:2.2}
@@ -633,14 +634,31 @@
         if (la) el.appendChild(la);
         var txt = r.strip_score || r.strip_txt;
         var m = /^(.+?) (\d+) - (\d+) (.+)$/.exec(txt);
+        // Numero en su propio span (.tstf-live-num) pa' pegarlo al
+        // nombre del equipo (orden de Alex 2026-12-11 ~10:05 PM ET:
+        // «acerca los numeros del score de cada equipo mas pegado
+        // al nombre del equipo», los dos lados igual).
+        function numSpan(n){
+          var s = document.createElement('span');
+          s.className = 'tstf-live-num';
+          s.textContent = n;
+          return s;
+        }
         var sc = document.createElement('span');
-        sc.textContent = m ? (m[1] + ' ' + m[2] + ' -') : txt;
+        if (m) {
+          sc.appendChild(document.createTextNode(m[1] + ' '));
+          sc.appendChild(numSpan(m[2]));
+          sc.appendChild(document.createTextNode(' -'));
+        } else {
+          sc.textContent = txt;
+        }
         el.appendChild(sc);
         var lh = logo(r.strip_home_logo);
         if (lh) el.appendChild(lh);
         if (m) {
           var hm = document.createElement('span');
-          hm.textContent = m[4] + ' ' + m[3];
+          hm.appendChild(document.createTextNode(m[4] + ' '));
+          hm.appendChild(numSpan(m[3]));
           el.appendChild(hm);
         }
         if (r.strip_mid) {
