@@ -35,7 +35,7 @@ twq('config','rhgk7');
   * { margin:0; padding:0; box-sizing:border-box; }
   html { -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
   body {
-    background:#0C0F16; color:#F2F5FB;
+    background:#0D0F15; color:#F2F5FB;
     font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height:1.5; padding-top:56px;
   }
@@ -43,13 +43,13 @@ twq('config','rhgk7');
   .muted { color:#9AA1AE; }
   .wrap { max-width:480px; margin:0 auto; padding:0 20px; }
   .band { padding:38px 0; }
-  .band.alt { background:#0C0F16; }
+  .band.alt { background:#0D0F15; }
   .band.tight { padding:16px 0; }
-  .band.deep { background:#0C0F16; }
+  .band.deep { background:#0D0F15; }
   .band.hero {
     background:
       radial-gradient(ellipse 95% 420px at 50% -80px, rgba(232,199,102,.22), rgba(232,199,102,0) 70%),
-      linear-gradient(180deg,#1D2029 0%,#0C0F16 420px,#0C0F16 100%);
+      linear-gradient(180deg,#1D2029 0%,#0D0F15 420px,#0D0F15 100%);
     padding-top:30px;
   }
   .band.closing { background:linear-gradient(180deg,#1D2029,#1D2029); text-align:center; }
@@ -77,9 +77,9 @@ twq('config','rhgk7');
   /* formulario protagonista */
   .formcard {
     background:linear-gradient(180deg,#1D2029,#1D2029);
-    border:1.5px solid rgba(26,224,153,.55); border-radius:24px;
+    border:1.5px solid rgba(105,220,158,.55); border-radius:24px;
     padding:26px 22px; margin-top:26px; scroll-margin-top:70px;
-    box-shadow:0 0 32px rgba(26,224,153,.18), 0 10px 30px rgba(0,0,0,.35);
+    box-shadow:0 0 32px rgba(105,220,158,.18), 0 10px 30px rgba(0,0,0,.35);
   }
   .formcard h2 { font-size:24px; font-weight:800; }
   .formcard p.lead { color:#9AA1AE; font-size:14px; margin-top:6px; }
@@ -98,7 +98,7 @@ twq('config','rhgk7');
   .field label { display:block; font-size:14px; font-weight:700; }
   .field .hint { color:#9AA1AE; font-size:13px; margin-top:2px; }
   .field input {
-    width:100%; margin-top:8px; background:#0C0F16; border:1.5px solid rgba(232,199,102,.35);
+    width:100%; margin-top:8px; background:#0D0F15; border:1.5px solid rgba(232,199,102,.35);
     border-radius:14px; padding:16px; color:#F2F5FB; font-size:16px; font-family:inherit;
   }
   .field input::placeholder { color:#9AA1AE; }
@@ -107,8 +107,8 @@ twq('config','rhgk7');
     display:block; width:100%; text-align:center; text-decoration:none; cursor:pointer;
     border:none; border-radius:14px; padding:20px 14px; margin-top:18px;
     font-size:20px; font-weight:800; color:#ffffff; font-family:inherit;
-    background:linear-gradient(135deg,#10CC87,#10CC87);
-    box-shadow:0 6px 22px rgba(26,224,153,.35);
+    background:linear-gradient(135deg,#5EC98C,#5EC98C);
+    box-shadow:0 6px 22px rgba(105,220,158,.35);
   }
   .btn:hover { filter:brightness(1.08); }
   .btn:active { transform:scale(.99); }
@@ -145,7 +145,7 @@ twq('config','rhgk7');
   .step:last-child { border-bottom:none; padding-bottom:2px; }
   .num {
     flex:0 0 34px; width:34px; height:34px; border-radius:50%;
-    background:#10CC87; color:#fff;
+    background:#5EC98C; color:#fff;
     display:flex; align-items:center; justify-content:center; font-weight:800; font-size:16px; margin-top:2px;
   }
   .step b { font-size:16.5px; display:block; }
@@ -207,8 +207,8 @@ twq('config','rhgk7');
   .sticky .in { max-width:480px; margin:0 auto; }
   .sticky a {
     display:block; text-align:center; text-decoration:none; color:#ffffff; font-weight:800; font-size:20px;
-    background:linear-gradient(135deg,#10CC87,#10CC87); border-radius:14px; padding:18px;
-    box-shadow:0 6px 22px rgba(26,224,153,.4);
+    background:linear-gradient(135deg,#5EC98C,#5EC98C); border-radius:14px; padding:18px;
+    box-shadow:0 6px 22px rgba(105,220,158,.4);
   }
   .sticky a:hover { filter:brightness(1.08); }
   .sticky p { text-align:center; font-size:11.5px; color:#9AA1AE; margin-top:7px; }
@@ -267,11 +267,11 @@ twq('config','rhgk7');
       {% endwith %}
       <form method="post" action="{{ url_for('register') }}">
         <div class="field">
-          <label style="display:flex;gap:10px;align-items:flex-start;background:#0C0F16;border:1.5px solid rgba(232,199,102,.35);border-radius:14px;padding:13px 15px;cursor:pointer;font-weight:600;">
+          <label style="display:flex;gap:10px;align-items:flex-start;background:#0D0F15;border:1.5px solid rgba(232,199,102,.35);border-radius:14px;padding:13px 15px;cursor:pointer;font-weight:600;">
             <input type="radio" name="signup_intent" value="free" checked style="width:18px;height:18px;margin-top:2px;accent-color:#e8c766;flex:0 0 18px;">
             <span>⚪ SHARP FREE — $0 forever<small style="display:block;color:#9AA1AE;font-weight:400;font-size:13px;margin-top:2px;">Daily free picks · no card required</small></span>
           </label>
-          <label style="display:flex;gap:10px;align-items:flex-start;background:#0C0F16;border:1.5px solid rgba(232,199,102,.35);border-radius:14px;padding:13px 15px;cursor:pointer;font-weight:600;margin-top:10px;">
+          <label style="display:flex;gap:10px;align-items:flex-start;background:#0D0F15;border:1.5px solid rgba(232,199,102,.35);border-radius:14px;padding:13px 15px;cursor:pointer;font-weight:600;margin-top:10px;">
             <input type="radio" name="signup_intent" value="platinum" style="width:18px;height:18px;margin-top:2px;accent-color:#e8c766;flex:0 0 18px;">
             <span>⭐ SHARP EDGE (optional) — $15.99/week<small style="display:block;color:#9AA1AE;font-weight:400;font-size:13px;margin-top:2px;">$15.99/week · cancel anytime</small></span>
           </label>
