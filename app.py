@@ -1144,14 +1144,14 @@ def admin_email() -> str:
     return (os.environ.get("ADMIN_EMAIL") or "").strip().lower()
 
 
-def _resend_send(to: str, subject: str, text_body: str, html_body=None, reply_to_override=None) -> tuple:
+def _resend_send(to: str, subject: str, text_body: str, html_body=None, reply_to_override=None, from_override=None, idempotency_key=None) -> tuple:
     """Envía un email vía Resend HTTP API (HTTPS/443, funciona en Render free
     donde el SMTP está bloqueado). Devuelve (ok, detalle)."""
     import urllib.request
     key = (os.environ.get("RESEND_API_KEY") or "").strip()
     if not key:
         return False, "falta RESEND_API_KEY"
-    from_addr = (os.environ.get("RESEND_FROM")
+    from_addr = (from_override or os.environ.get("RESEND_FROM")
                  or "The Sharp Team <onboarding@resend.dev>").strip()
     # Nombre visible del remitente (orden de Alex, 2026-12-04): si la
     # dirección sale pelada, el buzón del miembro muestra el email crudo
@@ -1170,16 +1170,19 @@ def _resend_send(to: str, subject: str, text_body: str, html_body=None, reply_to
         payload["headers"] = {"List-Unsubscribe": f"<{_baja_hdr}>"}
     if html_body:
         payload["html"] = html_body
+    _hdrs = {"Authorization": f"Bearer {key}",
+             "Content-Type": "application/json",
+             # Resend va detrás de Cloudflare: sin UA de navegador
+             # devuelve 403 (error 1010, browser integrity check).
+             "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
+                           "like Mac OS X) AppleWebKit/605.1.15"),
+             "Accept": "application/json"}
+    if idempotency_key:
+        _hdrs["Idempotency-Key"] = str(idempotency_key)[:255]
     req = urllib.request.Request(
         "https://api.resend.com/emails",
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Authorization": f"Bearer {key}",
-                 "Content-Type": "application/json",
-                 # Resend va detrás de Cloudflare: sin UA de navegador
-                 # devuelve 403 (error 1010, browser integrity check).
-                 "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
-                               "like Mac OS X) AppleWebKit/605.1.15"),
-                 "Accept": "application/json"},
+        headers=_hdrs,
         method="POST",
     )
     try:
@@ -1712,9 +1715,63 @@ def _cancelacion_ok(to: str, subject: str, cancel_token) -> bool:
     except Exception:
         return False
 
+TRIAL_CONFIRMATION_SUBJECT = "Your Platinum free trial is active"
+
+
+def _trial_confirmation_ok(to: str, subject: str, trial_token) -> bool:
+    """Puerta ESTRECHA del email de confirmación/recibo del trial
+    (2026-12-12, orden de Alex): solo pasa si (1) el llamador aporta
+    trial_token — el id de la suscripción trialing que el flujo de
+    checkout/webhook acaba de procesar; (2) el asunto es EXACTAMENTE
+    TRIAL_CONFIRMATION_SUBJECT; (3) la BD confirma que la cuenta de
+    ESE correo tiene Platinum prendido, que su suscripción actual ES
+    ese token, que la marca anti-duplicado de ESA suscripción está
+    reclamada y aún sin enviar, y que el estado guardado es trialing
+    o el fin de trial sigue en el futuro. Fail-closed ante cualquier
+    desviación o error."""
+    try:
+        if not trial_token:
+            return False
+        if (subject or "") != TRIAL_CONFIRMATION_SUBJECT:
+            return False
+        dest = (to or "").strip().lower()
+        if not dest:
+            return False
+        _conn = DBConnection(_raw_connect(), USE_PG)
+        try:
+            _row = _conn.execute(
+                "SELECT platinum_unlocked, stripe_subscription_id, "
+                "stripe_subscription_status, stripe_trial_ends, "
+                "trial_confirmation_email_sub, "
+                "trial_confirmation_email_sent_at FROM users "
+                "WHERE lower(email) = ?", (dest,)).fetchone()
+        finally:
+            _conn.close()
+        if not _row or not _row["platinum_unlocked"]:
+            return False
+        _tok = str(trial_token).strip()
+        if ((_row["stripe_subscription_id"] or "").strip() != _tok):
+            return False
+        if ((_row["trial_confirmation_email_sub"] or "").strip() != _tok):
+            return False
+        if _row["trial_confirmation_email_sent_at"]:
+            return False
+        if ((_row["stripe_subscription_status"] or "").strip() == "trialing"):
+            return True
+        _raw = _row["stripe_trial_ends"] or ""
+        if _raw:
+            _ts = datetime.fromisoformat(str(_raw).replace("Z", "+00:00"))
+            if _ts.tzinfo is None:
+                _ts = _ts.replace(tzinfo=timezone.utc)
+            return _ts > datetime.now(timezone.utc)
+        return False
+    except Exception:
+        return False
+
+
 def _dispatch_email(to: str, subject: str, text_body: str, html_body=None,
                     from_header=None, activation_token: str = None,
-                    welcome_token: str = None, welcome_sub_token: str = None, welcome_admin_token: str = None, billing_token: str = None, back_token: str = None, cancel_token: str = None) -> tuple:
+                    welcome_token: str = None, welcome_sub_token: str = None, welcome_admin_token: str = None, billing_token: str = None, back_token: str = None, cancel_token: str = None, trial_token: str = None, idempotency_key: str = None, from_override: str = None) -> tuple:
     """Despacha un email: Resend si hay API key (producción en Render),
     si no SMTP Gmail (desarrollo local). Devuelve (ok, detalle)."""
     if not _destino_email_permitido(to):
@@ -1751,7 +1808,8 @@ def _dispatch_email(to: str, subject: str, text_body: str, html_body=None,
             # lo demás sigue bloqueado.
             if not (_pago_rechazado_ok(to, subject, billing_token)
                     or _bienvenida_vuelta_ok(to, subject, back_token)
-                    or _cancelacion_ok(to, subject, cancel_token)):
+                    or _cancelacion_ok(to, subject, cancel_token)
+                    or _trial_confirmation_ok(to, subject, trial_token)):
                 return False, "bloqueado: regla de Alex 2026-11-02 (solo emails a Alex)"
     # BAJA CON LINK PROPIO (2026-11-19): el placeholder de Resend no
     # se sustituye en envíos API, así que se reemplaza AQUÍ, tras las
@@ -1764,7 +1822,9 @@ def _dispatch_email(to: str, subject: str, text_body: str, html_body=None,
         if html_body:
             html_body = html_body.replace("{{{RESEND_UNSUBSCRIBE_URL}}}", _baja)
     if (os.environ.get("RESEND_API_KEY") or "").strip():
-        return _resend_send(to, subject, text_body, html_body)
+        return _resend_send(to, subject, text_body, html_body,
+                            from_override=from_override,
+                            idempotency_key=idempotency_key)
     return _smtp_send(to, subject, text_body, html_body, from_header)
 
 
@@ -2780,6 +2840,658 @@ def send_welcome_email(nombre: str, email: str, activation_token: str = None, su
         return _send()
     import threading
     threading.Thread(target=_send, daemon=True).start()
+
+
+# --------------------------------- Trial confirmation + receipt ----
+TRIAL_CONFIRMATION_FROM = "The Sharp Team <support@thesharpteam.bet>"
+# No se manda retroactivo pa' trials que ya existían cuando Alex
+# ordenó el redo (2026-12-12 17:41 ET): su trial de las 17:28 no
+# recibe este email; el redo desde cero crea una suscripción nueva
+# posterior a este corte y sí lo dispara.
+TRIAL_CONFIRMATION_EMAIL_SINCE_TS = 1797115260  # 2026-12-12 17:41 ET
+
+
+def _sget(obj, key, default=None):
+    try:
+        if obj is None:
+            return default
+        if isinstance(obj, dict):
+            return obj.get(key, default)
+        return obj.get(key, default)
+    except Exception:
+        try:
+            return getattr(obj, key, default)
+        except Exception:
+            return default
+
+
+def _trial_money(cents) -> str:
+    try:
+        return "$%.2f" % (float(cents or 0) / 100.0)
+    except Exception:
+        return "$0.00"
+
+
+def _trial_date_long(ts) -> str:
+    try:
+        if not ts:
+            return ""
+        return datetime.fromtimestamp(int(ts), TZ).strftime("%b %-d, %Y")
+    except Exception:
+        return ""
+
+
+def _trial_date_short(ts) -> str:
+    try:
+        if not ts:
+            return ""
+        return datetime.fromtimestamp(int(ts), TZ).strftime("%m/%d/%Y")
+    except Exception:
+        return ""
+
+
+def _trial_id_mask(value):
+    txt = str(value or "").strip()
+    return ("..." + txt[-4:]) if txt else None
+
+
+def _trial_card_from_pm(pm):
+    card = _sget(pm, "card") or {}
+    brand = _sget(card, "brand") or ""
+    last4 = _sget(card, "last4") or ""
+    if brand or last4:
+        return {"brand": str(brand).title() if brand else "Card",
+                "last4": str(last4 or "")}
+    return {"brand": "", "last4": ""}
+
+
+def _trial_snapshot_safe(snap):
+    if not snap:
+        return {}
+    inv = snap.get("invoice") or {}
+    ch = snap.get("charge") or {}
+    return {
+        "subscription": _trial_id_mask(snap.get("subscription_id")),
+        "customer": _trial_id_mask(snap.get("customer_id")),
+        "customer_email": snap.get("customer_email") or "",
+        "status": snap.get("status") or "",
+        "created": _trial_date_long(snap.get("created_ts")),
+        "created_ts": snap.get("created_ts"),
+        "trial_start": _trial_date_long(snap.get("trial_start_ts")),
+        "trial_end": _trial_date_long(snap.get("trial_end_ts")),
+        "first_charge_date": _trial_date_long(snap.get("first_charge_ts")),
+        "first_charge_date_short": _trial_date_short(snap.get("first_charge_ts")),
+        "first_charge_amount": _trial_money(snap.get("amount_cents")),
+        "amount_cents": snap.get("amount_cents"),
+        "plan": snap.get("plan") or "",
+        "interval": snap.get("interval") or "",
+        "plan_label": snap.get("plan_label") or "",
+        "product_name": snap.get("product_name") or "",
+        "price_id": _trial_id_mask(snap.get("price_id")),
+        "card": snap.get("card") or {"brand": "", "last4": ""},
+        "invoice": {
+            "id": _trial_id_mask(inv.get("id")),
+            "number": inv.get("number"),
+            "status": inv.get("status"),
+            "total": _trial_money(inv.get("total")),
+            "amount_paid": _trial_money(inv.get("amount_paid")),
+            "amount_due": _trial_money(inv.get("amount_due")),
+            "created": _trial_date_long(inv.get("created")),
+            "period_start": _trial_date_long(inv.get("period_start")),
+            "period_end": _trial_date_long(inv.get("period_end")),
+            "hosted_invoice_url": inv.get("hosted_invoice_url"),
+            "invoice_pdf": inv.get("invoice_pdf"),
+            "line_description": inv.get("line_description"),
+            "has_payment_intent": bool(snap.get("payment_intent_id")),
+            "payment_intent": _trial_id_mask(snap.get("payment_intent_id")),
+            "has_charge": bool(ch.get("id")),
+            "charge": _trial_id_mask(ch.get("id")),
+            "charge_status": ch.get("status"),
+            "charge_amount": _trial_money(ch.get("amount")) if ch.get("id") else None,
+            "charge_paid": ch.get("paid"),
+            "receipt_email": ch.get("receipt_email"),
+            "receipt_url": ch.get("receipt_url"),
+        },
+    }
+
+
+def _trial_stripe_snapshot(stripe, db, user, sub=None, sub_id=None,
+                           customer_id=None):
+    """Foto server-side de la suscripción trialing y su factura $0:
+    estado, fechas, precio/producto exacto, factura, cargo/intent y
+    tarjeta (marca + últimos 4). Nunca devuelve número completo."""
+    try:
+        user_id = _uget(user, "id")
+        sub_id = (sub_id or _sget(sub, "id") or
+                  _uget(user, "stripe_subscription_id") or "")
+        sub_id = str(sub_id or "").strip()
+        customer_id = (customer_id or _sget(sub, "customer") or
+                       _uget(user, "stripe_customer_id") or "")
+        customer_id = str(customer_id or "").strip()
+        fresh = None
+        if sub_id:
+            try:
+                fresh = stripe.Subscription.retrieve(
+                    sub_id,
+                    expand=["latest_invoice", "default_payment_method",
+                            "customer", "items.data.price.product"])
+            except Exception:
+                fresh = stripe.Subscription.retrieve(sub_id)
+        elif customer_id:
+            subs = stripe.Subscription.list(
+                customer=customer_id, status="all", limit=20).get("data") or []
+            vivos = [x for x in subs if (_sget(x, "status") or "") in
+                     ("trialing", "active", "past_due")]
+            vivos.sort(key=lambda x: (
+                0 if (_sget(x, "status") or "") == "trialing" else 1,
+                -(int(_sget(x, "created") or 0))))
+            fresh = vivos[0] if vivos else None
+        if not fresh:
+            return {"ok": False, "error": "no_subscription"}
+        sub = fresh
+        sub_id = str(_sget(sub, "id") or sub_id)
+        customer_obj = _sget(sub, "customer")
+        if isinstance(customer_obj, dict) or hasattr(customer_obj, "get"):
+            customer_id = str(_sget(customer_obj, "id") or customer_id)
+            customer_email = _sget(customer_obj, "email") or ""
+        else:
+            customer_id = str(customer_obj or customer_id)
+            customer_email = ""
+        if customer_id and not customer_email:
+            try:
+                cust = stripe.Customer.retrieve(customer_id)
+                customer_email = _sget(cust, "email") or ""
+            except Exception:
+                pass
+        # Factura: releer con líneas/producto y pagos si hace falta.
+        inv_obj = _sget(sub, "latest_invoice")
+        inv_id = inv_obj if isinstance(inv_obj, str) else _sget(inv_obj, "id")
+        invoice = inv_obj if (inv_obj and not isinstance(inv_obj, str)) else None
+        if inv_id:
+            for _exp in (["lines.data.price.product",
+                          "payments.data.payment.payment_intent"],
+                         ["lines.data.price.product"], None):
+                try:
+                    if _exp:
+                        invoice = stripe.Invoice.retrieve(inv_id, expand=_exp)
+                    else:
+                        invoice = stripe.Invoice.retrieve(inv_id)
+                    break
+                except Exception:
+                    continue
+        invoice = invoice or {}
+        # Precio/producto desde el item de la suscripción; la línea de
+        # factura manda pa' el nombre exacto que ve el miembro.
+        items = ((_sget(sub, "items") or {}).get("data") or []) \
+            if isinstance(_sget(sub, "items"), dict) else []
+        try:
+            items = (_sget(_sget(sub, "items"), "data") or [])
+        except Exception:
+            items = items or []
+        price = _sget(items[0], "price") if items else {}
+        price_id = price if isinstance(price, str) else _sget(price, "id")
+        amount_cents = _sget(price, "unit_amount")
+        recurring = _sget(price, "recurring") or {}
+        interval = _sget(recurring, "interval") or "week"
+        product_name = ""
+        product_obj = _sget(price, "product")
+        if product_obj and not isinstance(product_obj, str):
+            product_name = _sget(product_obj, "name") or ""
+        elif isinstance(product_obj, str) and product_obj:
+            try:
+                product_name = _sget(
+                    stripe.Product.retrieve(product_obj), "name") or ""
+            except Exception:
+                product_name = ""
+        line_desc = ""
+        line_product = ""
+        try:
+            lines = (_sget(_sget(invoice, "lines"), "data") or [])
+            if lines:
+                line_desc = _sget(lines[0], "description") or ""
+                lp = _sget(lines[0], "price") or {}
+                lprod = _sget(lp, "product")
+                if lprod and not isinstance(lprod, str):
+                    line_product = _sget(lprod, "name") or ""
+                if amount_cents is None:
+                    amount_cents = _sget(lp, "unit_amount")
+        except Exception:
+            pass
+        product_name = line_product or product_name or line_desc or ""
+        if amount_cents is None:
+            amount_cents = PLATINUM_MONTHLY_CENTS if interval == "month" else PLATINUM_WEEKLY_CENTS
+        plan = "monthly" if interval == "month" else "weekly"
+        plan_label = (_trial_money(amount_cents) + "/" +
+                      ("month" if interval == "month" else "week"))
+        # Tarjeta: método por defecto de la sub; si no, el cargo.
+        pm_obj = _sget(sub, "default_payment_method")
+        card = {"brand": "", "last4": ""}
+        if pm_obj:
+            if isinstance(pm_obj, str):
+                try:
+                    pm_obj = stripe.PaymentMethod.retrieve(pm_obj)
+                except Exception:
+                    pm_obj = None
+            if pm_obj:
+                card = _trial_card_from_pm(pm_obj)
+        # PaymentIntent / cargo de la factura (API basil incluida).
+        pi_id = _sget(invoice, "payment_intent")
+        if pi_id and not isinstance(pi_id, str):
+            pi_id = _sget(pi_id, "id")
+        charge_id = _sget(invoice, "charge")
+        if charge_id and not isinstance(charge_id, str):
+            charge_id = _sget(charge_id, "id")
+        try:
+            payments = (_sget(_sget(invoice, "payments"), "data") or [])
+            for _pay in payments:
+                _pobj = _sget(_pay, "payment") or {}
+                if not pi_id:
+                    _pi = _sget(_pobj, "payment_intent")
+                    pi_id = _pi if isinstance(_pi, str) else _sget(_pi, "id")
+                if not charge_id:
+                    _ch = _sget(_pobj, "charge")
+                    charge_id = _ch if isinstance(_ch, str) else _sget(_ch, "id")
+        except Exception:
+            pass
+        charge = {}
+        if pi_id and not charge_id:
+            try:
+                pi = stripe.PaymentIntent.retrieve(
+                    pi_id, expand=["latest_charge"])
+                lc = _sget(pi, "latest_charge")
+                if lc and not isinstance(lc, str):
+                    charge = {
+                        "id": _sget(lc, "id"), "status": _sget(lc, "status"),
+                        "amount": _sget(lc, "amount"), "paid": _sget(lc, "paid"),
+                        "receipt_email": _sget(lc, "receipt_email"),
+                        "receipt_url": _sget(lc, "receipt_url"),
+                    }
+                    charge_id = charge.get("id")
+                    if not card.get("last4"):
+                        pmd = _sget(lc, "payment_method_details") or {}
+                        card = _trial_card_from_pm({"card": _sget(pmd, "card") or {}})
+                elif isinstance(lc, str):
+                    charge_id = lc
+            except Exception:
+                pass
+        if charge_id and not charge.get("id"):
+            try:
+                ch = stripe.Charge.retrieve(charge_id)
+                charge = {
+                    "id": _sget(ch, "id"), "status": _sget(ch, "status"),
+                    "amount": _sget(ch, "amount"), "paid": _sget(ch, "paid"),
+                    "receipt_email": _sget(ch, "receipt_email"),
+                    "receipt_url": _sget(ch, "receipt_url"),
+                }
+                if not card.get("last4"):
+                    pmd = _sget(ch, "payment_method_details") or {}
+                    card = _trial_card_from_pm({"card": _sget(pmd, "card") or {}})
+            except Exception:
+                charge = {"id": charge_id}
+        created_ts = _sget(sub, "created")
+        trial_start_ts = _sget(sub, "trial_start") or created_ts
+        trial_end_ts = _sget(sub, "trial_end")
+        period_end_ts = None
+        try:
+            period_end_ts = _checkout_sub_period_end_ts(sub)
+        except Exception:
+            period_end_ts = _sget(sub, "current_period_end")
+        first_charge_ts = trial_end_ts or period_end_ts
+        inv_period_start = None
+        inv_period_end = None
+        try:
+            lines = (_sget(_sget(invoice, "lines"), "data") or [])
+            if lines:
+                _per = _sget(lines[0], "period") or {}
+                inv_period_start = _sget(_per, "start")
+                inv_period_end = _sget(_per, "end")
+        except Exception:
+            pass
+        return {
+            "ok": True,
+            "user_id": user_id,
+            "subscription_id": sub_id,
+            "customer_id": customer_id,
+            "customer_email": customer_email,
+            "status": (_sget(sub, "status") or "").strip(),
+            "created_ts": int(created_ts) if created_ts else None,
+            "trial_start_ts": int(trial_start_ts) if trial_start_ts else None,
+            "trial_end_ts": int(trial_end_ts) if trial_end_ts else None,
+            "first_charge_ts": int(first_charge_ts) if first_charge_ts else None,
+            "amount_cents": int(amount_cents) if amount_cents is not None else None,
+            "interval": interval,
+            "plan": plan,
+            "plan_label": plan_label,
+            "product_name": product_name,
+            "price_id": price_id,
+            "card": card,
+            "payment_intent_id": pi_id,
+            "charge": charge,
+            "invoice": {
+                "id": _sget(invoice, "id") or inv_id,
+                "number": _sget(invoice, "number"),
+                "status": _sget(invoice, "status"),
+                "total": _sget(invoice, "total"),
+                "amount_paid": _sget(invoice, "amount_paid"),
+                "amount_due": _sget(invoice, "amount_due"),
+                "created": _sget(invoice, "created"),
+                "period_start": inv_period_start or _sget(invoice, "period_start"),
+                "period_end": inv_period_end or _sget(invoice, "period_end"),
+                "hosted_invoice_url": _sget(invoice, "hosted_invoice_url"),
+                "invoice_pdf": _sget(invoice, "invoice_pdf"),
+                "line_description": line_desc,
+            },
+        }
+    except Exception as _e:
+        return {"ok": False, "error": f"{type(_e).__name__}: {_e}"}
+
+
+def _trial_confirmation_content(user, snap, test=False):
+    import html as _html
+    email = (_uget(user, "email") or "").strip().lower()
+    nombre = (_uget(user, "nombre") or "").strip()
+    first = (nombre.split(" ")[0] if nombre else "there") or "there"
+    if test:
+        first = "there"
+    dash_url = _dash_url(email) or f"{SITE_URL}/home"
+    cuenta_url = f"{SITE_URL}/cuenta"
+    contact_url = f"{SITE_URL}/contact"
+    inv = snap.get("invoice") or {}
+    card = snap.get("card") or {}
+    card_txt = ""
+    if card.get("last4"):
+        card_txt = f"{card.get('brand') or 'Card'} •••• {card.get('last4')}"
+    if test and card_txt:
+        card_txt = "Card on file"
+    trial_range = ""
+    if snap.get("trial_start_ts") and snap.get("trial_end_ts"):
+        trial_range = (f"{_trial_date_long(snap.get('trial_start_ts'))} – "
+                       f"{_trial_date_long(snap.get('trial_end_ts'))}")
+    first_charge = _trial_date_long(snap.get("first_charge_ts"))
+    amount = _trial_money(snap.get("amount_cents"))
+    plan_label = snap.get("plan_label") or amount + "/week"
+    product_name = snap.get("product_name") or "Platinum Membership"
+    hosted = "" if test else (inv.get("hosted_invoice_url") or "")
+    receipt_url = "" if test else ((snap.get("charge") or {}).get("receipt_url") or "")
+    stripe_link = receipt_url or hosted
+    inv_number = inv.get("number") or ""
+    rows = [
+        ("Charged today", "$0.00"),
+        ("Free trial", trial_range or "7 days"),
+        ("First charge", f"{amount} on {first_charge}" if first_charge else amount),
+        ("Plan", f"Platinum — {plan_label}"),
+    ]
+    if card_txt:
+        rows.append(("Card on file", card_txt))
+    if inv_number:
+        rows.append(("Stripe invoice", str(inv_number)))
+    rows_html = "".join(
+        f'<tr><td style="padding:10px 0;border-bottom:1px solid #E5E7EB;color:#5B6472;font-size:14px;line-height:20px;">{_html.escape(str(k))}</td>'
+        f'<td align="right" style="padding:10px 0;border-bottom:1px solid #E5E7EB;color:#14181F;font-size:14px;line-height:20px;font-weight:700;">{_html.escape(str(v))}</td></tr>'
+        for k, v in rows)
+    stripe_html = ""
+    if stripe_link:
+        stripe_html = (f'<p style="margin:14px 0 0;font-size:13px;line-height:20px;">'
+                       f'<a href="{_html.escape(stripe_link, quote=True)}" style="color:#0B8A5F;font-weight:700;">View your Stripe invoice</a></p>')
+    test_html = ('<p style="margin:0 0 12px;font-size:12px;line-height:18px;color:#8A6D00;background:#FFF7CC;border:1px solid #E8C766;border-radius:8px;padding:8px 10px;">TEST EMAIL — design and delivery check only. Not a member receipt.</p>' if test else "")
+    html = f"""<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="color-scheme" content="light"><title>Your Platinum free trial is active</title></head>
+<body style="margin:0;padding:0;background-color:#F3F4F6;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F3F4F6;"><tr><td align="center" style="padding:24px 12px 36px 12px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:640px;background-color:#FFFFFF;border:1px solid #E5E7EB;border-radius:16px;overflow:hidden;">
+<tr><td style="padding:0;line-height:0;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;"></td></tr>
+<tr><td style="height:6px;background-color:#5EC98C;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td style="padding:28px 28px 6px 28px;font-family:Arial,Helvetica,sans-serif;">{test_html}
+<div style="font-size:11px;line-height:16px;font-weight:700;letter-spacing:2px;color:#0B8A5F;">PLATINUM MEMBERSHIP</div>
+<div style="font-size:26px;line-height:32px;font-weight:700;color:#14181F;margin-top:8px;">Your Platinum free trial is active</div>
+<p style="font-size:15px;line-height:23px;color:#3D4454;margin:16px 0 0;">Hi {_html.escape(first)},</p>
+<p style="font-size:15px;line-height:23px;color:#3D4454;margin:8px 0 0;">Your 7-day free trial has started. You were charged $0 today, and Platinum is unlocked in your Dashboard right now.</p>
+</td></tr>
+<tr><td style="padding:20px 28px 4px 28px;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F8FAF8;border:1px solid #DDE7DD;border-radius:12px;"><tr><td style="padding:8px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">{rows_html}</table>
+{stripe_html}
+</td></tr></table>
+<p style="font-size:13px;line-height:20px;color:#5B6472;margin:12px 0 0;">Stripe product: {_html.escape(str(product_name))}. Cancel anytime before your first charge and you will not be charged.</p>
+</td></tr>
+<tr><td style="padding:18px 28px 4px 28px;font-family:Arial,Helvetica,sans-serif;">
+<div style="font-size:11px;line-height:16px;font-weight:700;letter-spacing:2px;color:#0B8A5F;">NOW UNLOCKED</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:10px;">
+<tr><td style="font-size:14px;line-height:22px;color:#14181F;">✓&nbsp; The Sharp Edge Play</td></tr>
+<tr><td style="font-size:14px;line-height:22px;color:#14181F;">✓&nbsp; Every Gold play</td></tr>
+<tr><td style="font-size:14px;line-height:22px;color:#14181F;">✓&nbsp; Every tool and tracker</td></tr>
+<tr><td style="font-size:14px;line-height:22px;color:#14181F;">✓&nbsp; Real tickets on every play</td></tr>
+</table>
+</td></tr>
+<tr><td align="center" style="padding:24px 28px 8px 28px;font-family:Arial,Helvetica,sans-serif;">
+<a href="{_html.escape(dash_url, quote=True)}" style="display:inline-block;background-color:#0B8A5F;color:#FFFFFF;font-size:15px;font-weight:700;line-height:20px;text-decoration:none;border-radius:999px;padding:13px 28px;">Open your Dashboard</a>
+<div style="margin-top:14px;font-size:13px;line-height:20px;"><a href="{_html.escape(cuenta_url, quote=True)}" style="color:#0B8A5F;font-weight:700;">Manage or cancel membership</a> &nbsp;·&nbsp; <a href="{_html.escape(contact_url, quote=True)}" style="color:#0B8A5F;font-weight:700;">Questions? Email us</a></div>
+</td></tr>
+<tr><td style="padding:22px 28px 28px 28px;font-family:Arial,Helvetica,sans-serif;">
+<p style="font-size:14px;line-height:22px;color:#3D4454;margin:0;">Stay sharp. Stay disciplined. Play the long game.</p>
+<p style="font-size:12px;line-height:18px;color:#8B93A9;margin:16px 0 0;">The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY<br>Support: <a href="mailto:support@thesharpteam.bet" style="color:#0B8A5F;">support@thesharpteam.bet</a><br>21+ only. Gambling problem? Call 1-800-GAMBLER.</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>"""
+    text_rows = "\n".join(f"{k}: {v}" for k, v in rows)
+    text = f"""Hi {first},
+
+Your Platinum free trial is active.
+
+Your 7-day free trial has started. You were charged $0 today, and Platinum is unlocked in your Dashboard right now.
+
+RECEIPT
+{text_rows}
+Stripe product: {product_name}
+"""
+    if stripe_link:
+        text += f"Stripe invoice: {stripe_link}\n"
+    text += f"""
+NOW UNLOCKED
+- The Sharp Edge Play
+- Every Gold play
+- Every tool and tracker
+- Real tickets on every play
+
+OPEN YOUR DASHBOARD
+{dash_url}
+
+Manage or cancel membership:
+{cuenta_url}
+
+Questions? Email us at support@thesharpteam.bet or use {contact_url}
+
+Cancel anytime before your first charge and you will not be charged.
+
+Stay sharp. Stay disciplined. Play the long game.
+THE SHARP TEAM
+
+The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY
+21+ only. Gambling problem? Call 1-800-GAMBLER.
+"""
+    if test:
+        text = "TEST EMAIL — design and delivery check only. Not a member receipt.\n\n" + text
+    return TRIAL_CONFIRMATION_SUBJECT, text, html
+
+
+def _trial_confirmation_claim(db, user_id, sub_id, invoice_id, force=False):
+    now_txt = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    if force:
+        cur = db.execute(
+            "UPDATE users SET trial_confirmation_email_sub = ?, "
+            "trial_confirmation_email_invoice = ?, "
+            "trial_confirmation_email_claimed_at = ?, "
+            "trial_confirmation_email_sent_at = NULL, "
+            "trial_confirmation_email_id = NULL WHERE id = ?",
+            (sub_id, invoice_id, now_txt, user_id))
+        db.commit()
+        return bool(getattr(cur, "rowcount", 0))
+    cutoff = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat(timespec="seconds")
+    cur = db.execute(
+        "UPDATE users SET trial_confirmation_email_sub = ?, "
+        "trial_confirmation_email_invoice = ?, "
+        "trial_confirmation_email_claimed_at = ?, "
+        "trial_confirmation_email_sent_at = NULL, "
+        "trial_confirmation_email_id = NULL WHERE id = ? AND ("
+        "trial_confirmation_email_sub IS NULL OR "
+        "trial_confirmation_email_sub = '' OR "
+        "trial_confirmation_email_sub != ? OR ("
+        "trial_confirmation_email_sent_at IS NULL AND ("
+        "trial_confirmation_email_claimed_at IS NULL OR "
+        "trial_confirmation_email_claimed_at < ?)))",
+        (sub_id, invoice_id, now_txt, user_id, sub_id, cutoff))
+    db.commit()
+    return bool(getattr(cur, "rowcount", 0))
+
+
+def _trial_confirmation_clear_claim(db, user_id, sub_id):
+    try:
+        db.execute(
+            "UPDATE users SET trial_confirmation_email_sub = NULL, "
+            "trial_confirmation_email_invoice = NULL, "
+            "trial_confirmation_email_claimed_at = NULL "
+            "WHERE id = ? AND trial_confirmation_email_sub = ? "
+            "AND trial_confirmation_email_sent_at IS NULL",
+            (user_id, sub_id))
+        db.commit()
+    except Exception:
+        pass
+
+
+def _resend_email_status(email_id):
+    try:
+        import urllib.request
+        key = (os.environ.get("RESEND_API_KEY") or "").strip()
+        if not key or not email_id:
+            return {"ok": False, "error": "missing_key_or_id"}
+        req = urllib.request.Request(
+            f"https://api.resend.com/emails/{email_id}",
+            headers={"Authorization": f"Bearer {key}",
+                     "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
+                                    "like Mac OS X) AppleWebKit/605.1.15"),
+                     "Accept": "application/json"},
+            method="GET")
+        with urllib.request.urlopen(req, timeout=20) as r:
+            body = r.read(4000).decode("utf-8", "replace")
+            data = json.loads(body or "{}")
+        return {"ok": True, "id": data.get("id"), "to": data.get("to"),
+                "from": data.get("from"), "subject": data.get("subject"),
+                "created_at": data.get("created_at"),
+                "last_event": data.get("last_event"),
+                "status": data.get("status")}
+    except Exception as e:
+        return {"ok": False, "error": f"{type(e).__name__}: {e}"}
+
+
+def _resend_wait_status(email_id, seconds=20):
+    try:
+        seconds = max(0, min(int(seconds or 0), 60))
+    except Exception:
+        seconds = 0
+    last = _resend_email_status(email_id)
+    end = time.time() + seconds
+    while seconds and time.time() < end:
+        ev = str(last.get("last_event") or last.get("status") or "").lower()
+        if ev in ("delivered", "bounced", "failed", "complained", "suppressed"):
+            break
+        time.sleep(2)
+        last = _resend_email_status(email_id)
+    return last
+
+
+def _send_trial_confirmation_email(db, user, sub=None, force=False,
+                                   source=""):
+    """Envía UNA vez por suscripción el email de confirmación/recibo
+    del trial. Start-trial y webhook pueden llegar en cualquier
+    orden: la marca por sub id + la llave de idempotencia de Resend
+    impiden duplicados; un redo con sub nueva reclama de nuevo."""
+    try:
+        if not STRIPE_SECRET_KEY:
+            return {"ok": False, "error": "stripe_not_configured"}
+        import stripe
+        stripe.api_key = STRIPE_SECRET_KEY
+        snap = _trial_stripe_snapshot(stripe, db, user, sub=sub)
+        if not snap.get("ok"):
+            return {"ok": False, "error": snap.get("error") or "snapshot_failed",
+                    "snapshot": _trial_snapshot_safe(snap)}
+        if snap.get("status") != "trialing":
+            return {"ok": False, "skipped": "not_trialing",
+                    "snapshot": _trial_snapshot_safe(snap)}
+        created_ts = snap.get("created_ts") or 0
+        if not force and created_ts and created_ts < TRIAL_CONFIRMATION_EMAIL_SINCE_TS:
+            return {"ok": False, "skipped": "preexisting_trial",
+                    "snapshot": _trial_snapshot_safe(snap)}
+        user_id = _uget(user, "id")
+        email = (_uget(user, "email") or "").strip().lower()
+        if not user_id or not email:
+            return {"ok": False, "error": "missing_user"}
+        sub_id = snap.get("subscription_id")
+        inv_id = (snap.get("invoice") or {}).get("id")
+        trial_txt = _checkout_ts_txt(snap.get("trial_end_ts"))
+        try:
+            db.execute(
+                "UPDATE users SET stripe_customer_id = COALESCE(?, stripe_customer_id), "
+                "stripe_subscription_id = ?, stripe_subscription_status = ?, "
+                "stripe_trial_ends = COALESCE(?, stripe_trial_ends) WHERE id = ?",
+                (snap.get("customer_id") or None, sub_id,
+                 snap.get("status") or None, trial_txt, user_id))
+            db.commit()
+        except Exception:
+            pass
+        if not _trial_confirmation_claim(db, user_id, sub_id, inv_id, force=force):
+            marker = {}
+            try:
+                row = db.execute(
+                    "SELECT trial_confirmation_email_sub, "
+                    "trial_confirmation_email_sent_at, "
+                    "trial_confirmation_email_id, "
+                    "trial_confirmation_email_invoice FROM users WHERE id = ?",
+                    (user_id,)).fetchone()
+                if row:
+                    marker = {
+                        "sub": _trial_id_mask(_uget(row, "trial_confirmation_email_sub")),
+                        "sent_at": _uget(row, "trial_confirmation_email_sent_at"),
+                        "email_id": _uget(row, "trial_confirmation_email_id"),
+                        "invoice": _trial_id_mask(_uget(row, "trial_confirmation_email_invoice")),
+                    }
+            except Exception:
+                marker = {}
+            return {"ok": False, "skipped": "already_sent_or_in_progress",
+                    "marker": marker, "snapshot": _trial_snapshot_safe(snap)}
+        fresh = db.execute("SELECT * FROM users WHERE id = ?",
+                           (user_id,)).fetchone() or user
+        subject, text, html = _trial_confirmation_content(fresh, snap)
+        ok, detail = _dispatch_email(
+            email, subject, text, html, trial_token=sub_id,
+            idempotency_key=f"trial-confirmation-{sub_id}",
+            from_override=TRIAL_CONFIRMATION_FROM)
+        email_id = None
+        try:
+            m = re.search(r'"id"\s*:\s*"([^"]+)"', detail or "")
+            email_id = m.group(1) if m else None
+        except Exception:
+            email_id = None
+        if ok:
+            try:
+                db.execute(
+                    "UPDATE users SET trial_confirmation_email_sent_at = ?, "
+                    "trial_confirmation_email_id = ?, "
+                    "trial_confirmation_email_invoice = ? WHERE id = ? "
+                    "AND trial_confirmation_email_sub = ?",
+                    (now_iso(), email_id, inv_id, user_id, sub_id))
+                db.commit()
+            except Exception:
+                pass
+            return {"ok": True, "email_id": email_id, "detail": detail,
+                    "source": source, "snapshot": _trial_snapshot_safe(snap)}
+        _trial_confirmation_clear_claim(db, user_id, sub_id)
+        return {"ok": False, "error": detail, "email_id": email_id,
+                "source": source, "snapshot": _trial_snapshot_safe(snap)}
+    except Exception as _e:
+        return {"ok": False, "error": f"{type(_e).__name__}: {_e}"}
+
 
 
 # --------------------------------- Dunning (pago fallido) ----
@@ -7231,6 +7943,20 @@ def migrate_db():
             pending.append("ALTER TABLE users ADD COLUMN sms_optin INTEGER NOT NULL DEFAULT 0")
         if "welcome_email_sent" not in cols:
             pending.append("ALTER TABLE users ADD COLUMN welcome_email_sent INTEGER NOT NULL DEFAULT 0")
+        # Confirmación/recibo del trial (2026-12-12): marca por
+        # suscripción pa' que start-trial y webhook no dupliquen el
+        # email; una suscripción nueva (redo desde cero) reclama de
+        # nuevo porque la marca guarda el sub id enviado.
+        if "trial_confirmation_email_sub" not in cols:
+            pending.append("ALTER TABLE users ADD COLUMN trial_confirmation_email_sub TEXT")
+        if "trial_confirmation_email_claimed_at" not in cols:
+            pending.append("ALTER TABLE users ADD COLUMN trial_confirmation_email_claimed_at TEXT")
+        if "trial_confirmation_email_sent_at" not in cols:
+            pending.append("ALTER TABLE users ADD COLUMN trial_confirmation_email_sent_at TEXT")
+        if "trial_confirmation_email_id" not in cols:
+            pending.append("ALTER TABLE users ADD COLUMN trial_confirmation_email_id TEXT")
+        if "trial_confirmation_email_invoice" not in cols:
+            pending.append("ALTER TABLE users ADD COLUMN trial_confirmation_email_invoice TEXT")
         if "lang" not in cols:
             pending.append("ALTER TABLE users ADD COLUMN lang TEXT")
         if "reset_token" not in cols:
@@ -18377,21 +19103,58 @@ def checkout_platinum():
     _plan_cents = (PLATINUM_MONTHLY_CENTS if plan == "monthly"
                    else PLATINUM_WEEKLY_CENTS)
     _plan_period = "month" if plan == "monthly" else "week"
+    # Confirmación diseño A (2026-12-12): montos/fechas REALES de la
+    # suscripción de Stripe, no de la URL. Un miembro normal que
+    # acaba de arrancar el trial ya trae stripe_subscription_id, así
+    # que trial_eligible puede venir False en la vuelta; el estado
+    # trialing de Stripe manda pa' pintar $0 hoy y el primer cobro.
+    _conf_trial_active = bool(
+        checkout_ok and request.args.get("checkout") == "trial")
+    _conf_cents = _plan_cents
+    _conf_period = _plan_period
+    _conf_first_charge_date = _platinum_first_charge_date(
+        user, trial_eligible=trial_eligible)
+    _conf_first_charge_long = _conf_first_charge_date
+    if (checkout_ok or platinum_unlocked_for(user)) and STRIPE_SECRET_KEY:
+        try:
+            import stripe as _stripe_conf
+            _stripe_conf.api_key = STRIPE_SECRET_KEY
+            _snap_conf = _trial_stripe_snapshot(
+                _stripe_conf, db, user, sub_id=_sub_guardada or _sub_param)
+            if _snap_conf.get("ok"):
+                plan = _snap_conf.get("plan") or plan
+                _conf_cents = _snap_conf.get("amount_cents") or _conf_cents
+                _conf_period = _snap_conf.get("interval") or _conf_period
+                _conf_trial_active = (_snap_conf.get("status") == "trialing")
+                _conf_first_charge_date = (
+                    _trial_date_short(_snap_conf.get("first_charge_ts"))
+                    or _conf_first_charge_date)
+                _conf_first_charge_long = (
+                    _trial_date_long(_snap_conf.get("first_charge_ts"))
+                    or _conf_first_charge_long)
+        except Exception:
+            pass
+    if _sub_status == "trialing":
+        _conf_trial_active = True
+    _conf_charged_today = "$0.00" if _conf_trial_active else "$%.2f" % (
+        float(fb_purchase) if fb_purchase else (_conf_cents / 100))
     return render_template(
         "checkout.html",
         ya_desbloqueada=platinum_unlocked_for(user),
         past_due=past_due,
         trial_eligible=trial_eligible,
         trial_days=(PLATINUM_TRIAL_DAYS if trial_eligible else 0),
-        first_charge_date=_platinum_first_charge_date(
-            user, trial_eligible=trial_eligible),
+        first_charge_date=_conf_first_charge_date,
+        conf_trial_active=_conf_trial_active,
+        conf_charged_today=_conf_charged_today,
+        conf_first_charge_long=_conf_first_charge_long,
         weekly_cents=PLATINUM_WEEKLY_CENTS,
         monthly_cents=PLATINUM_MONTHLY_CENTS,
         monthly_equiv_cents=PLATINUM_MONTHLY_WEEKLY_EQUIV_CENTS,
         monthly_save_dollars=PLATINUM_MONTHLY_SAVE_DOLLARS,
         plan=plan,
-        conf_amount="$%.2f" % (_plan_cents / 100),
-        conf_then="$%.2f/%s" % (_plan_cents / 100, _plan_period),
+        conf_amount="$%.2f" % (_conf_cents / 100),
+        conf_then="$%.2f/%s" % (_conf_cents / 100, _conf_period),
         stripe_pk=STRIPE_PUBLISHABLE_KEY,
         stripe_embed_ok=bool(STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY),
         checkout_ok=checkout_ok,
@@ -18575,6 +19338,19 @@ def _checkout_activate_access(db, user, customer_id, sub):
                        trial_txt, user["id"]),
     )
     db.commit()
+    try:
+        db.execute(
+            "UPDATE users SET trial_confirmation_email_sub = NULL, "
+            "trial_confirmation_email_claimed_at = NULL, "
+            "trial_confirmation_email_sent_at = NULL, "
+            "trial_confirmation_email_id = NULL, "
+            "trial_confirmation_email_invoice = NULL WHERE id = ? AND (" 
+            "trial_confirmation_email_sub IS NULL OR "
+            "trial_confirmation_email_sub != ?)",
+            (user["id"], sub.get("id")))
+        db.commit()
+    except Exception:
+        pass
     return trial_txt
 
 
@@ -18831,6 +19607,11 @@ def checkout_start_trial():
             if not _vivo.get("ok"):
                 return jsonify({"error": "could not start trial"}), 502
             session.pop("checkout_setup_attempt", None)
+            try:
+                _send_trial_confirmation_email(
+                    db, user, sub=_vivo.get("sub"), source="start-trial-live")
+            except Exception:
+                pass
             return jsonify({
                 "ok": True,
                 "subscription": _vivo.get("subscription"),
@@ -18867,6 +19648,11 @@ def checkout_start_trial():
         # activa el acceso ya, sin esperar a que el webhook de la
         # factura $0 llegue. El webhook sigue siendo idempotente.
         _trial_txt = _checkout_activate_access(db, user, customer_id, sub)
+        try:
+            _send_trial_confirmation_email(
+                db, user, sub=sub, source="start-trial")
+        except Exception:
+            pass
         session.pop("checkout_setup_attempt", None)
         return jsonify({
             "ok": True,
@@ -21686,7 +22472,12 @@ def admin_api_checkout_trial_reset_cancel():
         "stripe_trial_ends = NULL, stripe_subscription_id = NULL, "
         "stripe_subscription_status = 'canceled', "
         "cancel_requested_at = NULL, telegram_ban_pending = 0, "
-        "telegram_unban_pending = 0 WHERE id = ?",
+        "telegram_unban_pending = 0, "
+        "trial_confirmation_email_sub = NULL, "
+        "trial_confirmation_email_claimed_at = NULL, "
+        "trial_confirmation_email_sent_at = NULL, "
+        "trial_confirmation_email_id = NULL, "
+        "trial_confirmation_email_invoice = NULL WHERE id = ?",
         (target["id"],),
     )
     db.commit()
@@ -21695,6 +22486,139 @@ def admin_api_checkout_trial_reset_cancel():
                     "cuenta": {"platinum": False,
                                "stripe_subscription_status": "canceled",
                                "cancel_requested_at": None}})
+
+
+@app.route("/admin/api/checkout-trial-receipt", methods=["POST"])
+def admin_api_checkout_trial_receipt():
+    """Trae server-side el recibo/factura real del trial de un
+    miembro y, solo si se pide, intenta el envío de Stripe y/o el
+    email nuestro de confirmación (2026-12-12, orden de Alex:
+    «Tráeme aquí cómo queda el recibo ahora en Stripe»). Auth:
+    sesión admin O X-Admin-Key. La respuesta trae IDs enmascarados;
+    el enlace hosted de la factura va completo pa' evidencia admin.
+    `test_to` solo acepta la cuenta de prueba de la casa y no toca
+    la marca anti-duplicado del miembro."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or request.form.get("email") or "").strip().lower()
+    if not email:
+        return jsonify({"error": "email required"}), 400
+    if not stripe_configurado():
+        return jsonify({"error": "stripe not configured"}), 502
+    db = get_db()
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    if not target:
+        return jsonify({"error": "not found"}), 404
+    import stripe
+    stripe.api_key = STRIPE_SECRET_KEY
+    snap = _trial_stripe_snapshot(stripe, db, target)
+    if not snap.get("ok"):
+        return jsonify({"ok": False, "email": email,
+                        "error": snap.get("error") or "snapshot_failed"}), 502
+    safe = _trial_snapshot_safe(snap)
+    inv = snap.get("invoice") or {}
+    ch = snap.get("charge") or {}
+    why = {
+        "invoice_status": inv.get("status"),
+        "invoice_total": _trial_money(inv.get("total")),
+        "amount_paid": _trial_money(inv.get("amount_paid")),
+        "has_payment_intent": bool(snap.get("payment_intent_id")),
+        "has_charge": bool(ch.get("id")),
+        "charge_receipt_email": ch.get("receipt_email"),
+        "customer_email": snap.get("customer_email") or "",
+        "explanation": "",
+    }
+    if not ch.get("id") and not snap.get("payment_intent_id"):
+        why["explanation"] = ("No charge or payment intent on the $0 trial "
+                              "invoice, so Stripe had no successful charge "
+                              "receipt to email.")
+    elif not ch.get("receipt_email"):
+        why["explanation"] = ("A payment object exists, but no receipt_email "
+                              "is recorded on the charge.")
+    else:
+        why["explanation"] = "Charge receipt_email is present."
+    out = {"ok": True, "email": email, "snapshot": safe,
+           "stripe_email_why": why, "actions": {}}
+    # Intento de envío de la factura/recibo de Stripe, solo si se pide.
+    if bool(data.get("send_stripe_invoice")):
+        attempt = {"invoice_send": None, "charge_receipt": None}
+        inv_id = inv.get("id")
+        if inv_id:
+            try:
+                sent_inv = stripe.Invoice.send_invoice(inv_id)
+                attempt["invoice_send"] = {
+                    "ok": True, "status": _sget(sent_inv, "status"),
+                    "number": _sget(sent_inv, "number"),
+                    "hosted_invoice_url": _sget(sent_inv, "hosted_invoice_url"),
+                }
+                why["explanation"] = "Stripe accepted send_invoice for this invoice."
+            except Exception as _e:
+                attempt["invoice_send"] = {
+                    "ok": False,
+                    "error_type": type(_e).__name__,
+                    "code": getattr(_e, "code", None),
+                    "param": getattr(_e, "param", None),
+                    "message": str(getattr(_e, "user_message", "") or _e)[:500],
+                }
+        if ch.get("id") and not ch.get("receipt_email"):
+            try:
+                upd = stripe.Charge.modify(ch.get("id"), receipt_email=email)
+                attempt["charge_receipt"] = {
+                    "ok": True, "receipt_email": _sget(upd, "receipt_email"),
+                    "receipt_url": _sget(upd, "receipt_url"),
+                }
+            except Exception as _e:
+                attempt["charge_receipt"] = {
+                    "ok": False, "error_type": type(_e).__name__,
+                    "code": getattr(_e, "code", None),
+                    "message": str(getattr(_e, "user_message", "") or _e)[:500],
+                }
+        out["actions"]["stripe_invoice_send"] = attempt
+        out["stripe_email_why"] = why
+    # Preview del email nuestro (sin enviar).
+    if bool(data.get("preview")):
+        subject, text, html = _trial_confirmation_content(target, snap)
+        out["email_preview"] = {
+            "subject": subject, "html": html, "text": text,
+            "html_sha256": hashlib.sha256(html.encode("utf-8")).hexdigest(),
+            "html_len": len(html.encode("utf-8")),
+        }
+    # Envío de prueba a la casa: prueba Resend sin quemar el trial
+    # del miembro y sin tocar su marca anti-duplicado.
+    test_to = (data.get("test_to") or "").strip().lower()
+    if test_to:
+        if test_to not in ("muse-sharp-team@muse.ai",):
+            return jsonify({"error": "test_to not allowed"}), 400
+        _subj, _text, _html = _trial_confirmation_content(
+            target, snap, test=True)
+        ok_t, det_t = _resend_send(
+            test_to, "[TEST] " + _subj, _text, _html,
+            from_override=TRIAL_CONFIRMATION_FROM,
+            idempotency_key=f"trial-confirmation-test-{int(time.time())}")
+        eid_t = None
+        try:
+            _m = re.search(r'"id"\s*:\s*"([^"]+)"', det_t or "")
+            eid_t = _m.group(1) if _m else None
+        except Exception:
+            eid_t = None
+        status_t = _resend_wait_status(
+            eid_t, data.get("wait_seconds") or 20) if eid_t else {}
+        out["actions"]["test_email"] = {
+            "to": test_to, "ok": ok_t, "detail": det_t,
+            "email_id": eid_t, "resend_status": status_t,
+        }
+    # Envío real al miembro, solo si se pide expresamente.
+    if bool(data.get("send_email")):
+        sent = _send_trial_confirmation_email(
+            db, target, force=bool(data.get("force")), source="admin")
+        if sent.get("email_id"):
+            sent["resend_status"] = _resend_wait_status(
+                sent.get("email_id"), data.get("wait_seconds") or 20)
+        out["actions"]["confirmation_email"] = sent
+    return jsonify(out)
+
 
 
 @app.route("/admin/api/members-reset-link", methods=["POST"])
@@ -29191,6 +30115,19 @@ def stripe_webhook():
                     db.commit()
                 else:
                     _auditar(email, f"Bienvenida NO enviada tras el pago: {_det_w}")
+            # Confirmación/recibo del trial (2026-12-12): si esta
+            # activación es de una suscripción trialing nueva, el
+            # email sale una sola vez por sub id. Start-trial ya
+            # pudo enviarlo; la marca anti-duplicado lo frena aquí.
+            if sub_id:
+                try:
+                    _fresh_trial = db.execute(
+                        "SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+                    if _fresh_trial:
+                        _send_trial_confirmation_email(
+                            db, _fresh_trial, source=f"webhook:{origen}")
+                except Exception:
+                    pass
         else:
             _auditar(email, "pago sin cuenta registrada: activar manual")
 
@@ -29254,6 +30191,19 @@ def stripe_webhook():
                     "AND (platinum_intro_used_at IS NULL OR platinum_intro_used_at = '')",
                     (now_iso(), row["id"]))
             db.commit()
+            # Si el estado trialing llega antes que invoice.paid y
+            # el acceso ya está prendido, la confirmación del trial
+            # sale por esta vía; la marca por sub id evita duplicar.
+            if status == "trialing":
+                try:
+                    _fresh_trial = db.execute(
+                        "SELECT * FROM users WHERE id = ?",
+                        (row["id"],)).fetchone()
+                    if _fresh_trial and _uget(_fresh_trial, "platinum_unlocked"):
+                        _send_trial_confirmation_email(
+                            db, _fresh_trial, source="webhook:subscription-state")
+                except Exception:
+                    pass
         except Exception:
             pass
 
