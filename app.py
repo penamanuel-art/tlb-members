@@ -5190,6 +5190,20 @@ def _lp_momento(fact):
     return ord_ or clock or (fact.get("detail") or "")
 
 
+def _lp_clock_tv(clock):
+    """Reloj en formato TV M:SS: ESPN a veces manda decimales en el
+    ultimo minuto («45.3»); la tirita en vivo de la tarjeta los
+    convierte a «0:45», nunca decimales (orden de Alex 2026-12-11)."""
+    c = (clock or "").strip()
+    if re.match(r"^\d+:\d{1,2}$", c):
+        m, sec = c.split(":")
+        return f"{int(m)}:{int(sec):02d}"
+    if re.match(r"^\d+(\.\d+)?$", c):
+        total = int(float(c))
+        return f"{total // 60}:{total % 60:02d}"
+    return c
+
+
 def live_panel_payload(platinum):
     """Payload del panel en vivo. Visibilidad = la de las tarjetas:
     GOLD se ve siempre; ELITE/VAULT/FREE solo con Platinum (las
@@ -5204,7 +5218,7 @@ def live_panel_payload(platinum):
     finales, la línea «Today» carga los totales y «Projected» se
     cae (no se duplica con una línea «Final»)."""
     vacio = {"visible": False, "rows": [], "any_live": False,
-             "any_started": False,
+             "any_started": False, "updated_ts": 0,
              "all_final": False, "headline": "", "neg": False,
              "today": "", "today_neg": False, "today_pos": False}
     try:
@@ -5321,9 +5335,35 @@ def live_panel_payload(platinum):
                              f" - {home.get('score', 0)}"
                              f" {home.get('abbr', '')}"
                              f" · {_lp_momento(fact)}")
+            # Tirita en vivo al fondo de la tarjeta (orden de Alex
+            # 2026-12-11 ~8:51 PM ET): SOLO con el juego corriendo
+            # (state "in") y cover calculable. Marcador visitante-
+            # local, periodo y reloj TV M:SS, carita del cover:
+            # cubriendo o en el numero 👍, no cubriendo 😢, jamas 🤷.
+            strip_txt = ""
+            if fact.get("state") == "in" and proj:
+                _ord = _LP_ORD.get(fact.get("period")) \
+                    if isinstance(fact.get("period"), int) else None
+                _clk = _lp_clock_tv(fact.get("clock"))
+                if "half" in (fact.get("detail") or "").lower():
+                    _mom = "Halftime"
+                elif _ord and _clk:
+                    _mom = f"{_ord} {_clk}"
+                else:
+                    _mom = _ord or _clk
+                _emo = "👍" if proj[1] >= 0 else "😢"
+                strip_txt = (f"{away.get('abbr', '')} "
+                             f"{away.get('score', 0)} - "
+                             f"{home.get('score', 0)} "
+                             f"{home.get('abbr', '')}"
+                             + (f" · {_mom}" if _mom else "")
+                             + f" {_emo}")
             rows.append({
                 "_srank": (0 if fact.get("state") == "in" else
                            1 if fact.get("state") == "post" else 2),
+                "play_id": play.get("id"),
+                "state": fact.get("state"),
+                "strip_txt": strip_txt,
                 "pick_txt": _lp_pick_txt(play),
                 "logo": _lp_logo(play),
                 "score_txt": score_txt,
@@ -5371,6 +5411,7 @@ def live_panel_payload(platinum):
                         f"({signo}${abs(total_usd):,.2f})")
         return {"visible": True, "rows": rows, "any_live": any_live,
                 "any_started": any_started,
+                "updated_ts": facts.get("updated_ts") or 0,
                 "all_final": all_final, "headline": headline,
                 "neg": total_usd < 0, "today": today,
                 "today_neg": s_usd < 0, "today_pos": s_usd > 0}
