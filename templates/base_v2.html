@@ -222,7 +222,9 @@ body .tstf-badge.won{color:#2BE08A !important;border-color:#1E7A4C !important;ba
 body .tstf-badge.lost{color:#FF6B6B !important;border-color:#8A2F2F !important;background:rgba(255,107,107,.10) !important}
 </style>
 </head>
-<body class="v2{% if session.get('user_id') %} has-bottomnav{% endif %}"{% if watermark_img %} style="--wm-img: url('{{ url_for('static', filename=watermark_img) }}')"{% endif %}>
+{# Flujo de compra + contacto (orden de Alex 2026-12-12): pagina completa, sin menu inferior de miembros ni espacio reservado pa' ese menu. Fuera de estas rutas el menu sigue normal. #}
+{% set _sin_menu_abajo = (request.path or '').rstrip('/') in ['/desbloquear-platinum', '/checkout', '/contact'] %}
+<body class="v2{% if session.get('user_id') and not _sin_menu_abajo %} has-bottomnav{% endif %}"{% if watermark_img %} style="--wm-img: url('{{ url_for('static', filename=watermark_img) }}')"{% endif %}>
 {% if (request.path or '').startswith('/admin') %}
 <style>
 .v2-topbar,.v2-bottomnav,.dn-tabs{display:none!important}
@@ -472,7 +474,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 {% endif %}
 {# (2026-10-07, pedido por Alex: chat FAQ eliminado de la plataforma) #}
-{% if session.get('user_id') %}
+{% if session.get('user_id') and not _sin_menu_abajo %}
 <!-- Barra inferior — ESPEJO EXACTO de la del Dashboard (2026-11-28, orden de Alex: la misma barra en todas las páginas: Today · Odds · Tools · Picks · My Bets, sin Admin ni Account abajo) -->
 <nav class="dn-tabs" aria-label="Primary">
   <div class="dn-tabs-in">
@@ -602,7 +604,7 @@ function googleTranslateElementInit(){new google.translate.TranslateElement({pag
   } catch(e){}
 })();
 </script>
-{% if session.get('user_id') %}
+{% if session.get('user_id') and not _sin_menu_abajo %}
 <script>
 /* Espacio real para la pila inferior (menú + banner sticky):
    se MIDE en el teléfono en vez de asumir alturas fijas — así ninguna
