@@ -316,17 +316,9 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   <div class="upl-hero{% if not anonimo %} upl-hero-up{% endif %}">
     {# CÍRCULO DEL HERO (primera pantalla estilo Owner's Selection de WGT, orden de Alex 2026-11-11): lleva la moneda oficial — el logo redondo del tiburón, el mismo del topbar. La FOTO DE ALEX va en este círculo cuando la entregue: sustituir SOLO el src de .upl-avatar por su foto (cuadrada, ≥400px), sin tocar nada más del hero. #}
     <div class="upl-logolock"><img class="coin" src="{{ url_for('static', filename='img/sharp-coin.png') }}" alt=""><img class="letters" src="{{ url_for('static', filename='img/sharp-letters.png') }}" alt="The Sharp Team"></div>
-    <p class="upl-kicker">💎 THE SHARP TEAM · PLATINUM</p>
-    {% if anonimo %}
-    <h1 class="upl-h1">Every Platinum play, with its real ticket — <span class="dollar">$1</span> for your first week</h1>
-    <p class="upl-sub">Join The Sharp Team and unlock Platinum from day one: every official play with the real ticket, posted before game time, and graded in public, win or loss. $1 for your first week, then $15.99/week — cancel anytime.</p>
-    {% elif entrada_1 %}
-    <h1 class="upl-h1">Every Platinum play — <span class="dollar">$1</span> for your first week.</h1>
-    <p class="upl-sub">Every official Platinum play, posted before game time with its real ticket — and graded in public, win or loss.</p>
-    {% else %}
-    <h1 class="upl-h1">Every Platinum play, for <span class="dollar">$15.99 a week.</span></h1>
-    <p class="upl-sub">Every official Platinum play, the same day it drops. Our highest-conviction plays — The Sharp Edge Play included. Real money on every ticket, posted before game time and graded in public, win or loss.</p>
-    {% endif %}
+    <span class="upl-heropill"><span class="dot"></span>Every play graded in public</span>
+    <h1 class="upl-heroh1">One membership.<br>Every pick, every tool.</h1>
+    <p class="upl-herop">Platinum is The Sharp Edge Play — our main play of the day — every Gold play and every member tool in one plan. Every play is posted before the game with its real ticket attached and graded in public, win or loss.</p>
     <p class="upl-who"><b>Alex Peña</b> · Founder &amp; Head Handicapper</p>
   </div>
 
