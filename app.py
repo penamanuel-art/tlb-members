@@ -17648,17 +17648,22 @@ def _desbloquear_board():
     board = {"w": 0, "l": 0, "total": 0, "win_rate": 0.0,
              "record": "0–0", "teasers": [], "tickets": []}
     try:
-        g = official_tracker_full().get("general") or {}
-        board.update({"w": g.get("w", 0), "l": g.get("l", 0),
-                      "total": g.get("n", 0),
-                      "win_rate": g.get("win_rate", 0.0),
-                      "record": g.get("record", "0–0")})
         dias = sorted(load_archive(), key=lambda d: d.get("fecha") or "")
         settled = []
         for d in dias:
             for j in d.get("jugadas", []) or []:
                 if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
                     settled.append((d.get("fecha") or "", j))
+        # Récord de la tarjeta de prueba (2026-12-12, landing Platinum):
+        # base OFICIALES — la historia vieja Sharp Edge/VAULT (6-4) va
+        # separada y no se mezcla (misma base que Members Hub).
+        oficiales = [it for it in settled
+                     if (it[1].get("nivel") or "").upper() != "VAULT"]
+        _w = sum(1 for _, j in oficiales if j["resultado"] == "WON")
+        _l = len(oficiales) - _w
+        board.update({"w": _w, "l": _l, "total": _w + _l,
+                      "win_rate": round(_w / (_w + _l) * 100, 1) if (_w + _l) else 0.0,
+                      "record": f"{_w}–{_l}"})
         newest = list(reversed(settled))
 
         def _wl(items):
@@ -17691,15 +17696,22 @@ def _desbloquear_board():
         board["teasers"] = teasers[:3]
         tickets = []
         for fecha, j in newest:
-            if j.get("resultado") == "WON" and j.get("comprobante"):
+            if (j.get("resultado") == "WON" and j.get("comprobante")
+                    and (j.get("nivel") or "").upper() != "VAULT"):
                 p = float(j.get("profit") or 0)
                 try:
                     f_txt = datetime.strptime(fecha, "%Y-%m-%d").strftime("%b %d")
                 except Exception:
                     f_txt = fecha
+                _pick = j.get("pick") or ""
+                _corto = _pick.split(" — ")[-1].strip() if " — " in _pick else _pick
+                _tn = (j.get("team_name") or "").strip()
+                _on = (j.get("opp_name") or "").strip()
                 tickets.append({
                     "img": j["comprobante"],
-                    "pick": j.get("pick") or "",
+                    "pick": _pick,
+                    "pick_corto": _corto or _pick,
+                    "matchup": (f"{_tn} vs {_on}" if _tn and _on else ""),
                     "fecha": f_txt,
                     "profit": ("+$" + (f"{p:,.0f}" if p == int(p) else f"{p:,.2f}")),
                 })
