@@ -2907,7 +2907,7 @@ body .tstf-val .usd{color:#69DC9E !important}
 body .dn-viewpicks,body .dn-view,body .dn-risk-pill,body .dn-cta,
 body .dn-sheet-done,body .dn-sheet-save,body .dnaf-go,body .dn-al-push,
 body .dn-bubble .dn-b-btn,body .tst-strip-btn.gold,body .tst-modal-update,
-body .v5c-matched,body .gold{background:#5EC98C !important;border-color:#5EC98C !important;color:#000000 !important}
+body .v5c-matched,body .gold:not(.v5kick){background:#5EC98C !important;border-color:#5EC98C !important;color:#000000 !important}/* 2026-12-11 VUELTA 8 (orden de Alex: QUITAR la raya verde del encabezado de la ficha): el .gold pintaba TAMBIEN el .v5kick.gold de la hoja (franja #5EC98C con GOLD encima del titulo). El kick es texto, no boton: se excluye con :not(.v5kick); el boton .tst-strip-btn.gold y .v5c-matched siguen verdes. */
 body .dn-strip,body .pdl-title span,body .gold,body .dn-tb-btn,body .dn-tb-x,body .pdl-state,
 body .lp-proj,body .v8-level{color:#69DC9E !important}
 body .dn-tb-btn,body .dn-tb-x,body .pdl-state{border-color:rgba(94,201,140,.55) !important}
