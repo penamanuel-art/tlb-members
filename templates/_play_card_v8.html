@@ -526,7 +526,7 @@
    El envoltorio lleva el aire de 28px de siempre entre tarjetas. */
 .tstf-wrap{margin-bottom:28px}
 .tstf-wrap .tstf-card{margin-bottom:0}
-.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:14px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#FFFFFF;font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;letter-spacing:1.5px;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~9:52 PM ET, orden de Alex: todo el texto del cuadrito (equipos, puntajes, periodo y reloj) con el mismo tipo de letra de la pastilla LIVE NOW (.tstf-badge: JetBrains Mono, peso 700, letter-spacing 1.5px), volumen casi igual: 17px desbordaba 12px CSS a 402px y 16px aun 2px, quedo en 15px (medido: cabe sin overflow). */
+.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding:14px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#FFFFFF;font-family:'Inter',sans-serif;font-size:17px;font-weight:500;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~10:04 PM ET, orden de Alex: «Ponlo con las letras de antes» — reversion de la mono del LIVE NOW (b958bcb), vuelve Inter 500 17px sin letter-spacing. */
 .tstf-livestrip[hidden]{display:none}
 .tstf-live-logo{height:21px;width:auto;max-width:24px;object-fit:contain;flex:none;margin-right:-2px}
 .tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
