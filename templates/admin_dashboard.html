@@ -79,14 +79,14 @@ body.v2 { background: #0D0F15 !important; }
       <div class="adm-mini">
         <div class="adm-tile"><span class="l">Gratis</span><span class="n">{{ conteo_miembros.free }}</span></div>
         <div class="adm-tile"><span class="l">En prueba</span><span class="n">{{ conteo_miembros.trial }}</span></div>
-        <div class="adm-tile"><span class="l">Platinum</span><span class="n">{{ conteo_miembros.plat }}</span></div>
+        <div class="adm-tile"><span class="l">Sharp Edge</span><span class="n">{{ conteo_miembros.plat }}</span></div>
       </div>
       <div style="margin-top:12px;">
         {% for m in miembros_lista %}
         <div class="mrow">
           <span class="mn">{{ m.nombre }}<span class="ms">{{ m.email }}</span></span>
           {% if m.trial %}<span class="mb" style="color:#E8C766;border-color:#E8C766;">PRUEBA{% if m.dias is not none %} · {{ m.dias }}d{% endif %}</span>
-          {% elif m.platinum %}<span class="mb" style="color:#69DC9E;border-color:#69DC9E;">PLATINUM</span>
+          {% elif m.platinum %}<span class="mb" style="color:#69DC9E;border-color:#69DC9E;">SHARP EDGE</span>
           {% else %}<span class="mb" style="color:#9AA1AE;border-color:#9AA1AE;">GRATIS</span>{% endif %}
         </div>
         {% else %}
@@ -101,8 +101,8 @@ body.v2 { background: #0D0F15 !important; }
   <details class="adm-box">
     <summary>
       <span>
-        <span class="bx-t">Platinum pagando</span>
-        <span class="bx-h">Clientes con Platinum activo, sin prueba</span>
+        <span class="bx-t">Sharp Edge pagando</span>
+        <span class="bx-h">Clientes con Sharp Edge activo, sin prueba</span>
       </span>
       <span class="bx-r"><span class="bx-n hot">{{ conteo_miembros.plat }}</span><span class="bx-ch">›</span></span>
     </summary>
@@ -111,10 +111,10 @@ body.v2 { background: #0D0F15 !important; }
       {% for m in paying %}
       <div class="mrow">
         <span class="mn">{{ m.nombre }}<span class="ms">{{ m.email }}</span></span>
-        <span class="mb" style="color:#69DC9E;border-color:#69DC9E;">PLATINUM</span>
+        <span class="mb" style="color:#69DC9E;border-color:#69DC9E;">SHARP EDGE</span>
       </div>
       {% else %}
-      <p class="adm-muted" style="margin:0;">Todavía no hay Platinum pagando.</p>
+      <p class="adm-muted" style="margin:0;">Todavía no hay Sharp Edge pagando.</p>
       {% endfor %}
     </div>
   </details>
