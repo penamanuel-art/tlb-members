@@ -144,6 +144,19 @@ PLATINUM_PRICE_SEMANAL = "price_1USPJvRwCjFIsFzUH8rwj5K8"
 # de $1. Lo usa SOLO la cohorte nueva (OFERTA_ENTRADA_1) como fase 1
 # de su Subscription Schedule; la fase 2 es PLATINUM_PRICE_SEMANAL.
 PLATINUM_PRICE_ENTRADA_1 = "price_1UJM7pRwCjFIsFzUtR3dAsXd"
+# OFERTA VIGENTE (2026-12-12, orden de Alex: «al igual que ellos:
+# siete días gratis, cero. After trial, quince noventa y nueve a la
+# semana» + «nada más pon la semana. Olvídate de anual. Semanal nada
+# más»): la primera semana de $1 deja de ofrecerse a nuevos. Quien
+# nunca se ha suscrito empieza con 7 días gratis ($0 hoy, tarjeta
+# puesta desde el inicio vía SetupIntent) y al día 7 pasa a
+# PLATINUM_PRICE_SEMANAL ($15.99/semana). Quien ya se suscribió antes
+# paga $15.99 directos, sin promesa falsa de prueba. Un solo plan
+# semanal; sin anual. PLATINUM_TRIAL_DAYS es el único lugar del
+# número de días de prueba.
+PLATINUM_TRIAL_DAYS = 7
+PLATINUM_TRIAL_OFFER = "trial_7d_1599_v1"
+PLATINUM_WEEKLY_CENTS = 1599
 
 # RETIRADA 2026-11-07 (orden de Alex: «quita el mes gratis para
 # TODOS»): la oferta "$1 + primer mes gratis" dejó de existir en página,
@@ -17985,9 +17998,13 @@ def desbloquear_platinum():
         past_due=past_due,
         stripe_url=STRIPE_PLATINUM_URL,
         offer_free_month=False,
-        entrada_1=not _ya_se_suscribio_platinum(user),
+        entrada_1=_platinum_trial_eligible(user),
+        trial_eligible=_platinum_trial_eligible(user),
+        first_charge_date=_platinum_first_charge_date(
+            user, trial_eligible=_platinum_trial_eligible(user)),
         post_mes_gratis=bool(user),
-        trial_days=0,
+        trial_days=(PLATINUM_TRIAL_DAYS
+                    if _platinum_trial_eligible(user) else 0),
         stripe_pk=STRIPE_PUBLISHABLE_KEY,
         stripe_embed_ok=bool(STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY),
         checkout_ok=checkout_ok,
@@ -18000,6 +18017,427 @@ def desbloquear_platinum():
         user_nombre=(user["nombre"] if user else ""),
         user_phone=(user["phone"] if (user and "phone" in user.keys()) else ""),
     )
+
+
+def _platinum_trial_eligible(user) -> bool:
+    """True si el miembro puede empezar la prueba gratis de 7 días:
+    nunca se ha suscrito a Platinum (la misma condición histórica de
+    la primera vez, _ya_se_suscribio_platinum). Quien ya se suscribió
+    antes ve y paga $15.99 directos, sin promesa falsa de prueba."""
+    return bool(user) and not _ya_se_suscribio_platinum(user)
+
+
+def _platinum_first_charge_date(user=None, trial_eligible=False):
+    """Fecha (texto corto en inglés) del primer cobro de $15.99: si
+    la cuenta ya trae el fin de trial de Stripe guardado, esa fecha;
+    si no, hoy + PLATINUM_TRIAL_DAYS en la zona del sitio."""
+    try:
+        raw = (user["stripe_trial_ends"] or "") if user else ""
+    except (KeyError, IndexError, TypeError):
+        raw = ""
+    if raw:
+        try:
+            return datetime.fromisoformat(raw).strftime("%m/%d/%Y")
+        except Exception:
+            pass
+    base = datetime.now(TZ)
+    if trial_eligible:
+        base = base + timedelta(days=PLATINUM_TRIAL_DAYS)
+    return base.strftime("%m/%d/%Y")
+
+
+def _stripe_customer_for_member(stripe, db, user, email, customer_id):
+    """Customer de Stripe del miembro, creado una sola vez y
+    guardado en su cuenta; si el id guardado está muerto en Stripe
+    (borrado en una limpieza), se crea uno nuevo y se actualiza la
+    cuenta. Devuelve (customer_id, customer_new). Es el mismo
+    mecanismo de _desbloquear_subscription_intent, extraído pa' el
+    flujo de prueba gratis del checkout."""
+    customer_new = False
+    if not customer_id:
+        cu = stripe.Customer.create(
+            email=email,
+            metadata={"member_id": str(user["id"]),
+                      "member_email": email},
+        )
+        customer_new = True
+        customer_id = cu.get("id") or ""
+        if customer_id:
+            db.execute(
+                "UPDATE users SET stripe_customer_id = ? WHERE id = ?",
+                (customer_id, user["id"]))
+            db.commit()
+    if customer_id and not customer_new:
+        _muerto = False
+        try:
+            _cu = stripe.Customer.retrieve(customer_id)
+            _muerto = bool(_cu.get("deleted"))
+        except Exception as _ce:
+            if getattr(_ce, "code", "") == "resource_missing":
+                _muerto = True
+            else:
+                raise
+        if _muerto:
+            cu = stripe.Customer.create(
+                email=email,
+                metadata={"member_id": str(user["id"]),
+                          "member_email": email},
+            )
+            customer_new = True
+            customer_id = cu.get("id") or ""
+            if customer_id:
+                db.execute(
+                    "UPDATE users SET stripe_customer_id = ? WHERE id = ?",
+                    (customer_id, user["id"]))
+                db.commit()
+    return customer_id, customer_new
+
+
+def _checkout_limpiar_setup(user, intento):
+    """Limpieza de un intento de prueba gratis que NO arrancó: si el
+    cliente de Stripe nació en este intento y sigue cascarón (sin
+    suscripciones vivas y sin facturas pagadas), se borra y se
+    desvincula. Un cliente con suscripción viva o factura pagada
+    jamás se toca. Devuelve True si limpió algo."""
+    if not user or not intento or not STRIPE_SECRET_KEY:
+        return False
+    try:
+        if str(intento.get("member_id")) != str(user["id"]):
+            return False
+    except Exception:
+        return False
+    customer_id = (intento.get("customer_id") or "").strip()
+    if not customer_id or not intento.get("customer_new"):
+        return False
+    try:
+        import stripe
+        stripe.api_key = STRIPE_SECRET_KEY
+        _subs = stripe.Subscription.list(
+            customer=customer_id, status="all", limit=100)
+        if any((s.get("status") or "") in (
+                "active", "trialing", "past_due", "unpaid",
+                "incomplete") for s in (_subs.get("data") or [])):
+            return False
+        _invs = stripe.Invoice.list(customer=customer_id, limit=100)
+        if any((i.get("status") or "") == "paid"
+               for i in (_invs.get("data") or [])):
+            return False
+        try:
+            stripe.Customer.delete(customer_id)
+        except Exception:
+            pass
+        _db = get_db()
+        _db.execute(
+            "UPDATE users SET stripe_customer_id = NULL "
+            "WHERE id = ? AND stripe_customer_id = ?",
+            (user["id"], customer_id))
+        _db.commit()
+        return True
+    except Exception:
+        return False
+
+
+@app.route("/checkout")
+def checkout_platinum():
+    """Página de pago de Platinum (2026-12-12, orden de Alex:
+    «créame la página de pago» en la forma de la referencia): la
+    landing /desbloquear-platinum ya no lleva pago incrustado; su
+    botón «Start my free week» cae aquí. Oferta: 7 días gratis ($0
+    hoy, tarjeta puesta desde el inicio) y después $15.99/semana,
+    un solo plan semanal (sin anual, orden de Alex el mismo día).
+    Quien ya se suscribió antes paga $15.99 directos por el flujo
+    de siempre. La activación sigue siendo SOLO del webhook; esta
+    página confirma el SetupIntent/PaymentIntent y muestra la
+    confirmación con la fecha del primer cobro."""
+    db = get_db()
+    if session.get("user_id"):
+        record_checkin(db, session["user_id"])
+    user = current_user()
+    if user is None:
+        return redirect(url_for("login", next=request.path))
+    try:
+        past_due = bool(user and user["stripe_past_due"])
+    except (KeyError, IndexError, TypeError):
+        past_due = False
+    trial_eligible = _platinum_trial_eligible(user)
+    checkout_ok = False
+    fb_purchase = None
+    fb_purchase_eid = None
+    _sub_param = (request.args.get("sub") or "").strip()
+    try:
+        _sub_guardada = (user["stripe_subscription_id"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        _sub_guardada = ""
+    try:
+        _sub_status = (user["stripe_subscription_status"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        _sub_status = ""
+    if request.args.get("checkout") == "trial":
+        # Vuelta del arranque de prueba: la suscripción ya nació en
+        # Stripe (trialing) y el webhook de la factura de $0 activa
+        # el acceso en paralelo; la confirmación tolera el retraso
+        # con polling a /api/desbloquear/estado.
+        if _sub_param and _sub_param == _sub_guardada:
+            checkout_ok = True
+        elif _sub_status in ("trialing", "active"):
+            checkout_ok = True
+        elif platinum_unlocked_for(user):
+            checkout_ok = True
+    if request.args.get("checkout") == "pi" and request.args.get("payment_intent"):
+        _pago_pi = _payment_intent_pago(
+            request.args.get("payment_intent"), user)
+        if _pago_pi is not None:
+            checkout_ok = True
+            if _pago_pi["value"] and _pago_pi["value"] > 0:
+                fb_purchase = "%.2f" % _pago_pi["value"]
+                fb_purchase_eid = "purchase_" + (
+                    _pago_pi["invoice"]
+                    or request.args.get("payment_intent") or "")
+        elif (request.args.get("redirect_status") or "") in (
+                "succeeded", "processing"):
+            checkout_ok = True
+        elif session.get("pe_attempt"):
+            _intento = session.pop("pe_attempt", None)
+            try:
+                _desbloquear_limpiar_intento(user, _intento)
+            except Exception:
+                pass
+    return render_template(
+        "checkout.html",
+        ya_desbloqueada=platinum_unlocked_for(user),
+        past_due=past_due,
+        trial_eligible=trial_eligible,
+        trial_days=(PLATINUM_TRIAL_DAYS if trial_eligible else 0),
+        first_charge_date=_platinum_first_charge_date(
+            user, trial_eligible=trial_eligible),
+        weekly_cents=PLATINUM_WEEKLY_CENTS,
+        stripe_pk=STRIPE_PUBLISHABLE_KEY,
+        stripe_embed_ok=bool(STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY),
+        checkout_ok=checkout_ok,
+        fb_purchase=fb_purchase,
+        fb_purchase_eid=fb_purchase_eid,
+        user_email=(user["email"] if user else ""),
+        user_nombre=(user["nombre"] if user else ""),
+        user_phone=(user["phone"] if (user and "phone" in user.keys()) else ""),
+    )
+
+
+@app.route("/api/checkout/setup-intent", methods=["POST"])
+@login_required
+def checkout_setup_intent():
+    """SetupIntent pa' recoger la tarjeta de la prueba gratis: la
+    página lo pide SOLO al pulsar «Start 7 day free trial» (cargar
+    el checkout no crea nada en Stripe). Devuelve el client_secret
+    que confirma el Payment Element en modo setup."""
+    if not STRIPE_SECRET_KEY:
+        return jsonify({"error": "stripe not configured"}), 503
+    user = current_user()
+    if user is None:
+        return jsonify({"error": "login required"}), 401
+    if not _platinum_trial_eligible(user):
+        return jsonify({"error": "trial not available"}), 409
+    email = (user["email"] or "").strip()
+    try:
+        customer_id = (user["stripe_customer_id"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        customer_id = ""
+    try:
+        import stripe
+        stripe.api_key = STRIPE_SECRET_KEY
+        db = get_db()
+        _previo = session.get("checkout_setup_attempt")
+        if _previo:
+            session.pop("checkout_setup_attempt", None)
+            try:
+                _checkout_limpiar_setup(user, _previo)
+                _row = db.execute(
+                    "SELECT stripe_customer_id FROM users WHERE id = ?",
+                    (user["id"],)).fetchone()
+                if _row:
+                    customer_id = (
+                        _row["stripe_customer_id"] or "").strip()
+            except Exception:
+                pass
+        customer_id, customer_new = _stripe_customer_for_member(
+            stripe, db, user, email, customer_id)
+        if not customer_id:
+            return jsonify({"error": "could not create customer"}), 502
+        si = stripe.SetupIntent.create(
+            customer=customer_id,
+            usage="off_session",
+            payment_method_types=["card"],
+            metadata={
+                "member_email": email,
+                "member_id": str(user["id"]),
+                "access": "platinum",
+                "plan": "platinum",
+                "offer": PLATINUM_TRIAL_OFFER,
+                "source": "checkout-trial",
+            },
+        )
+        session["checkout_setup_attempt"] = {
+            "member_id": user["id"],
+            "customer_id": customer_id,
+            "customer_new": bool(customer_new),
+            "setup_intent_id": si.get("id"),
+        }
+        return jsonify({"clientSecret": si.get("client_secret") or "",
+                        "setupIntent": si.get("id")})
+    except Exception as _e:
+        print("[checkout-trial] setup-intent error: %r" % (_e,),
+              flush=True)
+        return jsonify({"error": "could not start trial"}), 502
+
+
+@app.route("/api/checkout/start-trial", methods=["POST"])
+@login_required
+def checkout_start_trial():
+    """Arranca la prueba gratis tras confirmar la tarjeta: crea la
+    suscripción semanal con trial_period_days=7 y la tarjeta
+    confirmada como método por defecto. La factura de $0 del trial
+    la activa el webhook invoice.paid de siempre; aquí solo se
+    guarda el enlace (sub id, estado y fin de trial de Stripe) pa'
+    que la confirmación y la reconciliación lo vean al instante.
+    Idempotente: una suscripción viva del precio semanal se
+    devuelve tal cual, sin crear otra."""
+    if not STRIPE_SECRET_KEY:
+        return jsonify({"error": "stripe not configured"}), 503
+    user = current_user()
+    if user is None:
+        return jsonify({"error": "login required"}), 401
+    if not _platinum_trial_eligible(user):
+        return jsonify({"error": "trial not available"}), 409
+    _body = request.get_json(silent=True) or {}
+    setup_intent_id = (_body.get("setupIntent") or "").strip()
+    if not setup_intent_id:
+        return jsonify({"error": "setup intent required"}), 400
+    email = (user["email"] or "").strip()
+    try:
+        import stripe
+        stripe.api_key = STRIPE_SECRET_KEY
+        db = get_db()
+        si = stripe.SetupIntent.retrieve(setup_intent_id)
+        if (si.get("status") or "") != "succeeded":
+            return jsonify({"error": "card not confirmed"}), 409
+        customer_id = (si.get("customer") or "").strip()
+        pm_id = si.get("payment_method")
+        if isinstance(pm_id, dict):
+            pm_id = pm_id.get("id")
+        if not customer_id or not pm_id:
+            return jsonify({"error": "card not confirmed"}), 409
+        try:
+            _guardado = (user["stripe_customer_id"] or "").strip()
+        except (KeyError, IndexError, TypeError):
+            _guardado = ""
+        if _guardado and _guardado != customer_id:
+            return jsonify({"error": "card not confirmed"}), 409
+        # Idempotencia: suscripción viva del precio semanal ya puesta.
+        try:
+            _subs = stripe.Subscription.list(
+                customer=customer_id, status="all", limit=20)
+            for _s in (_subs.get("data") or []):
+                if (_s.get("status") or "") not in (
+                        "trialing", "active", "past_due"):
+                    continue
+                _items = ((_s.get("items") or {}).get("data")) or []
+                if not any((it.get("price") or {}).get("id")
+                           == PLATINUM_PRICE_SEMANAL for it in _items):
+                    continue
+                _trial_txt = None
+                if _s.get("trial_end"):
+                    try:
+                        _trial_txt = datetime.fromtimestamp(
+                            int(_s["trial_end"]), TZ).isoformat()
+                    except Exception:
+                        _trial_txt = None
+                db.execute(
+                    "UPDATE users SET stripe_customer_id = ?, "
+                    "stripe_subscription_id = ?, "
+                    "stripe_subscription_status = ?, "
+                    "stripe_trial_ends = ? WHERE id = ?",
+                    (customer_id, _s.get("id"), _s.get("status"),
+                     _trial_txt, user["id"]))
+                db.commit()
+                session.pop("checkout_setup_attempt", None)
+                return jsonify({
+                    "ok": True,
+                    "subscription": _s.get("id"),
+                    "trialEnd": _trial_txt,
+                    "firstChargeDate": _platinum_first_charge_date(
+                        user, trial_eligible=True),
+                })
+        except Exception as _e:
+            # Sin poder confirmar que no hay otra suscripción viva,
+            # no se crea una segunda: mejor reintentar que duplicar.
+            print("[checkout-trial] idempotency check error: %r" % (_e,),
+                  flush=True)
+            return jsonify({"error": "could not start trial"}), 502
+        sub = stripe.Subscription.create(
+            customer=customer_id,
+            items=[{"price": PLATINUM_PRICE_SEMANAL}],
+            trial_period_days=PLATINUM_TRIAL_DAYS,
+            default_payment_method=pm_id,
+            payment_settings={
+                "payment_method_types": ["card"],
+                "save_default_payment_method": "on_subscription",
+            },
+            expand=["latest_invoice"],
+            metadata={
+                "member_email": email,
+                "member_id": str(user["id"]),
+                "access": "platinum",
+                "plan": "platinum",
+                "offer": PLATINUM_TRIAL_OFFER,
+                "source": "checkout-trial",
+            },
+        )
+        _trial_txt = None
+        if sub.get("trial_end"):
+            try:
+                _trial_txt = datetime.fromtimestamp(
+                    int(sub["trial_end"]), TZ).isoformat()
+            except Exception:
+                _trial_txt = None
+        db.execute(
+            "UPDATE users SET stripe_customer_id = ?, "
+            "stripe_subscription_id = ?, "
+            "stripe_subscription_status = ?, "
+            "stripe_trial_ends = ? WHERE id = ?",
+            (customer_id, sub.get("id"), sub.get("status"),
+             _trial_txt, user["id"]))
+        db.commit()
+        session.pop("checkout_setup_attempt", None)
+        return jsonify({
+            "ok": True,
+            "subscription": sub.get("id"),
+            "trialEnd": _trial_txt,
+            "firstChargeDate": _platinum_first_charge_date(
+                user, trial_eligible=True),
+        })
+    except Exception as _e:
+        print("[checkout-trial] start-trial error: %r" % (_e,),
+              flush=True)
+        return jsonify({"error": "could not start trial"}), 502
+
+
+@app.route("/api/checkout/cancel-setup", methods=["POST"])
+@login_required
+def checkout_cancel_setup():
+    """Limpieza de un intento de prueba que no arrancó (tarjeta
+    rechazada al confirmar el SetupIntent): borra el cliente
+    cascarón si nació en este intento. Idempotente."""
+    user = current_user()
+    if user is None:
+        return jsonify({"ok": False, "error": "login required"}), 401
+    intento = session.get("checkout_setup_attempt") or {}
+    session.pop("checkout_setup_attempt", None)
+    limpio = False
+    if intento:
+        try:
+            limpio = _checkout_limpiar_setup(user, intento)
+        except Exception:
+            limpio = False
+    return jsonify({"ok": True, "cleaned": bool(limpio)})
 
 
 def _invoice_payment_intent(inv):
@@ -18745,18 +19183,15 @@ def _desbloquear_subscription_intent(user, email, customer_id):
                     db.commit()
         if not customer_id:
             return jsonify({"error": "could not create customer"}), 502
-        # $1 SOLO PA' LA PRIMERA VEZ (2026-11-22, orden de Alex):
-        # quien NUNCA se ha suscrito paga por el schedule de 2 fases
-        # ($1 la primera semana, después el semanal) — función
-        # aparte. Quien YA se suscribió antes (suscripción vencida o
-        # tarjeta fallida, está regresando) sigue por el flujo
-        # directo de $15.99 de abajo: el intro es una sola vez en la
-        # vida de la cuenta. La condición es la MISMA que pinta la
-        # página (_ya_se_suscribio_platinum): texto y cobro cuadran.
+        # PRUEBA GRATIS (2026-12-12, orden de Alex): quien nunca se
+        # ha suscrito ya NO paga el schedule de $1 — empieza la
+        # prueba de 7 días ($0 hoy) por /api/checkout/start-trial.
+        # Este endpoint directo queda solo pa' quien ya se suscribió
+        # antes (paga $15.99 directos). Si una página vieja en caché
+        # lo llamara pa' un nuevo, se responde 409 sin crear nada:
+        # jamás un schedule de $1 nuevo.
         if not _ya_se_suscribio_platinum(user):
-            return _desbloquear_intent_1(
-                stripe, db, user, email, customer_id,
-                customer_new=customer_new)
+            return jsonify({"error": "trial checkout required"}), 409
         # Reusar una suscripción incomplete viva de este cliente con el
         # precio semanal: su PaymentIntent sigue válido para pagar.
         try:
