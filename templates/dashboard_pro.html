@@ -122,7 +122,7 @@
     {% set np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
     {% set ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
     {% set nv = plays|selectattr('nivel','equalto','VAULT')|list|length %}
-    {% if np %}<span class="chip"><span class="dot d-plat"></span>Platinum <b>{{ np }}</b></span>{% endif %}
+    {% if np %}<span class="chip"><span class="dot d-plat"></span>Sharp Edge <b>{{ np }}</b></span>{% endif %}
     {% if ng %}<span class="chip"><span class="dot d-gold"></span>Gold <b>{{ ng }}</b></span>{% endif %}
     {% if nv %}<span class="chip"><span class="dot d-vault"></span>Sharp Edge <b>{{ nv }}</b></span>{% endif %}
     {% if card_fecha_txt %}<span class="chip">{{ card_fecha_txt }}</span>{% endif %}
@@ -159,7 +159,7 @@
         {% if wu.key_factor %}{% set kf = wu.key_factor %}{% set wi = kf.find('Win Chance') %}{% if wi > 0 %}{% set kf = kf[wi:] %}{% endif %}<p class="why">{{ kf|truncate(160, true, '…') }}</p>{% endif %}
       </div>
       {% if locked %}
-      <div class="locked-note">🔒 Members only — <a href="{{ url_for('desbloquear_platinum') }}" style="color:var(--acc)">Unlock Platinum</a></div>
+      <div class="locked-note">🔒 Members only — <a href="{{ url_for('desbloquear_platinum') }}" style="color:var(--acc)">Unlock Sharp Edge</a></div>
       {% else %}
       <div class="grid">
         <div class="cell"><div class="k">Odds</div><div class="v">{{ p.cuota_texto or p.cuota }}</div></div>
@@ -188,7 +188,7 @@
       {% for u in stats.ultimas %}<span class="fdot {{ 'w' if u.r == 'W' else 'l' }}">{{ u.r }}</span>{% endfor %}
       <div class="formtot"><div class="k">Net units</div><div class="v {{ 'pos' if (stats.ultimas_u or 0) >= 0 else 'neg' }}">{{ '+' if (stats.ultimas_u or 0) >= 0 else '−' }}{{ '%.2f'|format((stats.ultimas_u or 0)|abs) }}u</div></div>
     </div>
-    {% if stats.plat10 %}<p class="fineprint" style="margin-top:10px">Platinum in its last 10: <b style="color:var(--txt)">{{ stats.plat10.w }}–{{ stats.plat10.l }}</b></p>{% endif %}
+    {% if stats.plat10 %}<p class="fineprint" style="margin-top:10px">Sharp Edge in its last 10: <b style="color:var(--txt)">{{ stats.plat10.w }}–{{ stats.plat10.l }}</b></p>{% endif %}
   </div>
 </section>
 {% endif %}
