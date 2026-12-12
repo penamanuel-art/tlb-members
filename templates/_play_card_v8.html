@@ -622,23 +622,25 @@
     document.querySelectorAll('[data-live-strip]').forEach(function(el){
       var r = byId[el.getAttribute('data-live-strip')];
       if (r) {
-        // [logo] SA 40 - 53 [logo] BOS · Halftime (orden de Alex
+        // [logo] SA 48 - [logo] BOS 53 · 3rd 5:00 (orden de Alex
         // 2026-12-11 ~9:21 PM ET: el loguito ANTES del nombre en
-        // los dos lados, el de la derecha igual que el de la
-        // izquierda; sin logo en la fuente, no sale nada).
+        // los dos lados; ajuste ~9:40 PM ET: cada equipo con su
+        // puntaje pegado a su nombre en los dos lados — «San
+        // Antonio 48 y despues el loguito, Boston, y despues el
+        // puntaje de Boston»; sin logo en la fuente, no sale nada).
         el.textContent = '';
         var la = logo(r.strip_away_logo);
         if (la) el.appendChild(la);
         var txt = r.strip_score || r.strip_txt;
-        var m = /^(.+? \d+ - \d+) (\S+)$/.exec(txt);
+        var m = /^(.+?) (\d+) - (\d+) (.+)$/.exec(txt);
         var sc = document.createElement('span');
-        sc.textContent = m ? m[1] : txt;
+        sc.textContent = m ? (m[1] + ' ' + m[2] + ' -') : txt;
         el.appendChild(sc);
         var lh = logo(r.strip_home_logo);
         if (lh) el.appendChild(lh);
         if (m) {
           var hm = document.createElement('span');
-          hm.textContent = m[2];
+          hm.textContent = m[4] + ' ' + m[3];
           el.appendChild(hm);
         }
         if (r.strip_mid) {
