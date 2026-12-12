@@ -3,8 +3,8 @@
 {% block content %}
 <style>
 /* Fondo de pagina identico al del Home (home_lux) - 2026-10-20, pedido por Alex:
-   mismo color base #0C0F16 y mismos brillos suaves menta/azul. */
-body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50% -80px,rgba(255,255,255,.02),transparent 65%),radial-gradient(700px 500px at 110% 30%,rgba(255,255,255,.015),transparent 60%)}
+   mismo color base #0D0F15 y mismos brillos suaves menta/azul. */
+body{background-color:#0D0F15;background-image:radial-gradient(560px 300px at 50% -80px,rgba(255,255,255,.02),transparent 65%),radial-gradient(700px 500px at 110% 30%,rgba(255,255,255,.015),transparent 60%)}
 .ot-wrap { max-width: 680px; margin: 0 auto; padding: 16px 0 8px; font-family: -apple-system, 'SF Pro', Inter, system-ui, sans-serif; }
 .ot-wrap h1 { font-size: 1.5rem; font-weight: 800; color: #fff; margin: 0 0 4px; }
 .ot-wrap .sub { font-size: 0.85rem; color: #9AA1AE; margin-bottom: 20px; }
@@ -12,12 +12,12 @@ body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50
 .ot-hero .profit { font-size: 2.6rem; font-weight: 800; line-height: 1; }
 .ot-hero .lbl { font-size: 0.7rem; color: #9AA1AE; font-weight: 700; letter-spacing: 2px; margin-top: 6px; }
 .ot-hero .rec { font-size: 1.05rem; color: #fff; font-weight: 700; margin-top: 12px; }
-.ot-pos { color: #34D399; } .ot-neg { color: #f87171; }
+.ot-pos { color: #69DC9E; } .ot-neg { color: #f87171; }
 /* Encabezado de estadísticas — panel único integrado (2026-10-20, aprobado por Alex) */
 .oth-panel { position: relative; overflow: hidden; background: #1D2029; border: 1px solid rgba(154,161,174,.16); border-radius: 22px; padding: 22px 18px 20px; box-shadow: 0 10px 28px rgba(0,0,0,.35); margin-bottom: 14px; }
-.oth-panel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #1AE099, #1AE099 55%, #2A2E3A); }
+.oth-panel::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: linear-gradient(90deg, #69DC9E, #69DC9E 55%, #2A2E3A); }
 .oth-hero { text-align: center; padding-bottom: 16px; }
-.oth-units { font-size: 2.55rem; font-weight: 800; letter-spacing: -.5px; line-height: 1; color: #34D399; }
+.oth-units { font-size: 2.55rem; font-weight: 800; letter-spacing: -.5px; line-height: 1; color: #69DC9E; }
 .oth-lbl { margin-top: 7px; font-size: .66rem; font-weight: 700; letter-spacing: 2.6px; color: #FBBF24; }
 .oth-rec { margin-top: 13px; font-size: .92rem; font-weight: 600; color: #f2f5fb; line-height: 1.5; }
 .oth-rec .oth-dim { color: #9AA1AE; font-weight: 500; }
@@ -29,7 +29,7 @@ body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50
 .oth-stats.has-clv .oth-stat:nth-child(n+4):nth-child(-n+6) { border-bottom: 1px solid rgba(154,161,174,.10); padding-bottom: 9px; }
 .oth-stats.has-clv .oth-stat:nth-child(7) { border-bottom: none; padding-bottom: 3px; }
 .oth-n { font-size: 1.18rem; font-weight: 700; color: #fff; line-height: 1.15; }
-.oth-n.mint { color: #1AE099; }
+.oth-n.mint { color: #69DC9E; }
 .oth-l { margin-top: 4px; font-size: .56rem; font-weight: 700; letter-spacing: 1.6px; color: #9AA1AE; line-height: 1.45; }
 .ot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .ot-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -46,23 +46,23 @@ body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50
 .ot-table th { text-align: left; color: #9AA1AE; font-size: 0.65rem; letter-spacing: 1px; padding: 6px 4px; border-bottom: 1px solid #2A2E3A; }
 .ot-table td { color: #f2f5fb; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.05); }
 .ot-badge { display: inline-block; font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
-.ot-w { background: rgba(52,211,153,.15); color: #34D399; border: 1px solid rgba(52,211,153,.35); }
+.ot-w { background: rgba(105,220,158,.15); color: #69DC9E; border: 1px solid rgba(105,220,158,.35); }
 .ot-l { background: rgba(248,113,113,.13); color: #f87171; border: 1px solid rgba(248,113,113,.3); }
 .ot-lvl { font-size: 10px; font-weight: 800; color: #FBBF24; letter-spacing: 1px; }
 .ot-play { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 0.85rem; }
 .ot-play:last-child { border-bottom: none; }
 .ot-play .pk { color: #fff; font-weight: 600; }
 .ot-play .dt { color: #9AA1AE; font-size: 0.72rem; }
-.ot-play a { color: #1AE099; text-decoration: none; font-size: 0.75rem; }
-.ot-back { display: inline-block; color: #1AE099; text-decoration: none; font-size: 0.9rem; margin-bottom: 14px; }
+.ot-play a { color: #69DC9E; text-decoration: none; font-size: 0.75rem; }
+.ot-back { display: inline-block; color: #69DC9E; text-decoration: none; font-size: 0.9rem; margin-bottom: 14px; }
 .ot-tabs { display: flex; gap: 8px; margin: 4px 0 16px; }
 .ot-tab { flex: 1; text-align: center; padding: 11px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.14); background: #1D2029; color: #9AA1AE; font-size: 0.82rem; font-weight: 800; text-decoration: none; }
 .ot-tab.active { background: linear-gradient(135deg, #FBBF24, #FBBF24); color: #231a02; border-color: transparent; }
 .ot-libro-stats { font-size: 0.8rem; color: #9AA1AE; margin: -4px 0 10px; }
 .ot-libro-stats b { color: #fff; }
 .ot-thumbwrap { position: relative; flex-shrink: 0; width: 46px; height: 58px; cursor: pointer; }
-.ot-thumb { width: 46px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(26,224,153,.3); display: block; }
-.ot-zoom { position: absolute; right: -6px; bottom: -6px; background: #10CC87; color: #0C0F16; font-size: 11px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.ot-thumb { width: 46px; height: 58px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(105,220,158,.3); display: block; }
+.ot-zoom { position: absolute; right: -6px; bottom: -6px; background: #5EC98C; color: #0D0F15; font-size: 11px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 #otModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 4000; align-items: center; justify-content: center; padding: 18px; }
 #otModal img { max-width: 100%; max-height: 92vh; border-radius: 14px; }
 #otModal .ot-x { position: absolute; top: 16px; right: 18px; color: #fff; font-size: 1.6rem; background: rgba(255,255,255,.12); border: none; width: 42px; height: 42px; border-radius: 50%; cursor: pointer; }
@@ -72,7 +72,7 @@ body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50
 .yw-b-plat { background:rgba(251,191,36,.13); color:#FBBF24; border:1px solid rgba(251,191,36,.45); }
 .yw-b-gold { background:rgba(154,161,174,.12); color:#9AA1AE; border:1px solid rgba(154,161,174,.35); }
 .yw-card { display:flex; gap:12px; width:100%; box-sizing:border-box; text-align:left; background:#10131A; border:1px solid #2A2E3A; border-radius:16px; padding:13px; margin-top:11px; align-items:center; color:#f2f5fb; font-family:-apple-system,'SF Pro',Inter,system-ui,sans-serif; }
-.yw-card.won { border-color:rgba(52,211,153,.45); }
+.yw-card.won { border-color:rgba(105,220,158,.45); }
 .yw-thumb { width:60px; height:60px; border-radius:10px; object-fit:cover; flex:none; background:#1D2029; }
 .yw-thumb-fallback { width:60px; height:60px; border-radius:10px; flex:none; background:#1D2029; color:#9AA1AE; font-size:9px; font-weight:300; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.5; }
 .yw-main { flex:1; min-width:0; display:block; }
@@ -81,14 +81,14 @@ body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50
 .yw-pick { font-size:15.5px; font-weight:300; line-height:1.25; display:block; color:#f2f5fb; }
 .yw-match { color:#9AA1AE; font-size:12.5px; font-weight:300; margin-top:4px; display:block; }
 .yw-clv { color:#9AA1AE; font-size:11.5px; font-weight:300; margin-top:3px; display:block; }
-.yw-clv-pos { color:#34D399; }
+.yw-clv-pos { color:#69DC9E; }
 .yw-clv-neg { color:#f87171; }
-.yw-share { color:#1AE099; font-size:12px; font-weight:300; text-decoration:none; display:inline-block; margin-top:5px; }
-.yw-view { color:#1AE099; font-size:11.5px; font-weight:300; display:block; margin-top:5px; }
+.yw-share { color:#69DC9E; font-size:12px; font-weight:300; text-decoration:none; display:inline-block; margin-top:5px; }
+.yw-view { color:#69DC9E; font-size:11.5px; font-weight:300; display:block; margin-top:5px; }
 .yw-res { text-align:right; flex:none; display:block; }
 .yw-res .st { font-size:11px; font-weight:300; letter-spacing:1.4px; display:block; }
 .yw-res .u { font-size:16px; font-weight:300; margin-top:3px; display:block; }
-.yw-won-t { color:#34D399; }
+.yw-won-t { color:#69DC9E; }
 .yw-lost-t { color:#9AA1AE; }
 
 /* Cabecera estilo Full Record (2026-10-29, pedido por Alex con referencia):
@@ -96,22 +96,22 @@ body{background-color:#0C0F16;background-image:radial-gradient(560px 300px at 50
    de racha, detalle de la racha y galería de tickets ganadores. */
 .fr-head { margin: 6px 0 18px; }
 .fr-title { font-size: 2.05rem; font-weight: 800; line-height: 1.12; letter-spacing: -.5px; color: #fff; margin: 0 0 10px; }
-.fr-title span { color: #1AE099; }
+.fr-title span { color: #69DC9E; }
 .fr-sub { font-size: .92rem; font-weight: 300; line-height: 1.55; color: #9AA1AE; margin: 0; }
 .fr-card { background: #1D2029; border: 1px solid #2A2E3A; border-radius: 20px; padding: 20px 18px; margin-bottom: 12px; }
-.fr-card.hot { border-color: rgba(26,224,153,.45); background: linear-gradient(165deg, rgba(26,224,153,.10), #1D2029 55%); }
+.fr-card.hot { border-color: rgba(105,220,158,.45); background: linear-gradient(165deg, rgba(105,220,158,.10), #1D2029 55%); }
 .fr-kicker { font-size: .68rem; font-weight: 700; letter-spacing: 2.2px; color: #9AA1AE; margin-bottom: 8px; }
 .fr-big { font-size: 2.9rem; font-weight: 800; letter-spacing: -1.5px; line-height: 1; color: #fff; }
 .fr-units { font-size: 1.25rem; font-weight: 800; margin-top: 8px; }
 .fr-line { font-size: .82rem; font-weight: 300; color: #9AA1AE; margin-top: 6px; line-height: 1.5; }
 .fr-pills { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 12px; }
-.fr-pill { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; background: rgba(26,224,153,.10); border: 1px solid rgba(26,224,153,.35); color: #f2f5fb; border-radius: 999px; padding: 9px 14px; font-size: .85rem; font-weight: 300; }
+.fr-pill { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; background: rgba(105,220,158,.10); border: 1px solid rgba(105,220,158,.35); color: #f2f5fb; border-radius: 999px; padding: 9px 14px; font-size: .85rem; font-weight: 300; }
 .fr-pill b { font-weight: 700; color: #fff; }
 .fr-pill span { color: #9AA1AE; font-size: .78rem; }
 .fr-streak-title { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1.25; margin-bottom: 8px; }
 .fr-streak-txt { font-size: .86rem; font-weight: 300; line-height: 1.55; color: #9AA1AE; margin: 0 0 6px; }
 .fr-wrow { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.05); }
-.fr-wchip { flex: none; width: 34px; height: 34px; border-radius: 9px; background: rgba(52,211,153,.16); color: #34D399; font-weight: 800; font-size: .85rem; display: flex; align-items: center; justify-content: center; }
+.fr-wchip { flex: none; width: 34px; height: 34px; border-radius: 9px; background: rgba(105,220,158,.16); color: #69DC9E; font-weight: 800; font-size: .85rem; display: flex; align-items: center; justify-content: center; }
 .fr-wdate { flex: none; width: 52px; font-size: .82rem; font-weight: 300; color: #9AA1AE; }
 .fr-wmain { display: block; min-width: 0; flex: 1; }
 .fr-wthumb { flex: none; width: 46px; height: 46px; object-fit: cover; border-radius: 9px; border: 1px solid #2A2E3A; cursor: pointer; }
@@ -123,7 +123,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
 .fr-gal { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fr-ticket { position: relative; margin: 0; border-radius: 16px; overflow: hidden; background: #1D2029; border: 1px solid #2A2E3A; cursor: pointer; }
 .fr-ticket img { width: 100%; height: 225px; object-fit: cover; object-position: top center; display: block; }
-.fr-badge { position: absolute; top: 8px; right: 8px; z-index: 2; background: #34D399; color: #0C0F16; font-size: .8rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+.fr-badge { position: absolute; top: 8px; right: 8px; z-index: 2; background: #69DC9E; color: #0D0F15; font-size: .8rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
 .fr-ticket figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 10px 9px; background: linear-gradient(transparent, rgba(4,6,10,.88)); color: #fff; font-size: .85rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ot-filters { margin: 2px 0 16px; }
 .ot-fgroup { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
@@ -180,21 +180,21 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
   <div class="fr-card hot">
     <div class="fr-kicker">OFFICIAL PLAYS</div>
     <div class="fr-big">{{ g.record }}</div>
-    <div class="fr-units" style="color:{{ '#34D399' if g.cls == 'pos' else ('#f87171' if g.cls == 'neg' else '#fff') }};">{{ g.profit_display }} net</div>
+    <div class="fr-units" style="color:{{ '#69DC9E' if g.cls == 'pos' else ('#f87171' if g.cls == 'neg' else '#fff') }};">{{ g.profit_display }} net</div>
     <div class="fr-line">{{ g.win_rate }}% win rate · ROI {{ '+' if g.roi > 0 else '' }}{{ g.roi }}% · every play tracked</div>
   </div>
   {% set sp = t.por_nivel['ELITE'] %}
   <div class="fr-card">
     <div class="fr-kicker">⭐ PLATINUM PLAYS</div>
     <div class="fr-big">{{ sp.record }}</div>
-    <div class="fr-units" style="color:{{ '#34D399' if sp.cls == 'pos' else ('#f87171' if sp.cls == 'neg' else '#fff') }};">{{ sp.profit_display }} net</div>
+    <div class="fr-units" style="color:{{ '#69DC9E' if sp.cls == 'pos' else ('#f87171' if sp.cls == 'neg' else '#fff') }};">{{ sp.profit_display }} net</div>
     <div class="fr-line">{{ sp.win_rate }}% win rate · ROI {{ '+' if sp.roi > 0 else '' }}{{ sp.roi }}% · the full premium card, posted before every game</div>
   </div>
   {% set sg = t.por_nivel['GOLD'] %}
   <div class="fr-card">
     <div class="fr-kicker">⚪ SHARP FREE PLAYS</div>
     <div class="fr-big">{{ sg.record }}</div>
-    <div class="fr-units" style="color:{{ '#34D399' if sg.cls == 'pos' else ('#f87171' if sg.cls == 'neg' else '#fff') }};">{{ sg.profit_display }} net</div>
+    <div class="fr-units" style="color:{{ '#69DC9E' if sg.cls == 'pos' else ('#f87171' if sg.cls == 'neg' else '#fff') }};">{{ sg.profit_display }} net</div>
     <div class="fr-line">{{ sg.win_rate }}% win rate · ROI {{ '+' if sg.roi > 0 else '' }}{{ sg.roi }}% · the free showcase, posted and graded in public</div>
   </div>
 
@@ -265,10 +265,10 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
     <h2>Record by league</h2>
     {% for L in t.por_liga %}
     <div class="ot-card">
-      <div class="ttl">{{ L.icon }} {{ L.liga }}<span style="float:right;color:{{ '#34D399' if L.cls == 'pos' else ('#f87171' if L.cls == 'neg' else '#fff') }};">{{ L.units_display }}</span></div>
+      <div class="ttl">{{ L.icon }} {{ L.liga }}<span style="float:right;color:{{ '#69DC9E' if L.cls == 'pos' else ('#f87171' if L.cls == 'neg' else '#fff') }};">{{ L.units_display }}</span></div>
       <div class="ot-row"><span>Record</span><b>{{ L.record }} · {{ L.n }} plays</b></div>
       <div class="ot-row"><span>Win rate</span><b>{{ L.win_rate }}%</b></div>
-      <div class="ot-row"><span>Net profit</span><b style="color:{{ '#34D399' if L.cls == 'pos' else ('#f87171' if L.cls == 'neg' else '#fff') }};">{{ L.profit_display }}</b></div>
+      <div class="ot-row"><span>Net profit</span><b style="color:{{ '#69DC9E' if L.cls == 'pos' else ('#f87171' if L.cls == 'neg' else '#fff') }};">{{ L.profit_display }}</b></div>
       <div class="ot-row"><span>ROI</span><b>{{ '+' if L.roi > 0 else '' }}{{ L.roi }}%</b></div>
       <div class="ot-row"><span>Avg odds</span><b>{{ L.avg_odds_display }}</b></div>
     </div>
@@ -282,7 +282,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
     <div class="ot-grid">
       {% for s, nombre in [(t.ult7, 'LAST 7 DAYS'), (t.ult30, 'LAST 30 DAYS')] %}
       <div class="ot-stat">
-        <div class="n" style="color:{{ '#34D399' if s.cls == 'pos' else ('#f87171' if s.cls == 'neg' else '#fff') }};">{{ s.profit_display }}</div>
+        <div class="n" style="color:{{ '#69DC9E' if s.cls == 'pos' else ('#f87171' if s.cls == 'neg' else '#fff') }};">{{ s.profit_display }}</div>
         <div class="l">{{ nombre }}</div>
         <div style="font-size:0.75rem;color:#9AA1AE;margin-top:4px;">{{ s.record }} · {{ s.win_rate }}% · ROI {{ '+' if s.roi > 0 else '' }}{{ s.roi }}%</div>
       </div>
@@ -298,7 +298,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
         <tr><th>BAND</th><th>RECORD</th><th>WIN %</th><th>NET</th><th>ROI</th></tr>
         {% for nombre, s in t.por_banda.items() %}
         <tr><td>{{ nombre }}</td><td>{{ s.record }}</td><td>{{ s.win_rate }}%</td>
-          <td style="color:{{ '#34D399' if s.cls == 'pos' else ('#f87171' if s.cls == 'neg' else '#f2f5fb') }};">{{ s.profit_display }}</td>
+          <td style="color:{{ '#69DC9E' if s.cls == 'pos' else ('#f87171' if s.cls == 'neg' else '#f2f5fb') }};">{{ s.profit_display }}</td>
           <td>{{ '+' if s.roi > 0 else '' }}{{ s.roi }}%</td></tr>
         {% endfor %}
       </table>
