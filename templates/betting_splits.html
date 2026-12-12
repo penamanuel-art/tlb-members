@@ -4,7 +4,7 @@
 <style>
 .pb-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
 .pb-kick{font-size:11px;letter-spacing:2.5px;color:#69DC9E;font-weight:800;margin:0}
-.pb-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
+.pb-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(105,220,158,.35);background:rgba(94,201,140,.05);border-radius:999px;padding:7px 13px;font-size:12.5px;color:#C7CDD6;margin:11px 0 0}
 .pb-status i{width:8px;height:8px;border-radius:50%;background:#5EC98C;flex:0 0 auto}
 .pb-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
 .pb-h1 span{color:#69DC9E}
@@ -31,14 +31,14 @@
 .pb-def:last-child{border-bottom:none;padding-bottom:2px}
 .pb-def b{flex:0 0 86px;color:#69DC9E;font-size:12px;letter-spacing:.6px;font-weight:800;padding-top:2px}
 .pb-def p{margin:0;font-size:13.5px;color:#C7CDD6;line-height:1.55}
-.pb-sig{border:1px solid rgba(26,224,153,.35);background:rgba(16,204,135,.04);border-radius:14px;padding:11px 12px;margin:0 0 8px}
+.pb-sig{border:1px solid rgba(105,220,158,.35);background:rgba(94,201,140,.04);border-radius:14px;padding:11px 12px;margin:0 0 8px}
 .pb-sig:last-child{margin-bottom:2px}
 .pb-sig .side{font-size:15px;color:#fff;font-weight:700;line-height:1.3}
 .pb-sig .meta{font-size:11px;letter-spacing:.4px;color:#9AA1AE;font-weight:700;text-transform:uppercase;line-height:1.4;margin-top:1px}
 .pb-flags{display:flex;gap:5px;margin:7px 0 8px}
 .pb-flag{display:inline-block;font-size:9.5px;letter-spacing:.8px;font-weight:800;border-radius:6px;padding:2.5px 6px}
 .pb-flag.sh{color:#06281B;background:#5EC98C}
-.pb-flag.bg{color:#69DC9E;border:1px solid rgba(26,224,153,.45);background:rgba(16,204,135,.07)}
+.pb-flag.bg{color:#69DC9E;border:1px solid rgba(105,220,158,.45);background:rgba(94,201,140,.07)}
 .pb-nums{display:flex;gap:14px}
 .pb-num .nv{font-size:16px;color:#fff;font-weight:800;line-height:1.1}
 .pb-num .nv.gn{color:#69DC9E}
@@ -181,7 +181,7 @@
         <div class="pb-gmeta">{{ g.liga }}{% if g.liga %} &middot; {% endif %}{{ g.market }}{% if g.hora %} &middot; {{ g.hora }}{% endif %}</div>
         {% for s in g.sides %}
         <div class="pb-srow">
-          <div class="pb-sname">{{ s.side }}{% if s.sharp %}<span class="fl" style="color:#06281B;background:#5EC98C">SHARP</span>{% elif s.big %}<span class="fl" style="color:#69DC9E;border:1px solid rgba(26,224,153,.45)">BIG MONEY</span>{% endif %}</div>
+          <div class="pb-sname">{{ s.side }}{% if s.sharp %}<span class="fl" style="color:#06281B;background:#5EC98C">SHARP</span>{% elif s.big %}<span class="fl" style="color:#69DC9E;border:1px solid rgba(105,220,158,.45)">BIG MONEY</span>{% endif %}</div>
           <div class="pb-bar"><span class="bl">TICKETS</span><span class="tr"><span class="fl2" style="display:block;width:{{ s.tickets }}%"></span></span><span class="bv">{{ s.tickets }}%</span></div>
           <div class="pb-bar"><span class="bl">MONEY</span><span class="tr"><span class="fl2 mn" style="display:block;width:{{ s.money }}%"></span></span><span class="bv">{{ s.money }}%</span></div>
         </div>
