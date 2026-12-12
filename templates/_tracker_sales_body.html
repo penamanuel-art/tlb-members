@@ -78,7 +78,7 @@ body.v2{background-color:#0D0F15;background-image:radial-gradient(560px 300px at
   {% if not past_due_mode %}
   <div class="tp-promo" id="tp-promo">
     <span class="tp-flame" aria-hidden="true">🔥</span>
-    <span class="tp-ptext">Today's plays are live &middot; start Platinum — $15.99/week</span>
+    <span class="tp-ptext">Today's plays are live &middot; start Sharp Edge — $15.99/week</span>
     <a class="tp-start" href="{{ cta_url }}">Start</a>
     <button class="tp-x" type="button" aria-label="Dismiss" onclick="try{localStorage.setItem('tst_tracker_promo_off','1')}catch(e){}document.getElementById('tp-promo').style.display='none'">&#10005;</button>
   </div>
@@ -89,20 +89,20 @@ body.v2{background-color:#0D0F15;background-image:radial-gradient(560px 300px at
   <div class="tp-card">
     <div class="tp-ico">🔒</div>
     <h2>Your bet tracker is members-only</h2>
-    <p class="tp-sub">The Tracker comes with Platinum. Join and every play you add is graded automatically — your full history saved, current and public-grade honest.</p>
+    <p class="tp-sub">The Tracker comes with Sharp Edge. Join and every play you add is graded automatically — your full history saved, current and public-grade honest.</p>
     <div class="tp-feats">
       <ul>
         <li><span class="tp-ck">✓</span><span>Graded automatically from the final score — no manual entry, ever</span></li>
         <li><span class="tp-ck">✓</span><span>Closing line value (CLV) shown whenever a closing line is captured</span></li>
-        <li><span class="tp-ck">✓</span><span>Breakdowns by league and by level — Platinum and Sharp Picks Free</span></li>
+        <li><span class="tp-ck">✓</span><span>Breakdowns by league and by level — Sharp Edge and Sharp Picks Free</span></li>
         <li><span class="tp-ck">✓</span><span>Your real record, win rate, profit and ROI — always up to date</span></li>
         <li><span class="tp-ck">✓</span><span>Official plays carry the verified ticket — add any of them in one tap with + Track</span></li>
       </ul>
     </div>
     {% if past_due_mode %}<a class="tp-cta" href="{{ update_card_url }}">Update your card &rarr;</a>
-    <p class="tp-fine">Access restores automatically as soon as the payment goes through &mdash; nothing is lost.</p>{% else %}<a class="tp-cta" href="{{ cta_url }}">Unlock Platinum &rarr;</a>
+    <p class="tp-fine">Access restores automatically as soon as the payment goes through &mdash; nothing is lost.</p>{% else %}<a class="tp-cta" href="{{ cta_url }}">Unlock Sharp Edge &rarr;</a>
     <p class="tp-fine">$15.99/week &middot; cancel anytime</p>{% endif %}
-    <a class="tp-unlock" href="{% if past_due_mode %}{{ update_card_url }}{% else %}{{ cta_url }}{% endif %}">Unlock Platinum &rarr;</a>
+    <a class="tp-unlock" href="{% if past_due_mode %}{{ update_card_url }}{% else %}{{ cta_url }}{% endif %}">Unlock Sharp Edge &rarr;</a>
   </div>
 
   <div class="tp-sec">
@@ -188,6 +188,6 @@ body.v2{background-color:#0D0F15;background-image:radial-gradient(560px 300px at
   <div class="tp-endcta">
     <p class="tp-endq">Ready to have every play you make scored for you?</p>
     {% if past_due_mode %}<a class="tp-cta" href="{{ update_card_url }}">Update your card &rarr;</a>
-    <p class="tp-fine">Access restores automatically as soon as the payment goes through &mdash; nothing is lost.</p>{% else %}<a class="tp-cta" href="{{ cta_url }}">Unlock Platinum &rarr;</a>
+    <p class="tp-fine">Access restores automatically as soon as the payment goes through &mdash; nothing is lost.</p>{% else %}<a class="tp-cta" href="{{ cta_url }}">Unlock Sharp Edge &rarr;</a>
     <p class="tp-fine">$15.99/week &middot; cancel anytime</p>{% endif %}
   </div>
