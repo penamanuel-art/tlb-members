@@ -5368,8 +5368,23 @@ def live_panel_payload(platinum):
                 _ord = _LP_ORD.get(fact.get("period")) \
                     if isinstance(fact.get("period"), int) else None
                 _clk = _lp_clock_tv(fact.get("clock"))
+                # Periodo con la palabra Quarter (orden de Alex
+                # 2026-12-11 ~9:43 PM ET: «Donde dice tercer tiene
+                # que poner la quarter»): «3rd Quarter 6:36» en
+                # ligas de cuartos (NBA, NFL, NCAAF). Halftime y
+                # OT quedan como están; CBB va por mitades y su
+                # etiqueta no lleva Quarter.
+                _per = fact.get("period")
+                _es_quarter = (
+                    (play.get("liga") or "").upper()
+                    in ("NBA", "NFL", "NCAAF")
+                    and isinstance(_per, int) and 1 <= _per <= 4)
                 if "half" in (fact.get("detail") or "").lower():
                     _mom = "Halftime"
+                elif _ord and _es_quarter and _clk:
+                    _mom = f"{_ord} Quarter {_clk}"
+                elif _ord and _es_quarter:
+                    _mom = f"{_ord} Quarter"
                 elif _ord and _clk:
                     _mom = f"{_ord} {_clk}"
                 else:
