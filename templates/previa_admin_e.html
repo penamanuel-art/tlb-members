@@ -129,7 +129,7 @@
         <div class="telemetry-item"><span class="text-emerald">●</span> PANEL EN VIVO</div>
         <div class="telemetry-item">Card de hoy: {{ (plays_hoy|length) + (selecciones|length) }} jugadas</div>
         {% for p in plays_hoy %}
-        <div class="telemetry-item">{{ p.pick }}{% if p.cuota_texto %} {{ p.cuota_texto }}{% endif %}{% if p.nivel in ['ELITE', 'PLATINUM'] %} <span class="text-gold">★ Platinum</span>{% endif %}</div>
+        <div class="telemetry-item">{{ p.pick }}{% if p.cuota_texto %} {{ p.cuota_texto }}{% endif %}{% if p.nivel in ['ELITE', 'PLATINUM'] %} <span class="text-gold">★ Sharp Edge</span>{% endif %}</div>
         {% endfor %}
         <div class="telemetry-item">Miembros: {{ conteo_miembros.total }}</div>
         <div class="telemetry-item">App instalada: {{ app_instalados|length }}</div>
@@ -161,7 +161,7 @@
                 <div class="stat-value">{{ conteo_miembros.total }}</div>
             </div>
             <div class="card">
-                <span class="stat-label">Platinum Activos</span>
+                <span class="stat-label">Sharp Edge Activos</span>
                 <div class="stat-value gold">{{ conteo_miembros.plat }}</div>
             </div>
         </div>
@@ -173,7 +173,7 @@
             <div class="list-item">
                 <div class="item-info">
                     <h4>{{ p.pick }}</h4>
-                    <p>{% if p.team_name and p.opp_name %}{{ p.team_name }} vs {{ p.opp_name }} • {% endif %}{{ p.liga }} • {% if p.nivel in ['ELITE', 'PLATINUM'] %}VIP Platinum{% elif p.nivel == 'GOLD' %}Gold{% else %}{{ p.nivel }}{% endif %}{% if p.hora %} • {{ p.hora }}{% endif %}</p>
+                    <p>{% if p.team_name and p.opp_name %}{{ p.team_name }} vs {{ p.opp_name }} • {% endif %}{{ p.liga }} • {% if p.nivel in ['ELITE', 'PLATINUM'] %}VIP Sharp Edge{% elif p.nivel == 'GOLD' %}Gold{% else %}{{ p.nivel }}{% endif %}{% if p.hora %} • {{ p.hora }}{% endif %}</p>
                 </div>
                 <form method="POST" action="{{ url_for('admin_aprobar_jugadas') }}" style="margin:0;">
                     <input type="hidden" name="play_ids" value="{{ pid }}">
@@ -249,7 +249,7 @@
             <div class="list-item">
                 <div class="item-info">
                     <h4>{{ h.pick }}</h4>
-                    <p>{{ h.fecha }} • {{ h.liga }} • {% if h.nivel in ['ELITE', 'PLATINUM'] %}Platinum{% elif h.nivel == 'GOLD' %}Gold{% else %}{{ h.nivel }}{% endif %} • {% if h.resultado == 'WON' %}Ganada ✅{% else %}Perdida ❌{% endif %}{% if h.profit is not none %} • {% if h.profit >= 0 %}+${{ '%.2f'|format(h.profit) }}{% else %}−${{ '%.2f'|format(-h.profit) }}{% endif %}{% endif %}</p>
+                    <p>{{ h.fecha }} • {{ h.liga }} • {% if h.nivel in ['ELITE', 'PLATINUM'] %}Sharp Edge{% elif h.nivel == 'GOLD' %}Gold{% else %}{{ h.nivel }}{% endif %} • {% if h.resultado == 'WON' %}Ganada ✅{% else %}Perdida ❌{% endif %}{% if h.profit is not none %} • {% if h.profit >= 0 %}+${{ '%.2f'|format(h.profit) }}{% else %}−${{ '%.2f'|format(-h.profit) }}{% endif %}{% endif %}</p>
                 </div>
                 {% if h.profit_u is not none %}
                   {% if h.resultado == 'WON' %}<span class="badge badge-emerald">+{{ '%.2f'|format(h.profit_u) }} U</span>{% else %}<span class="badge badge-red">−{{ '%.2f'|format(-h.profit_u) }} U</span>{% endif %}
@@ -284,7 +284,7 @@
             {% endfor %}
             {% for m in miembros_lista[:8] %}
             <div class="list-item">
-                <div class="item-info"><h4>{{ m.nombre }}</h4><p>{{ m.email }} • {% if m.platinum and not m.trial %}Platinum{% elif m.trial %}Trial{% else %}Free{% endif %}</p></div>
+                <div class="item-info"><h4>{{ m.nombre }}</h4><p>{{ m.email }} • {% if m.platinum and not m.trial %}Sharp Edge{% elif m.trial %}Trial{% else %}Free{% endif %}</p></div>
                 <a class="badge badge-gold" href="{{ url_for('admin_miembros') }}">Gestionar</a>
             </div>
             {% else %}
