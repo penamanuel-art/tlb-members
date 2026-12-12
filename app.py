@@ -4981,8 +4981,27 @@ _LP_ORD = {1: "1st", 2: "2nd", 3: "3rd", 4: "4th", 5: "5th",
 
 def load_live_panel_facts():
     """Hechos en vivo del watcher. Fail-open {}: sin feed, el panel
-    no sale. Cache-buster por minuto (misma lección que live_graded:
-    el CDN de raw puede servir copias viejas por minutos)."""
+    no sale.
+
+    FUENTE PRINCIPAL (2026-12-11 ~9:07 PM ET, causa raíz del cuadrito
+    que no se veía en vivo): el watcher EMPUJA los hechos directo a
+    /api/live-panel/facts y quedan en site_settings. El archivo de
+    data-board vía raw.githubusercontent NO sirve pa' esto: su CDN
+    cachea 300 s e IGNORA el query string del cache-buster (probado
+    en vivo: copias HIT con 127-256 s de viejas, distintas por edge),
+    así que updated_ts llegaba con más de 120 s y la tarjeta escondía
+    el cuadrito y el panel se veía congelado. El raw queda de
+    respaldo si el empuje lleva más de 90 s sin llegar."""
+    try:
+        _raw = get_setting("live_panel_facts")
+        if _raw:
+            _pushed = json.loads(_raw)
+            if isinstance(_pushed, dict) and _pushed.get("rows") is not None:
+                _age = time.time() - float(_pushed.get("updated_ts") or 0)
+                if _age < 90:
+                    return _pushed
+    except Exception:
+        pass
     _bust = LIVE_PANEL_URL + "?v=" + str(int(time.time() // 60))
     data = _json_remoto_o_local(
         _bust, os.path.join(BASE_DIR, "data", "live_panel.json"),
@@ -5339,7 +5358,7 @@ def live_panel_payload(platinum):
             # 2026-12-11 ~8:51 PM ET): SOLO con el juego corriendo
             # (state "in") y cover calculable. Marcador visitante-
             # local, periodo y reloj TV M:SS, carita del cover:
-            # cubriendo o en el numero 👍, no cubriendo 😢, jamas 🤷.
+            # cubriendo 👍, no cubriendo 😢, empatado 🤷 (solo cuadrito).
             strip_txt = ""
             strip_score = ""
             strip_mid = ""
@@ -5355,7 +5374,14 @@ def live_panel_payload(platinum):
                     _mom = f"{_ord} {_clk}"
                 else:
                     _mom = _ord or _clk
-                _emo = "👍" if proj[1] >= 0 else "😢"
+                # Carita del CUADRITO (Alex 2026-12-11 ~9:08 PM ET):
+                # ganando/cubriendo 👍, perdiendo/no cubriendo 😢,
+                # EMPATADO 🤷 («confusión»). Misma cuenta de cobertura
+                # del push (proj[1]); solo cambia el empate y SOLO
+                # aquí — las notificaciones push conservan su ley
+                # (empatado 👍, 🤷 nunca).
+                _emo = "👍" if proj[1] > 0 else (
+                    "😢" if proj[1] < 0 else "🤷")
                 strip_score = (f"{away.get('abbr', '')} "
                                f"{away.get('score', 0)} - "
                                f"{home.get('score', 0)} "
@@ -8702,6 +8728,33 @@ def api_card_sig():
     la consulta cada ~60s: si difiere de la firma con la que cargo la
     pagina, muestra la burbuja «New plays are live — tap to refresh»."""
     return jsonify(sig=_card_sig())
+
+
+@app.route("/api/live-panel/facts", methods=["POST"])
+def api_live_panel_facts():
+    """Recibe los HECHOS en vivo directo del watcher de marcadores
+    (2026-12-11 ~9:07 PM ET): marcador/periodo/reloj/estado por
+    play_id, igual que data/live_panel.json de data-board pero SIN
+    pasar por el CDN de raw.githubusercontent, que cachea 300 s e
+    ignora el cache-buster y congelaba el panel y escondía el
+    cuadrito del score. Se guarda en site_settings y
+    load_live_panel_facts() lo prefiere mientras esté fresco.
+    Protegido con header X-Push-Key == PUSH_TRIGGER_KEY, igual que
+    /api/push-edge. Solo hechos: la proyección la calcula app.py."""
+    if not PUSH_TRIGGER_KEY or not secrets.compare_digest(
+        request.headers.get("X-Push-Key", ""), PUSH_TRIGGER_KEY
+    ):
+        return jsonify({"error": "forbidden"}), 403
+    body = request.get_json(silent=True) or {}
+    rows = body.get("rows")
+    if not isinstance(rows, list):
+        return jsonify({"error": "rows"}), 400
+    facts = {"fecha": body.get("fecha"),
+             "updated_ts": int(body.get("updated_ts") or time.time()),
+             "rows": [r for r in rows if isinstance(r, dict)
+                      and r.get("play_id")][:50]}
+    set_setting("live_panel_facts", json.dumps(facts))
+    return jsonify({"ok": True, "rows": len(facts["rows"])})
 
 
 @app.route("/api/live-panel")
