@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Email · Admin — The Sharp Team</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#17181a;--panel:#222427;--inset:#17181a;--line:#3d4147;--acc:#ffb547;--txt:#ffffff;--mut:#9aa0a8;--mut2:#787f89;--verde:#2ed38a;--red:#ff6b6b}
+  body{background:#050505;background-image:linear-gradient(180deg,#050505 0%,#17181a 100%);background-attachment:fixed;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px 48px;max-width:560px;margin:0 auto}
+  a{color:inherit;text-decoration:none}
+  .back{position:sticky;top:calc(10px + env(safe-area-inset-top));z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.35);display:inline-block;border:1px solid var(--line);background:var(--inset);font-size:14px;font-weight:700;padding:9px 15px;border-radius:999px;color:var(--mut);margin-bottom:16px}
+  .date{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:800}
+  h1{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:3px 0 2px}
+  .fresh{color:var(--mut);font-size:14.5px;margin:2px 0 4px;line-height:1.45}
+  .fresh b{color:var(--txt)}
+  .warn{background:rgba(255,181,71,.09);border:1px solid rgba(255,181,71,.35);border-radius:14px;padding:13px 15px;font-size:14.5px;line-height:1.5;color:var(--acc);margin-top:14px}
+  .sec-t{margin:28px 0 12px;font-size:13px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+  .hero{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:18px;padding:16px}
+  .hero .k{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--mut);text-transform:uppercase}
+  .hero .v{margin-top:6px;font-size:54px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--acc)}
+  .hero .d{margin-top:7px;font-size:15px;color:var(--mut);font-weight:600;line-height:1.45}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:11px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}
+  .stat .k{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:var(--mut);text-transform:uppercase;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .stat .k .ic{font-size:15px}
+  .stat .v{margin-top:7px;font-size:36px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .stat .d{margin-top:6px;font-size:13px;color:var(--mut2);font-weight:600;line-height:1.4}
+  .stat.wide{grid-column:1/-1}
+  .pos{color:var(--verde)} .neg{color:var(--red)} .gold{color:var(--acc)}
+  .nota{color:var(--mut2);font-size:13px;line-height:1.5;margin-top:10px}
+  .row{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 15px;margin-bottom:9px}
+  .row .t{font-weight:800;font-size:17px;line-height:1.3}
+  .row .s{color:var(--mut);font-size:14px;margin-top:2px;word-break:break-all;line-height:1.4}
+  .row .m{color:var(--mut);font-size:13.5px;font-weight:600;margin-top:5px;line-height:1.5}
+  .row .m b{color:var(--txt)}
+  .pill{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.04em;border-radius:999px;padding:4px 10px;margin-top:7px}
+  .pill.clic{background:rgba(46,211,138,.15);color:var(--verde);border:1px solid rgba(46,211,138,.4)}
+  .pill.abrio{background:rgba(255,181,71,.12);color:var(--acc);border:1px solid rgba(255,181,71,.4)}
+  .pill.no{background:var(--inset);color:var(--mut);border:1px solid var(--line)}
+  .pill.reb{background:rgba(255,107,107,.12);color:var(--red);border:1px solid rgba(255,107,107,.4)}
+  .ver{display:inline-block;font-size:12px;font-weight:700;color:var(--mut2);margin-left:6px}
+  .busca{width:100%;background:var(--inset);border:1px solid var(--line);border-radius:14px;color:var(--txt);font-size:17px;padding:14px 15px;font-family:inherit;margin-bottom:11px}
+  .busca::placeholder{color:var(--mut2)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--mut);font-size:14px;font-weight:800;border-radius:999px;padding:9px 14px;cursor:pointer;font-family:inherit}
+  .chip.on{background:var(--acc);border-color:var(--acc);color:#050505}
+  .empty{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 15px;text-align:center}
+  .empty .t{font-weight:800;font-size:17px}
+  .empty .s{color:var(--mut);font-size:14px;margin-top:4px;line-height:1.5}
+  .pie{margin-top:30px;color:var(--mut2);font-size:13.5px;line-height:1.6}
+  .pie a{color:var(--acc);font-weight:700}
+  .oculto{display:none}
+</style>
+</head>
+<body>
+<a class="back" href="{{ url_for('admin_dashboard') }}">← Admin</a>
+<div class="date">Admin · Email</div>
+<h1>Email</h1>
+{% if fresco.hay %}
+<p class="fresh">Datos de Resend actualizados <b>{{ fresco.actualizado }}</b>{% if fresco.hace_txt %} · {{ fresco.hace_txt }}{% endif %}</p>
+{% else %}
+<p class="fresh">Los datos de Resend todavía no han llegado.</p>
+{% endif %}
+{% if fresco.viejo %}
+<div class="warn">Ojo: los datos de email están atrasados (última actualización {{ fresco.actualizado }}). Los conteos de miembros de abajo sí son en vivo; los de email pueden no reflejar las aperturas de los últimos minutos.</div>
+{% elif not fresco.hay %}
+<div class="warn">Todavía no hay snapshot de Resend. Los conteos de miembros de abajo son en vivo; los de email aparecen en cuanto corra el refresco.</div>
+{% endif %}
+
+<div class="sec-t">Miembros</div>
+{% if miembros %}
+<div class="hero">
+  <div class="k">Miembros en total</div>
+  <div class="v">{{ miembros.total }}</div>
+  <div class="d">{{ miembros.platinum }} Platinum · {{ miembros.gratis }} gratis</div>
+</div>
+<div class="grid">
+  <div class="stat">
+    <div class="k"><span class="ic">💎</span> Platinum</div>
+    <div class="v gold">{{ miembros.platinum }}</div>
+    <div class="d">Pagando la membresía</div>
+  </div>
+  <div class="stat">
+    <div class="k"><span class="ic">🆓</span> Gratis</div>
+    <div class="v">{{ miembros.gratis }}</div>
+    <div class="d">Cuenta gratis (Gold)</div>
+  </div>
+  <div class="stat">
+    <div class="k"><span class="ic">🟢</span> Activos</div>
+    <div class="v pos">{{ miembros.activos }}</div>
+    <div class="d">Señal en 10 días o menos</div>
+  </div>
+  <div class="stat">
+    <div class="k"><span class="ic">🟡</span> Dormidos</div>
+    <div class="v gold">{{ miembros.dormidos }}</div>
+    <div class="d">Sin señal hace 11–30 días</div>
+  </div>
+  <div class="stat wide">
+    <div class="k"><span class="ic">⚫</span> Muertos</div>
+    <div class="v">{{ miembros.muertos }}</div>
+    <div class="d">Sin señal hace más de 30 días</div>
+  </div>
+</div>
+<p class="nota">Señal = entró al Dashboard o hizo clic en un email (abrir el email no cuenta). Misma vara de la limpieza diaria, recalculada en vivo.</p>
+{% else %}
+<div class="empty"><div class="t">No pude leer los miembros</div><div class="s">La base no respondió en este momento. Recarga la página en un minuto.</div></div>
+{% endif %}
+
+{% set u = panel.ultimo_envio %}
+<div class="sec-t">Último envío de jugadas{% if u %} · {{ u.fecha }}{% endif %}</div>
+{% if u %}
+<div class="hero">
+  <div class="k">Abrieron el email</div>
+  <div class="v">{{ u.pct_apertura }}%</div>
+  <div class="d">{{ u.abiertos }} de {{ u.recibidos }} personas abrieron · {{ u.clics }} hicieron clic</div>
+</div>
+<div class="grid">
+  <div class="stat">
+    <div class="k"><span class="ic">📤</span> Enviados</div>
+    <div class="v">{{ u.enviados }}</div>
+    <div class="d">Personas que lo recibieron en su buzón de envío</div>
+  </div>
+  <div class="stat">
+    <div class="k"><span class="ic">📥</span> Recibidos</div>
+    <div class="v">{{ u.recibidos }}</div>
+    <div class="d">Entregados sin rebote</div>
+  </div>
+  <div class="stat">
+    <div class="k"><span class="ic">👀</span> Abiertos</div>
+    <div class="v gold">{{ u.abiertos }}</div>
+    <div class="d">Personas que lo abrieron</div>
+  </div>
+  <div class="stat">
+    <div class="k"><span class="ic">👆</span> Clics</div>
+    <div class="v pos">{{ u.clics }}</div>
+    <div class="d">Personas que tocaron un enlace</div>
+  </div>
+  <div class="stat wide">
+    <div class="k"><span class="ic">↩️</span> Rebotados</div>
+    <div class="v {{ 'neg' if u.rebotados else '' }}">{{ u.rebotados }}</div>
+    <div class="d">Correos que no pudieron entregarse</div>
+  </div>
+</div>
+{% for v in u.versiones %}
+<div class="row">
+  <div class="t">{{ 'Platinum' if ('Sharp Edge' in v.asunto or 'Platinum' in v.asunto) else 'Gratis' }} — {{ v.asunto }}</div>
+  <div class="m"><b>{{ v.personas }}</b> enviados · <b>{{ v.personas_recibidas }}</b> recibidos · <b>{{ v.abiertos }}</b> abiertos ({{ v.pct_apertura }}%) · <b>{{ v.clics }}</b> clics · <b>{{ v.personas_rebotadas }}</b> rebotados</div>
+</div>
+{% endfor %}
+<p class="nota">El total cuenta personas únicas: quien recibe las dos versiones cuenta una sola vez.</p>
+{% else %}
+<div class="empty"><div class="t">Sin envíos de jugadas todavía</div><div class="s">Cuando salga el próximo email de jugadas, su contabilidad aparece aquí.</div></div>
+{% endif %}
+
+{% set det = panel.detalle or [] %}
+<div class="sec-t">Quién abrió{% if panel.detalle_fecha %} · {{ panel.detalle_fecha }}{% endif %}</div>
+{% if det %}
+{% set n_clic = det|selectattr('estado','equalto','clic')|list|length %}
+{% set n_abrio = det|selectattr('estado','equalto','abrio')|list|length %}
+{% set n_no = det|selectattr('estado','equalto','no_abrio')|list|length %}
+{% set n_reb = det|selectattr('estado','equalto','reboto')|list|length %}
+<input class="busca" id="busca" type="search" placeholder="Buscar por nombre o email…" autocomplete="off">
+<div class="chips">
+  <button class="chip on" data-f="todos">Todos · {{ det|length }}</button>
+  <button class="chip" data-f="clic">Hizo clic · {{ n_clic }}</button>
+  <button class="chip" data-f="abrio">Abrió · {{ n_abrio }}</button>
+  <button class="chip" data-f="no_abrio">No abrió · {{ n_no }}</button>
+  <button class="chip" data-f="reboto">Rebotó · {{ n_reb }}</button>
+</div>
+<div id="lista">
+{% for d in det %}
+<div class="row fila" data-estado="{{ d.estado }}" data-busca="{{ ((d.nombre or '') ~ ' ' ~ d.email)|lower }}">
+  <div class="t">{{ d.nombre or d.email }}</div>
+  {% if d.nombre %}<div class="s">{{ d.email }}</div>{% endif %}
+  {% if d.estado == 'clic' %}<span class="pill clic">👆 Hizo clic</span>
+  {% elif d.estado == 'abrio' %}<span class="pill abrio">👀 Abrió</span>
+  {% elif d.estado == 'reboto' %}<span class="pill reb">↩️ Rebotó</span>
+  {% else %}<span class="pill no">No abrió</span>{% endif %}
+  <span class="ver">{{ 'Platinum' if ('Sharp Edge' in d.asunto or 'Platinum' in d.asunto) else 'Gratis' }}</span>
+</div>
+{% endfor %}
+</div>
+<div class="empty oculto" id="sinres"><div class="t">Nadie con ese filtro</div><div class="s">Prueba con otro nombre o toca «Todos».</div></div>
+{% else %}
+<div class="empty"><div class="t">Sin detalle por miembro todavía</div><div class="s">El detalle de quién abrió aparece con el próximo envío de jugadas.</div></div>
+{% endif %}
+
+<div class="sec-t">Envíos recientes</div>
+{% if panel.envios %}
+{% for e in panel.envios %}
+<div class="row">
+  <div class="t">{{ e.asunto }}</div>
+  <div class="s">{{ e.fecha }}{% if e.es_jugadas %} · jugadas{% endif %}</div>
+  <div class="m"><b>{{ e.enviados }}</b> enviados · <b>{{ e.recibidos }}</b> recibidos · <b>{{ e.abiertos }}</b> abiertos ({{ e.pct_apertura }}%) · <b>{{ e.clics }}</b> clics · <b>{{ e.rebotados }}</b> rebotados</div>
+</div>
+{% endfor %}
+{% else %}
+<div class="empty"><div class="t">Sin envíos recientes</div><div class="s">Los envíos de los últimos 7 días aparecen aquí.</div></div>
+{% endif %}
+
+<p class="pie">Solo lectura: desde esta sección no se envía ningún email. Los datos de email vienen de Resend y se refrescan cada pocos minutos.<br>
+<a href="{{ url_for('admin_emails_pagina') }}">Ver la página anterior de abiertos →</a></p>
+
+<script>
+(function(){
+  var busca=document.getElementById('busca');
+  var chips=document.querySelectorAll('.chip');
+  var filas=document.querySelectorAll('.fila');
+  var sinres=document.getElementById('sinres');
+  var filtro='todos';
+  function aplicar(){
+    var q=(busca&&busca.value||'').trim().toLowerCase();
+    var visibles=0;
+    filas.forEach(function(f){
+      var ok=(filtro==='todos'||f.dataset.estado===filtro)&&(!q||f.dataset.busca.indexOf(q)>-1);
+      f.classList.toggle('oculto',!ok);
+      if(ok)visibles++;
+    });
+    if(sinres)sinres.classList.toggle('oculto',visibles>0);
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){
+    chips.forEach(function(x){x.classList.remove('on')});
+    c.classList.add('on');filtro=c.dataset.f;aplicar();
+  })});
+  if(busca)busca.addEventListener('input',aplicar);
+})();
+</script>
+</body>
+</html>
