@@ -14,20 +14,20 @@
 <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
 <style>
 /* ============ WGT design system (measured from wiseguyteam.com) ============
-   container 1120px / pad 22px (16 mobile) · surfaces #1D2029/#232730/#2a2e3a
-   borders #2a2e3a / strong #404555 · text #fff/#DDDDDD/#a3a8b3/#6b7280
+   container 1120px / pad 22px (16 mobile) · surfaces #20232D/#24272F/#24272F
+   borders #2A3348 / strong #414553 · text #fff/#DDDDDD/#9BA0AC/#6b7280
    radius 14 / lg 20 · headings 'Unbounded' 700 ls -.01em · body 'Roboto'
-   Brand swap only: WGT blue/success -> Sharp Team mint #2EE6A8, gold #C9A227 */
+   Brand swap only: WGT blue/success -> Sharp Team mint #5EC98C/#69DC9E, gold #E5B83B */
 :root{
-  --bg-deep:#0c0f16;--surface:#1D2029;--surface-2:#232730;--surface-3:#2a2e3a;
-  --border:#2a2e3a;--border-hover:#353a47;--border-strong:#404555;
-  --text:#fff;--text-2:#DDDDDD;--text-3:#a3a8b3;--text-4:#6b7280;
-  --mint:#2EE6A8;--mint-2:#5FF0BF;--mint-soft:rgba(46,230,168,.13);--mint-tint:rgba(46,230,168,.24);--mint-glow:rgba(46,230,168,.45);
-  --gold:#C9A227;--gold-2:#E3BC3F;--gold-soft:rgba(201,162,39,.14);--gold-tint:rgba(201,162,39,.30);
-  --danger:#e5486c;--danger-soft:rgba(213,19,68,.14);
+  --bg-deep:#0D0F15;--surface:#20232D;--surface-2:#24272F;--surface-3:#24272F;
+  --border:#2A3348;--border-hover:#414553;--border-strong:#414553;
+  --text:#fff;--text-2:#DDDDDD;--text-3:#9BA0AC;--text-4:#6b7280;
+  --mint:#5EC98C;--mint-2:#69DC9E;--mint-soft:rgba(105,220,158,.13);--mint-tint:rgba(105,220,158,.24);--mint-glow:rgba(105,220,158,.45);
+  --gold:#E5B83B;--gold-2:#E5B83B;--gold-soft:rgba(229,184,59,.14);--gold-tint:rgba(229,184,59,.30);
+  --danger:#F094A6;--danger-soft:rgba(240,148,166,.14);
   --radius:14px;--radius-lg:20px;
   --fdisp:'Unbounded',sans-serif;--fbody:'Roboto',sans-serif;--fmono:'Roboto Mono',monospace;
-  --shadow-mint:0 14px 34px rgba(46,230,168,.16);--shadow-gold:0 14px 34px rgba(201,162,39,.14);
+  --shadow-mint:0 14px 34px rgba(105,220,158,.16);--shadow-gold:0 14px 34px rgba(229,184,59,.14);
   /* Tokens del sistema de diseño TST (Auditoría UI/UX 2026-11-12, Fase 0 · Fundación):
      base documentada pa' las fases siguientes; ninguna medida cambia todavía. */
   --fs-display:30px;--lh-display:1.15;--fs-h1:28px;--lh-h1:1.2;--fs-h2:22px;--lh-h2:1.25;--fs-card:17px;--lh-card:1.3;
@@ -38,7 +38,7 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
-  background:radial-gradient(1100px 560px at 72% -8%,rgba(46,230,168,.08),transparent 60%),var(--bg-deep);
+  background:radial-gradient(1100px 560px at 72% -8%,rgba(105,220,158,.08),transparent 60%),var(--bg-deep);
   color:var(--text);font-family:var(--fbody);font-size:15px;line-height:1.5;
   -webkit-font-smoothing:antialiased;padding-bottom:96px;
 }
@@ -63,15 +63,15 @@ a{color:inherit;text-decoration:none}
 
 /* topbar — WGT spec: sticky 62px, blur, border-bottom */
 .topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-  background:rgba(12,15,22,.82);border-bottom:1px solid var(--border)}
+  background:rgba(13,15,21,.82);border-bottom:1px solid var(--border)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:62px;gap:8px}
 .lockup{height:clamp(30px,8.33vw,36px);width:auto;display:block}
 .fbrand .lockup{height:36px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .coin{width:36px;height:36px;flex-shrink:0;border-radius:50%;overflow:hidden;
-  background:#0c0f16;
-  border:1.5px solid #e8cd6a;display:grid;place-items:center;
-  box-shadow:0 4px 14px rgba(201,162,39,.35)}
+  background:#0D0F15;
+  border:1.5px solid #E5B83B;display:grid;place-items:center;
+  box-shadow:0 4px 14px rgba(229,184,59,.35)}
 .coin img{width:100%;height:100%;object-fit:cover;transform:scale(1.28);display:block}
 .wordmark{font-family:var(--fdisp);font-weight:800;font-style:italic;font-size:16.5px;letter-spacing:.01em;white-space:nowrap}
 .wordmark span{color:var(--gold-2)}
@@ -172,9 +172,9 @@ a{color:inherit;text-decoration:none}
 .r-side{text-align:right;flex:none}
 .rbadge{display:inline-block;font-size:11.5px;font-weight:900;letter-spacing:.08em;border-radius:6px;padding:4px 10px}
 .rbadge.won{background:var(--mint-soft);color:var(--mint-2);border:1px solid var(--mint-tint)}
-.rbadge.lost{background:var(--danger-soft);color:#ff8fab;border:1px solid rgba(213,19,68,.35)}
+.rbadge.lost{background:var(--danger-soft);color:#F094A6;border:1px solid rgba(240,148,166,.35)}
 .r-profit{font-size:16px;font-weight:800;margin-top:6px}
-.r-profit.plus{color:var(--mint-2)} .r-profit.minus{color:#ff8fab}
+.r-profit.plus{color:var(--mint-2)} .r-profit.minus{color:#F094A6}
 .results-note{font-size:12.5px;color:var(--text-4);margin-top:12px;text-align:center}
 
 /* faq — WGT .faqi spec */
@@ -210,8 +210,8 @@ a{color:inherit;text-decoration:none}
   box-shadow:0 -8px 30px rgba(0,0,0,.45)}
 .stickybar .st-txt{font-size:13px;line-height:1.2}
 .stickybar .st-txt b{font-weight:800}
-.stickybar .btn{background:#0c0f16;color:var(--mint);box-shadow:none;white-space:nowrap;flex-shrink:0;padding:6px 14px}
-.stickybar .btn:hover{background:#161b26}
+.stickybar .btn{background:#0D0F15;color:var(--mint);box-shadow:none;white-space:nowrap;flex-shrink:0;padding:6px 14px}
+.stickybar .btn:hover{background:#1D2028}
 .stickybar::after{content:"";position:absolute;left:0;right:0;top:100%;height:60px;background:var(--mint)}
 
 @media (max-width:900px){
