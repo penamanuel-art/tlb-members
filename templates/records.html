@@ -176,7 +176,7 @@ body.has-bottomnav{padding-bottom:0!important}
     <div class="led-links">
       <a href="{{ url_for('home') }}">Career record &rarr;</a>
       <a href="#how-graded">How we grade &rarr;</a>
-      <a href="{{ url_for('desbloquear_platinum') }}">Get the plays &rarr;</a>
+      <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Get the plays &rarr;</a>
     </div>
   </div>
 
@@ -238,7 +238,7 @@ body.has-bottomnav{padding-bottom:0!important}
     <div class="led-links" style="margin-top:0">
       <a href="#how-graded">How we grade</a>
       <a href="{{ url_for('home') }}">Career record</a>
-      <a href="{{ url_for('desbloquear_platinum') }}">Get the plays</a>
+      <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Get the plays</a>
     </div>
   </div>
 </div>
@@ -281,7 +281,7 @@ body.has-bottomnav{padding-bottom:0!important}
 <div style="height:78px"></div>
 <div class="led-trialbar" id="ledTrialbar">
   <div class="tb-line"><b>Every ticket here is a play we actually bet.</b> Get the next ones live in the Dashboard — posted before the game and graded right here, win or lose.</div>
-  <a class="tb-btn" href="{{ url_for('desbloquear_platinum') }}">Start your $1 trial&nbsp;&rarr;</a>
+  <a class="tb-btn" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Start your $1 trial&nbsp;&rarr;</a>
   <span class="tb-link" style="text-decoration:none">then $15.99/week</span>
   <button class="tb-x" id="ledTrialbarX" type="button" aria-label="Close">&times;</button>
 </div>
