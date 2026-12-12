@@ -294,7 +294,7 @@
 .v5info{margin-top:12px;background:#20232D;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:14px 14px 12px}
 .v5info-game{font-size:18px;font-weight:600;letter-spacing:-.2px;color:#fff;line-height:1.2}
 .v5info-starts{font-size:13.5px;font-weight:400;color:#9BA0AC;margin-top:4px}
-.v5info-grid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:0;margin-top:12px}/* 2026-12-11: filas de igual alto — la cruz quedaba descuadrada porque la fila de arriba (Stake con $45 en 2ª línea) era más alta que la de abajo. */
+.v5info-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:88px 88px;gap:0;margin-top:12px}/* 2026-12-11 VUELTA 8: filas FIJAS e iguales (88px). Medido en la foto de Alex: arriba 247px, abajo 406px en vivo — grid-auto-rows:1fr NO iguala filas en un grid de alto indefinido (las filas fr se dimensionan por contenido). Con filas explicitas las 4 celdas quedan iguales en vivo y en local. */
 .v5info-cell{background:#20232D;border-radius:0;padding:10px 12px;text-align:center;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}/* 2026-12-11: contenido centrado vertical en cada cuadrito — antes iba pegado arriba y quedaba un hueco vacío abajo (sobre todo en la fila de abajo), lo que se veía descuadrado. */
 /* Divisorias internas entre los 4 cuadritos — SUAVIZADAS 2026-12-11 (orden de Alex: la cruz en #69DC9E pleno «se veía muy marcada»). Ahora rgba(105,220,158,.30): se ven, pero finitas y suaves, no un cruz fuerte. El borde EXTERIOR de .v5info sigue casi invisible (rgba(255,255,255,.06)). */
 .v5info-cell:nth-child(odd){border-right:1px solid rgba(105,220,158,.30)}
@@ -490,6 +490,7 @@
 .tstf-pop-num span{color:#8B93A3}
 .tstf-pop-note{font-size:13px;color:#9BA0AC;margin:12px 0 0;line-height:1.5}
 .tstf-pop-row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px}
+.tstf-pop-row-stack{flex-direction:column;align-items:flex-start;gap:6px}.tstf-pop-row-stack .tstf-pop-v{text-align:left}/* VUELTA 8: la fila Exchange buyers apilada — lado a lado no cabe sin exprimir la clave ni partir el valor. */
 .tstf-pop-k{color:#D1D5DB}
 .tstf-pop-v{color:#fff;text-align:right;line-height:1.45}
 .tstf-pop-v .for{color:#69DC9E}.tstf-pop-v .against{color:#F87171}
@@ -586,8 +587,8 @@
     <div class="tstf-pop-h"><div class="tstf-pop-t">Bets and money &middot; {{ _mkt }}</div><button type="button" class="tstf-pop-x" data-tstf-popclose aria-label="Close">&times;</button></div>
     <div class="tstf-pop-table">
       <div class="tstf-pop-th">Book</div>
-      <div class="tstf-pop-th">{{ p.team_name or p.abbr }}</div>
-      <div class="tstf-pop-th">{{ p.opp_name or p.opp_abbr }}</div>
+      <div class="tstf-pop-th">{{ ((p.team_name or p.abbr) or '').split(' ')[-1] }}</div>{# VUELTA 8: nombre CORTO (Spurs, no San Antonio Spurs) — el nombre completo se partia en 2 lineas y la fila de encabezados quedaba dispareja contra «Book» (1 linea). #}
+      <div class="tstf-pop-th">{{ ((p.opp_name or p.opp_abbr) or '').split(' ')[-1] }}</div>
       {% for b in p.splits.books or [] %}
       <div class="tstf-pop-book">{{ b.name }}</div>
       <div class="tstf-pop-num">{{ b.teams[0].tickets|round|int }}% <span>/ {{ b.teams[0].money|round|int }}%</span></div>
@@ -602,7 +603,7 @@
     {% if p.splits.books %}<p class="tstf-pop-note">Bets / money share at each sportsbook.</p>{% else %}<p class="tstf-pop-note">Trades / money share on {{ _sp.src }}, read {{ p.splits.exchange.read_et }}.</p>{% endif %}
     <div class="tstf-pop-row"><span class="tstf-pop-k">Your side</span><span class="tstf-pop-v">{{ _sp.t|round|int }}% {% if p.splits.books %}bets{% else %}trades{% endif %} &middot; {{ _sp.m|round|int }}% money</span></div>
     {% if p.splits.exchange %}
-    <div class="tstf-pop-row"><span class="tstf-pop-k">Exchange buyers<br><span style="color:#8B93A3;font-size:13px">{{ p.splits.exchange.name }}, since tracking</span></span><span class="tstf-pop-v">{{ p.splits.exchange.teams[0].full or p.splits.exchange.teams[0].name }} {{ p.splits.exchange.teams[0].money|round|int }}% &middot; {{ p.splits.exchange.teams[1].full or p.splits.exchange.teams[1].name }} {{ p.splits.exchange.teams[1].money|round|int }}% <span>of the money, ${{ p.splits.exchange.dollars_txt }} traded</span></span></div>
+    <div class="tstf-pop-row tstf-pop-row-stack"><span class="tstf-pop-k">Exchange buyers<br><span style="color:#8B93A3;font-size:13px">{{ p.splits.exchange.name }} &middot; ${{ p.splits.exchange.dollars_txt }} traded, since tracking</span></span><span class="tstf-pop-v">{{ p.splits.exchange.teams[0].name or p.splits.exchange.teams[0].full }} {{ p.splits.exchange.teams[0].money|round|int }}% &middot; {{ p.splits.exchange.teams[1].name or p.splits.exchange.teams[1].full }} {{ p.splits.exchange.teams[1].money|round|int }}% <span>of the money</span></span></div>{# VUELTA 8: fila APILADA con nombres cortos. Antes (medido a 402px): la clave quedaba exprimida (sub «Kalshi, since tracking» en 46px y 3 lineas) y el valor con los nombres completos se partia en 4+ lineas; el monto pasa al sub, donde cabe en 1 linea. #}
     {% endif %}
   </div>
 </div>
