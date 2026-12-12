@@ -24,10 +24,10 @@
 .ct-field{margin:0 0 14px}
 .ct-field label{display:block;margin:0 0 6px;font-size:13px;color:#9BA0AC}
 .ct-field label .req{color:#69DC9E}
-.ct-inp{width:100%;height:44px;box-sizing:border-box;background:#24272F;border:1px solid #414553;border-radius:8px;color:#FFFFFF;font-size:16px;padding:0 12px;outline:none;font-family:inherit}
+.ct-inp{width:100%;height:38px;box-sizing:border-box;background:#24272F;border:1px solid #414553;border-radius:8px;color:#FFFFFF;font-size:16px;padding:0 12px;outline:none;font-family:inherit}
 .ct-inp:focus{border-color:#5EC98C}
 textarea.ct-inp{height:120px;padding:10px 12px;resize:vertical;line-height:1.5}
-.ct-btn{display:block;width:100%;height:48px;margin:4px 0 0;background:#5EC98C;color:#0D0F15;border:0;border-radius:11px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(94,201,140,.25)}
+.ct-btn{display:block;width:100%;height:45px;margin:4px 0 0;background:#5EC98C;color:#0D0F15;border:0;border-radius:11px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(94,201,140,.25)}
 .ct-btn:active{opacity:.85}
 .ct-ok{margin:0 0 16px;padding:13px 15px;border:1px solid rgba(105,220,158,.5);border-radius:10px;background:#132523;color:#FFFFFF;font-size:14.5px;line-height:1.55}
 .ct-ok b{color:#69DC9E}
@@ -96,6 +96,7 @@ body.has-bottomnav .ct-cta{bottom:62px}
 
     <section class="ct-card" id="send" aria-label="Send a message">
       <h2>Send a message</h2>
+      {% set form = form|default({}) %}
       {% if sent %}
       <div class="ct-ok"><b>Message sent ✓</b> Thanks for writing — we got it. We'll reply to your email as soon as we can.</div>
       {% endif %}
@@ -105,19 +106,19 @@ body.has-bottomnav .ct-cta{bottom:62px}
       <form method="post" action="/contact" novalidate>
         <div class="ct-field">
           <label for="ct-name">Name <span class="req">*</span></label>
-          <input class="ct-inp" id="ct-name" name="name" type="text" autocomplete="name" maxlength="80" required value="{{ form.name|default('') }}">
+          <input class="ct-inp" id="ct-name" name="name" type="text" autocomplete="name" maxlength="80" required value="{{ form.get('name','') }}">
         </div>
         <div class="ct-field">
           <label for="ct-email">Email <span class="req">*</span></label>
-          <input class="ct-inp" id="ct-email" name="email" type="email" autocomplete="email" maxlength="120" required value="{{ form.email|default('') }}">
+          <input class="ct-inp" id="ct-email" name="email" type="email" autocomplete="email" maxlength="120" required value="{{ form.get('email','') }}">
         </div>
         <div class="ct-field">
           <label for="ct-phone">Phone (optional)</label>
-          <input class="ct-inp" id="ct-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" value="{{ form.phone|default('') }}">
+          <input class="ct-inp" id="ct-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" value="{{ form.get('phone','') }}">
         </div>
         <div class="ct-field">
           <label for="ct-msg">Message <span class="req">*</span></label>
-          <textarea class="ct-inp" id="ct-msg" name="message" maxlength="4000" required>{{ form.message|default('') }}</textarea>
+          <textarea class="ct-inp" id="ct-msg" name="message" maxlength="4000" required>{{ form.get('message','') }}</textarea>
         </div>
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <input type="hidden" name="ts" value="{{ ts }}">
@@ -142,7 +143,7 @@ body.has-bottomnav .ct-cta{bottom:62px}
     <h3>What if gambling stops being fun?</h3>
     <p>Take a break and talk to someone. Call <a href="tel:1800426537">1-800-GAMBLER</a> (1-800-426-2537), free and confidential, 24/7. You must be 21+ (or of legal wagering age where you live) to use this service.</p>
 
-    <p class="ct-links"><a href="/faqs">FAQ →</a><span class="sep">·</span><a href="/desbloquear-platinum">Platinum →</a><span class="sep">·</span><a href="/records">Our Record →</a></p>
+    <p class="ct-links"><a href="/faqs">FAQ →</a><span class="sep">·</span><a href="/desbloquear-platinum">Buy Picks →</a><span class="sep">·</span><a href="/records">Our Record →</a></p>
   </article>
 
   <div class="ct-learn">
