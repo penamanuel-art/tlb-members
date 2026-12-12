@@ -139,7 +139,7 @@
     <div class="s">Your plays show here the moment they are posted.</div>
   </div>
   {% else %}
-  {% set grupos = [('PLATINUM', ['ELITE','PLATINUM'], 'plat'), ('GOLD', ['GOLD'], 'gold'), ('SHARP EDGE', ['VAULT'], 'vault')] %}
+  {% set grupos = [('SHARP EDGE', ['ELITE','PLATINUM'], 'plat'), ('GOLD', ['GOLD'], 'gold'), ('SHARP EDGE · HISTORY', ['VAULT'], 'vault')] %}
   {% for gname, nivs, gcls in grupos %}
     {% set gplays = plays|selectattr('nivel','in',nivs)|list %}
     {% if gplays %}
