@@ -3363,31 +3363,60 @@ def _trial_confirmation_clear_claim(db, user_id, sub_id):
 def _resend_email_status(email_id):
     try:
         import urllib.request
+        import urllib.parse
         key = (os.environ.get("RESEND_API_KEY") or "").strip()
         if not key or not email_id:
             return {"ok": False, "error": "missing_key_or_id"}
-        req = urllib.request.Request(
-            f"https://api.resend.com/emails/{email_id}",
-            headers={"Authorization": f"Bearer {key}",
-                     "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
-                                    "like Mac OS X) AppleWebKit/605.1.15"),
-                     "Accept": "application/json"},
-            method="GET")
-        with urllib.request.urlopen(req, timeout=20) as r:
-            body = r.read(4000).decode("utf-8", "replace")
-            data = json.loads(body or "{}")
-        return {"ok": True, "id": data.get("id"), "to": data.get("to"),
-                "from": data.get("from"), "subject": data.get("subject"),
-                "created_at": data.get("created_at"),
-                "last_event": data.get("last_event"),
-                "status": data.get("status")}
+        hdrs = {"Authorization": f"Bearer {key}",
+                "User-Agent": ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 "
+                               "like Mac OS X) AppleWebKit/605.1.15"),
+                "Accept": "application/json"}
+        def _pick(data):
+            return {"ok": True, "id": data.get("id"), "to": data.get("to"),
+                    "from": data.get("from"), "subject": data.get("subject"),
+                    "created_at": data.get("created_at"),
+                    "last_event": data.get("last_event"),
+                    "status": data.get("status")}
+        try:
+            req = urllib.request.Request(
+                f"https://api.resend.com/emails/{email_id}",
+                headers=hdrs, method="GET")
+            with urllib.request.urlopen(req, timeout=15) as r:
+                body = r.read(4000).decode("utf-8", "replace")
+                data = json.loads(body or "{}")
+            return _pick(data)
+        except Exception as _e_single:
+            # La llave de producción puede listar emails pero el GET
+            # individual devolvió 401 en la prueba del 2026-12-12: se
+            # busca el id en la lista reciente (misma vía que usa el
+            # panel de aperturas) antes de darlo por no verificable.
+            after = None
+            for _ in range(3):
+                url = "https://api.resend.com/emails?limit=100"
+                if after:
+                    url += "&after=" + urllib.parse.quote(str(after))
+                req = urllib.request.Request(url, headers=hdrs, method="GET")
+                with urllib.request.urlopen(req, timeout=15) as r:
+                    data = json.loads(r.read().decode("utf-8", "replace") or "{}")
+                items = data.get("data") or []
+                for it in items:
+                    if str(it.get("id") or "") == str(email_id):
+                        out = _pick(it)
+                        out["via"] = "list"
+                        return out
+                if not items or not data.get("has_more"):
+                    break
+                after = items[-1].get("id")
+            return {"ok": False,
+                    "error": f"{type(_e_single).__name__}: {_e_single}",
+                    "via": "single+list"}
     except Exception as e:
         return {"ok": False, "error": f"{type(e).__name__}: {e}"}
 
 
 def _resend_wait_status(email_id, seconds=20):
     try:
-        seconds = max(0, min(int(seconds or 0), 60))
+        seconds = max(0, min(int(seconds or 0), 15))
     except Exception:
         seconds = 0
     last = _resend_email_status(email_id)
@@ -22604,18 +22633,22 @@ def admin_api_checkout_trial_receipt():
         except Exception:
             eid_t = None
         status_t = _resend_wait_status(
-            eid_t, data.get("wait_seconds") or 20) if eid_t else {}
+            eid_t, data.get("wait_seconds") or 8) if eid_t else {}
         out["actions"]["test_email"] = {
             "to": test_to, "ok": ok_t, "detail": det_t,
             "email_id": eid_t, "resend_status": status_t,
         }
+    # Consulta de estado de un email ya enviado (sin enviar nada).
+    if data.get("check_email_id"):
+        out["actions"]["email_status"] = _resend_wait_status(
+            str(data.get("check_email_id")), data.get("wait_seconds") or 8)
     # Envío real al miembro, solo si se pide expresamente.
     if bool(data.get("send_email")):
         sent = _send_trial_confirmation_email(
             db, target, force=bool(data.get("force")), source="admin")
         if sent.get("email_id"):
             sent["resend_status"] = _resend_wait_status(
-                sent.get("email_id"), data.get("wait_seconds") or 20)
+                sent.get("email_id"), data.get("wait_seconds") or 8)
         out["actions"]["confirmation_email"] = sent
     return jsonify(out)
 
