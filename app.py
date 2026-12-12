@@ -20465,6 +20465,66 @@ def admin_api_members_confirm_email():
                     "email_verified": True, "already_verified": False})
 
 
+@app.route("/admin/api/members-cancel-subscription", methods=["POST"])
+def admin_api_members_cancel_subscription():
+    """Cancela la suscripción de Stripe de un miembro por API admin
+    (2026-12-12: Alex ordenó cancelar la suya, pena.manuel@myyahoo.com,
+    pa' que el cobro del Dec 18 no pase; el flujo de miembro
+    /cuenta/cancelar exige su sesión y no había vía de admin). Espejo
+    del flujo de miembro: aplica en Stripe la cancelación al final del
+    período (_stripe_set_cancel_at_period_end), marca
+    cancel_requested_at y manda el email de confirmación si Stripe
+    confirma. Idempotente: si ya estaba cancelada al fin del período
+    lo reporta sin re-escribir. NO toca platinum_unlocked ni precios.
+    Auth: sesión admin O header X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or request.form.get("email") or "").strip().lower()
+    if not email:
+        return jsonify({"error": "email required"}), 400
+    db = get_db()
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    if not target:
+        return jsonify({"error": "not found"}), 404
+    _estado_previo, _fin_previo = _stripe_cancel_status(target)
+    if _estado_previo == "ok":
+        return jsonify({"ok": True, "email": email, "stripe": "ok",
+                        "cancel_at_period_end": True, "fin": _fin_previo,
+                        "already_cancelled": True})
+    if _estado_previo == "sin_sub":
+        return jsonify({"ok": True, "email": email, "stripe": "sin_sub",
+                        "cancel_at_period_end": False, "fin": None,
+                        "already_cancelled": False})
+    _ok = _stripe_set_cancel_at_period_end(target, True)
+    _estado, _fin = _stripe_cancel_status(target)
+    if _ok and _estado == "ok":
+        try:
+            if not target["cancel_requested_at"]:
+                db.execute("UPDATE users SET cancel_requested_at = ? WHERE id = ?",
+                           (now_iso(), target["id"]))
+                db.commit()
+        except Exception:
+            pass
+        try:
+            log_notificacion(db, "cancelacion",
+                             f"Cancelación aplicada por admin: {target['nombre'] or email}",
+                             email)
+        except Exception:
+            pass
+        try:
+            send_cancellation_confirmed_email(target["nombre"], email, _fin)
+        except Exception:
+            pass
+        return jsonify({"ok": True, "email": email, "stripe": "ok",
+                        "cancel_at_period_end": True, "fin": _fin,
+                        "already_cancelled": False})
+    return jsonify({"ok": False, "email": email, "stripe": _estado,
+                    "cancel_at_period_end": False, "fin": _fin,
+                    "already_cancelled": False}), 502
+
+
 @app.route("/admin/api/members-reset-link", methods=["POST"])
 def admin_api_members_reset_link():
     """Genera un enlace de un solo uso para que un miembro cree una
