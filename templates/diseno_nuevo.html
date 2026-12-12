@@ -228,6 +228,14 @@ fbq('track', 'PageView');
   .dn-pres.lost{color:#F87171}
   .dn-sheet-done{display:block;width:100%;margin-top:18px;background:#5EC98C;color:#000000;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:800;cursor:pointer}
   .dn-sheet-ledger{display:block;width:100%;margin-top:10px;text-align:center;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:14px;font-size:15px;font-weight:600}
+  /* Hoja Hot: botones de abajo FIJOS (Alex 2026-12-12): Done + Full
+     Record visibles desde que abre, sin deslizar; la lista de jugadas
+     desliza por dentro. Solo #dnSheet; las demas hojas no se tocan. */
+  #dnSheet{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0}
+  #dnSheet[hidden]{display:none}
+  #dnSheetList{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .dn-sheet-foot{flex:0 0 auto;background:var(--bg);padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+  .dn-sheet-foot .dn-sheet-done{margin-top:0}
   .dn-hot-foot{display:flex;align-items:center;gap:10px}
   .dn-hot-note{color:var(--mut);font-size:15px}
   .dn-hot-link{margin-left:auto;color:var(--acc);font-size:13.5px;font-weight:600;white-space:nowrap;background:none;border:0;cursor:pointer;font-family:inherit;padding:0}
@@ -1532,8 +1540,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
     <p class="dn-sheet-line" id="dnSheetLine"></p>
     <div id="dnSheetList"></div>
-    <button type="button" class="dn-sheet-done" onclick="dnHotClose()">Done</button>
-    <a class="dn-sheet-ledger" href="{{ url_for('records') }}">⧉&nbsp; Full Record</a>
+    <div class="dn-sheet-foot">
+      <button type="button" class="dn-sheet-done" onclick="dnHotClose()">Done</button>
+      <a class="dn-sheet-ledger" href="{{ url_for('records') }}">⧉&nbsp; Full Record</a>
+    </div>
   </div>
 <script>
 var dnHotData = {{ hot_home|tojson }};
