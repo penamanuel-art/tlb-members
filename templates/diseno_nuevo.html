@@ -1533,6 +1533,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <p class="dn-sheet-line" id="dnSheetLine"></p>
     <div id="dnSheetList"></div>
     <button type="button" class="dn-sheet-done" onclick="dnHotClose()">Done</button>
+    <a class="dn-sheet-ledger" href="{{ url_for('records') }}">⧉&nbsp; Full Record</a>
   </div>
 <script>
 var dnHotData = {{ hot_home|tojson }};
