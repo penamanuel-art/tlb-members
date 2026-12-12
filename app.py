@@ -886,6 +886,8 @@ def _trial_vencido(user) -> bool:
 def _apagar_trial_si_vencido(db, user) -> bool:
     """Apaga el Platinum de UN usuario si su mes gratis venció."""
     try:
+        if _es_cuenta_casa(user):
+            return False
         if user and user["platinum_unlocked"] and _trial_vencido(user):
             db.execute(
                 "UPDATE users SET platinum_unlocked = 0, platinum_trial_ends = NULL WHERE id = ?",
@@ -906,7 +908,10 @@ def _barrer_trials_vencidos(db):
         "UPDATE users SET platinum_unlocked = 0, platinum_trial_ends = NULL "
         "WHERE platinum_unlocked = 1 AND platinum_trial_ends IS NOT NULL "
         "AND platinum_trial_ends < ? "
-        "AND (stripe_subscription_id IS NULL OR stripe_subscription_id = '')",
+        "AND (stripe_subscription_id IS NULL OR stripe_subscription_id = '') "
+        "AND LOWER(email) NOT IN ('pena.manuel@myyahoo.com', "
+        "'alexpena1509@gmail.com', 'thesharpteam8@gmail.com', "
+        "'system@value.local')",
         (datetime.now().isoformat(),),
     )
     db.commit()
@@ -1017,7 +1022,9 @@ def platinum_unlocked_for(user) -> bool:
     SIN reloj de trial. El trial y el gratis ya no desbloquean nada.)"""
     try:
         if is_alex_member(user) or is_admin_for(user):
-            return bool(user and user["platinum_unlocked"]) and not _trial_vencido(user)
+            # El dueño siempre ve la vista de miembro (2026-12-12): su
+            # acceso no depende del flag crudo.
+            return True
         return _acceso_programa(user)
     except Exception:
         return False
@@ -3291,6 +3298,31 @@ def is_alex_member(user) -> bool:
     try:
         return bool(user) and (user["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL
     except (KeyError, IndexError, TypeError):
+        return False
+
+
+CUENTAS_CASA = {
+    "pena.manuel@myyahoo.com",
+    "alexpena1509@gmail.com",
+    "thesharpteam8@gmail.com",
+    "system@value.local",
+}
+
+
+def _es_cuenta_casa(user) -> bool:
+    """True si la cuenta es de la casa (dueño/admin): su acceso Platinum
+    jamás se apaga por mecanismos automáticos (webhook de Stripe,
+    barrido de trials, corte past-due) ni por el toggle del panel —
+    la vista del dueño es siempre la de miembro (2026-12-12: la cuenta
+    de Alex quedó como gratis dos veces en un día y su Dashboard
+    escondía la jugada Sharp Edge)."""
+    try:
+        if not user:
+            return False
+        if is_admin_for(user):
+            return True
+        return (user["email"] or "").strip().lower() in CUENTAS_CASA
+    except Exception:
         return False
 
 
@@ -19671,9 +19703,11 @@ def admin_toggle_platinum():
         flash("You don't have permission.", "error")
         return redirect(url_for("home"))
     user_id = request.form.get("user_id")
-    row = db.execute("SELECT platinum_unlocked FROM users WHERE id = ?", (user_id,)).fetchone()
+    row = db.execute("SELECT platinum_unlocked, email FROM users WHERE id = ?", (user_id,)).fetchone()
     if not row:
         flash("Member not found.", "error")
+    elif row["platinum_unlocked"] and (row["email"] or "").strip().lower() in CUENTAS_CASA:
+        flash("House accounts always keep Platinum access.", "error")
     else:
         nuevo = 0 if row["platinum_unlocked"] else 1
         if nuevo:
@@ -21149,6 +21183,9 @@ def admin_api_past_due_cutoff():
         item = {"email": r["email"], "dias": dias,
                 "desde": str(desde_txt)[:10]}
         reporte.append(item)
+        if (r["email"] or "").strip().lower() in CUENTAS_CASA:
+            item["nota"] = "cuenta de la casa: no se corta"
+            continue
         if dias < 10 or dry:
             continue
         # Corte real: cancelar la suscripción en Stripe y anular la
@@ -21247,6 +21284,8 @@ def admin_test_simulate_cancel():
     row = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
     if not row:
         flash("Member not found.", "error")
+    elif email in CUENTAS_CASA:
+        flash("House accounts are protected from simulated cancellation.", "error")
     else:
         db.execute(
             "UPDATE users SET platinum_unlocked = 0, telegram_ban_pending = 1, "
@@ -27820,10 +27859,18 @@ def stripe_webhook():
             _auditar("", "suscripción creada: estado y trial de Stripe registrados")
         elif etype == "invoice.paid":
             # Factura de suscripción pagada (inicial o renovación): activar Elite.
+            # API basil: invoice.subscription ya no viene arriba; el sub id
+            # vive en parent.subscription_details.subscription. Sin esto la
+            # activación guardaba stripe_subscription_id NULL y el webhook
+            # de cancelación jamás encontraba al miembro (2026-12-12).
+            _sub_inv = data.get("subscription") or ""
+            if not _sub_inv:
+                _sub_inv = (((data.get("parent") or {}).get(
+                    "subscription_details") or {}).get("subscription") or "")
             _activar_elite(
                 data.get("customer_email") or "",
                 data.get("customer") or "",
-                data.get("subscription") or "",
+                _sub_inv,
                 "invoice.paid",
             )
             # CAPI Purchase (2026-10-30): cada factura PAGADA es una compra
@@ -27887,37 +27934,48 @@ def stripe_webhook():
                 email = row["email"]
                 if etype == "customer.subscription.deleted" or status in (
                         "canceled", "unpaid", "incomplete_expired"):
-                    # La suscripción VIVA terminó: solo se apaga el
-                    # acceso Platinum (regla 2026-11-12). SIN sello
-                    # cancel_requested_at y SIN email de cancelación:
-                    # si el miembro pidió cancelar, el sello y su email
-                    # ya salieron de /cuenta/cancelar; si no lo pidió,
-                    # nadie lo marca cancelado.
-                    db.execute(
-                        "UPDATE users SET platinum_unlocked = 0, stripe_subscription_id = NULL, "
-                        "stripe_subscription_status = ?, stripe_trial_ends = NULL "
-                        "WHERE id = ?",
-                        (status or "canceled", row["id"]))
-                    # Sin pago no hay acceso: si tiene Telegram vinculado, el cron
-                    # de la VM lo banea del canal privado Sharp Club.
-                    db.execute(
-                        "UPDATE users SET telegram_ban_pending = 1, telegram_unban_pending = 0"
-                        " WHERE id = ? AND telegram_user_id IS NOT NULL", (row["id"],))
-                    db.commit()
-                    _auditar(email, f"Elite desactivada ({etype}, status={status}, sub {sub_id or 'n/a'})")
-                    # Gerenciales (2026-10-25): aviso INTERNO de que la
-                    # suscripción terminó (no afirma que el cliente
-                    # canceló: pudo vencer, expirar o quedar unpaid).
-                    _nm = (row["nombre"] or email) if "nombre" in row.keys() else email
-                    log_notificacion(db, "cancelacion", f"Suscripción terminada: {_nm} ({status or 'deleted'})", email)
-                    # Push a Alex (2026-11-15, su pedido): la baja se hizo
-                    # efectiva — la suscripción terminó de verdad.
-                    try:
-                        _push_admin_alex(
-                            "🔴 Subscription ended",
-                            f"{_nm} ({email}) — their Platinum subscription has ended.")
-                    except Exception:
-                        pass
+                    if (email or "").strip().lower() in CUENTAS_CASA:
+                        # Cuenta de la casa (2026-12-12): el acceso del
+                        # dueño jamás se apaga por webhook; solo se
+                        # registra el estado real de su suscripción.
+                        db.execute(
+                            "UPDATE users SET stripe_subscription_status = ?, "
+                            "stripe_trial_ends = NULL WHERE id = ?",
+                            (status or "canceled", row["id"]))
+                        db.commit()
+                        _auditar(email, f"cuenta de la casa: acceso NO apagado ({etype}, status={status}, sub {sub_id or 'n/a'})")
+                    else:
+                        # La suscripción VIVA terminó: solo se apaga el
+                        # acceso Platinum (regla 2026-11-12). SIN sello
+                        # cancel_requested_at y SIN email de cancelación:
+                        # si el miembro pidió cancelar, el sello y su email
+                        # ya salieron de /cuenta/cancelar; si no lo pidió,
+                        # nadie lo marca cancelado.
+                        db.execute(
+                            "UPDATE users SET platinum_unlocked = 0, stripe_subscription_id = NULL, "
+                            "stripe_subscription_status = ?, stripe_trial_ends = NULL "
+                            "WHERE id = ?",
+                            (status or "canceled", row["id"]))
+                        # Sin pago no hay acceso: si tiene Telegram vinculado, el cron
+                        # de la VM lo banea del canal privado Sharp Club.
+                        db.execute(
+                            "UPDATE users SET telegram_ban_pending = 1, telegram_unban_pending = 0"
+                            " WHERE id = ? AND telegram_user_id IS NOT NULL", (row["id"],))
+                        db.commit()
+                        _auditar(email, f"Elite desactivada ({etype}, status={status}, sub {sub_id or 'n/a'})")
+                        # Gerenciales (2026-10-25): aviso INTERNO de que la
+                        # suscripción terminó (no afirma que el cliente
+                        # canceló: pudo vencer, expirar o quedar unpaid).
+                        _nm = (row["nombre"] or email) if "nombre" in row.keys() else email
+                        log_notificacion(db, "cancelacion", f"Suscripción terminada: {_nm} ({status or 'deleted'})", email)
+                        # Push a Alex (2026-11-15, su pedido): la baja se hizo
+                        # efectiva — la suscripción terminó de verdad.
+                        try:
+                            _push_admin_alex(
+                                "🔴 Subscription ended",
+                                f"{_nm} ({email}) — their Platinum subscription has ended.")
+                        except Exception:
+                            pass
                 else:
                     db.execute(
                         "UPDATE users SET stripe_subscription_id = ? WHERE id = ?",
