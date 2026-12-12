@@ -19176,7 +19176,7 @@ def admin_api_active_members():
     if opens is None:
         opens = {}
     excluidos = {"pena.manuel@myyahoo.com", "thesharpteam8@gmail.com",
-                 "system@value.local"}
+                 "system@value.local", "alexpena1509@gmail.com"}
     miembros = []
     for u in usuarios:
         d = dict(u)
