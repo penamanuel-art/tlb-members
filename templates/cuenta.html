@@ -131,7 +131,7 @@
     {% else %}
     <span class="acct-badge-gold">SHARP FREE</span>
     <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">You're on the free plan. Unlock Platinum — $15.99/week.</p>
-    <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Unlock Platinum →</a>
+    <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" class="acct-btn acct-btn-block">Unlock Platinum →</a>
     {% endif %}
   </div>
   {# Todo lo de pagos/suscripcion vive ahora dentro de Membership (2026-11-13, orden de Alex: membresia y suscripcion son lo mismo pa'l miembro) #}
@@ -158,7 +158,7 @@
     {% else %}
     <p style="font-size:15px;color:#9AA1AE;margin:0;">No active subscription.</p>
     <p class="acct-muted" style="margin-top:8px;">Unlock Platinum to get every official play plus the pro tools.</p>
-    <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn" style="margin-top:12px;">Unlock Platinum →</a>
+    <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" class="acct-btn" style="margin-top:12px;">Unlock Platinum →</a>
     {% endif %}
   </div>
   {% if past_due and billing and billing.card_last4 %}
@@ -274,7 +274,7 @@
       {% else %}
       <div>
         <p class="acct-muted" style="margin:0 0 6px;">⭐ <b>Platinum channel:</b> unlock your Platinum membership to get your personal invite.</p>
-        <a href="{{ url_for('desbloquear_platinum') }}" class="acct-btn acct-btn-block">Unlock Platinum →</a>
+        <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" class="acct-btn acct-btn-block">Unlock Platinum →</a>
       </div>
       {% endif %}
     </div>
