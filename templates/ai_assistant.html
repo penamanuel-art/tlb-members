@@ -42,7 +42,7 @@
 
 <div class="brain-wrap">
   <div class="brain-head">
-    <div class="kicker">PLATINUM TOOL</div>
+    <div class="kicker">SHARP EDGE TOOL</div>
     <div class="brain-ico">🧠</div>
     <h2>Brain</h2>
     <p class="sub1">How can I assist you today?</p>
@@ -151,7 +151,7 @@
     .then(function(data){
       t.remove();
       if (data && data.error === 'platinum_required') {
-        addMsg('Brain is a Platinum tool. Unlock Platinum to keep chatting.', 'bot');
+        addMsg('Brain is a Sharp Edge tool. Unlock Sharp Edge to keep chatting.', 'bot');
       } else {
         addMsg((data && data.answer) || 'Sorry, something went wrong. Try again.', 'bot');
         addCards(data && data.cards);
