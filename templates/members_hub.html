@@ -328,7 +328,7 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 <div class="ask" id="ask"><label for="nm">What should we call you?</label><div><input id="nm" type="text" maxlength="40" placeholder="Your first name" autocomplete="given-name"><button class="btn pri" id="sv">Enter</button></div></div>
 <a class="tourbtn" href="/home?tour=1">Take the tour</a></div>
 </div>
-<div class="card3 status" id="statusCard"><div class="stx" id="stA" hidden><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5EC98C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="st-tx"><div class="st-t">Not posted yet</div><p class="st-l">Alex posts the board by <b>2:00 PM ET</b> on weekdays and by <b>11:00 AM ET</b> on weekends.</p></div></div><div class="stx" id="stB"><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5EC98C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></div><div class="st-tx"><div class="st-t">Today's board is posted</div><p class="st-l"><b>4 plays today</b> · Total risk <b>$279</b> · Program, last 10: <b>3–7</b> · Sharp Edge, last 10: <b>7–3</b></p></div></div></div>
+<div class="card3 status" id="statusCard"><div class="stx" id="stA" hidden><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5EC98C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="st-tx"><div class="st-t">Not posted yet</div><p class="st-l">Alex posts the board by <b>2:00 PM ET</b> on weekdays and by <b>11:00 AM ET</b> on weekends.</p></div></div><div class="stx" id="stB"><div class="st-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5EC98C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg></div><div class="st-tx"><div class="st-t">Today's board is posted</div><p class="st-l"><b>4 plays today</b> · Total risk <b>$279</b>{% if mh.prog10 %} · Program, last 10: <b>{{ mh.prog10.w }}–{{ mh.prog10.l }}</b>{% endif %}{% if mh.se10 %} · Sharp Edge, last 10: <b>{{ mh.se10.w }}–{{ mh.se10.l }}</b>{% endif %}</p></div></div></div>
 <div class="sum">
 <div><small>YOUR BANKROLL</small><input id="bk" type="number" inputmode="decimal" value="10000" min="0" aria-label="Bankroll in dollars"><span>Edit it. Everything updates.</span></div>
 <div><small>ONE UNIT</small><b id="u">$100</b><span>1% of your bankroll</span></div>
@@ -356,11 +356,11 @@ summary{font:500 16px Unbounded,Roboto,sans-serif;padding:20px 0}
 <div class="sh"><span class="eyebrow">Performance</span><h2>Every result, graded in public</h2><p>We grade each play win or lose at the price we posted. Wins and losses sit side by side, because trust comes from showing both.</p></div>
 <div class="two">
 <div class="box"><h3>Units, last 10 plays</h3><div class="cv"><canvas id="ch" aria-label="Units chart" role="img"></canvas></div><p style="font-size:12.5px">Each point is one graded play, in units — profit divided by its stake. A loss is always −1.</p></div>
-<div class="box"><h3>Reading the form</h3><p><b style="color:var(--t)">Sharp Edge: 7–3 (70%).</b> Our top-conviction tier is running well above break-even.</p><p><b style="color:var(--t)">Official plays, last 10: 3–7 (30%).</b> A hard stretch. Ten plays is a short window, and short windows are noisy.</p><p><b style="color:var(--t)">All-time: 64–46 (58%).</b> 110 official plays graded since September 22, 2026 — every one at the price on its real ticket.</p><p>This is why we stake in small, fixed units and never chase a bad week.</p></div>
+<div class="box"><h3>Reading the form</h3>{% if mh.se10 %}<p><b style="color:var(--t)">Sharp Edge, last 10: {{ mh.se10.w }}–{{ mh.se10.l }} ({{ mh.se10.pct }}%).</b> {% if mh.se10.pct >= 55 %}Our top-conviction tier is running well above break-even.{% elif mh.se10.pct >= 45 %}Our top-conviction tier is running near break-even.{% else %}Our top-conviction tier is running below break-even lately.{% endif %}</p>{% endif %}{% if mh.prog10 %}<p><b style="color:var(--t)">Official plays, last 10: {{ mh.prog10.w }}–{{ mh.prog10.l }} ({{ mh.prog10.pct }}%).</b> {% if mh.prog10.pct >= 55 %}A strong stretch.{% elif mh.prog10.pct >= 45 %}A mixed stretch.{% else %}A hard stretch.{% endif %} Ten plays is a short window, and short windows are noisy.</p>{% endif %}{% if mh.alltime %}<p><b style="color:var(--t)">All-time: {{ mh.alltime.w }}–{{ mh.alltime.l }} ({{ mh.alltime.pct }}%).</b> {{ mh.alltime.n }} official plays graded since {{ mh.alltime.desde }} — every one at the price on its real ticket.</p>{% endif %}<p>This is why we stake in small, fixed units and never chase a bad week.</p></div>
 </div>
 <h3 style="font-size:28px;margin:34px 0 12px">Record by league</h3>
 <div class="tb"><table><thead><tr><th>League</th><th>Record</th><th>Win rate</th><th>Sample</th></tr></thead><tbody id="lg"></tbody></table></div>
-<div class="note">Our own table proves the point: MLB at 19–6 and the NBA at 9–11 come out of the same model. Judge a league over a full season, not a week.</div><div class="note">Every graded play, with its ticket, sits in the <a href="/records">full record</a>.</div>
+<div class="note">{% if mh.mlb and mh.nba %}Our own table proves the point: MLB at {{ mh.mlb.w }}–{{ mh.mlb.l }} and the NBA at {{ mh.nba.w }}–{{ mh.nba.l }} come out of the same model.{% else %}Our own table proves the point: every league above comes out of the same model.{% endif %} Judge a league over a full season, not a week.</div><div class="note">Every graded play, with its ticket, sits in the <a href="/records">full record</a>.</div>
 </section>
 
 <section id="quicklinks">
@@ -419,7 +419,7 @@ var plays=[
 {t:'plat',lg:'NCAAF',pick:'Utah Utes ML',g:'Utah Utes @ Arizona Wildcats · 10:30 PM ET',c:'img/comprobantes/2026-11-14-utah-utes.jpg',inj:0,wx:{t:58,v:'Casino Del Sol Stadium'},o:-104,mo:56.4,u:1,r:'p',th:'Utah is 9–0 and No. 2 nationally, with QB Devon Dampier healthy (27 total TDs) against an Arizona secondary thinned by injuries. The edge clears the Sharp Edge entry band, so the stake is a full unit.'}];
 var _stA=document.getElementById('stA'),_stB=document.getElementById('stB');
 if(plays.length){_stA.hidden=true;_stB.hidden=false}else{_stA.hidden=false;_stB.hidden=true}
-var lgs=[['MLB',19,6],['NFL',12,9],['NCAAF',10,5],['NHL',13,15],['NBA',9,11]];
+var lgs={{ mh.lgs_js | tojson }};
 var f='all',tr={},NM='';
 try{NM=localStorage.getItem('stname')||''}catch(e){}
 function $(n){return (n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US')}
@@ -463,7 +463,7 @@ document.getElementById('sc').innerHTML=sc.map(function(x){return '<tr><td>'+x[0
 function chart(){
 if(typeof Chart==='undefined')return;
 Chart.defaults.font.family="'Roboto',sans-serif";
-var r=[.62,-1,-1,-1,-1,-1,-1,-1,.77,.96],c=0,pts=[0];r.forEach(function(x){c+=x;pts.push(+c.toFixed(1))});
+var r={{ mh.chart_units | tojson }},c=0,pts=[0];r.forEach(function(x){c+=x;pts.push(+c.toFixed(1))});
 new Chart(document.getElementById('ch'),{type:'line',data:{labels:pts.map(function(_,i){return i?'#'+i:'Start'}),datasets:[{data:pts,borderColor:'#5EC98C',backgroundColor:'rgba(94,201,140,.08)',fill:true,tension:.3,pointRadius:3,pointBackgroundColor:'#5EC98C',borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9AA1AE'},grid:{display:false}},y:{ticks:{color:'#9AA1AE',callback:function(v){return v+'u'}},grid:{color:'#1D2029'}}}}});
 }
 document.getElementById('bk').addEventListener('input',render);
