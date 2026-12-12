@@ -243,7 +243,7 @@
         {% if _ns.n < 5 and _j.resultado in ('WON', 'LOST') %}
     <div class="notif-item">
       <span class="ni{% if _j.resultado == 'LOST' %} red{% endif %}">{% if _j.resultado == 'WON' %}✅{% else %}❌{% endif %}</span>
-      <span><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Platinum' if _j.nivel == 'ELITE' else 'Gold' }}</span></span>
+      <span><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Sharp Edge' if _j.nivel == 'ELITE' else 'Gold' }}</span></span>
       <span class="amt {% if _j.profit >= 0 %}win{% else %}loss{% endif %}">{% if _j.profit >= 0 %}+{% else %}−{% endif %}${{ '%.2f'|format(_j.profit|abs) }}</span>
     </div>
           {% set _ns.n = _ns.n + 1 %}
@@ -282,7 +282,7 @@
           {% if card_pendiente %}
           <b>Today's card is not posted yet</b><span>Check back when the card drops — with a push the moment it goes live.</span>
           {% else %}
-          <b>Today's card is posted</b><span>{{ plays|length }} {% if plays|length == 1 %}play{% else %}plays{% endif %} today — {{ plays|selectattr('nivel','equalto','ELITE')|list|length }} Platinum, {{ plays|selectattr('nivel','equalto','GOLD')|list|length }} Gold.<br>Live on your Dashboard right now.</span>
+          <b>Today's card is posted</b><span>{{ plays|length }} {% if plays|length == 1 %}play{% else %}plays{% endif %} today — {{ plays|selectattr('nivel','equalto','ELITE')|list|length }} Sharp Edge, {{ plays|selectattr('nivel','equalto','GOLD')|list|length }} Gold.<br>Live on your Dashboard right now.</span>
           {% endif %}
         </div>
         <div class="arr">›</div>
@@ -362,7 +362,7 @@
   {% endfor %}
   {% endif %}
   {% if plats %}
-  <div class="sechead"><span class="lvpill plat">Platinum</span><a class="viewall" href="{{ url_for('official_tracker') }}">View all ›</a></div>
+  <div class="sechead"><span class="lvpill plat">Sharp Edge</span><a class="viewall" href="{{ url_for('official_tracker') }}">View all ›</a></div>
   {% for p in plats %}
   {% if p.nivel in ['ELITE','PLATINUM'] and not miembro_platinum %}
   {% include "_play_card_locked.html" %}
@@ -379,12 +379,12 @@
   <a class="tst-platwave" href="{{ url_for('desbloquear_platinum') }}" style="display:block;background:linear-gradient(180deg,#1c2431,#161c23);border:1px solid #e8c766;border-radius:20px;padding:16px;margin:0 0 22px;text-decoration:none;color:#eef2f8;">
     <div style="display:flex;align-items:center;gap:10px;">
       <span style="font-size:28px;color:#e8c766;">&#9819;</span>
-      <span style="font-size:19px;font-weight:400;color:#e8c766;">Unlock Platinum</span>
+      <span style="font-size:19px;font-weight:400;color:#e8c766;">Unlock Sharp Edge</span>
       <span style="margin-left:auto;color:#e8c766;font-size:20px;">&#8250;</span>
     </div>
-    <span style="display:block;margin:10px 0 0;color:#dbe4f2;font-size:13.5px;font-weight:300;line-height:1.5;">Platinum is our highest-conviction level: moneyline picks selected by the model with strict value gates and posted before game time, with a transparent record, win or loss.</span>
+    <span style="display:block;margin:10px 0 0;color:#dbe4f2;font-size:13.5px;font-weight:300;line-height:1.5;">Sharp Edge is our highest-conviction level: moneyline picks selected by the model with strict value gates and posted before game time, with a transparent record, win or loss.</span>
     <span style="display:block;margin:8px 0 0;color:#93a4bf;font-size:12.5px;font-weight:300;line-height:1.5;">Includes full access to Gold, the full record, and notifications. $1 for your first week, then $15.99/week.</span>
-    <span style="display:inline-block;margin-top:14px;background:#5EC98C;color:#161c23;font-weight:700;border-radius:999px;padding:12px 26px;font-size:15px;">Unlock Platinum &#8250;</span>
+    <span style="display:inline-block;margin-top:14px;background:#5EC98C;color:#161c23;font-weight:700;border-radius:999px;padding:12px 26px;font-size:15px;">Unlock Sharp Edge &#8250;</span>
   </a>
   {% endif %}
 
@@ -467,7 +467,7 @@
   <div class="tst-ysec">
     <div class="tst-yhead"><h2>Yesterday<span>{{ _ymm[ayer_iso[5:7]] }} {{ ayer_iso[8:10]|int }} card</span></h2><a class="tst-fullbtn" href="{{ url_for('official_tracker') }}">↗ Full record</a></div>
     {% if _y.pn > 0 %}
-    <div class="tst-sumrow"><span class="tst-pill plat">PLATINUM</span><span class="tst-rec">{{ _y.pw }}-{{ _y.pl }}</span><span class="tst-units{% if _y.pu < 0 %} neg{% elif _y.pu > 0 %} pos{% endif %}">{{ '%+.2f'|format(_y.pu) }}u</span><span class="tst-graded">{{ _y.pn }} graded</span></div>
+    <div class="tst-sumrow"><span class="tst-pill plat">SHARP EDGE</span><span class="tst-rec">{{ _y.pw }}-{{ _y.pl }}</span><span class="tst-units{% if _y.pu < 0 %} neg{% elif _y.pu > 0 %} pos{% endif %}">{{ '%+.2f'|format(_y.pu) }}u</span><span class="tst-graded">{{ _y.pn }} graded</span></div>
     {% endif %}
     {% if _y.gn > 0 %}
     <div class="tst-sumrow"><span class="tst-pill gold">GOLD</span><span class="tst-rec">{{ _y.gw }}-{{ _y.gl }}</span><span class="tst-units{% if _y.gu < 0 %} neg{% elif _y.gu > 0 %} pos{% endif %}">{{ '%+.2f'|format(_y.gu) }}u</span><span class="tst-graded">{{ _y.gn }} graded</span></div>
@@ -480,7 +480,7 @@
       <div class="tst-playcard">
         {% if _j.comprobante %}<a href="{{ url_for('static', filename=_j.comprobante) }}" target="_blank" rel="noopener"><img class="tst-ticketimg" src="{{ url_for('static', filename=_j.comprobante) }}" alt="Original ticket" loading="lazy"></a>{% else %}<div class="tst-ticketph">Ticket</div>{% endif %}
         <div class="tst-playmain">
-          <div class="tst-playtop"><span class="tst-lvl{% if _is_plat %} plat{% else %} gold{% endif %}">{% if _is_plat %}PLATINUM{% else %}GOLD{% endif %}</span><span class="tst-meta">{% if _is_plat %}Platinum{% else %}Gold{% endif %} play · {{ _j.liga }}</span></div>
+          <div class="tst-playtop"><span class="tst-lvl{% if _is_plat %} plat{% else %} gold{% endif %}">{% if _is_plat %}SHARP EDGE{% else %}GOLD{% endif %}</span><span class="tst-meta">{% if _is_plat %}Sharp Edge{% else %}Gold{% endif %} play · {{ _j.liga }}</span></div>
           <div class="tst-pick">{{ _nick }} {% if _j.bettype == 'Moneyline' %}ML{% else %}{{ _j.bettype }}{% endif %} ({{ _j.cuota_texto or _j.cuota }})</div>
           <div class="tst-match">{{ _j.abbr }} vs {{ _j.opp_abbr }}</div>
         </div>
