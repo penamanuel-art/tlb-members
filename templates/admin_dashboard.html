@@ -9,9 +9,9 @@
    5 Jugadas de hoy · 6 Contabilidad. Etiquetas en español (es el panel
    de Alex). Solo presentación: la lógica de push (admin_crear_push) y
    de aprobación (admin_aprobar_jugadas) es la existente, sin cambios.
-   Paleta WGT medida en vivo: fondo #0C0F16, tarjeta #1D2029, verde
-   #10CC87, acento #1AE099, borde #2A2E3A, suave #9AA1AE. Tipo fino. */
-body.v2 { background: #0C0F16 !important; }
+   Paleta WGT medida en vivo: fondo #0D0F15, tarjeta #1D2029, verde
+   #5EC98C, acento #69DC9E, borde #2A2E3A, suave #9AA1AE. Tipo fino. */
+body.v2 { background: #0D0F15 !important; }
 .v2-wrap { padding-left: 10px !important; padding-right: 10px !important; padding-top: 0 !important; }
 .v2-topbar { display: none !important; }
 .v2-bottomnav { display: none !important; }
@@ -25,11 +25,11 @@ body.v2 { background: #0C0F16 !important; }
 .adm-box .bx-h { display: block; font-size: 12px; font-weight: 400; color: #9AA1AE; margin-top: 3px; }
 .adm-box .bx-r { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .adm-box .bx-n { font-size: 27px; font-weight: 650; color: #fff; line-height: 1; }
-.adm-box .bx-n.hot { color: #1AE099; }
-.adm-box .bx-ch { color: #1AE099; font-size: 19px; font-weight: 600; line-height: 1; transition: transform .18s ease; }
+.adm-box .bx-n.hot { color: #69DC9E; }
+.adm-box .bx-ch { color: #69DC9E; font-size: 19px; font-weight: 600; line-height: 1; transition: transform .18s ease; }
 .adm-box[open ] .bx-ch { transform: rotate(90deg); }
 .adm-box .bx-body { border-top: 1px solid #2A2E3A; padding: 16px 20px 18px; }
-.adm-box.push > summary { background: #10CC87; }
+.adm-box.push > summary { background: #5EC98C; }
 .adm-box.push .bx-t { color: #052017; }
 .adm-box.push .bx-h { color: rgba(5,32,23,.72); }
 .adm-box.push .bx-n { color: #052017; font-size: 15.5px; font-weight: 700; }
@@ -48,20 +48,20 @@ body.v2 { background: #0C0F16 !important; }
 .adm-tile { background: #262B38; border: 1px solid #2A2E3A; border-radius: 14px; padding: 11px 8px 9px; text-align: center; }
 .adm-tile .l { display: block; font-size: 0.6rem; font-weight: 600; letter-spacing: 1px; color: #9AA1AE; text-transform: uppercase; white-space: nowrap; }
 .adm-tile .n { display: block; font-size: 18px; font-weight: 650; color: #fff; line-height: 1.1; margin-top: 2px; }
-.adm-link { display: inline-block; margin-top: 12px; color: #1AE099; font-weight: 650; font-size: 0.9rem; text-decoration: none; }
+.adm-link { display: inline-block; margin-top: 12px; color: #69DC9E; font-weight: 650; font-size: 0.9rem; text-decoration: none; }
 /* Formulario de push dentro del cuadro 3 (mismos campos del compositor) */
 .pf-l { display: block; font-size: 0.7rem; font-weight: 600; letter-spacing: 1px; color: #9AA1AE; text-transform: uppercase; margin: 12px 0 6px; }
 .pf-l:first-child { margin-top: 0; }
 .pf-in { width: 100%; box-sizing: border-box; background: #262B38; border: 1px solid #2A2E3A; border-radius: 12px; color: #fff; padding: 11px 12px; font-size: 15px; font-family: inherit; }
-.pf-in:focus { outline: none; border-color: #10CC87; }
+.pf-in:focus { outline: none; border-color: #5EC98C; }
 .pf-aud { display: flex; gap: 8px; }
 .pf-aud label { flex: 1; display: block; background: #262B38; border: 1px solid #2A2E3A; border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .pf-aud label small { display: block; font-weight: 400; font-size: 0.72rem; color: #9AA1AE; margin-top: 2px; }
-.pf-aud input { accent-color: #10CC87; margin-right: 6px; }
-.send-btn { width: 100%; background: #10CC87; color: #052017; border: none; border-radius: 14px; padding: 12px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 14px; display: block; }
+.pf-aud input { accent-color: #5EC98C; margin-right: 6px; }
+.send-btn { width: 100%; background: #5EC98C; color: #052017; border: none; border-radius: 14px; padding: 12px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 14px; display: block; }
 .status-badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
 .status-pend { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.35); }
-.status-sent { background: rgba(16,204,135,.13); color: #1AE099; border: 1px solid rgba(16,204,135,.35); }
+.status-sent { background: rgba(94,201,140,.13); color: #69DC9E; border: 1px solid rgba(94,201,140,.35); }
 </style>
 
 <div class="adm">
@@ -86,7 +86,7 @@ body.v2 { background: #0C0F16 !important; }
         <div class="mrow">
           <span class="mn">{{ m.nombre }}<span class="ms">{{ m.email }}</span></span>
           {% if m.trial %}<span class="mb" style="color:#E8C766;border-color:#E8C766;">PRUEBA{% if m.dias is not none %} · {{ m.dias }}d{% endif %}</span>
-          {% elif m.platinum %}<span class="mb" style="color:#1AE099;border-color:#1AE099;">PLATINUM</span>
+          {% elif m.platinum %}<span class="mb" style="color:#69DC9E;border-color:#69DC9E;">PLATINUM</span>
           {% else %}<span class="mb" style="color:#9AA1AE;border-color:#9AA1AE;">GRATIS</span>{% endif %}
         </div>
         {% else %}
@@ -111,7 +111,7 @@ body.v2 { background: #0C0F16 !important; }
       {% for m in paying %}
       <div class="mrow">
         <span class="mn">{{ m.nombre }}<span class="ms">{{ m.email }}</span></span>
-        <span class="mb" style="color:#1AE099;border-color:#1AE099;">PLATINUM</span>
+        <span class="mb" style="color:#69DC9E;border-color:#69DC9E;">PLATINUM</span>
       </div>
       {% else %}
       <p class="adm-muted" style="margin:0;">Todavía no hay Platinum pagando.</p>
@@ -159,7 +159,7 @@ body.v2 { background: #0C0F16 !important; }
       {% for a in app_instalados|default([], true) %}
       <div class="mrow">
         <span class="mn">{{ a.nombre }}<span class="ms">{{ a.email }} · desde {{ a.desde[:10] }} · última {{ a.ultima[:16].replace('T', ' ') }}</span></span>
-        <span class="mb" style="color:#1AE099;border-color:#1AE099;">{{ a.aperturas }} aperturas</span>
+        <span class="mb" style="color:#69DC9E;border-color:#69DC9E;">{{ a.aperturas }} aperturas</span>
       </div>
       {% else %}
       <p class="adm-muted" style="margin:0;">Todavía nadie ha puesto la app.</p>
@@ -185,7 +185,7 @@ body.v2 { background: #0C0F16 !important; }
             <div style="margin-bottom:12px;">
               <span class="status-badge status-pend">⏳ PENDIENTE</span>
               <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                <input type="checkbox" name="play_ids" value="{{ pid }}" class="sel-check" style="width:22px;height:22px;accent-color:#10CC87;">
+                <input type="checkbox" name="play_ids" value="{{ pid }}" class="sel-check" style="width:22px;height:22px;accent-color:#5EC98C;">
                 <label style="color:#fff;font-size:0.9rem;font-weight:600;">Seleccionar</label>
               </div>
               {% include "_play_card_v5.html" %}
@@ -248,7 +248,7 @@ body.v2 { background: #0C0F16 !important; }
       </div>
       <div style="margin-top:12px;">
         {% for p in ingresos.ultimos %}
-        <div class="mrow"><span class="mn">💵 Pago recibido</span><span class="mb" style="color:#1AE099;border-color:#1AE099;">${{ '%.2f'|format(p.monto) }} · {{ p.fecha }}</span></div>
+        <div class="mrow"><span class="mn">💵 Pago recibido</span><span class="mb" style="color:#69DC9E;border-color:#69DC9E;">${{ '%.2f'|format(p.monto) }} · {{ p.fecha }}</span></div>
         {% else %}
         <p class="adm-muted" style="margin:0;">Todavía no hay pagos.</p>
         {% endfor %}
