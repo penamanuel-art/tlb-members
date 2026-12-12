@@ -180,7 +180,7 @@ a.tier:hover{border-color:var(--au)}
 {% set _inj = _ci.get('injuries') if _ci else none %}
 {% set w = p.writeup if p.writeup is defined and p.writeup else {} %}
 <article class="pick{% if is_vip %} plat{% endif %}" data-t="{% if is_vip or is_vault %}plat{% elif p.nivel == 'GOLD' %}gold{% elif is_free %}free{% elif is_value %}value{% else %}gold{% endif %}">
-<div class="ph"><b>{% if is_vip %}💎 PLATINUM PLAY{% elif is_value %}💎 VALUE PLAY{% elif is_free %}FREE PICK{% elif is_vault %}🔒 THE VAULT PLAY{% else %}👑 GOLD PLAY{% endif %}</b><span class="lgc">{{ p.liga }}</span></div>
+<div class="ph"><b>{% if is_vip %}💎 SHARP EDGE PLAY{% elif is_value %}💎 VALUE PLAY{% elif is_free %}FREE PICK{% elif is_vault %}🔒 THE VAULT PLAY{% else %}👑 GOLD PLAY{% endif %}</b><span class="lgc">{{ p.liga }}</span></div>
 <div class="pb"><div style="display:flex;gap:10px;align-items:flex-start">{% if _logo %}<img class="logoimg" src="{{ _logo }}" alt="{{ p.abbr }} logo" loading="lazy" onerror="this.remove()">{% endif %}<div><h3>{{ p.team_name or p.abbr }} {{ _bt_label }}</h3><div class="gm">{{ p.team_name or p.abbr }} @ {{ p.opp_name or p.opp_abbr }}{% if _hora %} · {{ _hora }}{% endif %}</div>
 {% if (_ln and _ln.moved) or (_w and _w.temp_f is defined and _w.temp_f is not none) or (_w and _w.indoor) or _inj or (p.poly is defined and p.poly is number) %}
 <div class="pills">
@@ -216,20 +216,20 @@ a.tier:hover{border-color:var(--au)}
 
 {% macro locked_card(p) %}
 <article class="pick plat" data-t="plat">
-<div class="ph"><b>{% if p.nivel == 'VAULT' %}🔒 THE VAULT PLAY{% elif p.nivel in ('GOLD', 'FREE') %}GOLD{% else %}💎 PLATINUM{% endif %}</b><span class="lgc">{{ p.liga }}{% if p.hora %} · {{ p.hora }}{% elif p.game_time_et %} · {{ p.game_time_et }}{% endif %}</span><span class="lgc" style="color:var(--au);border-color:var(--au)">🔒 LOCKED</span></div>
+<div class="ph"><b>{% if p.nivel == 'VAULT' %}🔒 THE VAULT PLAY{% elif p.nivel in ('GOLD', 'FREE') %}GOLD{% else %}💎 SHARP EDGE{% endif %}</b><span class="lgc">{{ p.liga }}{% if p.hora %} · {{ p.hora }}{% elif p.game_time_et %} · {{ p.game_time_et }}{% endif %}</span><span class="lgc" style="color:var(--au);border-color:var(--au)">🔒 LOCKED</span></div>
 <div class="pb">
 <div class="lockblur" aria-hidden="true">
 <div style="height:22px;width:62%;background:#2A3350;border-radius:6px;margin:10px 0 8px"></div>
 <div style="display:flex;gap:10px"><div style="height:14px;width:34%;background:#232B47;border-radius:5px"></div><div style="height:14px;width:26%;background:#232B47;border-radius:5px"></div></div>
 {% if p.ticket_url is defined and p.ticket_url %}<img src="{{ p.ticket_url }}" alt="" style="width:100%;border-radius:12px;margin-top:10px;display:block">{% endif %}
 </div>
-<h3 style="margin-top:12px">Platinum members see this pick.</h3>
-<p style="color:var(--m);font-size:14.5px;margin:6px 0 0">This play is for Platinum members. Unlock it to see the pick, the price and the verified ticket.</p>
+<h3 style="margin-top:12px">Sharp Edge members see this pick.</h3>
+<p style="color:var(--m);font-size:14.5px;margin:6px 0 0">This play is for Sharp Edge members. Unlock it to see the pick, the price and the verified ticket.</p>
 </div>
-<div class="ac"><a class="btn pri" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">Unlock Platinum →</a></div>
+<div class="ac"><a class="btn pri" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">Unlock Sharp Edge →</a></div>
 <div class="ac" style="padding-top:0">
 <a class="btn" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">↗ Place at Novig</a>
-<button class="btn" data-share="The Sharp Team — Platinum play" style="flex:0 0 52px;text-align:center" aria-label="Share">↗</button>
+<button class="btn" data-share="The Sharp Team — Sharp Edge play" style="flex:0 0 52px;text-align:center" aria-label="Share">↗</button>
 <a class="btn" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">🎫 Receipt</a>
 <a class="btn" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">+ Track</a>
 </div>
@@ -240,21 +240,21 @@ a.tier:hover{border-color:var(--au)}
 <div class="wrap">
 <div class="hero">
 <div>{% if fecha %}<div class="eyebrow">{{ fecha }}</div>{% endif %}<h1>{{ saludo or 'Welcome' }}, <em>{{ nombre_corto or 'Member' }}</em>.</h1><p>{% if card_pendiente is defined and card_pendiente %}Today's card is not posted yet — plays post by 2:00 PM ET on weekdays, 11:00 AM ET on weekends. Every play appears here first, with its real ticket. Yesterday's results are in the record below.{% elif _plays %}Today's board is posted — Officials: {{ _plays|length }} {% if _plays|length == 1 %}play{% else %}plays{% endif %}{% if _today and (_today.w or _today.l) %} · {{ _today.w }}–{{ _today.l }} so far{% endif %}{% if hay_live is defined and hay_live %} · a game is live right now{% elif esperando is defined and esperando %} · first game still to come{% endif %}. Every play below carries its price, its stake and its verified ticket.{% else %}Every play on the board carries its price, its stake and its verified ticket — posted before game time, graded in the open.{% endif %}</p></div>
-<div class="card3"><div class="t"><span>The Sharp Team</span><span>{{ etiqueta_miembro or 'Member' }}</span></div><div class="n">{{ nombre_completo or nombre_corto or 'Member' }}</div><div class="b"><span>{% if en_mes_gratis %}Platinum · on us{% if mes_gratis_hasta %} until {{ mes_gratis_hasta }}{% endif %}{% elif _mp %}Platinum · active member{% else %}Free member{% endif %}</span><span>{% if en_mes_gratis and mes_gratis_dias is defined and mes_gratis_dias is not none %}{% if mes_gratis_dias == 0 %}ends today{% elif mes_gratis_dias == 1 %}1 day left{% else %}{{ mes_gratis_dias }} days left{% endif %}{% elif dias_miembro is defined %}Day {{ dias_miembro }} as a member{% endif %}</span></div></div>
+<div class="card3"><div class="t"><span>The Sharp Team</span><span>{{ etiqueta_miembro or 'Member' }}</span></div><div class="n">{{ nombre_completo or nombre_corto or 'Member' }}</div><div class="b"><span>{% if en_mes_gratis %}Sharp Edge · on us{% if mes_gratis_hasta %} until {{ mes_gratis_hasta }}{% endif %}{% elif _mp %}Sharp Edge · active member{% else %}Free member{% endif %}</span><span>{% if en_mes_gratis and mes_gratis_dias is defined and mes_gratis_dias is not none %}{% if mes_gratis_dias == 0 %}ends today{% elif mes_gratis_dias == 1 %}1 day left{% else %}{{ mes_gratis_dias }} days left{% endif %}{% elif dias_miembro is defined %}Day {{ dias_miembro }} as a member{% endif %}</span></div></div>
 </div>
 {% if _prog or _res or _plat10 or _tirita or (risk_hoy is defined and risk_hoy) %}
 <div class="sum">
 {% if _prog %}<div><small>PROGRAM RECORD</small><b>{{ _prog.w }}–{{ _prog.l }}</b><span>{{ _prog.win_rate }}% win rate · all-time, incl. today</span></div>{% elif _res %}<div><small>PROGRAM RECORD</small><b>{{ _res.ganadas }}–{{ _res.perdidas }}</b><span>{{ _res.win_rate }}% win rate · all-time</span></div>{% endif %}
 {% if _prog %}<div><small>PROGRAM NET</small><b>{{ _prog.net_display }}</b><span>Settled profit, all-time</span></div>{% elif _res %}<div><small>PROGRAM NET</small><b>{{ _res.profit_display }}</b><span>Settled profit, all-time</span></div>{% endif %}
-{% if _plat10 %}<div><small>PLATINUM · LAST 10</small><b>{{ _plat10.w }}–{{ _plat10.l }}</b><span>{{ _plat10.pct }}% · the top tier's recent form</span></div>{% elif _tirita %}<div><small>{{ _tirita.etiqueta|upper }} · LAST 10</small><b>{{ _tirita.w }}–{{ _tirita.l }}</b><span>in the last 10 plays across all sports</span></div>{% endif %}
+{% if _plat10 %}<div><small>SHARP EDGE · LAST 10</small><b>{{ _plat10.w }}–{{ _plat10.l }}</b><span>{{ _plat10.pct }}% · the top tier's recent form</span></div>{% elif _tirita %}<div><small>{{ _tirita.etiqueta|upper }} · LAST 10</small><b>{{ _tirita.w }}–{{ _tirita.l }}</b><span>in the last 10 plays across all sports</span></div>{% endif %}
 {% if risk_hoy is defined and risk_hoy %}<div><small>YOUR RISK TODAY</small><b>${{ '%.2f'|format(risk_hoy.total) }}</b><span>{{ risk_hoy.pct }}% of your bankroll · {{ risk_hoy.n }} {% if risk_hoy.n == 1 %}play{% else %}plays{% endif %} at risk</span></div>{% endif %}
 </div>
 {% endif %}
 
 <section id="desk">
 <div class="sh"><span class="eyebrow">The desk{% if _plays %} · {{ _plays|length }} {% if _plays|length == 1 %}play{% else %}plays{% endif %} today{% endif %}</span><h2>Where our model sees more than the market</h2><p>Each play shows our estimated win chance, the chance the price needs, and the gap between them. We only publish a play when that gap is positive — and when it is not, we say so on the card.</p></div>
-<div class="read"><div><b>1. Check the edge.</b> It is our chance minus the price's break-even chance.</div><div><b>2. Check the stake.</b> Platinum $100 fixed · Gold $60 fixed, always in units.</div><div><b>3. Open the analysis.</b> Every number under WHY WE LIKE IT traces back to the model.</div></div>
-<div class="tabs" role="group" aria-label="Filter"><button aria-pressed="true" data-f="all">All plays</button><button aria-pressed="false" data-f="gold">Gold</button><button aria-pressed="false" data-f="plat">Platinum</button></div>
+<div class="read"><div><b>1. Check the edge.</b> It is our chance minus the price's break-even chance.</div><div><b>2. Check the stake.</b> Sharp Edge $100 fixed · Gold $60 fixed, always in units.</div><div><b>3. Open the analysis.</b> Every number under WHY WE LIKE IT traces back to the model.</div></div>
+<div class="tabs" role="group" aria-label="Filter"><button aria-pressed="true" data-f="all">All plays</button><button aria-pressed="false" data-f="gold">Gold</button><button aria-pressed="false" data-f="plat">Sharp Edge</button></div>
 <div class="list" id="plays">
 {% set frees = _plays|selectattr('nivel','equalto','FREE')|list %}
 {% set golds = _plays|selectattr('nivel','equalto','GOLD')|list %}
@@ -266,7 +266,7 @@ a.tier:hover{border-color:var(--au)}
 <article class="pick"><div class="pb" style="padding-top:16px;padding-bottom:16px"><h3>Today's plays</h3><p style="color:var(--m);font-size:14.5px;margin:6px 0 0">Today's card posts as soon as the edge is verified — 2:00 PM ET on weekdays, 11:00 AM ET on weekends. Every play appears here first, with its real ticket.</p></div></article>
 {% endif %}
 {% if not _mp and not plats and _plays %}
-<article class="pick"><div class="pb" style="padding-top:16px"><h3>Platinum plays on today's board</h3><p style="color:var(--m);font-size:14.5px;margin:6px 0 0">Included with a Platinum membership. Platinum members only.<br>$15.99/week · cancel anytime</p></div><div class="ac"><a class="btn pri" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">Unlock Platinum →</a></div></article>
+<article class="pick"><div class="pb" style="padding-top:16px"><h3>Sharp Edge plays on today's board</h3><p style="color:var(--m);font-size:14.5px;margin:6px 0 0">Included with a Sharp Edge membership. Sharp Edge members only.<br>$15.99/week · cancel anytime</p></div><div class="ac"><a class="btn pri" href="{{ url_for('desbloquear_platinum') }}" style="flex:1;text-align:center">Unlock Sharp Edge →</a></div></article>
 {% endif %}
 </div>
 </section>
