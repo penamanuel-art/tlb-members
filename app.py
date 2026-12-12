@@ -157,6 +157,80 @@ PLATINUM_PRICE_ENTRADA_1 = "price_1UJM7pRwCjFIsFzUtR3dAsXd"
 PLATINUM_TRIAL_DAYS = 7
 PLATINUM_TRIAL_OFFER = "trial_7d_1599_v1"
 PLATINUM_WEEKLY_CENTS = 1599
+# OPCIÓN MENSUAL (2026-12-12, orden de Alex: «ponlo mensual billing
+# que sea nada más diez noventa y nueve mensual... que salga diez
+# noventa y nueve a la semana. Si es mensual» + pastilla «Save $22»
+# como el «Save $816» de la referencia): interruptor en el resumen
+# del checkout. Apagado = semanal $15.99 (default). Prendido =
+# mensual $47.62/mes, que son $10.99/semana exactos
+# (10.99 × 52 ÷ 12 = 47.62). Ahorro real: $69.29/mes equivalente
+# semanal − $47.62 = $21.67/mes; la pastilla lo redondea a $22.
+# PLATINUM_MONTHLY_CENTS es el único lugar del número mensual. El
+# precio de Stripe se resuelve (y se crea si falta) por lookup_key
+# con la llave del servidor: _platinum_monthly_price_id().
+PLATINUM_MONTHLY_CENTS = 4762
+PLATINUM_MONTHLY_WEEKLY_EQUIV_CENTS = 1099
+PLATINUM_MONTHLY_SAVE_DOLLARS = 22
+PLATINUM_MONTHLY_LOOKUP_KEY = "platinum_monthly_4762"
+_PLATINUM_MONTHLY_PRICE_CACHE = {"id": ""}
+
+
+def _platinum_plan(raw):
+    """Plan de cobro elegido en el checkout: 'monthly' solo si el
+    cliente lo pide expreso; cualquier otra cosa = 'weekly'."""
+    return "monthly" if (raw or "").strip().lower() == "monthly" \
+        else "weekly"
+
+
+def _platinum_monthly_price_id(stripe):
+    """Id del precio mensual $47.62 de Platinum, creado si no
+    existe (get-or-create por lookup_key, idempotente). Devuelve
+    '' si Stripe no responde: el plan semanal nunca depende de
+    esto. El producto sale del precio semanal vigente."""
+    _cached = _PLATINUM_MONTHLY_PRICE_CACHE.get("id") or ""
+    if _cached:
+        return _cached
+    try:
+        _lst = stripe.Price.list(
+            lookup_keys=[PLATINUM_MONTHLY_LOOKUP_KEY],
+            active=True, limit=5)
+        for _p in (_lst.get("data") or []):
+            _rec = _p.get("recurring") or {}
+            if (_p.get("unit_amount") == PLATINUM_MONTHLY_CENTS
+                    and (_rec.get("interval") or "") == "month"
+                    and int(_rec.get("interval_count") or 1) == 1):
+                _PLATINUM_MONTHLY_PRICE_CACHE["id"] = _p.get("id") or ""
+                return _PLATINUM_MONTHLY_PRICE_CACHE["id"]
+        _semanal = stripe.Price.retrieve(PLATINUM_PRICE_SEMANAL)
+        _producto = _semanal.get("product")
+        if isinstance(_producto, dict):
+            _producto = _producto.get("id")
+        if not _producto:
+            return ""
+        _nuevo = stripe.Price.create(
+            product=_producto,
+            unit_amount=PLATINUM_MONTHLY_CENTS,
+            currency="usd",
+            recurring={"interval": "month", "interval_count": 1},
+            lookup_key=PLATINUM_MONTHLY_LOOKUP_KEY,
+            transfer_lookup_key=True,
+            nickname="Platinum monthly $47.62",
+            metadata={"plan": "platinum", "billing": "monthly"},
+        )
+        _PLATINUM_MONTHLY_PRICE_CACHE["id"] = _nuevo.get("id") or ""
+        return _PLATINUM_MONTHLY_PRICE_CACHE["id"]
+    except Exception as _e:
+        print("[checkout] precio mensual no resuelto: %r" % (_e,),
+              flush=True)
+        return ""
+
+
+def _platinum_plan_price_id(stripe, plan):
+    """Precio de Stripe del plan elegido ('' si el mensual no se
+    pudo resolver)."""
+    if plan == "monthly":
+        return _platinum_monthly_price_id(stripe)
+    return PLATINUM_PRICE_SEMANAL
 
 # RETIRADA 2026-11-07 (orden de Alex: «quita el mes gratis para
 # TODOS»): la oferta "$1 + primer mes gratis" dejó de existir en página,
@@ -18160,6 +18234,20 @@ def checkout_platinum():
     except (KeyError, IndexError, TypeError):
         past_due = False
     trial_eligible = _platinum_trial_eligible(user)
+    # Plan de la vuelta de pago (confirmación): el que trae la URL
+    # del redirect; si no, el monto cobrado manda ($47.62 = mensual).
+    plan = _platinum_plan(request.args.get("plan"))
+    # El precio mensual se resuelve al cargar (get-or-create): la
+    # primera carga crea el precio $47.62 en Stripe si falta. Un
+    # fallo aquí no rompe la página: el interruptor sigue visible
+    # y los endpoints reintentan la resolución al cobrar.
+    if STRIPE_SECRET_KEY:
+        try:
+            import stripe as _stripe_mod
+            _stripe_mod.api_key = STRIPE_SECRET_KEY
+            _platinum_monthly_price_id(_stripe_mod)
+        except Exception:
+            pass
     checkout_ok = False
     fb_purchase = None
     fb_purchase_eid = None
@@ -18202,6 +18290,11 @@ def checkout_platinum():
                 _desbloquear_limpiar_intento(user, _intento)
             except Exception:
                 pass
+    if fb_purchase == "%.2f" % (PLATINUM_MONTHLY_CENTS / 100):
+        plan = "monthly"
+    _plan_cents = (PLATINUM_MONTHLY_CENTS if plan == "monthly"
+                   else PLATINUM_WEEKLY_CENTS)
+    _plan_period = "month" if plan == "monthly" else "week"
     return render_template(
         "checkout.html",
         ya_desbloqueada=platinum_unlocked_for(user),
@@ -18211,6 +18304,12 @@ def checkout_platinum():
         first_charge_date=_platinum_first_charge_date(
             user, trial_eligible=trial_eligible),
         weekly_cents=PLATINUM_WEEKLY_CENTS,
+        monthly_cents=PLATINUM_MONTHLY_CENTS,
+        monthly_equiv_cents=PLATINUM_MONTHLY_WEEKLY_EQUIV_CENTS,
+        monthly_save_dollars=PLATINUM_MONTHLY_SAVE_DOLLARS,
+        plan=plan,
+        conf_amount="$%.2f" % (_plan_cents / 100),
+        conf_then="$%.2f/%s" % (_plan_cents / 100, _plan_period),
         stripe_pk=STRIPE_PUBLISHABLE_KEY,
         stripe_embed_ok=bool(STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY),
         checkout_ok=checkout_ok,
@@ -18311,10 +18410,15 @@ def checkout_start_trial():
     setup_intent_id = (_body.get("setupIntent") or "").strip()
     if not setup_intent_id:
         return jsonify({"error": "setup intent required"}), 400
+    plan = _platinum_plan(_body.get("plan"))
     email = (user["email"] or "").strip()
     try:
         import stripe
         stripe.api_key = STRIPE_SECRET_KEY
+        price_id = _platinum_plan_price_id(stripe, plan)
+        if not price_id:
+            return jsonify({"error": "could not start trial"}), 502
+        monthly_price_id = _platinum_monthly_price_id(stripe)
         db = get_db()
         si = stripe.SetupIntent.retrieve(setup_intent_id)
         if (si.get("status") or "") != "succeeded":
@@ -18331,7 +18435,11 @@ def checkout_start_trial():
             _guardado = ""
         if _guardado and _guardado != customer_id:
             return jsonify({"error": "card not confirmed"}), 409
-        # Idempotencia: suscripción viva del precio semanal ya puesta.
+        # Idempotencia: suscripción viva de Platinum (semanal o
+        # mensual) ya puesta — se devuelve tal cual, sin crear otra.
+        _precios_platinum = {PLATINUM_PRICE_SEMANAL}
+        if monthly_price_id:
+            _precios_platinum.add(monthly_price_id)
         try:
             _subs = stripe.Subscription.list(
                 customer=customer_id, status="all", limit=20)
@@ -18341,7 +18449,7 @@ def checkout_start_trial():
                     continue
                 _items = ((_s.get("items") or {}).get("data")) or []
                 if not any((it.get("price") or {}).get("id")
-                           == PLATINUM_PRICE_SEMANAL for it in _items):
+                           in _precios_platinum for it in _items):
                     continue
                 _trial_txt = None
                 if _s.get("trial_end"):
@@ -18359,9 +18467,13 @@ def checkout_start_trial():
                      _trial_txt, user["id"]))
                 db.commit()
                 session.pop("checkout_setup_attempt", None)
+                _plan_vivo = ("monthly" if any(
+                    (it.get("price") or {}).get("id") == monthly_price_id
+                    for it in _items) else "weekly")
                 return jsonify({
                     "ok": True,
                     "subscription": _s.get("id"),
+                    "plan": _plan_vivo,
                     "trialEnd": _trial_txt,
                     "firstChargeDate": _platinum_first_charge_date(
                         user, trial_eligible=True),
@@ -18374,7 +18486,7 @@ def checkout_start_trial():
             return jsonify({"error": "could not start trial"}), 502
         sub = stripe.Subscription.create(
             customer=customer_id,
-            items=[{"price": PLATINUM_PRICE_SEMANAL}],
+            items=[{"price": price_id}],
             trial_period_days=PLATINUM_TRIAL_DAYS,
             default_payment_method=pm_id,
             payment_settings={
@@ -18387,6 +18499,7 @@ def checkout_start_trial():
                 "member_id": str(user["id"]),
                 "access": "platinum",
                 "plan": "platinum",
+                "billing": plan,
                 "offer": PLATINUM_TRIAL_OFFER,
                 "source": "checkout-trial",
             },
@@ -18410,6 +18523,7 @@ def checkout_start_trial():
         return jsonify({
             "ok": True,
             "subscription": sub.get("id"),
+            "plan": plan,
             "trialEnd": _trial_txt,
             "firstChargeDate": _platinum_first_charge_date(
                 user, trial_eligible=True),
@@ -18902,8 +19016,11 @@ def _desbloquear_limpiar_intento(user, intento):
                 _items = ((_s.get("items") or {}).get("data")) or []
                 _precios = [(it.get("price") or {}).get("id")
                             for it in _items]
+                _mensual_id = _platinum_monthly_price_id(stripe)
                 if PLATINUM_PRICE_SEMANAL not in _precios and \
-                        PLATINUM_PRICE_ENTRADA_1 not in _precios:
+                        PLATINUM_PRICE_ENTRADA_1 not in _precios and \
+                        (not _mensual_id
+                         or _mensual_id not in _precios):
                     continue
                 _pi = _invoice_payment_intent(_inv.get("id"))
                 if (_pi.get("status") or "") in (
@@ -19095,7 +19212,8 @@ def _desbloquear_limpiar_cascaron_webhook(db, customer_id, sub_id="",
         return False
 
 
-def _desbloquear_subscription_intent(user, email, customer_id):
+def _desbloquear_subscription_intent(user, email, customer_id,
+                                    plan="weekly"):
     """Payment Element de /desbloquear-platinum (2026-11-11, orden de
     Alex: formulario corto tipo WGT, SOLO tarjeta, sin Apple Pay): crea
     la suscripción Platinum EN EL SERVIDOR con SOLO el precio semanal
@@ -19192,15 +19310,21 @@ def _desbloquear_subscription_intent(user, email, customer_id):
         # jamás un schedule de $1 nuevo.
         if not _ya_se_suscribio_platinum(user):
             return jsonify({"error": "trial checkout required"}), 409
+        # Plan directo elegido en el checkout (2026-12-12): semanal
+        # $15.99 o mensual $47.62, sin prueba (ya se suscribió).
+        plan = _platinum_plan(plan)
+        price_id = _platinum_plan_price_id(stripe, plan)
+        if not price_id:
+            return jsonify({"error": "could not create subscription"}), 502
         # Reusar una suscripción incomplete viva de este cliente con el
-        # precio semanal: su PaymentIntent sigue válido para pagar.
+        # precio del plan elegido: su PaymentIntent sigue válido.
         try:
             subs = stripe.Subscription.list(
                 customer=customer_id, status="incomplete", limit=10)
             for s in (subs.get("data") or []):
                 items = ((s.get("items") or {}).get("data")) or []
                 if not any((it.get("price") or {}).get("id")
-                           == PLATINUM_PRICE_SEMANAL for it in items):
+                           == price_id for it in items):
                     continue
                 inv_id = s.get("latest_invoice")
                 if isinstance(inv_id, dict):
@@ -19225,12 +19349,13 @@ def _desbloquear_subscription_intent(user, email, customer_id):
                         }
                         return jsonify({"clientSecret": secret,
                                         "flow": "payment_element",
+                                        "plan": plan,
                                         "subscription": s.get("id")})
         except Exception:
             pass
         sub = stripe.Subscription.create(
             customer=customer_id,
-            items=[{"price": PLATINUM_PRICE_SEMANAL}],
+            items=[{"price": price_id}],
             payment_behavior="default_incomplete",
             payment_settings={
                 "payment_method_types": ["card"],
@@ -19242,7 +19367,9 @@ def _desbloquear_subscription_intent(user, email, customer_id):
                 "member_id": str(user["id"]),
                 "access": "platinum",
                 "plan": "platinum",
-                "offer": "directo_1599",
+                "billing": plan,
+                "offer": ("directo_4762" if plan == "monthly"
+                          else "directo_1599"),
                 "source": "desbloquear-payment-element",
             },
         )
@@ -19275,6 +19402,7 @@ def _desbloquear_subscription_intent(user, email, customer_id):
         }
         return jsonify({"clientSecret": secret,
                         "flow": "payment_element",
+                        "plan": plan,
                         "subscription": sub.get("id")})
     except Exception as _e:
         print("[desbloquear-pe] error creando suscripcion: %r" % (_e,),
@@ -19316,7 +19444,13 @@ def desbloquear_checkout_session():
     # decide: primera vez → schedule con $1; ya suscrito antes →
     # directo $15.99. La rama de Checkout Session incrustada que
     # sigue abajo quedó retirada.
-    return _desbloquear_subscription_intent(user, email, customer_id)
+    # Plan directo del checkout (2026-12-12): el interruptor
+    # mensual manda {"plan": "monthly"} ($47.62/mes); sin eso,
+    # semanal $15.99 como siempre.
+    _plan_body = request.get_json(silent=True) or {}
+    return _desbloquear_subscription_intent(
+        user, email, customer_id,
+        plan=_platinum_plan(_plan_body.get("plan")))
     # Payment Element (2026-11-11): con {"flow": "payment_element"} este
     # MISMO endpoint devuelve el client_secret del PaymentIntent de la
     # suscripción creada en el servidor (formulario corto de la página,
