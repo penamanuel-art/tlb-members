@@ -619,17 +619,25 @@
     document.querySelectorAll('[data-live-strip]').forEach(function(el){
       var r = byId[el.getAttribute('data-live-strip')];
       if (r) {
-        // [logo] SA 29 - 42 BOS [logo] · 2nd 6:13 (orden de Alex
-        // 2026-12-11 ~9:01 PM ET: cada equipo con su loguito pegado
-        // a su nombre; sin logo en la fuente, no sale nada).
+        // [logo] SA 40 - 53 [logo] BOS · Halftime (orden de Alex
+        // 2026-12-11 ~9:21 PM ET: el loguito ANTES del nombre en
+        // los dos lados, el de la derecha igual que el de la
+        // izquierda; sin logo en la fuente, no sale nada).
         el.textContent = '';
         var la = logo(r.strip_away_logo);
         if (la) el.appendChild(la);
+        var txt = r.strip_score || r.strip_txt;
+        var m = /^(.+? \d+ - \d+) (\S+)$/.exec(txt);
         var sc = document.createElement('span');
-        sc.textContent = r.strip_score || r.strip_txt;
+        sc.textContent = m ? m[1] : txt;
         el.appendChild(sc);
         var lh = logo(r.strip_home_logo);
         if (lh) el.appendChild(lh);
+        if (m) {
+          var hm = document.createElement('span');
+          hm.textContent = m[2];
+          el.appendChild(hm);
+        }
         if (r.strip_mid) {
           var md = document.createElement('span');
           md.textContent = r.strip_mid;
