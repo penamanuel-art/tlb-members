@@ -93,7 +93,7 @@ body.v2 { background: #0D0F15 !important; }
   <div class="au-head">
     <h1 class="au-title">Admin</h1>
     <div class="au-date">{{ fecha_larga }}</div>
-    <p class="au-resumen"><b>{{ conteo_miembros.total }}</b> miembros <span class="dot">·</span> <b>{{ conteo_miembros.plat }}</b> Platinum pagando{% if ingresos %} <span class="dot">·</span> <b>${{ '%.0f'|format(ingresos.hoy) }}</b> hoy{% endif %}</p>
+    <p class="au-resumen"><b>{{ conteo_miembros.total }}</b> miembros <span class="dot">·</span> <b>{{ conteo_miembros.plat }}</b> Sharp Edge pagando{% if ingresos %} <span class="dot">·</span> <b>${{ '%.0f'|format(ingresos.hoy) }}</b> hoy{% endif %}</p>
   </div>
 
   <!-- HERO · Jugadas de hoy -->
@@ -107,7 +107,7 @@ body.v2 { background: #0D0F15 !important; }
       <div class="au-play">
         <input type="checkbox" name="play_ids" value="{{ pid }}" class="au-check au-sel">
         <div class="au-pick">
-          {% if p.nivel in ['PLATINUM', 'ELITE'] %}<span class="au-nivel plat">💎 PLATINUM</span>
+          {% if p.nivel in ['PLATINUM', 'ELITE'] %}<span class="au-nivel plat">💎 SHARP EDGE</span>
           {% elif p.nivel == 'GOLD' %}<span class="au-nivel gold">⭐ GOLD</span>
           {% elif p.nivel == 'VAULT' %}<span class="au-nivel vault">🔒 VAULT</span>
           {% elif p.nivel %}<span class="au-nivel otro">{{ p.nivel }}</span>{% endif %}
@@ -138,7 +138,7 @@ body.v2 { background: #0D0F15 !important; }
       {% set stake = p.stake_monto or p.monto %}
       <div class="au-play">
         <div class="au-pick">
-          {% if p.nivel in ['PLATINUM', 'ELITE'] %}<span class="au-nivel plat">💎 PLATINUM</span>
+          {% if p.nivel in ['PLATINUM', 'ELITE'] %}<span class="au-nivel plat">💎 SHARP EDGE</span>
           {% elif p.nivel == 'GOLD' %}<span class="au-nivel gold">⭐ GOLD</span>
           {% elif p.nivel == 'VAULT' %}<span class="au-nivel vault">🔒 VAULT</span>
           {% elif p.nivel %}<span class="au-nivel otro">{{ p.nivel }}</span>{% endif %}
@@ -167,14 +167,14 @@ body.v2 { background: #0D0F15 !important; }
       <div class="s-body">
         <div class="au-line"><span class="l">Gratis</span><span class="v">{{ conteo_miembros.free }}</span></div>
         <div class="au-line"><span class="l">En prueba</span><span class="v">{{ conteo_miembros.trial }}</span></div>
-        <div class="au-line"><span class="l">Platinum</span><span class="v">{{ conteo_miembros.plat }}</span></div>
+        <div class="au-line"><span class="l">Sharp Edge</span><span class="v">{{ conteo_miembros.plat }}</span></div>
         <a class="au-link" href="{{ url_for('admin_miembros') }}">Gestionar miembros ›</a>
       </div>
     </details>
 
     <details class="au-sec">
       <summary>
-        <span class="s-t">Platinum pagando</span>
+        <span class="s-t">Sharp Edge pagando</span>
         <span class="s-r"><span class="s-n hot">{{ conteo_miembros.plat }}</span><span class="s-ch">›</span></span>
       </summary>
       <div class="s-body">
@@ -185,7 +185,7 @@ body.v2 { background: #0D0F15 !important; }
           <span class="pm">{{ m.email }}</span>
         </div>
         {% else %}
-        <p class="au-muted">Todavía no hay Platinum pagando.</p>
+        <p class="au-muted">Todavía no hay Sharp Edge pagando.</p>
         {% endfor %}
       </div>
     </details>
