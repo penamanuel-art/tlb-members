@@ -44,7 +44,7 @@
     </div>
     {% if m.is_admin %}<span class="mx-status adm">ADMIN</span>
     {% elif m.stripe_past_due %}<span class="mx-status due">⚠ PAST DUE</span>
-    {% elif m.platinum_unlocked %}<span class="mx-status plat">★ PLATINUM</span>
+    {% elif m.platinum_unlocked %}<span class="mx-status plat">★ SHARP EDGE</span>
     {% else %}<span class="mx-status free">FREE</span>{% endif %}
   </div>
   <div class="mx-rows">
@@ -57,29 +57,29 @@
   </div>
 </article>
 
-<p class="mx-sec">PLATINUM & BILLING</p>
+<p class="mx-sec">SHARP EDGE & BILLING</p>
 <article class="mx-card">
   <div class="mx-rows" style="margin-top:0;border-top:none;padding-top:0;">
     {% if m.platinum_unlocked %}
-    <div class="mx-row"><span class="k">💎 Platinum</span>
+    <div class="mx-row"><span class="k">💎 Sharp Edge</span>
       {% if m.stripe_past_due %}<span class="v red">On hold · Past due</span>
       {% elif m.platinum_trial_ends %}<span class="v gold">Free month · Until {{ m.platinum_trial_ends[:10] }}</span>
       {% elif m.stripe_subscription_id %}<span class="v gold">Active · Stripe</span>
       {% else %}<span class="v gold">Active · No expiry</span>{% endif %}
     </div>
     {% else %}
-    <div class="mx-row"><span class="k">💎 Platinum</span><span class="v">Not subscribed</span></div>
+    <div class="mx-row"><span class="k">💎 Sharp Edge</span><span class="v">Not subscribed</span></div>
     {% endif %}
     {% if m.stripe_past_due %}<div class="mx-row"><span class="k">💳 Payment</span><span class="v red">Past due</span></div>{% endif %}
     {% if m.cancel_requested_at %}<div class="mx-row"><span class="k">⚠️ Cancel requested</span><span class="v red">{{ m.cancel_requested_at[:10] }}</span></div>{% endif %}
     <div class="mx-row"><span class="k">💳 Stripe customer</span><span class="v">{{ 'Yes' if m.stripe_customer_id else 'No' }}</span></div>
     <div class="mx-row"><span class="k">✈️ Telegram</span><span class="v">{{ 'Linked' if m.telegram_user_id else 'Not linked' }}</span></div>
-    {% if m.stake_fijo_elite or m.stake_fijo_gold %}<div class="mx-row"><span class="k">🎯 Fixed stakes</span><span class="v">Platinum ${{ m.stake_fijo_elite or '—' }} · Gold ${{ m.stake_fijo_gold or '—' }}</span></div>{% endif %}
+    {% if m.stake_fijo_elite or m.stake_fijo_gold %}<div class="mx-row"><span class="k">🎯 Fixed stakes</span><span class="v">Sharp Edge ${{ m.stake_fijo_elite or '—' }} · Gold ${{ m.stake_fijo_gold or '—' }}</span></div>{% endif %}
   </div>
   <div class="mx-actions">
     <form method="post" action="{{ url_for('admin_toggle_platinum') }}">
       <input type="hidden" name="user_id" value="{{ m.id }}">
-      <button class="btn btn-sm {{ 'btn-ghost' if m.platinum_unlocked else 'btn-place' }}" type="submit">{{ 'Remove Platinum' if m.platinum_unlocked else 'Activate Platinum' }}</button>
+      <button class="btn btn-sm {{ 'btn-ghost' if m.platinum_unlocked else 'btn-place' }}" type="submit">{{ 'Remove Sharp Edge' if m.platinum_unlocked else 'Activate Sharp Edge' }}</button>
     </form>
     {% if not m.is_admin %}
     <form method="post" action="{{ url_for('admin_eliminar_miembro') }}" onsubmit="return confirm('Delete this account?');">
