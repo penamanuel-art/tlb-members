@@ -61,7 +61,21 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 .co-q{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;background:#1D2028;border:1px solid #414553;color:#FFFFFF!important;border-radius:999px;padding:12px 18px;font-size:13.5px;font-weight:600;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 .co-note{margin:0 0 14px;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.55;color:#F87171}
 .co-note a{color:#FFFFFF;font-weight:700}
-.co-done{margin:8px auto 0;background:#20232D;border:1px solid rgba(105,220,158,.45);border-radius:16px;padding:26px 20px 22px;text-align:center}
+.co-done{margin:8px auto 0;background:#20232D;border:1px solid rgba(105,220,158,.45);border-radius:16px;padding:24px 18px 20px;text-align:center;min-height:642px;box-sizing:border-box}
+.co-done-ok-inner{display:flex;flex-direction:column;gap:14px;min-height:596px}
+.co-done-box{border:1px solid #414553;border-radius:12px;background:#24272F;padding:6px 14px;text-align:left}
+.co-done-box.unlock{background:rgba(105,220,158,.06);border-color:rgba(105,220,158,.35);padding:12px 14px}
+.co-done-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid rgba(65,69,83,.55)}
+.co-done-row:last-child{border-bottom:0}
+.co-done-row .k{font-size:13.5px;line-height:1.35;color:#9BA0AC}
+.co-done-row .v{font-size:14px;line-height:1.35;font-weight:700;color:#FFFFFF;text-align:right;white-space:nowrap}
+.co-done-box-t{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:2px;color:#69DC9E}
+.co-unlock-list{list-style:none;margin:0;padding:0}
+.co-unlock-list li{display:flex;gap:9px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:#FFFFFF;padding:4px 0}
+.co-unlock-list li span{color:#69DC9E;font-weight:700}
+.co-done-actions{margin-top:auto}
+.co-done-actions .co-done-btn{margin-top:0}
+.co-done-actions .co-done-btn.alt{margin-top:10px}
 .co-done-kick{margin:0;font-size:11px;font-weight:700;letter-spacing:2.2px;color:#69DC9E}
 .co-done-h{margin:10px 0 0;font-size:24px;line-height:1.2;font-weight:700;color:#FFFFFF}
 .co-done-sub{margin:10px auto 0;max-width:380px;font-size:14px;line-height:1.6;color:#9BA0AC}
@@ -81,13 +95,14 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   </header>
 
   {% if checkout_ok %}
+  {% set is_trial_conf = conf_trial_active if conf_trial_active is defined else trial_eligible %}
   <div class="co-done" id="co-done" data-activa="{{ 1 if (ya_desbloqueada and not past_due) else 0 }}">
     <div id="co-done-wait"{% if ya_desbloqueada and not past_due %} style="display:none"{% endif %}>
       <div class="co-spin" id="co-done-spin" aria-hidden="true"></div>
       <p class="co-done-kick">PLATINUM MEMBERSHIP</p>
-      <h2 class="co-done-h" id="co-done-head">{% if trial_eligible %}Your free trial is starting…{% else %}Confirming your payment…{% endif %}</h2>
-      <p class="co-done-sub" id="co-done-sub">{% if trial_eligible %}Your card is confirmed and your 7-day free trial is being turned on right now. This usually takes a few seconds, and this screen updates itself.{% else %}Your payment went through — we're turning on your Platinum access right now. This usually takes a few seconds, and this screen updates itself.{% endif %}</p>
-      <p class="co-done-price">{% if trial_eligible %}$0 charged today · first charge {{ conf_amount }} on {{ first_charge_date }} · then {{ conf_then }}{% else %}${{ fb_purchase or conf_amount[1:] }} charged today · then {{ conf_then }}{% endif %}</p>
+      <h2 class="co-done-h" id="co-done-head">{% if is_trial_conf %}Your free trial is starting…{% else %}Confirming your payment…{% endif %}</h2>
+      <p class="co-done-sub" id="co-done-sub">{% if is_trial_conf %}Your card is confirmed and your 7-day free trial is being turned on right now. This usually takes a few seconds, and this screen updates itself.{% else %}Your payment went through — we're turning on your Platinum access right now. This usually takes a few seconds, and this screen updates itself.{% endif %}</p>
+      <p class="co-done-price">{% if is_trial_conf %}$0 charged today · first charge {{ conf_amount }} on {{ first_charge_date }} · then {{ conf_then }}{% else %}{{ conf_charged_today }} charged today · then {{ conf_then }}{% endif %}</p>
       <div id="co-done-slow" style="display:none">
         <p class="co-done-sub">Activation is taking longer than usual. Your card is confirmed, and we're still turning on Platinum. You can open your Dashboard now; if it still looks locked in a few minutes, contact support and we'll fix it right away.</p>
         <a class="co-done-btn alt" href="/contact">Contact support</a>
@@ -95,12 +110,33 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
       <a class="co-done-btn" href="{{ url_for('home') }}">Go to your Dashboard</a>
     </div>
     <div id="co-done-ok"{% if not (ya_desbloqueada and not past_due) %} style="display:none"{% endif %}>
-      <div class="co-checkmark" aria-hidden="true">✓</div>
-      <p class="co-done-kick">PLATINUM MEMBERSHIP</p>
-      <h2 class="co-done-h">You're Platinum!</h2>
-      <p class="co-done-price">{% if trial_eligible %}$0 charged today · 7-day free trial · first charge {{ conf_amount }} on {{ first_charge_date }} · then {{ conf_then }}{% else %}${{ fb_purchase or conf_amount[1:] }} charged today · then {{ conf_then }}{% endif %} — cancel anytime</p>
-      <p class="co-done-sub">Every play, board and tool is unlocked in your Dashboard. Cancel anytime from your account before renewal and you won't be charged again.</p>
-      <a class="co-done-btn" href="{{ url_for('home') }}">Go to your Dashboard</a>
+      <div class="co-done-ok-inner">
+        <div>
+          <div class="co-checkmark" aria-hidden="true">✓</div>
+          <p class="co-done-kick">PLATINUM MEMBERSHIP</p>
+          <h2 class="co-done-h">You're Platinum!</h2>
+          <p class="co-done-sub">{% if is_trial_conf %}Your 7-day free trial is active. Platinum is unlocked in your Dashboard right now.{% else %}Your Platinum access is active. Every play, board and tool is unlocked in your Dashboard.{% endif %}</p>
+        </div>
+        <section class="co-done-box" aria-label="Membership summary">
+          <div class="co-done-row"><span class="k">Charged today</span><span class="v">{{ conf_charged_today }}</span></div>
+          {% if is_trial_conf %}<div class="co-done-row"><span class="k">First charge</span><span class="v">{{ conf_first_charge_long }} · {{ conf_amount }}</span></div>{% endif %}
+          <div class="co-done-row"><span class="k">Then</span><span class="v">{{ conf_then }}</span></div>
+          <div class="co-done-row"><span class="k">Cancel anytime</span><span class="v">From your account</span></div>
+        </section>
+        <section class="co-done-box unlock" aria-label="Now unlocked">
+          <p class="co-done-box-t">NOW UNLOCKED</p>
+          <ul class="co-unlock-list">
+            <li><span>✓</span>The Sharp Edge Play</li>
+            <li><span>✓</span>Every Gold play</li>
+            <li><span>✓</span>Every tool and tracker</li>
+            <li><span>✓</span>Real tickets on every play</li>
+          </ul>
+        </section>
+        <div class="co-done-actions">
+          <a class="co-done-btn" href="{{ url_for('home') }}">Go to your Dashboard</a>
+          <a class="co-done-btn alt" href="{{ url_for('cuenta') }}">Manage membership</a>
+        </div>
+      </div>
     </div>
   </div>
   {% if fb_purchase %}<script>fbq('track', 'Purchase', {value: {{ fb_purchase }}, currency: 'USD'}{% if fb_purchase_eid %}, {eventID: '{{ fb_purchase_eid }}'}{% endif %});</script>{% endif %}
