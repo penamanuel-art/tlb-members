@@ -1,51 +1,177 @@
 {% extends "base.html" %}
-{% block title %}Contact — The Sharp Team{% endblock %}
+{% block title %}Contact The Sharp Team: Email, Text & Support{% endblock %}
 {% block content %}
+{# Página de contacto/soporte (2026-12-12, orden de Alex «créame esa página»): forma de la referencia (migaja, H1 «Get in touch.», tarjetas Reach us + Send a message, artículo, tira LEARN THE GAME, barra CTA), marca/colores/datos nuestros. El formulario llega a support@thesharpteam.bet por Resend. #}
 <style>
-.pg{max-width:760px;margin:0 auto;padding:30px 20px 52px}
-.pg-kicker{color:#e8c766;font-size:12px;letter-spacing:2.5px;font-weight:700}
-.pg h1{color:#fff;font-size:32px;line-height:1.18;margin:10px 0 14px;letter-spacing:-.5px}
-.pg h1 .gold{color:#e8c766}
-.pg p{color:#9AA1AE;font-size:16px;line-height:1.65;margin:0 0 14px}
-.c-card{background:#1D2029;border:1px solid #2A2E3A;border-radius:16px;padding:20px;margin-bottom:12px}
-.c-card h3{color:#fff;font-size:17px;margin:0 0 6px}
-.c-card p{font-size:15px;margin:0 0 12px}
-.c-card a.btn{display:inline-block;background:#0e9e66;color:#fff;font-weight:700;padding:11px 20px;border-radius:12px;text-decoration:none}
-.c-card a.link{color:#11cb87}
-.about-nav{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 4px}
-.about-nav a{color:#9AA1AE;border:1px solid #2A2E3A;border-radius:999px;padding:7px 13px;font-size:13.5px;text-decoration:none}
-.about-nav a.on{color:#0b0d12;background:#e8c766;border-color:#e8c766;font-weight:700}
+.ct-wrap{max-width:1038px;margin:0 auto;padding:26px 20px 170px;color:#FFFFFF;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.ct-crumb{font-size:13px;color:#9BA0AC;margin:0 0 18px}
+.ct-crumb a{color:#FFFFFF;text-decoration:none}
+.ct-crumb span{color:#9BA0AC}
+.ct-h1{margin:0 0 12px;font-size:clamp(32px,8vw,40px);line-height:1.12;font-weight:700;letter-spacing:-.5px;color:#FFFFFF}
+.ct-h1 .grn{color:#69DC9E}
+.ct-intro{margin:0 0 26px;max-width:820px;font-size:15px;line-height:1.6;color:#9BA0AC}
+.ct-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.ct-card{background:#20232D;border:1px solid #414553;border-radius:14px;padding:21px}
+.ct-card h2{margin:0 0 6px;font-size:20px;font-weight:700;color:#FFFFFF}
+.ct-row{display:flex;gap:12px;padding:14px 0;border-top:1px solid rgba(65,69,83,.6)}
+.ct-row:first-of-type{border-top:0;padding-top:8px}
+.ct-ico{flex:none;width:26px;font-size:17px;line-height:1.4;text-align:center}
+.ct-lab{font-size:14px;font-weight:600;color:#FFFFFF;line-height:1.4}
+.ct-val{font-size:14px;line-height:1.55;color:#9BA0AC}
+.ct-val a{color:#69DC9E;text-decoration:none;font-weight:600}
+.ct-social{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.ct-social a{display:inline-flex;align-items:center;height:33px;padding:0 14px;border-radius:16px;background:#24272F;border:1px solid #414553;color:#E6E9EF;font-size:13px;text-decoration:none}
+.ct-field{margin:0 0 14px}
+.ct-field label{display:block;margin:0 0 6px;font-size:13px;color:#9BA0AC}
+.ct-field label .req{color:#69DC9E}
+.ct-inp{width:100%;height:44px;box-sizing:border-box;background:#24272F;border:1px solid #414553;border-radius:8px;color:#FFFFFF;font-size:16px;padding:0 12px;outline:none;font-family:inherit}
+.ct-inp:focus{border-color:#5EC98C}
+textarea.ct-inp{height:120px;padding:10px 12px;resize:vertical;line-height:1.5}
+.ct-btn{display:block;width:100%;height:48px;margin:4px 0 0;background:#5EC98C;color:#0D0F15;border:0;border-radius:11px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 0 18px rgba(94,201,140,.25)}
+.ct-btn:active{opacity:.85}
+.ct-ok{margin:0 0 16px;padding:13px 15px;border:1px solid rgba(105,220,158,.5);border-radius:10px;background:#132523;color:#FFFFFF;font-size:14.5px;line-height:1.55}
+.ct-ok b{color:#69DC9E}
+.ct-err{margin:0 0 16px;padding:13px 15px;border:1px solid rgba(248,113,113,.5);border-radius:10px;background:#2A1D22;color:#FFFFFF;font-size:14.5px;line-height:1.55}
+.ct-art{max-width:820px;margin:38px 0 0}
+.ct-art h2{margin:0 0 10px;font-size:20px;font-weight:700;color:#FFFFFF}
+.ct-art h3{margin:24px 0 8px;font-size:16.5px;font-weight:700;color:#FFFFFF}
+.ct-art p{margin:0 0 12px;font-size:15px;line-height:1.65;color:#9BA0AC}
+.ct-art a{color:#69DC9E;text-decoration:none}
+.ct-links{margin:26px 0 0;font-size:15px;font-weight:600}
+.ct-links a{color:#69DC9E;text-decoration:none}
+.ct-links .sep{color:#9BA0AC;margin:0 6px}
+.ct-learn{margin:30px 0 0;padding:18px 20px;background:#132523;border:1px solid rgba(94,201,140,.35);border-radius:14px}
+.ct-learn .tag{font-size:12px;font-weight:700;letter-spacing:2px;color:#69DC9E;margin:0 0 10px}
+.ct-learn .row{display:flex;flex-wrap:wrap;gap:8px 18px}
+.ct-learn a{color:#E6E9EF;font-size:14.5px;text-decoration:none}
+.ct-learn a:hover{color:#69DC9E}
+.ct-cta{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#0D0F15;border-top:1px solid #414553;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+body.has-bottomnav .ct-cta{bottom:62px}
+.ct-cta-in{max-width:1038px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.ct-cta p{flex:1;margin:0;font-size:14px;line-height:1.45;color:#FFFFFF}
+.ct-cta .go{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:999px;background:#5EC98C;color:#0D0F15;font-size:14.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.ct-cta .x{flex:none;width:30px;height:30px;border:1px solid #414553;border-radius:50%;background:transparent;color:#9BA0AC;font-size:14px;cursor:pointer}
+@media (max-width:760px){
+  .ct-grid{grid-template-columns:1fr}
+  .ct-cta p{font-size:13px}
+  .ct-cta .go{height:38px;padding:0 12px;font-size:13.5px}
+}
 </style>
-<div class="pg">
-  <div class="pg-kicker">CONTACT</div>
-  <h1>Talk to <span class="gold">the team</span></h1>
-  <p>Questions about your account, your subscription or a play? Write to us — a real person reads every message, every day of the year.</p>
+<div class="ct-wrap">
+  <p class="ct-crumb"><a href="/home">Home</a> / <span>Contact</span></p>
+  <h1 class="ct-h1">Get in <span class="grn">touch</span>.</h1>
+  <p class="ct-intro">Questions about the picks, your account, or getting started? Send us a message and a real member of the team will get back to you. Email and the form below get the fastest responses.</p>
 
-  <div class="c-card">
-    <h3>✉️ Email us</h3>
-    <p><strong style="color:#fff">support@thesharpteam.bet</strong><br>Members: write from the email on your account so we can pull it up fast. Include your question and, if it's about a play, the date and the matchup.</p>
-    <a class="btn" href="mailto:support@thesharpteam.bet">Send an email →</a>
+  <div class="ct-grid">
+    <section class="ct-card" aria-label="Reach us">
+      <h2>Reach us</h2>
+      <div class="ct-row">
+        <div class="ct-ico">✉️</div>
+        <div>
+          <div class="ct-lab">Email</div>
+          <div class="ct-val"><a href="mailto:support@thesharpteam.bet">support@thesharpteam.bet</a> - fastest response. Members: write from the email on your account so we can pull it up fast.</div>
+        </div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-ico">🕐</div>
+        <div>
+          <div class="ct-lab">Hours</div>
+          <div class="ct-val">We read messages every day of the year. Messages sent during the day are answered the same day whenever possible; anything sent overnight is answered the next day.</div>
+        </div>
+      </div>
+      <div class="ct-row">
+        <div class="ct-ico">⚡</div>
+        <div>
+          <div class="ct-lab">Response time</div>
+          <div class="ct-val">Email and this form get the fastest response. A real member of the team reads every message — if your question is about a play, include the date and the matchup so we can answer in one reply.</div>
+        </div>
+      </div>
+      <div class="ct-social">
+        <a href="https://t.me/thesharpteam" target="_blank" rel="noopener">Telegram</a>
+        <a href="https://www.instagram.com/the_sharp_team/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/thesharpteam" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://x.com/thesharpteambet" target="_blank" rel="noopener">X</a>
+      </div>
+    </section>
+
+    <section class="ct-card" id="send" aria-label="Send a message">
+      <h2>Send a message</h2>
+      {% if sent %}
+      <div class="ct-ok"><b>Message sent ✓</b> Thanks for writing — we got it. We'll reply to your email as soon as we can.</div>
+      {% endif %}
+      {% if err %}
+      <div class="ct-err">{{ err }}</div>
+      {% endif %}
+      <form method="post" action="/contact" novalidate>
+        <div class="ct-field">
+          <label for="ct-name">Name <span class="req">*</span></label>
+          <input class="ct-inp" id="ct-name" name="name" type="text" autocomplete="name" maxlength="80" required value="{{ form.name|default('') }}">
+        </div>
+        <div class="ct-field">
+          <label for="ct-email">Email <span class="req">*</span></label>
+          <input class="ct-inp" id="ct-email" name="email" type="email" autocomplete="email" maxlength="120" required value="{{ form.email|default('') }}">
+        </div>
+        <div class="ct-field">
+          <label for="ct-phone">Phone (optional)</label>
+          <input class="ct-inp" id="ct-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" value="{{ form.phone|default('') }}">
+        </div>
+        <div class="ct-field">
+          <label for="ct-msg">Message <span class="req">*</span></label>
+          <textarea class="ct-inp" id="ct-msg" name="message" maxlength="4000" required>{{ form.message|default('') }}</textarea>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <input type="hidden" name="ts" value="{{ ts }}">
+        <button class="ct-btn" type="submit">Send message →</button>
+      </form>
+    </section>
   </div>
 
-  <div class="c-card">
-    <h3>📲 Telegram channel</h3>
-    <p>Published plays and program updates also go out on our public Telegram channel.</p>
-    <a class="btn" href="https://t.me/thesharpteam" target="_blank" rel="noopener">Open the channel →</a>
-  </div>
+  <article class="ct-art">
+    <h2>The fastest way to reach us</h2>
+    <p>Email and the form above get the quickest responses. A real member of the team reads every message. If your question is about a specific play, include the date and the matchup; if it's about your account or subscription, write from the email on your account so we can pull it up fast and answer in one reply.</p>
 
-  <div class="c-card">
-    <h3>Before you write…</h3>
-    <p>Most questions are already answered: posting times, pricing, units and cancellations are in the <a class="link" href="/faqs">FAQs</a>, and every result lives in the <a class="link" href="/official-tracker">full record</a>.</p>
-  </div>
+    <h2>Common questions</h2>
+    <p>Many answers are already covered on our <a href="/faqs">FAQ page</a> — how plays are delivered, release times, sports covered, and our cancellation policy. For everything else, reach out using the options above.</p>
 
-  <nav class="about-nav">
-    <a href="/about">About Us</a>
-    <a href="/official-tracker">Results</a>
-    <a href="/official-tracker">Graded Picks Ledger</a>
-    <a href="/how-to-verify">How to Verify a Handicapper</a>
-    <a href="/testimonials">Testimonials</a>
-    <a href="/faqs">FAQs</a>
-    <a class="on" href="/contact">Contact</a>
-  </nav>
+    <h3>Where can I see past results?</h3>
+    <p>Every graded play is public: the <a href="/records">full record</a> shows each program's totals, and the <a href="/official-tracker">graded picks ledger</a> lists every play with its ticket, win or loss.</p>
+
+    <h3>Where do I find the free tools and lessons?</h3>
+    <p>The <a href="/tools">tools hub</a> lists every calculator and betting tool, the <a href="/tutorials">video tutorials</a> walk through each one, and the free <a href="/masterclass">30-day masterclass</a> teaches the system one lesson a day.</p>
+
+    <h3>What if gambling stops being fun?</h3>
+    <p>Take a break and talk to someone. Call <a href="tel:1800426537">1-800-GAMBLER</a> (1-800-426-2537), free and confidential, 24/7. You must be 21+ (or of legal wagering age where you live) to use this service.</p>
+
+    <p class="ct-links"><a href="/faqs">FAQ →</a><span class="sep">·</span><a href="/desbloquear-platinum">Platinum →</a><span class="sep">·</span><a href="/records">Our Record →</a></p>
+  </article>
+
+  <div class="ct-learn">
+    <p class="tag">LEARN THE GAME</p>
+    <div class="row">
+      <a href="/guides/glossary">Betting glossary</a>
+      <a href="/guides/moneyline">Moneyline</a>
+      <a href="/guides/spread">Spreads</a>
+      <a href="/guides/total">Totals</a>
+      <a href="/guides/american-odds">American odds</a>
+      <a href="/guides/vig">The vig</a>
+      <a href="/guides/reading-card">Reading a card</a>
+      <a href="/masterclass">30-day masterclass</a>
+    </div>
+  </div>
 </div>
+
+<div class="ct-cta" id="ct-cta">
+  <div class="ct-cta-in">
+    <p>Platinum is live — The Sharp Edge Play, every Gold play, every tool, one plan.</p>
+    <a class="go" href="/desbloquear-platinum">Get 7 days free →</a>
+    <button class="x" type="button" id="ct-cta-x" aria-label="Close">×</button>
+  </div>
+</div>
+<script>
+(function(){
+  try{ if(localStorage.getItem('tst_ct_cta_off')==='1'){ document.getElementById('ct-cta').style.display='none'; } }catch(e){}
+  var x=document.getElementById('ct-cta-x');
+  if(x){ x.addEventListener('click',function(){ document.getElementById('ct-cta').style.display='none'; try{ localStorage.setItem('tst_ct_cta_off','1'); }catch(e){} }); }
+})();
+</script>
 {% endblock %}
