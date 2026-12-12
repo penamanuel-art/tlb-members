@@ -131,8 +131,8 @@
     <div class="d">{% if selecciones %}Esperando tu aprobación{% else %}Sin jugadas pendientes{% endif %}</div>
     <span class="go">Revisar →</span>
   </a>
-  <a class="stat" href="{{ url_for('admin_emails_pagina') }}">
-    <div class="k"><span class="ic">✉️</span> Emails de jugadas</div>
+  <a class="stat" href="{{ url_for('admin_email_pagina') }}">
+    <div class="k"><span class="ic">✉️</span> Email</div>
     <div class="v">{{ emails_hoy.enviados }}</div>
     <div class="d">{{ emails_hoy.abiertos }} abiertos · {{ emails_hoy.no_abiertos | default(0) }} no abiertos</div>
     <span class="go">Ver →</span>
