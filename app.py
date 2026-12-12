@@ -18470,6 +18470,295 @@ def checkout_setup_intent():
         return jsonify({"error": "could not start trial"}), 502
 
 
+
+def _checkout_sub_items(sub):
+    try:
+        return ((sub.get("items") or {}).get("data")) or []
+    except Exception:
+        return []
+
+
+def _checkout_sub_price_ids(sub):
+    out = set()
+    for it in _checkout_sub_items(sub):
+        try:
+            pid = ((it.get("price") or {}).get("id") or "").strip()
+        except Exception:
+            pid = ""
+        if pid:
+            out.add(pid)
+    return out
+
+
+def _checkout_sub_is_platinum(sub, precios_platinum):
+    if _checkout_sub_price_ids(sub) & set(precios_platinum or []):
+        return True
+    try:
+        meta = sub.get("metadata") or {}
+    except Exception:
+        meta = {}
+    return (meta.get("access") or "") == "platinum" or (meta.get("plan") or "") == "platinum"
+
+
+def _checkout_sub_plan(sub, monthly_price_id):
+    return "monthly" if monthly_price_id and monthly_price_id in _checkout_sub_price_ids(sub) else "weekly"
+
+
+def _checkout_ts_txt(ts):
+    try:
+        if not ts:
+            return None
+        return datetime.fromtimestamp(int(ts), TZ).isoformat()
+    except Exception:
+        return None
+
+
+def _checkout_sub_period_end_ts(sub):
+    try:
+        if sub.get("current_period_end"):
+            return int(sub["current_period_end"])
+    except Exception:
+        pass
+    for it in _checkout_sub_items(sub):
+        try:
+            if it.get("current_period_end"):
+                return int(it["current_period_end"])
+        except Exception:
+            continue
+    return None
+
+
+def _checkout_first_charge_date_from_sub(sub, user=None):
+    ts = None
+    try:
+        ts = sub.get("trial_end") or _checkout_sub_period_end_ts(sub)
+    except Exception:
+        ts = None
+    txt = _checkout_ts_txt(ts)
+    if txt:
+        try:
+            return datetime.fromisoformat(txt).strftime("%m/%d/%Y")
+        except Exception:
+            pass
+    return _platinum_first_charge_date(user, trial_eligible=True)
+
+
+def _checkout_activate_access(db, user, customer_id, sub):
+    """Activa Platinum en BD pa' una suscripción Stripe viva ya
+    confirmada (trialing/active). Es el espejo seguro de la activación
+    del webhook: el checkout no debe quedarse en «starting…» si Stripe
+    ya confirmó la tarjeta y la suscripción está viva."""
+    status = (sub.get("status") or "").strip()
+    trial_txt = _checkout_ts_txt(sub.get("trial_end"))
+    if not trial_txt and status == "active":
+        # Pa' la confirmación: la próxima fecha de cobro real es el fin
+        # del período vigente, no hoy+7 inventado.
+        trial_txt = _checkout_ts_txt(_checkout_sub_period_end_ts(sub))
+    try:
+        verificaba_ahora = not bool(user["email_verified"])
+    except Exception:
+        verificaba_ahora = False
+    _set_act = ", activated_at = ?" if verificaba_ahora else ""
+    _params_act = (now_iso(),) if verificaba_ahora else ()
+    db.execute(
+        "UPDATE users SET platinum_unlocked = 1, email_verified = 1, "
+        "activation_token = NULL" + _set_act + ", stripe_customer_id = ?, "
+        "stripe_subscription_id = ?, stripe_subscription_status = ?, "
+        "stripe_trial_ends = ?, stripe_past_due = 0, "
+        "stripe_past_due_since = NULL, cancel_requested_at = NULL, "
+        "platinum_trial_ends = NULL, "
+        "telegram_unban_pending = CASE WHEN telegram_user_id IS NOT NULL "
+        "THEN 1 ELSE telegram_unban_pending END, "
+        "telegram_ban_pending = CASE WHEN telegram_user_id IS NOT NULL "
+        "THEN 0 ELSE telegram_ban_pending END WHERE id = ?",
+        _params_act + (customer_id, sub.get("id"), status or None,
+                       trial_txt, user["id"]),
+    )
+    db.commit()
+    return trial_txt
+
+
+def _checkout_modify_subscription(stripe, sub, params):
+    """Modify de suscripción con liberación de schedule si Stripe lo
+    exige (subs nacidas del flujo $1). Devuelve la sub releída."""
+    sub_id = sub.get("id")
+    if not sub_id:
+        raise RuntimeError("subscription without id")
+    try:
+        stripe.Subscription.modify(sub_id, **params)
+    except Exception:
+        _sched = sub.get("schedule")
+        if not _sched:
+            raise
+        stripe.SubscriptionSchedule.release(_sched)
+        # Tras liberar, el item puede cambiar: si el modify trae items,
+        # se rearma con el item vigente de la sub liberada.
+        if params.get("items"):
+            _fresh = stripe.Subscription.retrieve(sub_id)
+            _items = _checkout_sub_items(_fresh)
+            _price_id = None
+            try:
+                _price_id = params["items"][0].get("price")
+            except Exception:
+                _price_id = None
+            if _items and _price_id:
+                params = dict(params)
+                params["items"] = [{"id": _items[0].get("id"),
+                                    "price": _price_id}]
+        stripe.Subscription.modify(sub_id, **params)
+    return stripe.Subscription.retrieve(sub_id)
+
+
+def _checkout_cancel_duplicate(stripe, sub):
+    sub_id = sub.get("id")
+    if not sub_id:
+        return False
+    try:
+        stripe.Subscription.cancel(sub_id)
+        return True
+    except Exception:
+        _sched = sub.get("schedule")
+        if not _sched:
+            return False
+        try:
+            stripe.SubscriptionSchedule.release(_sched)
+            stripe.Subscription.cancel(sub_id)
+            return True
+        except Exception:
+            return False
+
+
+def _checkout_handle_live_platinum_sub(stripe, db, user, customer_id,
+                                       pm_id, plan, price_id,
+                                       monthly_price_id,
+                                       trial_end_ts=None,
+                                       cancel_duplicates=False):
+    """Resuelve una suscripción Platinum viva sin duplicar ni dejar la
+    confirmación pegada. Devuelve None si no hay sub viva; dict con ok
+    si quedó activa; dict con error si no se debe dar por buena."""
+    precios = {PLATINUM_PRICE_SEMANAL, PLATINUM_PRICE_ENTRADA_1}
+    if monthly_price_id:
+        precios.add(monthly_price_id)
+    _subs = stripe.Subscription.list(
+        customer=customer_id, status="all", limit=20)
+    _vivas = []
+    for _s in (_subs.get("data") or []):
+        if (_s.get("status") or "") not in ("trialing", "active", "past_due"):
+            continue
+        if not _checkout_sub_is_platinum(_s, precios):
+            continue
+        _vivas.append(_s)
+    if not _vivas:
+        return None
+    try:
+        _guardada = (user["stripe_subscription_id"] or "").strip()
+    except Exception:
+        _guardada = ""
+
+    def _rango(_s):
+        st = _s.get("status") or ""
+        if _guardada and _s.get("id") == _guardada:
+            return 0
+        if st == "trialing":
+            return 1
+        if st == "active" and _s.get("cancel_at_period_end"):
+            return 2
+        if st == "active":
+            return 3
+        return 4
+
+    _vivas = sorted(_vivas, key=_rango)
+    principal = _vivas[0]
+    status = (principal.get("status") or "").strip()
+    if status == "past_due":
+        return {"error": "payment_required", "subscription": principal.get("id"),
+                "status": status}
+    _plan_vivo = _checkout_sub_plan(principal, monthly_price_id)
+    _precio_destino = price_id
+    if _plan_vivo == "monthly" and monthly_price_id:
+        _precio_destino = monthly_price_id
+    _acciones = []
+    _principal = principal
+    _trial_txt = _checkout_ts_txt(principal.get("trial_end"))
+    if status == "trialing":
+        _principal = _checkout_modify_subscription(stripe, principal, {
+            "default_payment_method": pm_id,
+            "cancel_at_period_end": False,
+            "payment_settings": {
+                "payment_method_types": ["card"],
+                "save_default_payment_method": "on_subscription",
+            },
+        })
+        _acciones.append("trialing_reactivado")
+    elif status == "active" and principal.get("cancel_at_period_end"):
+        _trial_ts = int(trial_end_ts or (datetime.now(TZ) + timedelta(
+            days=PLATINUM_TRIAL_DAYS)).timestamp())
+        _items = _checkout_sub_items(principal)
+        _params = {
+            "default_payment_method": pm_id,
+            "cancel_at_period_end": False,
+            "trial_end": _trial_ts,
+            "proration_behavior": "none",
+            "payment_settings": {
+                "payment_method_types": ["card"],
+                "save_default_payment_method": "on_subscription",
+            },
+        }
+        if _items and _precio_destino:
+            _params["items"] = [{"id": _items[0].get("id"),
+                                 "price": _precio_destino}]
+        _principal = _checkout_modify_subscription(stripe, principal, _params)
+        _acciones.append("active_cancelado_convertido_a_trial")
+    elif status == "active":
+        try:
+            _principal = _checkout_modify_subscription(stripe, principal, {
+                "default_payment_method": pm_id,
+                "payment_settings": {
+                    "payment_method_types": ["card"],
+                    "save_default_payment_method": "on_subscription",
+                },
+            })
+            _acciones.append("active_reactivado")
+        except Exception:
+            # Si el schedule bloquea el modify, no se libera solo pa'
+            # cambiar la tarjeta: se pone como default del cliente y se
+            # reactiva el acceso; la sub sigue su curso.
+            try:
+                stripe.Customer.modify(
+                    customer_id,
+                    invoice_settings={"default_payment_method": pm_id})
+                _principal = stripe.Subscription.retrieve(principal.get("id"))
+                _acciones.append("active_reactivado_default_cliente")
+            except Exception:
+                return {"error": "could_not_start_trial",
+                        "subscription": principal.get("id"), "status": status}
+    else:
+        return {"error": "could_not_start_trial",
+                "subscription": principal.get("id"), "status": status}
+    _trial_txt = _checkout_activate_access(db, user, customer_id, _principal)
+    _dup_errores = []
+    if cancel_duplicates:
+        for _otra in _vivas[1:]:
+            if _checkout_cancel_duplicate(stripe, _otra):
+                _acciones.append("duplicada_cancelada")
+            else:
+                _dup_errores.append(_otra.get("id"))
+    if _dup_errores:
+        return {"error": "duplicate_subscription",
+                "subscription": _principal.get("id"),
+                "status": _principal.get("status"),
+                "acciones": _acciones,
+                "duplicadas": _dup_errores}
+    return {"ok": True, "subscription": _principal.get("id"),
+            "plan": _checkout_sub_plan(_principal, monthly_price_id),
+            "status": _principal.get("status"),
+            "trialEnd": _trial_txt,
+            "firstChargeDate": _checkout_first_charge_date_from_sub(
+                _principal, user),
+            "acciones": _acciones,
+            "sub": _principal}
+
+
 @app.route("/api/checkout/start-trial", methods=["POST"])
 @login_required
 def checkout_start_trial():
@@ -18517,55 +18806,38 @@ def checkout_start_trial():
             _guardado = ""
         if _guardado and _guardado != customer_id:
             return jsonify({"error": "card not confirmed"}), 409
-        # Idempotencia: suscripción viva de Platinum (semanal o
-        # mensual) ya puesta — se devuelve tal cual, sin crear otra.
-        _precios_platinum = {PLATINUM_PRICE_SEMANAL}
-        if monthly_price_id:
-            _precios_platinum.add(monthly_price_id)
+        # Suscripción viva de Platinum: nunca se devuelve ok sin
+        # activar. Si está trialing, se reactiva el acceso; si está
+        # active con cancelación programada, se convierte a la promesa
+        # del trial con la tarjeta recién confirmada; si está active
+        # sin cancelación, se reactiva el acceso sin duplicar; si está
+        # past_due, error claro de pago requerido.
         try:
-            _subs = stripe.Subscription.list(
-                customer=customer_id, status="all", limit=20)
-            for _s in (_subs.get("data") or []):
-                if (_s.get("status") or "") not in (
-                        "trialing", "active", "past_due"):
-                    continue
-                _items = ((_s.get("items") or {}).get("data")) or []
-                if not any((it.get("price") or {}).get("id")
-                           in _precios_platinum for it in _items):
-                    continue
-                _trial_txt = None
-                if _s.get("trial_end"):
-                    try:
-                        _trial_txt = datetime.fromtimestamp(
-                            int(_s["trial_end"]), TZ).isoformat()
-                    except Exception:
-                        _trial_txt = None
-                db.execute(
-                    "UPDATE users SET stripe_customer_id = ?, "
-                    "stripe_subscription_id = ?, "
-                    "stripe_subscription_status = ?, "
-                    "stripe_trial_ends = ? WHERE id = ?",
-                    (customer_id, _s.get("id"), _s.get("status"),
-                     _trial_txt, user["id"]))
-                db.commit()
-                session.pop("checkout_setup_attempt", None)
-                _plan_vivo = ("monthly" if any(
-                    (it.get("price") or {}).get("id") == monthly_price_id
-                    for it in _items) else "weekly")
-                return jsonify({
-                    "ok": True,
-                    "subscription": _s.get("id"),
-                    "plan": _plan_vivo,
-                    "trialEnd": _trial_txt,
-                    "firstChargeDate": _platinum_first_charge_date(
-                        user, trial_eligible=True),
-                })
+            _vivo = _checkout_handle_live_platinum_sub(
+                stripe, db, user, customer_id, pm_id, plan, price_id,
+                monthly_price_id, cancel_duplicates=True)
         except Exception as _e:
             # Sin poder confirmar que no hay otra suscripción viva,
             # no se crea una segunda: mejor reintentar que duplicar.
-            print("[checkout-trial] idempotency check error: %r" % (_e,),
+            print("[checkout-trial] live sub check error: %r" % (_e,),
                   flush=True)
             return jsonify({"error": "could not start trial"}), 502
+        if _vivo is not None:
+            if _vivo.get("error") == "payment_required":
+                return jsonify({
+                    "error": "Payment required: your previous Platinum "
+                             "payment failed. Please update your card "
+                             "or contact support."}), 402
+            if not _vivo.get("ok"):
+                return jsonify({"error": "could not start trial"}), 502
+            session.pop("checkout_setup_attempt", None)
+            return jsonify({
+                "ok": True,
+                "subscription": _vivo.get("subscription"),
+                "plan": _vivo.get("plan") or plan,
+                "trialEnd": _vivo.get("trialEnd"),
+                "firstChargeDate": _vivo.get("firstChargeDate"),
+            })
         sub = stripe.Subscription.create(
             customer=customer_id,
             items=[{"price": price_id}],
@@ -18586,29 +18858,23 @@ def checkout_start_trial():
                 "source": "checkout-trial",
             },
         )
-        _trial_txt = None
-        if sub.get("trial_end"):
-            try:
-                _trial_txt = datetime.fromtimestamp(
-                    int(sub["trial_end"]), TZ).isoformat()
-            except Exception:
-                _trial_txt = None
-        db.execute(
-            "UPDATE users SET stripe_customer_id = ?, "
-            "stripe_subscription_id = ?, "
-            "stripe_subscription_status = ?, "
-            "stripe_trial_ends = ? WHERE id = ?",
-            (customer_id, sub.get("id"), sub.get("status"),
-             _trial_txt, user["id"]))
-        db.commit()
+        if (sub.get("status") or "") not in ("trialing", "active"):
+            return jsonify({
+                "error": "Payment required: your card could not be "
+                         "confirmed for the trial. Please try again "
+                         "or contact support."}), 402
+        # La suscripción nació trialing con la tarjeta confirmada: se
+        # activa el acceso ya, sin esperar a que el webhook de la
+        # factura $0 llegue. El webhook sigue siendo idempotente.
+        _trial_txt = _checkout_activate_access(db, user, customer_id, sub)
         session.pop("checkout_setup_attempt", None)
         return jsonify({
             "ok": True,
             "subscription": sub.get("id"),
             "plan": plan,
             "trialEnd": _trial_txt,
-            "firstChargeDate": _platinum_first_charge_date(
-                user, trial_eligible=True),
+            "firstChargeDate": _checkout_first_charge_date_from_sub(
+                sub, user),
         })
     except Exception as _e:
         print("[checkout-trial] start-trial error: %r" % (_e,),
@@ -21302,6 +21568,133 @@ def admin_api_members_cancel_subscription():
     return jsonify({"ok": False, "email": email, "stripe": _estado,
                     "cancel_at_period_end": False, "fin": _fin,
                     "subs": _diag, "acciones": _acciones}), 502
+
+
+
+
+@app.route("/admin/api/checkout-trial-reset-cancel", methods=["POST"])
+def admin_api_checkout_trial_reset_cancel():
+    """Cancela INMEDIATAMENTE todas las suscripciones vivas de un
+    miembro y deja su cuenta en cero pa' repetir el checkout desde
+    cero (2026-12-12, orden de Alex: «Cancélalo todo, que quiero
+    hacerlo todo desde cero a ver cómo funciona, a ver cómo pasa el
+    pago»). No crea suscripción nueva, no mete tarjeta y no activa
+    Platinum: platinum_unlocked=0, sin past_due, sin trial de Stripe,
+    sin sello de cancelación pendiente. Auth: sesión admin O
+    X-Admin-Key. La respuesta nunca trae IDs completos."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or request.form.get("email") or "").strip().lower()
+    if not email:
+        return jsonify({"error": "email required"}), 400
+    if not stripe_configurado():
+        return jsonify({"error": "stripe not configured"}), 502
+    db = get_db()
+    target = db.execute("SELECT * FROM users WHERE email = ?",
+                        (email,)).fetchone()
+    if not target:
+        return jsonify({"error": "not found"}), 404
+    try:
+        customer_id = (target["stripe_customer_id"] or "").strip()
+    except Exception:
+        customer_id = ""
+    import stripe
+    stripe.api_key = STRIPE_SECRET_KEY
+    _VIVAS = ("active", "trialing", "past_due", "incomplete")
+    _subs = []
+    if customer_id:
+        try:
+            _subs = stripe.Subscription.list(
+                customer=customer_id, status="all", limit=20).get("data") or []
+        except Exception as _e:
+            print("[checkout-trial-reset] list error: %r" % (_e,), flush=True)
+            return jsonify({"error": "could not list subscriptions"}), 502
+    _diag = []
+    _errores = []
+
+    def _fin_txt(_s):
+        _ts = _s.get("cancel_at") or _checkout_sub_period_end_ts(_s)
+        return _checkout_ts_txt(_ts)
+
+    def _cancel_now(_s):
+        _sid = _s.get("id")
+        if not _sid:
+            return "sin_id"
+        try:
+            stripe.Subscription.cancel(_sid)
+            return "cancelada"
+        except Exception:
+            pass
+        _sched = _s.get("schedule")
+        if _sched:
+            try:
+                stripe.SubscriptionSchedule.release(_sched)
+                stripe.Subscription.cancel(_sid)
+                return "cancelada_tras_liberar_schedule"
+            except Exception:
+                pass
+            try:
+                stripe.SubscriptionSchedule.cancel(_sched)
+                _fresh = stripe.Subscription.retrieve(_sid)
+                if (_fresh.get("status") or "") == "canceled":
+                    return "cancelada_por_schedule"
+            except Exception:
+                pass
+        return "error"
+
+    for _s in _subs:
+        _st = _s.get("status") or ""
+        _sid = _s.get("id") or ""
+        _item = {"subscription": ("..." + _sid[-4:]) if _sid else None,
+                 "status_before": _st,
+                 "cancel_at_period_end_before": bool(_s.get("cancel_at_period_end")),
+                 "fin_before": _fin_txt(_s),
+                 "schedule": bool(_s.get("schedule"))}
+        if _st in _VIVAS:
+            _accion = _cancel_now(_s)
+            _item["accion"] = _accion
+            if _accion == "error":
+                _errores.append(_item)
+            try:
+                _fresh = stripe.Subscription.retrieve(_sid)
+                _item["status_after"] = _fresh.get("status")
+                _item["fin_after"] = _fin_txt(_fresh)
+            except Exception:
+                _item["status_after"] = None
+        else:
+            _item["accion"] = "ya_terminal"
+            _item["status_after"] = _st
+        _diag.append(_item)
+    _vivas_despues = []
+    if customer_id:
+        try:
+            for _s in (stripe.Subscription.list(
+                    customer=customer_id, status="all", limit=20).get("data") or []):
+                if (_s.get("status") or "") in _VIVAS:
+                    _vivas_despues.append(_s.get("id"))
+        except Exception:
+            _vivas_despues = ["unknown"]
+    if _errores or _vivas_despues:
+        return jsonify({"ok": False, "email": email,
+                        "error": "subscriptions still live",
+                        "live_after": len(_vivas_despues),
+                        "subs": _diag}), 502
+    db.execute(
+        "UPDATE users SET platinum_unlocked = 0, platinum_trial_ends = NULL, "
+        "stripe_past_due = 0, stripe_past_due_since = NULL, "
+        "stripe_trial_ends = NULL, stripe_subscription_id = NULL, "
+        "stripe_subscription_status = 'canceled', "
+        "cancel_requested_at = NULL, telegram_ban_pending = 0, "
+        "telegram_unban_pending = 0 WHERE id = ?",
+        (target["id"],),
+    )
+    db.commit()
+    return jsonify({"ok": True, "email": email,
+                    "live_after": 0, "subs": _diag,
+                    "cuenta": {"platinum": False,
+                               "stripe_subscription_status": "canceled",
+                               "cancel_requested_at": None}})
 
 
 @app.route("/admin/api/members-reset-link", methods=["POST"])
@@ -28839,6 +29232,16 @@ def stripe_webhook():
                         (m_email,)).fetchone()
             if not row:
                 return
+            if trial_txt is None and status == "active":
+                try:
+                    _prev = db.execute(
+                        "SELECT stripe_trial_ends FROM users WHERE id = ?",
+                        (row["id"],)).fetchone()
+                    _prev_txt = (_prev["stripe_trial_ends"] or "") if _prev else ""
+                    if _prev_txt and datetime.fromisoformat(_prev_txt) > datetime.now(TZ):
+                        trial_txt = _prev_txt
+                except Exception:
+                    pass
             db.execute(
                 "UPDATE users SET stripe_subscription_id = "
                 "COALESCE(stripe_subscription_id, ?), "
