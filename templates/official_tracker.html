@@ -154,7 +154,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
     <span class="yw-thumb-fallback">THE<br>SHARP<br>TEAM</span>
     {% endif %}
     <span class="yw-main">
-      <span class="yw-meta"><span class="yw-badge {{ 'yw-b-plat' if es_plat else 'yw-b-gold' }}">{{ 'PLATINUM' if es_plat else ('GOLD' if es_gold else 'SHARP PICKS FREE') }}</span><span class="yw-kind">{{ 'Platinum' if es_plat else ('Gold' if es_gold else 'Sharp Picks Free') }} play{% if x.liga %} · {{ x.liga }}{% endif %}</span></span>
+      <span class="yw-meta"><span class="yw-badge {{ 'yw-b-plat' if es_plat else 'yw-b-gold' }}">{{ 'SHARP EDGE' if es_plat else ('GOLD' if es_gold else 'SHARP PICKS FREE') }}</span><span class="yw-kind">{{ 'Sharp Edge' if es_plat else ('Gold' if es_gold else 'Sharp Picks Free') }} play{% if x.liga %} · {{ x.liga }}{% endif %}</span></span>
       <span class="yw-pick">{{ partes[0] }}</span>
       <span class="yw-match">{% if x.abbr and x.opp_abbr %}{{ x.abbr }} vs {{ x.opp_abbr }} · {% endif %}{{ ftexto }}{% if x.cuota %} · {{ x.cuota }}{% endif %}</span>
       {% if x.cierre %}<span class="yw-clv">Closed {{ x.cierre }} · CLV <span class="{{ 'yw-clv-pos' if (x.clv or 0) >= 0 else 'yw-clv-neg' }}">{{ '%+.1f' % (x.clv or 0) }}%</span></span>{% endif %}
@@ -185,7 +185,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
   </div>
   {% set sp = t.por_nivel['ELITE'] %}
   <div class="fr-card">
-    <div class="fr-kicker">⭐ PLATINUM PLAYS</div>
+    <div class="fr-kicker">⭐ SHARP EDGE PLAYS</div>
     <div class="fr-big">{{ sp.record }}</div>
     <div class="fr-units" style="color:{{ '#69DC9E' if sp.cls == 'pos' else ('#f87171' if sp.cls == 'neg' else '#fff') }};">{{ sp.profit_display }} net</div>
     <div class="fr-line">{{ sp.win_rate }}% win rate · ROI {{ '+' if sp.roi > 0 else '' }}{{ sp.roi }}% · the full premium card, posted before every game</div>
@@ -200,7 +200,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
 
   {% if t.tira and t.tira.plays %}
   <div class="fr-card" id="tira">
-    <div class="fr-streak-title">{% if t.tira.tipo == 'plat' %}&#128142; PLATINUM &middot; {{ t.tira.n }} WINS IN A ROW{% else %}&#128293; {{ t.tira.n }} WINNING DAYS IN A ROW{% endif %}</div>
+    <div class="fr-streak-title">{% if t.tira.tipo == 'plat' %}&#128142; SHARP EDGE &middot; {{ t.tira.n }} WINS IN A ROW{% else %}&#128293; {{ t.tira.n }} WINNING DAYS IN A ROW{% endif %}</div>
     <p class="fr-streak-txt">These are the exact winning plays behind that streak — nothing more, nothing less. Tap any ticket to see it full size.</p>
     <div>
       {% for x in t.tira.plays %}
@@ -319,7 +319,7 @@ a.fr-pill { text-decoration: none; cursor: pointer; }
       <div class="ot-fgroup">
         <span class="ot-flabel">LEVEL</span>
         <button type="button" class="ot-chip" data-f="level" data-v="all">All</button>
-        <button type="button" class="ot-chip" data-f="level" data-v="platinum">Platinum</button>
+        <button type="button" class="ot-chip" data-f="level" data-v="platinum">Sharp Edge</button>
         <button type="button" class="ot-chip" data-f="level" data-v="gold">Gold</button>
         <button type="button" class="ot-chip" data-f="level" data-v="free">Free Picks</button>
       </div>
@@ -357,7 +357,7 @@ function otClose(){ document.getElementById('otModal').style.display='none'; }
   var rows=[].slice.call(document.querySelectorAll('#otLedger .ot-lrow'));
   var bar=document.getElementById('otFilters'); if(!rows.length||!bar) return;
   var state={level:'all',sport:'all',result:'all'};
-  var titles={all:'All official plays',platinum:'Platinum plays',gold:'Gold plays',free:'Free Picks'};
+  var titles={all:'All official plays',platinum:'Sharp Edge plays',gold:'Gold plays',free:'Free Picks'};
   function counts(attr){ var c={}; rows.forEach(function(r){ var v=r.getAttribute(attr); c[v]=(c[v]||0)+1; }); return c; }
   var cRes=counts('data-result'), cSport=counts('data-sport');
   bar.querySelectorAll('.ot-chip').forEach(function(ch){
@@ -436,7 +436,7 @@ function otClose(){ document.getElementById('otModal').style.display='none'; }
   var ALL=[
     {ch:'home',sel:null,title:"Welcome to The Sharp Team",body:"This tour walks your WHOLE system: your plays, how to set your capital, your personal tracker and our full record. Keep tapping Next — I will take you page by page."},
     {ch:'home',sel:[".tst-playshead"],title:"Your plays",body:"Today's official plays live here. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time."},
-    {ch:'home',sel:[".tst-playslevels"],title:"Three levels",body:"Free Picks are for everyone. Gold and Platinum are the paid levels — Platinum members see every play, every day."},
+    {ch:'home',sel:[".tst-playslevels"],title:"Three levels",body:"Free Picks are for everyone. Gold and Sharp Edge are the paid levels — Sharp Edge members see every play, every day."},
     {ch:'home',sel:[".v5c"],title:"A play card",body:"Each card is one play: the team, the price, the game and the start time. The percent is our model's chance of winning — an estimate, never a promise."},
     {ch:'home',sel:[".v5wu"],title:"Why we like it",body:"This block shows the homework: our model's probability next to the probability implied by the price. When ours is higher, that gap is the edge we are playing."},
     {ch:'home',sel:[".v5timg",".v5c-tk"],title:"The real ticket",body:"Every play carries the photo of our real betting receipt. Tap it to see it full size. If there is no ticket, it is not an official play."},
@@ -444,7 +444,7 @@ function otClose(){ document.getElementById('otModal').style.display='none'; }
     {ch:'home',sel:[".v5big-track",".v5c-track"],title:"Track the play",body:"Tap Track to make the play yours. A strip appears with your amount — tap Change stake to set your own amount instead. Once tracked, the play locks in: it cannot be removed, and it grades itself in your My Bets when the game ends."},
     {ch:'home',sel:["a.balance"],title:"Your bankroll",body:"This pill is your money: the total across your sportsbooks. In a moment I will take you to your account to set your capital — the number every stake is sized from."},
     {ch:'home',sel:[".rh-head","#rhRail"],title:"Hot right now",body:"How the program's last 10 graded plays went, by level. Win or lose, every result stays public — later in this tour I will show you the full record page."},
-    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Platinum only."},
+    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Sharp Edge only."},
     {ch:'home',sel:["#tour-alerts"],title:"Turn on your alerts",body:"Plays and results can come straight to your phone. Switch push notifications on for this device, join the Telegram channel and keep the daily email on — and you will never miss a play."},
     {ch:'home',sel:["#tour-academy"],title:"The Masterclass",body:"Your 30-day academy: one short lesson a day that teaches you how to read a play card, what the odds mean, how to manage your bankroll and how to use every tool here. Tap OPEN to start, or to pick up where you left off."},
     {ch:'home',sel:[".tst-yhead"],title:"Yesterday",body:"Yesterday's plays with their final results and their tickets. Nothing gets deleted after a loss — the whole history stays up."},
