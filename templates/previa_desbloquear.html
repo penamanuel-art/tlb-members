@@ -139,12 +139,16 @@
 .upl-wrap{max-width:520px;margin:0 auto;padding:6px 2px 0;color:#f2f5fb}
 .upl-trusttop{margin:4px 0 2px;text-align:center;font-size:11.55px;line-height:1.55;color:#9AA1AE}
 .upl-trusttop b{color:#f2f5fb}
-.upl-hero{position:relative;text-align:center;padding:26px 6px 8px}
+.upl-hero{position:relative;text-align:left;padding:18px 0 8px}
+.upl-heropill{display:inline-flex;align-items:center;gap:8px;background:#0C2C27;border:1px solid rgba(48,213,154,.45);color:#30D59A;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:999px;margin:16px 0 0}
+.upl-heropill .dot{width:8px;height:8px;border-radius:50%;background:#30D59A;flex:none}
+.upl-heroh1{position:relative;margin:16px 0 0;font-size:32px;line-height:1.04;font-weight:900;letter-spacing:-.5px;color:#fff}
+.upl-herop{position:relative;margin:12px 0 0;font-size:14.5px;line-height:1.6;color:#DCDCDF}
 /* Línea de confianza CENTRADA en su franja (2026-11-11, orden de Alex: «está chocando con la línea de abajo, súbelo más para el medio»): arriba quedan ~10px (padding-top del wrap 6 + margen 4) y abajo la línea aportaba 10 de margen + 26 de padding-top del héroe + 4 del avatar = ~40px medidos en navegador. Con sesión el héroe usa .upl-hero-up (padding-top 8) y la línea margen inferior 2: hueco inferior = 2+8+4 = 14px, parejo con el superior. La variante anónima no lleva la línea y conserva el héroe con sus 26px. */
 .upl-hero.upl-hero-up{padding-top:8px}
-.upl-hero::before{content:"";position:absolute;left:0;right:0;top:-6px;height:250px;background:radial-gradient(ellipse 72% 92% at 50% 0%,rgba(105,220,158,.10),rgba(105,220,158,0) 70%);pointer-events:none}
+
 .upl-avatar{position:relative;display:block;margin:4px auto 0;width:158px;height:158px;border-radius:50%;object-fit:cover;border:3px solid #2A2E3A;box-shadow:0 0 0 7px rgba(154,161,174,.07),0 16px 38px rgba(0,0,0,.5)}
-.upl-logolock{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;margin:6px auto 0}
+.upl-logolock{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:6px 0 0}
 .upl-logolock .coin{height:62px;width:auto;display:block}
 .upl-logolock .letters{height:45px;width:auto;max-width:72%;display:block}
 .upl-who{position:relative;margin:15px 0 0;font-size:13.65px;color:#9AA1AE}
@@ -280,8 +284,8 @@ main.v2-wrap{background:#0D0F15!important}
    del telefono con margenes laterales finos; el tope de 720px solo aplica
    en pantallas grandes. */
 main.v2-wrap{max-width:none!important;padding-left:0!important;padding-right:0!important}
-.upl-wrap{max-width:1060px!important;width:100%!important;padding-left:16px!important;padding-right:16px!important}
-.upl-sticky-in{max-width:1060px!important;width:100%!important;padding-left:16px!important;padding-right:16px!important}
+.upl-wrap{max-width:1060px!important;width:100%!important;padding-left:20px!important;padding-right:20px!important}
+.upl-sticky-in{max-width:1060px!important;width:100%!important;padding-left:20px!important;padding-right:20px!important}
 .upl-sub{max-width:none!important}
 .dn-strip-top{display:none!important}
 .dn-top{display:none!important}
