@@ -327,6 +327,13 @@ SYSTEM_HEALTH_PATH = os.path.join(BASE_DIR, "data", "system-health.json")
 NOTIF_ADMIN_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
                        "tlb-members/data-board/data/admin-notificaciones.json")
 NOTIF_ADMIN_PATH = os.path.join(BASE_DIR, "data", "admin-notificaciones.json")
+# Panel Email del Admin (2026-12-12, orden de Alex): snapshot de Resend
+# (envíos, aperturas, detalle por miembro) en data-board, refrescado cada
+# pocos minutos por actualizar-panel-email.py. La llave de Resend nunca
+# vive en el sitio; la página solo lee este JSON.
+PANEL_EMAIL_RAW_URL = ("https://raw.githubusercontent.com/penamanuel-art/"
+                       "tlb-members/data-board/data/panel-email.json")
+PANEL_EMAIL_PATH = os.path.join(BASE_DIR, "data", "panel-email.json")
 _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
@@ -23744,6 +23751,117 @@ def admin_emails_pagina():
                            filas=filas,
                            vacio_t="Nadie lo ha abierto todavía",
                            vacio_s="Cuando un miembro abra el email de jugadas, aparece aquí con su nombre.")
+
+
+def _panel_email_miembros(last_click):
+    """Conteos de miembros en vivo pa' la sección Email del Admin
+    (2026-12-12): misma base de la limpieza diaria — universo =
+    members-emails (confirmados, sin cancelación pedida) menos cuentas
+    de la casa; ACTIVO/DORMIDO/MUERTO por señal (entrada al Dashboard
+    o clic de email; la apertura no cuenta): ACTIVO si edad<10 días o
+    señal<=10 días, DORMIDO <=30, MUERTO >30."""
+    db = get_db()
+    _barrer_trials_vencidos(db)
+    rows = db.execute(
+        "SELECT id, nombre, email, created_at, platinum_unlocked "
+        "FROM users WHERE email IS NOT NULL AND email != '' "
+        "AND email_verified = 1 AND cancel_requested_at IS NULL").fetchall()
+    try:
+        dia_rows = db.execute(
+            "SELECT user_id, substr(created_at, 1, 10) AS dia "
+            "FROM member_activity "
+            "UNION SELECT user_id, substr(fecha, 1, 10) FROM checkins "
+            "UNION SELECT user_id, substr(fecha, 1, 10) FROM tracked_plays"
+        ).fetchall()
+        ult_act = {}
+        for r in dia_rows:
+            uid = r["user_id"] if isinstance(r, dict) else r[0]
+            dia = r["dia"] if isinstance(r, dict) else r[1]
+            if dia and (uid not in ult_act or dia > ult_act[uid]):
+                ult_act[uid] = dia
+    except Exception:
+        ult_act = {}
+    hoy = datetime.now(TZ).date()
+    ahora_utc = datetime.now(timezone.utc)
+    casa = {"pena.manuel@myyahoo.com", "thesharpteam8@gmail.com",
+            "system@value.local"}
+    out = {"total": 0, "platinum": 0, "gratis": 0,
+           "activos": 0, "dormidos": 0, "muertos": 0}
+    for r in rows:
+        d = dict(r)
+        em = (d.get("email") or "").strip().lower()
+        if not em or em in casa or em.endswith("@value.local"):
+            continue
+        out["total"] += 1
+        if d.get("platinum_unlocked"):
+            out["platinum"] += 1
+        else:
+            out["gratis"] += 1
+        edad = None
+        try:
+            c = datetime.fromisoformat(
+                str(d.get("created_at")).replace("Z", "+00:00"))
+            if c.tzinfo is None:
+                c = c.replace(tzinfo=timezone.utc)
+            edad = (ahora_utc - c).days
+        except Exception:
+            edad = None
+        senales = [x for x in (ult_act.get(d.get("id")),
+                               (last_click or {}).get(em)) if x]
+        if senales:
+            try:
+                dias = (hoy - datetime.strptime(
+                    max(senales), "%Y-%m-%d").date()).days
+            except Exception:
+                dias = edad if edad is not None else 999
+        elif edad is not None:
+            dias = edad
+        else:
+            dias = 999
+        if (edad is not None and edad < 10) or dias <= 10:
+            out["activos"] += 1
+        elif dias <= 30:
+            out["dormidos"] += 1
+        else:
+            out["muertos"] += 1
+    return out
+
+
+@app.route("/admin/email")
+@login_required
+def admin_email_pagina():
+    """Sección «Email» del Admin (2026-12-12, orden de Alex): panel en
+    vivo de contabilidad de miembros y emails — las mismas opciones de
+    Resend pero en letra grande pa' verse de un toque en el teléfono.
+    Miembros en vivo desde la BD; envíos y aperturas desde el snapshot
+    data/panel-email.json (data-board, refrescado por
+    actualizar-panel-email.py). Solo lectura: desde aquí no se envía
+    ningún email."""
+    user = current_user()
+    if not _admin_o_cuenta_alex(user):
+        abort(404)
+    panel = _json_remoto_o_local(PANEL_EMAIL_RAW_URL, PANEL_EMAIL_PATH) or {}
+    if not isinstance(panel, dict):
+        panel = {}
+    try:
+        miembros = _panel_email_miembros(panel.get("last_click") or {})
+    except Exception:
+        miembros = None
+    fresco = {"hay": bool(panel.get("actualizado")),
+              "actualizado": panel.get("actualizado") or "",
+              "hace_txt": "", "viejo": False}
+    try:
+        ts = int(panel.get("actualizado_ts") or 0)
+        if ts:
+            mins = max(0, int((time.time() - ts) // 60))
+            fresco["hace_txt"] = ("ahora mismo" if mins < 1 else
+                                  ("hace 1 min" if mins == 1
+                                   else f"hace {mins} min"))
+            fresco["viejo"] = mins > 20
+    except Exception:
+        pass
+    return render_template("admin_email.html", miembros=miembros,
+                           panel=panel, fresco=fresco)
 
 
 @app.route("/admin/notificaciones")
