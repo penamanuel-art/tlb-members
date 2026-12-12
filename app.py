@@ -5341,6 +5341,10 @@ def live_panel_payload(platinum):
             # local, periodo y reloj TV M:SS, carita del cover:
             # cubriendo o en el numero 👍, no cubriendo 😢, jamas 🤷.
             strip_txt = ""
+            strip_score = ""
+            strip_mid = ""
+            strip_away_logo = ""
+            strip_home_logo = ""
             if fact.get("state") == "in" and proj:
                 _ord = _LP_ORD.get(fact.get("period")) \
                     if isinstance(fact.get("period"), int) else None
@@ -5352,18 +5356,37 @@ def live_panel_payload(platinum):
                 else:
                     _mom = _ord or _clk
                 _emo = "👍" if proj[1] >= 0 else "😢"
-                strip_txt = (f"{away.get('abbr', '')} "
-                             f"{away.get('score', 0)} - "
-                             f"{home.get('score', 0)} "
-                             f"{home.get('abbr', '')}"
-                             + (f" · {_mom}" if _mom else "")
-                             + f" {_emo}")
+                strip_score = (f"{away.get('abbr', '')} "
+                               f"{away.get('score', 0)} - "
+                               f"{home.get('score', 0)} "
+                               f"{home.get('abbr', '')}")
+                strip_mid = ((f"· {_mom} " if _mom else "")
+                             + _emo)
+                strip_txt = strip_score + " " + strip_mid
+                # Loguitos de cada equipo en el cuadrito (orden de
+                # Alex 2026-12-11 ~9:01 PM ET: «el loguito, el nombre
+                # del equipo, los puntuajes, el otro versus, el
+                # loguito, su equipo»): misma fuente ESPN del sitio
+                # (team_logo_url, PNG transparente, sin fondo
+                # blanco). Sin logo en la fuente = cadena vacia y la
+                # plantilla no pinta nada; jamas un logo inventado.
+                _lg = (play.get("liga") or "").upper()
+                if _lg == "CBB":
+                    _lg = "NCAAB"
+                strip_away_logo = team_logo_url(
+                    _lg, away.get("abbr"))
+                strip_home_logo = team_logo_url(
+                    _lg, home.get("abbr"))
             rows.append({
                 "_srank": (0 if fact.get("state") == "in" else
                            1 if fact.get("state") == "post" else 2),
                 "play_id": play.get("id"),
                 "state": fact.get("state"),
                 "strip_txt": strip_txt,
+                "strip_score": strip_score,
+                "strip_mid": strip_mid,
+                "strip_away_logo": strip_away_logo,
+                "strip_home_logo": strip_home_logo,
                 "pick_txt": _lp_pick_txt(play),
                 "logo": _lp_logo(play),
                 "score_txt": score_txt,
