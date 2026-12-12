@@ -504,12 +504,26 @@
 .tstf-badge.won{color:#69DC9E;border-color:#223334;background:rgba(94,201,140,.10)}
 .tstf-badge.lost{color:#F87171;border-color:#8A2F2F;background:rgba(248,113,113,.10)}
 .tstf-btns{display:flex;gap:10px}
-/* Tirita en vivo al fondo de la tarjeta (orden de Alex 2026-12-11
-   ~8:51 PM ET): solo con el juego corriendo; la tarjeta crece lo
-   que la tirita necesita, con su aire, sin apretar lo demas.
-   Letra fina, familia de la seccion de abajo. */
-.tstf-livestrip{display:flex;align-items:center;justify-content:center;margin-top:14px;padding:6px 0 2px;background:#14171F;color:#FFFFFF;font-size:15px;font-weight:500;letter-spacing:.01em;white-space:nowrap}
+/* Score en vivo POR FUERA de la tarjeta (orden de Alex 2026-12-11
+   ~8:58 PM ET: «Por fuera. Pegada a la linea de abajo. Por fuera va
+   a poner el scorecito. Y entonces abajo le va a agregar como un
+   cuadrito» + ~9:00 PM ET: «que se quede la vaina como antes. Cosa
+   que esa tirita nada mas aparezca cuando el juego este en vivo.
+   Pero que se vea como que es parte de la misma tarjeta» + ~9:01 PM
+   ET: cada equipo con su loguito pegado a su nombre): la tarjeta
+   queda en su forma y alto de siempre, y el score va en un
+   cuadrito agregado pegado al borde de abajo sin aire, mismo ancho,
+   mismo fondo de la seccion de abajo, borde bien finito que casi no
+   se note y la rayita verde de la izquierda continua, pa' que se
+   lea una sola pieza. Se monta 12px sobre el borde de abajo de la
+   tarjeta pa' tapar sus esquinas redondeadas y que no quede escalon.
+   Solo con el juego corriendo; sin juego, la tarjeta queda sola.
+   El envoltorio lleva el aire de 28px de siempre entre tarjetas. */
+.tstf-wrap{margin-bottom:28px}
+.tstf-wrap .tstf-card{margin-bottom:0}
+.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;margin-top:-12px;padding:16px 14px 12px;background:#14171F;border:1px solid #2A3348;border-left:3px solid #69DC9E;border-radius:0 0 20px 20px;color:#FFFFFF;font-family:'Inter',-apple-system,sans-serif;font-size:15px;font-weight:500;letter-spacing:.01em;line-height:1.35;white-space:nowrap}
 .tstf-livestrip[hidden]{display:none}
+.tstf-live-logo{height:18px;width:auto;max-width:24px;object-fit:contain;flex:none}
 .tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
 .tstf-place{flex:2.2}
 .tstf-icon{flex:1.15}
@@ -522,6 +536,7 @@
 .tstf-btns .tstf-btn.tstf-tracked{flex:1.3;color:#fff !important;font-weight:500;white-space:nowrap}
 @media (max-width:560px){.tstf-perfo{margin:0 -16px 0}.tstf-abajo{margin:0 -16px -18px;padding:18px 16px 18px}.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:23px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:14px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:22px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:12px;padding:5px 8px}.tstf-btn{font-size:13px;padding:10px 4px;gap:5px}}
 </style>
+<div class="tstf-wrap">
 <div class="tstf-card">
   <div class="tstf-top">
     <span class="tstf-pill">OFFICIALS</span>
@@ -574,8 +589,9 @@
       {% endif %}
     {% endif %}
   </div>
-  <div class="tstf-livestrip" data-live-strip="{{ p.id }}" hidden><span class="tstf-live-txt"></span></div>
   </div>
+</div>
+<div class="tstf-livestrip" data-live-strip="{{ p.id }}" hidden></div>
 </div>
 <script>
 (function(){
@@ -587,12 +603,36 @@
     var stale = !lastTs || (Date.now()/1000 - lastTs > 120);
     var byId = {};
     if (!stale && d && d.rows) d.rows.forEach(function(r){
-      if (r.play_id && r.state === 'in' && r.strip_txt) byId[r.play_id] = r.strip_txt;
+      if (r.play_id && r.state === 'in' && r.strip_txt) byId[r.play_id] = r;
     });
+    function logo(url){
+      if (!url) return null;
+      var img = document.createElement('img');
+      img.className = 'tstf-live-logo';
+      img.alt = '';
+      img.onerror = function(){ img.remove(); };
+      img.src = url;
+      return img;
+    }
     document.querySelectorAll('[data-live-strip]').forEach(function(el){
-      var txt = byId[el.getAttribute('data-live-strip')];
-      if (txt) {
-        el.querySelector('.tstf-live-txt').textContent = txt;
+      var r = byId[el.getAttribute('data-live-strip')];
+      if (r) {
+        // [logo] SA 29 - 42 BOS [logo] · 2nd 6:13 (orden de Alex
+        // 2026-12-11 ~9:01 PM ET: cada equipo con su loguito pegado
+        // a su nombre; sin logo en la fuente, no sale nada).
+        el.textContent = '';
+        var la = logo(r.strip_away_logo);
+        if (la) el.appendChild(la);
+        var sc = document.createElement('span');
+        sc.textContent = r.strip_score || r.strip_txt;
+        el.appendChild(sc);
+        var lh = logo(r.strip_home_logo);
+        if (lh) el.appendChild(lh);
+        if (r.strip_mid) {
+          var md = document.createElement('span');
+          md.textContent = r.strip_mid;
+          el.appendChild(md);
+        }
         el.hidden = false;
       } else {
         el.hidden = true;
