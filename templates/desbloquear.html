@@ -1,6 +1,6 @@
 {% extends "base_v2.html" %}
 {% block title %}Unlock Platinum — The Sharp Team{% endblock %}
-{# Página de aterrizaje de la membresía Platinum (2026-12-12, orden de Alex: «una parecida» a la de la referencia, con nuestra marca, datos y precios): pastilla «Every play graded in public», titular «One membership. Every pick, every tool.», tarjeta de prueba con el récord oficial en vivo (base oficiales desde _desbloquear_board(); la historia vieja Sharp Edge/VAULT 6-4 va separada) y dos tickets ganados reales, precios (Platinum $1 primera semana → $15.99/semana; cuenta gratis $0), tarjeta de pago, barra de primera semana, fila de confianza, «What is included», bloque de miembro, FAQ, enlaces y pie legal. El pago sigue INCRUSTADO aquí: Payment Element en modo diferido (cargar la página NO crea nada en Stripe; la suscripción nace al pulsar pagar) con los campos billingDetails en «never» pasados en confirmParams (nombre/email/teléfono — arreglo 2026-12-01, no tocar). Confirmación post-pago y red de seguridad intactas. #}
+{# Página de aterrizaje de la membresía Platinum (2026-12-12, orden de Alex: «una parecida» a la de la referencia, con nuestra marca, datos y precios): pastilla «Every play graded in public», titular «One membership. Every pick, every tool.», tarjeta de prueba con el récord oficial en vivo (base oficiales desde _desbloquear_board(); la historia vieja Sharp Edge/VAULT 6-4 va separada) y dos tickets ganados reales, precios (Platinum $1 primera semana → $15.99/semana; cuenta gratis $0), barra de primera semana, fila de confianza, «What is included», tarjeta de pago, bloque de miembro, FAQ, enlaces y pie legal — mismo orden de secciones que la landing de la referencia (orden de Alex 2026-12-12 13:12 ET: las opciones incluidas van tras la barra y la confianza, sin el pago metido entre la tarjeta de precio y las opciones). El pago sigue INCRUSTADO aquí: Payment Element en modo diferido (cargar la página NO crea nada en Stripe; la suscripción nace al pulsar pagar) con los campos billingDetails en «never» pasados en confirmParams (nombre/email/teléfono — arreglo 2026-12-01, no tocar). Confirmación post-pago y red de seguridad intactas. #}
 {% block content %}
 {% if checkout_ok %}
 {# CONFIRMACIÓN POST-PAGO (2026-11-30, tras el caso de Alex del
@@ -282,6 +282,46 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
     </div>
   </section>
 
+
+  {% if entrada_1 or anonimo %}
+  <div class="lp-week"><b>Start for $1.</b> Your first week of Platinum is $1 today — full access from the moment you join. Cancel before it renews and you never pay the $15.99.</div>
+  {% else %}
+  <div class="lp-week"><b>$15.99/week, cancel anytime.</b> Cancel online whenever you want — your access stays on until the end of the week you paid for.</div>
+  {% endif %}
+
+  <div class="lp-trust">
+    <div class="lp-trust-item"><span class="ck">✓</span>Every play posted before game time</div>
+    <div class="lp-trust-item"><span class="ck">✓</span>Graded in public, win or loss</div>
+    <div class="lp-trust-item"><span class="ck">✓</span>Cancel online anytime</div>
+    <div class="lp-trust-item"><span class="ck">✓</span>Secure payment by Stripe</div>
+  </div>
+
+  <section class="lp-sec">
+    <h2>What is included</h2>
+    <div class="lp-inc">
+      <div class="lp-inc-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+        <h3>The Sharp Edge Play</h3>
+        <p>Our main play of the day — posted before game time with its real ticket, graded in public.</p>
+      </div>
+      <div class="lp-inc-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+        <h3>Every Gold play</h3>
+        <p>Every Gold play is included in Platinum — the full card, nothing held back.</p>
+      </div>
+      <div class="lp-inc-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>
+        <h3>Every member tool</h3>
+        <p>+EV Board, Game Center, Player Props, Line Moves, Sharp Money, AI Assistant and the Official Tracker.</p>
+      </div>
+      <div class="lp-inc-card">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3 14 21l-3.5-7.5L3 10 21 3Z"/></svg>
+        <h3>Telegram</h3>
+        <p>The Gold Plays channel plus the private Platinum Members Plays channel — the card the moment it posts.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="lp-pay" id="upl-buy">
     <h2 class="lp-pay-h">Complete your Platinum</h2>
     <p class="lp-pay-sub">{% if entrada_1 or anonimo %}$1 today · then $15.99/week{% else %}$15.99/week from today{% endif %} · cancel anytime</p>
@@ -449,45 +489,6 @@ button.upl-cta[disabled]{opacity:.65;cursor:wait}
   })();
   </script>
   {% endif %}
-
-  {% if entrada_1 or anonimo %}
-  <div class="lp-week"><b>Start for $1.</b> Your first week of Platinum is $1 today — full access from the moment you join. Cancel before it renews and you never pay the $15.99.</div>
-  {% else %}
-  <div class="lp-week"><b>$15.99/week, cancel anytime.</b> Cancel online whenever you want — your access stays on until the end of the week you paid for.</div>
-  {% endif %}
-
-  <div class="lp-trust">
-    <div class="lp-trust-item"><span class="ck">✓</span>Every play posted before game time</div>
-    <div class="lp-trust-item"><span class="ck">✓</span>Graded in public, win or loss</div>
-    <div class="lp-trust-item"><span class="ck">✓</span>Cancel online anytime</div>
-    <div class="lp-trust-item"><span class="ck">✓</span>Secure payment by Stripe</div>
-  </div>
-
-  <section class="lp-sec">
-    <h2>What is included</h2>
-    <div class="lp-inc">
-      <div class="lp-inc-card">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
-        <h3>The Sharp Edge Play</h3>
-        <p>Our main play of the day — posted before game time with its real ticket, graded in public.</p>
-      </div>
-      <div class="lp-inc-card">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
-        <h3>Every Gold play</h3>
-        <p>Every Gold play is included in Platinum — the full card, nothing held back.</p>
-      </div>
-      <div class="lp-inc-card">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>
-        <h3>Every member tool</h3>
-        <p>+EV Board, Game Center, Player Props, Line Moves, Sharp Money, AI Assistant and the Official Tracker.</p>
-      </div>
-      <div class="lp-inc-card">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10.5 13.5"/><path d="M21 3 14 21l-3.5-7.5L3 10 21 3Z"/></svg>
-        <h3>Telegram</h3>
-        <p>The Gold Plays channel plus the private Platinum Members Plays channel — the card the moment it posts.</p>
-      </div>
-    </div>
-  </section>
 
   <section class="lp-member">
     <h2>Already with us?</h2>
