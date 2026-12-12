@@ -232,7 +232,7 @@
   </div>
   {% elif golds %}
   {# Espejo WGT (2026-11-07): sin Platinum, la Gold de hoy NO se abre en el Dashboard — su carta bloqueada sale abajo, en la sección de cartas bloqueadas (locked_plays). #}
-  <p class="muted">🔒 Today's Gold {{ 'play is' if golds|length == 1 else 'plays are' }} locked — <a href="{{ url_for('desbloquear_platinum') }}">unlock Platinum</a> to see {{ 'it' if golds|length == 1 else 'them' }}. Yesterday's results are below.</p>
+  <p class="muted">🔒 Today's Gold {{ 'play is' if golds|length == 1 else 'plays are' }} locked — <a href="{{ url_for('desbloquear_platinum') }}">unlock Sharp Edge</a> to see {{ 'it' if golds|length == 1 else 'them' }}. Yesterday's results are below.</p>
   {% else %}
   <p class="muted">No free plays today.</p>
   {% endif %}
@@ -251,7 +251,7 @@
      su carta abierta como siempre; sin card, no ve aviso. #}
   {% set plat = plays | selectattr('nivel', 'equalto', 'ELITE') | list %}
   {% if plat or locked_plays or not platinum_unlocked %}
-  <p class="v2-sec-eyebrow" style="margin:22px 0 10px">Today's Platinum Selection</p>
+  <p class="v2-sec-eyebrow" style="margin:22px 0 10px">Today's Sharp Edge Selection</p>
   <div class="v2-plays">
     {% if platinum_unlocked %}
       {% for p in plat %}
@@ -293,7 +293,7 @@
       </span>
       <span class="wg-main">
         <span class="wg-topline">
-          <span class="wg-pill {{ 'plat' if r.nivel in ['ELITE','PLATINUM'] else 'gold' }}">{{ 'PLATINUM' if r.nivel in ['ELITE','PLATINUM'] else ('SHARP PICKS FREE' if r.nivel == 'GOLD' else r.nivel) }}</span>
+          <span class="wg-pill {{ 'plat' if r.nivel in ['ELITE','PLATINUM'] else 'gold' }}">{{ 'SHARP EDGE' if r.nivel in ['ELITE','PLATINUM'] else ('SHARP PICKS FREE' if r.nivel == 'GOLD' else r.nivel) }}</span>
           <span class="wg-when">{{ r.fecha }}</span>
         </span>
         <span class="wg-pick">{{ r.pick }}</span>
@@ -319,7 +319,7 @@
         <p class="ticket-pick">{{ r.pick }} {{ fmt_odds(r.cuota) }}</p>
         <div class="ticket-rows">
           <div><span>Date</span><b>{{ r.fecha }}</b></div>
-          <div><span>Level</span><b>{{ 'PLATINUM' if r.nivel in ['ELITE','PLATINUM'] else ('SHARP PICKS FREE' if r.nivel == 'GOLD' else r.nivel) }}</b></div>
+          <div><span>Level</span><b>{{ 'SHARP EDGE' if r.nivel in ['ELITE','PLATINUM'] else ('SHARP PICKS FREE' if r.nivel == 'GOLD' else r.nivel) }}</b></div>
           <div><span>Result</span><b class="{{ 'pos' if won else 'neg' }}">{{ 'WON' if won else 'LOST' }} · {{ fmt_money(r.profit) }}</b></div>
         </div>
         <p class="ticket-note">Original receipt not uploaded for this play.</p>
@@ -374,7 +374,7 @@
       <p class="v2-modal-sub">Same edge, two ways to size it. Most members start with TST Units. Switch anytime.</p>
       <div class="v2-opt">
         <p class="v2-opt-title">TST Units — the disciplined way</p>
-        <p>Bet in units. <b>1 unit = 1% of your bankroll.</b> We size every play by its badge: ★ PLATINUM = 1u, SHARP PICKS FREE = 0.6u. Small and steady, exactly how The Sharp Team plays it. Less swing, easy to follow.</p>
+        <p>Bet in units. <b>1 unit = 1% of your bankroll.</b> We size every play by its badge: ★ SHARP EDGE = 1u, SHARP PICKS FREE = 0.6u. Small and steady, exactly how The Sharp Team plays it. Less swing, easy to follow.</p>
         {% if bankroll %}
         <p class="v2-opt-ex">On your ${{ '%.0f' % bankroll }} bankroll, a 1u play is about ${{ '%.0f' % (bankroll / 100) }}.</p>
         {% endif %}
@@ -556,15 +556,15 @@
   </details>
   <details>
     <summary>How does The Sharp Team find its plays?<span class="pm">+</span></summary>
-    <div class="ans">Our Elo-based model prices every game in the NFL, NCAAF, MLB and NHL, and we compare it against Pinnacle's no-vig line plus 2–3 sportsbooks. We only post plays with a real edge, shop for the best price, and stake a flat 1u (1% of bankroll) on Platinum and 0.6u on Sharp Picks Free — never more, never chasing.</div>
+    <div class="ans">Our Elo-based model prices every game in the NFL, NCAAF, MLB and NHL, and we compare it against Pinnacle's no-vig line plus 2–3 sportsbooks. We only post plays with a real edge, shop for the best price, and stake a flat 1u (1% of bankroll) on Sharp Edge and 0.6u on Sharp Picks Free — never more, never chasing.</div>
   </details>
   <details>
     <summary>Do you really bet every play yourself?<span class="pm">+</span></summary>
     <div class="ans">Yes. Alex places every official play with real money and posts the original ticket photo. If there's no ticket, it's not an official play.</div>
   </details>
   <details>
-    <summary>What does Platinum include?<span class="pm">+</span></summary>
-    <div class="ans">The full Platinum board: the daily Platinum play, the +EV board, line-shopping tools and the Academy. It's $15.99/week — cancel anytime from your account.</div>
+    <summary>What does Sharp Edge include?<span class="pm">+</span></summary>
+    <div class="ans">The full Sharp Edge board: the daily Sharp Edge play, the +EV board, line-shopping tools and the Academy. It's $15.99/week — cancel anytime from your account.</div>
   </details>
   <details>
     <summary>What happens if I have a losing week?<span class="pm">+</span></summary>
@@ -628,7 +628,7 @@
 .fa-bubble.fa-urgent{border-color:rgba(255,157,92,.75);}
 .fa-bubble.fa-urgent .fa-days{color:#ffb27d;}
 </style>
-<div class="win-bubble fa-bubble{% if trial_dias_left and trial_dias_left <= 5 %} fa-urgent{% endif %}" id="faBubble" style="display:none" role="status"><span class="fa-star">&#11088;</span> <b>{% if cuenta_es %}ACCESO TOTAL ACTIVO{% else %}FULL ACCESS ACTIVE{% endif %}</b>{% if trial_dias_left %}&nbsp;&middot; {% if cuenta_es %}Platinum desbloqueado &middot; te quedan <span class="fa-days">{{ trial_dias_left }} d&iacute;as</span>{% else %}Platinum unlocked &middot; <span class="fa-days">{{ trial_dias_left }} days left</span>{% endif %}{% else %}&nbsp;&middot; {% if cuenta_es %}Platinum desbloqueado{% else %}Platinum unlocked{% endif %}{% endif %}</div>
+<div class="win-bubble fa-bubble{% if trial_dias_left and trial_dias_left <= 5 %} fa-urgent{% endif %}" id="faBubble" style="display:none" role="status"><span class="fa-star">&#11088;</span> <b>{% if cuenta_es %}ACCESO TOTAL ACTIVO{% else %}FULL ACCESS ACTIVE{% endif %}</b>{% if trial_dias_left %}&nbsp;&middot; {% if cuenta_es %}Sharp Edge desbloqueado &middot; te quedan <span class="fa-days">{{ trial_dias_left }} d&iacute;as</span>{% else %}Sharp Edge unlocked &middot; <span class="fa-days">{{ trial_dias_left }} days left</span>{% endif %}{% else %}&nbsp;&middot; {% if cuenta_es %}Sharp Edge desbloqueado{% else %}Sharp Edge unlocked{% endif %}{% endif %}</div>
 <script>
 (function(){
   var b = document.getElementById('faBubble');
