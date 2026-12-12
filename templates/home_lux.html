@@ -335,7 +335,7 @@
         {% if _ns.n < 5 and _j.resultado in ('WON', 'LOST') %}
     <div class="notif-item">
       <span class="ni{% if _j.resultado == 'LOST' %} red{% endif %}">{% if _j.resultado == 'WON' %}✅{% else %}❌{% endif %}</span>
-      <span><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Platinum' if _j.nivel in ('ELITE','PLATINUM') else ('Vault' if _j.nivel == 'VAULT' else ('Gold' if _j.nivel == 'GOLD' else 'Free Pick')) }}</span></span>
+      <span><b>{{ _j.pick }} {% if _j.resultado == 'WON' %}won{% else %}lost{% endif %}</b><span>{{ _d.fecha }} · {{ 'Sharp Edge' if _j.nivel in ('ELITE','PLATINUM') else ('Vault' if _j.nivel == 'VAULT' else ('Gold' if _j.nivel == 'GOLD' else 'Free Pick')) }}</span></span>
       <span class="amt {% if _j.profit >= 0 %}win{% else %}loss{% endif %}">{% if _j.profit >= 0 %}+{% else %}−{% endif %}${{ '%.2f'|format(_j.profit|abs) }}</span>
     </div>
           {% set _ns.n = _ns.n + 1 %}
@@ -374,7 +374,7 @@
        herramientas viven dentro de «My Tools» (página All tools),
        nunca regadas en el menú. Sin «Admin» (orden 2026-11-12). #}
 
-    {% if not miembro_platinum %}<a href="{{ url_for('desbloquear_platinum') }}" style="display:flex;padding:15px 0;border-bottom:1px solid #1D2029;font-size:16.5px;font-weight:600;color:#69DC9E;">Unlock Platinum</a>{% endif %}
+    {% if not miembro_platinum %}<a href="{{ url_for('desbloquear_platinum') }}" style="display:flex;padding:15px 0;border-bottom:1px solid #1D2029;font-size:16.5px;font-weight:600;color:#69DC9E;">Unlock Sharp Edge</a>{% endif %}
     <a href="{{ url_for('game_center') }}" style="display:flex;padding:15px 0;font-size:16.5px;">Betting Lines</a>
     <a href="{{ url_for('balances') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">Sportsbooks</a>
     <a href="{{ url_for('masterclass') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">Masterclass</a>
@@ -432,7 +432,7 @@
       {% set n_gold = plays|selectattr('nivel','equalto','GOLD')|list|length %}
       {% set n_free = plays|selectattr('nivel','equalto','FREE')|list|length %}
       {% set partes = [] %}
-      {% if n_plat %}{% set _ = partes.append(n_plat ~ ' Platinum') %}{% endif %}
+      {% if n_plat %}{% set _ = partes.append(n_plat ~ ' Sharp Edge') %}{% endif %}
       {% if n_vault %}{% set _ = partes.append(n_vault ~ ' Vault') %}{% endif %}
       {% if n_gold %}{% set _ = partes.append(n_gold ~ ' Gold') %}{% endif %}
       {% if n_free %}{% set _ = partes.append(n_free ~ ' Free') %}{% endif %}
@@ -478,7 +478,7 @@
   {% endif %}
 
   {# Orden de Alex: Live scores → YOUR RISK TODAY (movida aqui el 2026-11-12, justo debajo de Live scores) → «Your plays» → Find Your Edge. Sin cambios de ids/clases/JS: todo se busca por selector. #}
-  {% if plays %}<div class="tst-playshead"><h2>Your plays</h2><button class="tst-refresh" type="button" style="margin-left:auto" onclick="location.reload()">↻ Refresh</button>{% set hay_gratis = plays|selectattr('nivel','equalto','FREE')|list|length > 0 %}{% set hay_gold = plays|selectattr('nivel','equalto','GOLD')|list|length > 0 %}{% if miembro_platinum or hay_gratis or hay_gold %}<div class="tst-playslevels">{% if miembro_platinum %}{% if hay_gratis %}<span class="tst-playslevel">Free Picks</span>{% endif %}{% if hay_gold %}<span class="tst-playslevel">Gold</span>{% endif %}<span class="tst-playslevel">Platinum</span>{% else %}{% if hay_gratis %}<span class="tst-playslevel">Free Picks</span>{% endif %}{% if hay_gold %}<span class="tst-playslevel">Gold</span>{% endif %}{% endif %}</div>{% endif %}</div><div class="tst-officials"><span class="tst-officials-pill">OFFICIALS</span><span class="tst-officials-n">{% if miembro_platinum %}{{ plays|length }} {% if plays|length == 1 %}play{% else %}plays{% endif %}{% else %}{{ (plays|selectattr('nivel','equalto','FREE')|list|length) + (plays|selectattr('nivel','equalto','GOLD')|list|length) }} {% if ((plays|selectattr('nivel','equalto','FREE')|list|length) + (plays|selectattr('nivel','equalto','GOLD')|list|length)) == 1 %}play{% else %}plays{% endif %}{% endif %}</span></div>{% endif %}
+  {% if plays %}<div class="tst-playshead"><h2>Your plays</h2><button class="tst-refresh" type="button" style="margin-left:auto" onclick="location.reload()">↻ Refresh</button>{% set hay_gratis = plays|selectattr('nivel','equalto','FREE')|list|length > 0 %}{% set hay_gold = plays|selectattr('nivel','equalto','GOLD')|list|length > 0 %}{% if miembro_platinum or hay_gratis or hay_gold %}<div class="tst-playslevels">{% if miembro_platinum %}{% if hay_gratis %}<span class="tst-playslevel">Free Picks</span>{% endif %}{% if hay_gold %}<span class="tst-playslevel">Gold</span>{% endif %}<span class="tst-playslevel">Sharp Edge</span>{% else %}{% if hay_gratis %}<span class="tst-playslevel">Free Picks</span>{% endif %}{% if hay_gold %}<span class="tst-playslevel">Gold</span>{% endif %}{% endif %}</div>{% endif %}</div><div class="tst-officials"><span class="tst-officials-pill">OFFICIALS</span><span class="tst-officials-n">{% if miembro_platinum %}{{ plays|length }} {% if plays|length == 1 %}play{% else %}plays{% endif %}{% else %}{{ (plays|selectattr('nivel','equalto','FREE')|list|length) + (plays|selectattr('nivel','equalto','GOLD')|list|length) }} {% if ((plays|selectattr('nivel','equalto','FREE')|list|length) + (plays|selectattr('nivel','equalto','GOLD')|list|length)) == 1 %}play{% else %}plays{% endif %}{% endif %}</span></div>{% endif %}
   {% set tracked_ids = tracked_ids|default([]) %}
   {% set frees = plays|selectattr('nivel','equalto','FREE')|list %}
   {% set golds = plays|selectattr('nivel','equalto','GOLD')|list %}
@@ -511,12 +511,12 @@
         <svg width="26.4" height="26.4" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" fill="#69DC9E"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#69DC9E" stroke-width="2.4"/></svg>
       </div>
       <div>
-        <div style="color:#ffffff;font-size:14.9px;font-weight:700;line-height:1.3;">Platinum plays on today's board</div>
-        <div style="color:#a7b0c0;font-size:12.1px;line-height:1.5;margin-top:4px;">Included with a Platinum membership. Platinum members only.</div>
+        <div style="color:#ffffff;font-size:14.9px;font-weight:700;line-height:1.3;">Sharp Edge plays on today's board</div>
+        <div style="color:#a7b0c0;font-size:12.1px;line-height:1.5;margin-top:4px;">Included with a Sharp Edge membership. Sharp Edge members only.</div>
         <div style="color:#f2f5fb;font-size:12.1px;margin-top:8px;text-decoration:underline;">$15.99/week · cancel anytime</div>
       </div>
     </div>
-    <a href="{{ url_for('desbloquear_platinum') }}" style="display:block;background:#1b2030;border:1px solid #2A2E3A;color:#ffffff;text-align:center;font-size:13.8px;font-weight:600;border-radius:12px;padding:13px 10px;margin-top:16px;text-decoration:none;">Unlock Platinum&nbsp;&nbsp;↗</a>
+    <a href="{{ url_for('desbloquear_platinum') }}" style="display:block;background:#1b2030;border:1px solid #2A2E3A;color:#ffffff;text-align:center;font-size:13.8px;font-weight:600;border-radius:12px;padding:13px 10px;margin-top:16px;text-decoration:none;">Unlock Sharp Edge&nbsp;&nbsp;↗</a>
   </div>
   {% endif %}
   {% if plays and not plats %}
@@ -524,20 +524,20 @@
   {% set _dest = url_for('desbloquear_platinum') if not miembro_platinum else '/home' %}
   <div style="background:#0D0F15;border:1px solid #2A2E3A;border-radius:20px;overflow:hidden;margin:0 0 14px;position:relative;">
     <div style="background:#0D0F15;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
-      <span style="font-size:12.1px;font-weight:700;letter-spacing:1.6px;color:#69DC9E;">💎 PLATINUM</span>
+      <span style="font-size:12.1px;font-weight:700;letter-spacing:1.6px;color:#69DC9E;">💎 SHARP EDGE</span>
       <span style="font-size:12.1px;color:#9AA1AE;">Today</span>
       <span style="font-size:12.1px;font-weight:800;letter-spacing:1px;color:#0D0F15;background:#5EC98C;border-radius:999px;padding:4px 9px;">NO PLAY</span>
     </div>
     <div style="padding:16px;">
       <div style="text-align:center;padding:18px 0 4px;">
-        <div style="font-size:18.7px;font-weight:800;color:#ffffff;line-height:1.25;">No Platinum play today</div>
-        <p style="font-size:12.7px;color:#69DC9E;font-weight:600;line-height:1.45;margin:6px 0 0;">No play met our Platinum value standard today. We publish only when the edge is real — never a forced pick.</p>
+        <div style="font-size:18.7px;font-weight:800;color:#ffffff;line-height:1.25;">No Sharp Edge play today</div>
+        <p style="font-size:12.7px;color:#69DC9E;font-weight:600;line-height:1.45;margin:6px 0 0;">No play met our Sharp Edge value standard today. We publish only when the edge is real — never a forced pick.</p>
         {% if last_plat %}
-        <div style="margin-top:12px;font-size:12.7px;font-weight:700;color:#ffffff;">Last Platinum play: {{ last_plat.fecha_txt }} · {% if last_plat.resultado == 'WON' %}<span style="color:#69DC9E;">Won</span>{% else %}<span style="color:#f87171;">Lost</span>{% endif %}</div>
+        <div style="margin-top:12px;font-size:12.7px;font-weight:700;color:#ffffff;">Last Sharp Edge play: {{ last_plat.fecha_txt }} · {% if last_plat.resultado == 'WON' %}<span style="color:#69DC9E;">Won</span>{% else %}<span style="color:#f87171;">Lost</span>{% endif %}</div>
         {% endif %}
       </div>
       {% if not miembro_platinum %}
-      <a href="{{ url_for('desbloquear_platinum') }}" style="display:block;text-align:center;text-decoration:none;font-size:14.9px;font-weight:800;padding:14px;border-radius:12px;margin-top:12px;background:#5EC98C;color:#fff;">Unlock Platinum →</a>
+      <a href="{{ url_for('desbloquear_platinum') }}" style="display:block;text-align:center;text-decoration:none;font-size:14.9px;font-weight:800;padding:14px;border-radius:12px;margin-top:12px;background:#5EC98C;color:#fff;">Unlock Sharp Edge →</a>
       {% endif %}
       <div style="display:flex;gap:6px;margin-top:11px;">
         <a href="{{ _dest }}" style="flex:1 1 0;min-width:0;text-align:center;font-size:11.6px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #2A2E3A;border-radius:12px;padding:9px 4px;text-decoration:none;overflow:hidden;">↗ Place at Novig</a>
@@ -573,22 +573,22 @@
   </div>
   <div class="hpc-card">
     <div class="hpc-top">
-      <span class="hpc-kick">PLATINUM · WEEKLY</span>
+      <span class="hpc-kick">SHARP EDGE · WEEKLY</span>
     </div>
     <div class="hpc-price">$15.99 <small>/ week</small></div>
     <p class="hpc-tag">Unlock the complete card — every official play and every tool we run, with nothing held back.</p>
     <ul class="hpc-list">
-      <li>Every official Platinum play, posted before game time</li>
+      <li>Every official Sharp Edge play, posted before game time</li>
       <li>The verified ticket on every play — the real slip, always</li>
-      <li>The full card: Platinum plays + the Sharp Free plays</li>
+      <li>The full card: Sharp Edge plays + the Sharp Free plays</li>
       <li>+EV Board — best price across 12 books against the fair line</li>
-      <li>Player Props board — included in Platinum</li>
+      <li>Player Props board — included in Sharp Edge</li>
       <li>AI Assistant — check any price and review your bets</li>
       <li>Line Moves and Sharp Money boards</li>
-      <li>Private Telegram channel for Platinum members</li>
+      <li>Private Telegram channel for Sharp Edge members</li>
       <li>The full record — every play counted, win or loss</li>
     </ul>
-    <a class="hpc-cta" href="{{ url_for('desbloquear_platinum') }}">Unlock Platinum →</a>
+    <a class="hpc-cta" href="{{ url_for('desbloquear_platinum') }}">Unlock Sharp Edge →</a>
     <p class="hpc-fine">$15.99/week. Cancel anytime.</p>
   </div>
   {% endif %}
@@ -802,7 +802,7 @@
   <div class="tst-ysec">
     <div class="tst-yhead"><h2>Yesterday<span>{{ _ymm[ayer_iso[5:7]] }} {{ ayer_iso[8:10]|int }} card</span></h2><a class="tst-fullbtn" href="{{ url_for('official_tracker') }}">↗ Full record</a></div>
     {% if _y.pn > 0 %}
-    <div class="tst-sumrow"><span class="tst-pill plat">PLATINUM</span><span class="tst-rec">{{ _y.pw }}-{{ _y.pl }}</span><span class="tst-units{% if _y.pd < 0 %} neg{% elif _y.pd > 0 %} pos{% endif %}">{{ '+' if _y.pd > 0 else ('-' if _y.pd < 0 else '') }}${{ '%.2f'|format(_y.pd|abs) }}</span><span class="tst-graded">{{ _y.pn }} graded</span></div>
+    <div class="tst-sumrow"><span class="tst-pill plat">SHARP EDGE</span><span class="tst-rec">{{ _y.pw }}-{{ _y.pl }}</span><span class="tst-units{% if _y.pd < 0 %} neg{% elif _y.pd > 0 %} pos{% endif %}">{{ '+' if _y.pd > 0 else ('-' if _y.pd < 0 else '') }}${{ '%.2f'|format(_y.pd|abs) }}</span><span class="tst-graded">{{ _y.pn }} graded</span></div>
     {% endif %}
     {% if _y.gn > 0 %}
     <div class="tst-sumrow"><span class="tst-pill gold">GOLD</span><span class="tst-rec">{{ _y.gw }}-{{ _y.gl }}</span><span class="tst-units{% if _y.gd < 0 %} neg{% elif _y.gd > 0 %} pos{% endif %}">{{ '+' if _y.gd > 0 else ('-' if _y.gd < 0 else '') }}${{ '%.2f'|format(_y.gd|abs) }}</span><span class="tst-graded">{{ _y.gn }} graded</span></div>
@@ -817,7 +817,7 @@
       <div class="tst-playcard">
         {% if _j.comprobante %}<a href="{% if _j.id %}{{ url_for('ticket_view', play_id=_j.id) }}{% else %}{{ url_for('static', filename=_j.comprobante) }}{% endif %}"{% if not _j.id %} target="_blank" rel="noopener"{% endif %}><img class="tst-ticketimg" src="{{ url_for('static', filename=_j.comprobante) }}" alt="Original ticket" loading="lazy"></a>{% else %}<div class="tst-ticketph">Ticket</div>{% endif %}
         <div class="tst-playmain">
-          <div class="tst-playtop"><span class="tst-lvl{% if _is_plat %} plat{% else %} gold{% endif %}">{% if _j.nivel in ('ELITE','PLATINUM') %}PLATINUM{% elif _j.nivel == 'VAULT' %}VAULT{% elif _j.nivel == 'GOLD' %}GOLD{% else %}FREE PICK{% endif %}</span><span class="tst-meta">{% if _j.nivel in ('ELITE','PLATINUM') %}Platinum{% elif _j.nivel == 'VAULT' %}Vault{% elif _j.nivel == 'GOLD' %}Gold{% else %}Free Pick{% endif %} play · {{ _j.liga }}</span></div>
+          <div class="tst-playtop"><span class="tst-lvl{% if _is_plat %} plat{% else %} gold{% endif %}">{% if _j.nivel in ('ELITE','PLATINUM') %}SHARP EDGE{% elif _j.nivel == 'VAULT' %}VAULT{% elif _j.nivel == 'GOLD' %}GOLD{% else %}FREE PICK{% endif %}</span><span class="tst-meta">{% if _j.nivel in ('ELITE','PLATINUM') %}Sharp Edge{% elif _j.nivel == 'VAULT' %}Vault{% elif _j.nivel == 'GOLD' %}Gold{% else %}Free Pick{% endif %} play · {{ _j.liga }}</span></div>
           <div class="tst-pick">{{ _nick }} {% if _j.bettype == 'Moneyline' %}ML{% else %}{{ _j.bettype }}{% endif %} ({{ _j.cuota_texto or _j.cuota }})</div>
           <div class="tst-match">{{ _j.abbr }} vs {{ _j.opp_abbr }}</div>
           {% if _j.id and _j.comprobante %}<a class="tst-viewticket" href="{{ url_for('ticket_view', play_id=_j.id) }}">View ticket ›</a>{% endif %}
@@ -865,7 +865,7 @@
       <div class="process-card">
         <p class="process-step">03 / DISCIPLINE</p>
         <h3>FIXED STAKE</h3>
-        <p>The stake stays disciplined. Neither losses nor streaks change the amount. Platinum plays are $100 and Gold and Free plays are $60 — the same amounts every single day.</p>
+        <p>The stake stays disciplined. Neither losses nor streaks change the amount. Sharp Edge plays are $100 and Gold and Free plays are $60 — the same amounts every single day.</p>
       </div>
     </div>
     <p class="process-foot"><b>Full transparency:</b> every play is posted before game time with its real ticket — win or lose, it counts in the record.</p>
@@ -918,7 +918,7 @@
         <h4>Plays &amp; Record</h4>
         <a href="{{ url_for('official_tracker') }}">Full Record</a>
         <a href="{{ url_for('alertas') }}">Alerts</a>
-        <a class="tst-foot-cta" href="{{ url_for('desbloquear_platinum') }}">Unlock Platinum</a>
+        <a class="tst-foot-cta" href="{{ url_for('desbloquear_platinum') }}">Unlock Sharp Edge</a>
       </div>
       <div>
         <h4>Tools &amp; Learning</h4>
@@ -960,7 +960,7 @@
 </nav>
 {% if en_mes_gratis or is_alex %}
 <div id="tst-plat-bubble" style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:1002;display:flex;align-items:center;gap:8px;background:rgba(13,18,25,.96);border:1px solid rgba(17,203,135,.55);border-radius:999px;padding:7px 8px 7px 14px;box-shadow:0 6px 18px rgba(0,0,0,.45);max-width:92vw;">
-  <span style="color:#69DC9E;font-size:12.1px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💎 Your Platinum — on us{% if mes_gratis_hasta %} until {{ mes_gratis_hasta }}{% endif %}{% if mes_gratis_dias is not none %} &middot; {% if mes_gratis_dias == 0 %}ends today{% elif mes_gratis_dias == 1 %}1 day left{% else %}{{ mes_gratis_dias }} days left{% endif %}{% endif %}</span>
+  <span style="color:#69DC9E;font-size:12.1px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">💎 Your Sharp Edge — on us{% if mes_gratis_hasta %} until {{ mes_gratis_hasta }}{% endif %}{% if mes_gratis_dias is not none %} &middot; {% if mes_gratis_dias == 0 %}ends today{% elif mes_gratis_dias == 1 %}1 day left{% else %}{{ mes_gratis_dias }} days left{% endif %}{% endif %}</span>
   <button type="button" aria-label="Close" onclick="try{localStorage.setItem('tstPlatBubble','{{ mes_gratis_hasta }}');}catch(e){}document.getElementById('tst-plat-bubble').style.display='none';" style="flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid rgba(17,203,135,.55);background:transparent;color:#69DC9E;font-size:13px;line-height:1;cursor:pointer;padding:0;">✕</button>
 </div>
 <script>
@@ -1368,7 +1368,7 @@ body{background-color:#1D2029!important;background-image:radial-gradient(560px 3
   var ALL=[
     {ch:'home',sel:null,title:"Welcome to The Sharp Team",body:"This tour walks your WHOLE system: your plays, how to set your capital, your personal tracker and our full record. Keep tapping Next — I will take you page by page."},
     {ch:'home',sel:[".tst-playshead"],title:"Your plays",body:"Today's official plays live here. New plays post at 2:00 PM on weekdays and 11:00 AM on weekends, Eastern Time."},
-    {ch:'home',sel:[".tst-playslevels"],title:"Three levels",body:"Free Picks are for everyone. Gold and Platinum are the paid levels — Platinum members see every play, every day."},
+    {ch:'home',sel:[".tst-playslevels"],title:"Three levels",body:"Free Picks are for everyone. Gold and Sharp Edge are the paid levels — Sharp Edge members see every play, every day."},
     {ch:'home',sel:[".v5m"],title:"A play card",body:"Each card is one play: the team, the price, the game and the start time. The percent is our model's chance of winning — an estimate, never a promise."},
     {ch:'home',sel:[".v5m-nums"],title:"Price posted & stake",body:"PRICE POSTED is the exact price the play went up at — never settle for a worse one if you can help it. STAKE is what the program risks on the play, in units and dollars: stakes are sized from the capital you set in your account. TICKET reads MATCHED once the photo of our real betting receipt is on the card."},
     {ch:'home',sel:[".v5m-meta"],title:"The chips on the card",body:"Live intel on this game — tap any chip to see the full detail. The ⇄ Poly chip shows Polymarket's win probability for our pick. The arrow chip shows where the line sits right now versus the posted price. The pink cross counts the players who are out or in doubt for this game, and a temperature chip appears for outdoor games."},
@@ -1377,7 +1377,7 @@ body{background-color:#1D2029!important;background-image:radial-gradient(560px 3
     {ch:'home',sel:[".v5c a.v5c-btn[target=\"_blank\"]"],title:"Bet it where we bet it",body:"This button takes you to place the play at the book and price on the card — the same place we bet it. Always take the best price you can: a few cents better on every play adds up over a season."},
     {ch:'home',sel:[".v5big-track",".v5c-track"],title:"Track the play",body:"Tap Track to make the play yours. A strip appears with your amount — tap Change stake to set your own amount instead. Once tracked, the play locks in: it cannot be removed, and it grades itself in your My Bets when the game ends."},
     {ch:'home',sel:[".rh-head","#rhRail"],title:"Hot right now",body:"How the program's last 10 graded plays went, by level. Win or lose, every result stays public — later in this tour I will show you the full record page."},
-    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Platinum only."},
+    {ch:'home',sel:["#tour-edge"],title:"Find Your Edge",body:"Your toolbox. Odds compares every book's live price so you never overpay. The +EV Board, Player Props, Sharp Money and Line Moves find value the market missed. Some tools are Sharp Edge only."},
     {ch:'home',sel:["#tour-alerts"],title:"Turn on your alerts",body:"Plays and results can come straight to your phone. Switch push notifications on for this device, join the Telegram channel and keep the daily email on — and you will never miss a play."},
     {ch:'home',sel:["#tour-academy"],title:"The Masterclass",body:"Your 30-day academy: one short lesson a day that teaches you how to read a play card, what the odds mean, how to manage your bankroll and how to use every tool here. Tap OPEN to start, or to pick up where you left off."},
     {ch:'home',sel:[".tst-yhead"],title:"Yesterday",body:"Yesterday's plays with their final results and their tickets. Nothing gets deleted after a loss — the whole history stays up."},
