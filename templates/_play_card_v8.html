@@ -439,7 +439,7 @@
 {% elif _bt in ['ML', 'MONEYLINE'] %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, ' (ML)') %}
 {% elif _bt == 'SPREAD' %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, (' ' ~ _bt_label if _bt_label else '') ~ ' (Spread)') %}
 {% else %}{% set _titulo_cara = _title_face %}{% endif %}
-{% set _nivel_txt = 'Sharp Edge' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Sharp Edge' if is_vault else 'Gold'))) %}
+{% set _nivel_txt = 'Platinum' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Platinum' if is_vault else 'Gold'))) %}
 {% set _posted_txt = '' %}
 {% if p.datos_fecha is defined and p.datos_fecha and p.posted is defined and p.posted %}
 {% set _meses = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
