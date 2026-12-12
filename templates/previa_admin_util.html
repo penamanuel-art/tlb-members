@@ -12,9 +12,9 @@
    app puesta · Contabilidad) · «Lo último» al final con las
    notificaciones gerenciales reales. Datos REALES del contexto
    fusionado de /admin-e (_admin_contexto + _datos_previa_admin).
-   Paleta WGT: fondo #0C0F16, tarjeta #1D2029, verde #10CC87, acento
-   #1AE099, borde #2A2E3A, suave #9AA1AE, dorado #FBBF24. Tipo fino. */
-body.v2 { background: #0C0F16 !important; }
+   Paleta WGT: fondo #0D0F15, tarjeta #1D2029, verde #5EC98C, acento
+   #69DC9E, borde #2A2E3A, suave #9AA1AE, dorado #FBBF24. Tipo fino. */
+body.v2 { background: #0D0F15 !important; }
 .v2-wrap { padding-left: 10px !important; padding-right: 10px !important; padding-top: 0 !important; }
 .v2-topbar { display: none !important; }
 .v2-bottomnav { display: none !important; }
@@ -32,7 +32,7 @@ body.v2 { background: #0C0F16 !important; }
 /* Filas de jugadas (hero) */
 .au-play { display: flex; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px solid #2A2E3A; }
 .au-play:last-child { border-bottom: none; }
-.au-check { width: 24px; height: 24px; accent-color: #10CC87; flex-shrink: 0; }
+.au-check { width: 24px; height: 24px; accent-color: #5EC98C; flex-shrink: 0; }
 .au-pick { flex: 1; min-width: 0; }
 .au-pick .pk { display: block; font-size: 15.5px; font-weight: 600; color: #fff; line-height: 1.3; }
 .au-pick .meta { display: block; font-size: 12.5px; color: #9AA1AE; margin-top: 2px; }
@@ -40,12 +40,12 @@ body.v2 { background: #0C0F16 !important; }
 .au-nivel.plat { color: #6EA8FF; }
 .au-nivel.gold { color: #FBBF24; }
 .au-nivel.vault { color: #B18CFF; }
-.au-nivel.otro { color: #1AE099; }
+.au-nivel.otro { color: #69DC9E; }
 .au-nums { text-align: right; flex-shrink: 0; }
 .au-nums .cuota { display: block; font-size: 15.5px; font-weight: 650; color: #fff; line-height: 1.3; }
 .au-nums .stake { display: block; font-size: 12.5px; color: #9AA1AE; margin-top: 2px; }
-.au-pub { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #1AE099; flex-shrink: 0; }
-.au-fire { width: 100%; background: #10CC87; color: #052017; border: none; border-radius: 14px; padding: 15px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 16px; display: block; font-family: inherit; }
+.au-pub { font-size: 11px; font-weight: 700; letter-spacing: 0.8px; color: #69DC9E; flex-shrink: 0; }
+.au-fire { width: 100%; background: #5EC98C; color: #052017; border: none; border-radius: 14px; padding: 15px; font-weight: 700; font-size: 16px; cursor: pointer; margin-top: 16px; display: block; font-family: inherit; }
 .au-vacio { font-size: 14px; color: #9AA1AE; padding: 12px 2px 4px; margin: 0; }
 /* Lista plana de secciones */
 .au-list { margin-top: 8px; }
@@ -56,8 +56,8 @@ body.v2 { background: #0C0F16 !important; }
 .au-sec .s-t { font-size: 15.5px; font-weight: 600; color: #fff; }
 .au-sec .s-r { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
 .au-sec .s-n { font-size: 16px; font-weight: 650; color: #fff; line-height: 1; }
-.au-sec .s-n.hot { color: #1AE099; }
-.au-sec .s-ch { color: #1AE099; font-size: 17px; font-weight: 600; line-height: 1; transition: transform .18s ease; }
+.au-sec .s-n.hot { color: #69DC9E; }
+.au-sec .s-ch { color: #69DC9E; font-size: 17px; font-weight: 600; line-height: 1; transition: transform .18s ease; }
 .au-sec[open ] .s-ch { transform: rotate(90deg); }
 .au-sec .s-body { padding: 2px 2px 18px; }
 .au-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; font-size: 14px; }
@@ -67,18 +67,18 @@ body.v2 { background: #0C0F16 !important; }
 .au-person:last-child { border-bottom: none; }
 .au-person .pn { font-size: 14px; font-weight: 550; color: #fff; }
 .au-person .pm { display: block; font-size: 12.5px; color: #9AA1AE; margin-top: 1px; }
-.au-link { display: inline-block; margin-top: 10px; color: #1AE099; font-weight: 650; font-size: 14px; text-decoration: none; }
+.au-link { display: inline-block; margin-top: 10px; color: #69DC9E; font-weight: 650; font-size: 14px; text-decoration: none; }
 .au-muted { color: #9AA1AE; font-size: 13.5px; margin: 4px 0; }
 /* Formulario de push (el real, dentro de su fila) */
 .pf-l { display: block; font-size: 11px; font-weight: 600; letter-spacing: 1px; color: #9AA1AE; text-transform: uppercase; margin: 13px 0 6px; }
 .pf-l:first-child { margin-top: 0; }
 .pf-in { width: 100%; box-sizing: border-box; background: #1D2029; border: 1px solid #2A2E3A; border-radius: 12px; color: #fff; padding: 12px; font-size: 15px; font-family: inherit; }
-.pf-in:focus { outline: none; border-color: #10CC87; }
+.pf-in:focus { outline: none; border-color: #5EC98C; }
 .pf-aud { display: flex; gap: 8px; }
 .pf-aud label { flex: 1; display: block; background: #1D2029; border: 1px solid #2A2E3A; border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; }
 .pf-aud label small { display: block; font-weight: 400; font-size: 12px; color: #9AA1AE; margin-top: 2px; }
-.pf-aud input { accent-color: #10CC87; margin-right: 6px; }
-.pf-btn { width: 100%; background: #10CC87; color: #052017; border: none; border-radius: 12px; padding: 13px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 15px; display: block; font-family: inherit; }
+.pf-aud input { accent-color: #5EC98C; margin-right: 6px; }
+.pf-btn { width: 100%; background: #5EC98C; color: #052017; border: none; border-radius: 12px; padding: 13px; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 15px; display: block; font-family: inherit; }
 /* Lo último: feed plano */
 .au-feed { padding: 9px 0; border-bottom: 1px solid rgba(42,46,58,.55); }
 .au-feed:last-child { border-bottom: none; }
@@ -193,7 +193,7 @@ body.v2 { background: #0C0F16 !important; }
     <details class="au-sec">
       <summary>
         <span class="s-t">Enviar push notification</span>
-        <span class="s-r"><span class="s-n" style="font-size:13px;font-weight:700;color:#1AE099;">Redactar</span><span class="s-ch">›</span></span>
+        <span class="s-r"><span class="s-n" style="font-size:13px;font-weight:700;color:#69DC9E;">Redactar</span><span class="s-ch">›</span></span>
       </summary>
       <div class="s-body">
         <form method="POST" action="{{ url_for('admin_crear_push') }}">
