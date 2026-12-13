@@ -14,51 +14,50 @@ html,body{background:#0D0F15!important;color-scheme:dark}
 html.tst-skel .tst-skel-overlay,.tst-skel-overlay{display:none!important}
 main.v2-wrap{background:#0D0F15!important;max-width:none!important;padding-left:0!important;padding-right:0!important;padding-bottom:0}
 body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
-.co-wrap{max-width:440px;margin:0 auto;padding:30px 20px 110px;color:#FFFFFF;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.co-exit{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:200;width:34px;height:34px;border-radius:50%;background:rgba(13,15,21,.72);border:1px solid rgba(155,160,172,.35);color:#9BA0AC;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
-.co-head{display:flex;align-items:center;justify-content:center;gap:11px;margin:4px 0 22px}
-.co-dia{width:40px;height:40px;border:1.5px solid #81D4FA;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#81D4FA;background:rgba(129,212,250,.08);flex:none}
-.co-dia svg{width:22px;height:22px}
-.co-title{margin:0;font-size:26px;line-height:1;font-weight:700;letter-spacing:.6px;color:#FFFFFF}
-.co-sum{border:1px solid #414553;border-radius:14px;overflow:hidden;background:#20232D}
-.co-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:17px 16px}
+.co-wrap{max-width:440px;margin:0 auto;padding:16px 16px 0;color:#FFFFFF;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.co-head{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px}
+.co-dia{width:36px;height:36px;border:1.5px solid #81D4FA;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#81D4FA;background:rgba(129,212,250,.08);flex:none}
+.co-dia svg{width:20px;height:20px}
+.co-title{margin:0;font-family:Montserrat,Inter,system-ui,sans-serif;font-size:24px;line-height:32px;font-weight:600;letter-spacing:.6px;color:#FFFFFF;text-transform:uppercase}
+.co-sum{border:1px solid #47474A;border-radius:12px;overflow:hidden;background:transparent}
+.co-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px}
 .co-row>div:first-child{flex:1;min-width:0}
-.co-row.r1{background:#24272F}
-.co-row.r2{border-top:1px solid rgba(65,69,83,.6);padding:11px 16px}
-.co-row.r3{border-top:1px solid rgba(65,69,83,.6);align-items:center;justify-content:flex-start;gap:10px;padding:9px 16px}
-.co-row .lab{font-size:16px;font-weight:400;color:#FFFFFF;line-height:1.5}
-.co-row .sub{margin-top:2px;font-size:12px;white-space:nowrap;color:#9BA0AC;line-height:16px}
-.co-row.r2 .sub{margin-top:2px}
-.co-row .amt{text-align:right;font-size:16px;font-weight:400;color:#FFFFFF;line-height:1.2;white-space:nowrap}
+.co-row.r1{background:rgba(255,255,255,.1);border-bottom:1px solid #343437}
+.co-row.r2{padding:8px 16px}
+.co-row.r3{border-top:1px solid #47474A;background:rgba(52,52,55,.2);align-items:center;justify-content:flex-start;padding:8px;font-size:12px;line-height:16px}
+.co-tx{display:flex;align-items:center;gap:4px;padding-left:8px;flex-wrap:wrap}
+.co-row .lab{font-size:16px;font-weight:400;color:#FFFFFF;line-height:24px}
+.co-row .sub{font-size:12px;white-space:nowrap;color:#9AA5B1;line-height:16px}
+.co-row .amt{text-align:right;font-size:16px;font-weight:400;color:#FFFFFF;line-height:24px;white-space:nowrap}
 .co-row .amt .big{font-size:16px;font-weight:400}
 .co-row .amt .sub{text-align:right;font-size:12px}
 .co-switch{position:relative;width:44px;height:24px;flex:none;border:0;border-radius:999px;background:#8799AB;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:background .18s}
 .co-switch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;transition:left .18s}
 .co-switch[aria-checked="true"]{background:#5EC98C}
 .co-switch[aria-checked="true"] .knob{left:22px}
-.co-save{background:#B7DD99;color:#0D0F15;font-size:12px;font-weight:600;border-radius:4px;padding:4px 8px;white-space:nowrap;line-height:16px}
-.co-plan-txt{font-size:12px;font-weight:400;color:#9BA0AC;line-height:16px}
-.co-div{display:flex;align-items:center;gap:12px;margin:26px 0 16px;color:#9BA0AC;font-size:12px;font-weight:400;line-height:16px}
-.co-div:before,.co-div:after{content:"";height:1px;background:#414553;flex:1}
-.co-card{border:1px solid #414553;border-radius:14px;overflow:hidden;background:#20232D}
-.co-card-h{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid rgba(65,69,83,.6);font-size:16px;font-weight:400;color:#FFFFFF}
-.co-card-h svg{color:#9BA0AC}
-.co-card-b{padding:14px}
-.co-input{width:100%;height:60px;box-sizing:border-box;background:#24272F;border:1px solid #24272F;border-radius:6px;color:#FFFFFF;font-size:16px;padding:0 14px;outline:none;font-family:inherit}
-.co-input::placeholder{color:#A7ADB9}
-#co-name{height:48px}
-.co-input:focus{border-color:#5EC98C}
-.co-field{margin:0 0 10px}
+.co-save{background:#B7DD99;color:#2C5016;font-size:12px;font-weight:600;border-radius:4px;padding:4px 8px;white-space:nowrap;line-height:16px}
+.co-plan-txt{font-size:12px;font-weight:400;color:#9AA5B1;line-height:16px}
+.co-express{height:52px;margin-top:16px}
+.co-div{display:flex;align-items:center;gap:8px;margin:16px 0;color:#9AA5B1;font-size:12px;font-weight:400;line-height:16px;letter-spacing:.6px}
+.co-div:before,.co-div:after{content:"";height:1px;background:#47474A;flex:1}
+.co-card{border:1px solid #47474A;border-radius:12px;overflow:hidden;background:transparent;padding:0 8px 8px}
+.co-card-h{display:flex;align-items:center;gap:10px;margin:0 -8px 4px;padding:16px;border-bottom:1px solid #47474A;font-size:16px;font-weight:400;line-height:24px;color:#FFFFFF}
+.co-card-h svg{color:#9AA5B1;width:20px;height:20px}
+.co-card-b{padding:0}
+.co-input{width:100%;height:40px;margin:4px 0;box-sizing:border-box;background:#343437;border:0;border-radius:4px;color:#FFFFFF;font-size:16px;font-weight:400;padding:0 16px;outline:none;font-family:inherit}
+.co-input::placeholder{color:#9AA5B1}
+.co-input:focus{box-shadow:0 0 0 2px #5EC98C}
+.co-field{margin:4px 0}
 .co-fine{margin:0 0 8px;font-size:12px;font-weight:400;line-height:16px;color:#9BA0AC}
 .co-fine a{color:#9BA0AC;text-decoration:underline}
-.co-err{display:none;margin:12px 0 0;font-size:13px;line-height:1.5;color:#F87171;font-weight:600}
-.co-load{margin:10px 0;text-align:center;font-size:13px;font-weight:500;color:#9BA0AC}
-.co-btn{display:block;width:100%;margin:16px 0 0;background:#5EC98C;color:#0D0F15;border:0;border-radius:6px;text-align:center;font-size:16px;font-weight:600;line-height:24px;padding:8px 12px;cursor:pointer;font-family:inherit}
+.co-err{display:none;margin:12px 0 0;font-size:13px;line-height:18px;color:#FF6B8A;font-weight:500}
+.co-load{display:none;margin:10px 0;text-align:center;font-size:13px;font-weight:500;color:#9AA5B1}
+.co-btn{display:block;width:100%;height:40px;min-height:40px;margin:16px 0 0;background:#5EC98C;color:#052017;border:0;border-radius:6px;text-align:center;font-size:16px;font-weight:600;line-height:24px;padding:0 12px;cursor:pointer;font-family:inherit}
 .co-btn[disabled]{opacity:.65;cursor:wait}
-.co-legal{margin:16px 16px 0;font-size:12px;font-weight:400;line-height:16px;color:#9BA0AC}
+.co-legal{margin:16px 0;padding:0 16px;font-size:12px;font-weight:400;line-height:16px;color:#9AA5B1}
 .co-legal p{margin:0 0 8px}
 .co-legal a{color:#9BA0AC;text-decoration:underline}
-.co-q{display:block;width:fit-content;margin:28px auto 0;background:#232730;border:1px solid #414553;color:#FFFFFF!important;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:500;text-decoration:none;text-align:center}
+.co-q{display:flex;align-items:center;justify-content:center;width:fit-content;min-height:44px;margin:0 auto 28px;background:#232730;border:1px solid #404555;color:#FFFFFF!important;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:500;line-height:20px;text-decoration:none;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .co-note{margin:0 0 14px;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#F87171}
 .co-note a{color:#FFFFFF;font-weight:700}
 .co-done{margin:8px auto 0;background:#20232D;border:1px solid rgba(105,220,158,.45);border-radius:16px;padding:24px 18px 20px;text-align:center;min-height:642px;box-sizing:border-box}
@@ -88,7 +87,6 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 </style>
 
 <div class="co-wrap">
-  <a class="co-exit" href="{{ url_for('desbloquear_platinum') }}" aria-label="Back to Platinum">✕</a>
   <header class="co-head">
     <span class="co-dia" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h10l4 6-9 12L3 9l4-6Z"/><path d="M3 9h18M12 21 8.5 9l2-6M12 21l3.5-12-2-6"/></svg></span>
     <h1 class="co-title">PLATINUM</h1>
@@ -189,10 +187,10 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     {% else %}
     <div class="co-row r1"><div><div class="lab">Platinum</div><div class="sub" id="co-billed">Billed Weekly Starting Today</div></div><div class="amt"><span class="big" id="co-amt">$15.99/week</span><div class="sub" id="co-total">$15.99 total</div></div></div>
     {% endif %}
-    <div class="co-row r3"><button class="co-switch" id="co-plan-switch" type="button" role="switch" aria-checked="{{ 'true' if plan=='monthly' else 'false' }}" aria-label="Save ${{ monthly_save_dollars }} with monthly billing"><span class="knob"></span></button><span class="co-save">Save ${{ monthly_save_dollars }}</span><span class="co-plan-txt">with monthly billing</span></div>
+    <div class="co-row r3"><button class="co-switch" id="co-plan-switch" type="button" role="switch" aria-checked="{{ 'true' if plan=='monthly' else 'false' }}" aria-label="Save ${{ monthly_save_dollars }} with monthly billing"><span class="knob"></span></button><span class="co-tx"><span class="co-save">Save ${{ monthly_save_dollars }}</span><span class="co-plan-txt">with monthly billing</span></span></div>
   </section>
 
-
+  <div class="co-express" aria-hidden="true"></div>
   <div class="co-div">OR PAY WITH CARD</div>
 
   <section class="co-card" aria-label="Credit card">
@@ -200,22 +198,22 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     <div class="co-card-b">
       {% if stripe_embed_ok %}
       <div class="co-field" id="co-lae"></div>
-      <p class="co-fine">By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>
-      <p class="co-load" id="co-loading">Loading secure payment form…</p>
       <div id="co-pe-form"></div>
+      <p class="co-load" id="co-loading">Loading secure payment form…</p>
       {% else %}
       <div class="co-field"><input class="co-input" id="co-email" type="email" autocomplete="email" placeholder="Email" value="{{ user_email }}"></div>
       <p class="co-load">Secure payment is temporarily unavailable. Please try again in a few minutes.</p>
       {% endif %}
-      <div class="co-field" style="margin-top:14px"><input class="co-input" id="co-name" type="text" autocomplete="name" placeholder="Full Name" value="{{ user_nombre }}"></div>
-      <p class="co-err" id="co-error"></p>
+      <input class="co-input" id="co-name" type="text" autocomplete="name" placeholder="Full Name" aria-label="Full Name">
     </div>
   </section>
 
-  <button class="co-btn" id="co-pay-btn" type="button" style="display:none">{% if trial_eligible %}Start 7 day free trial{% else %}Start Platinum — $15.99/week{% endif %}</button>
+  <button class="co-btn" id="co-pay-btn" type="button" disabled>{% if trial_eligible %}Start 7 day free trial{% else %}Start Platinum — $15.99/week{% endif %}</button>
+  <p class="co-err" id="co-error"></p>
 
   <div class="co-legal">
     {% if trial_eligible %}
+    <p>By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>
     <p>$0 is charged today. <span id="co-legal-charge">Your first charge is $15.99 on {{ first_charge_date }}, then $15.99/week</span> until you cancel. Cancel anytime from your account before renewal to avoid the next charge.</p>
     {% else %}
     <p><span id="co-legal-charge">$15.99 is charged today, then $15.99/week</span> until you cancel. Cancel anytime from your account before renewal to avoid the next charge.</p>
@@ -262,7 +260,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
       if(leg){leg.textContent=t.legal;}
       if(sw){sw.setAttribute('aria-checked', p==="monthly"?"true":"false");}
       if(btn&&!trial){btn.textContent=t.btn;}
-      if(!trial&&typeof elements!=="undefined"&&elements&&elements.update){
+      if(typeof elements!=="undefined"&&elements&&elements.update){
         try{elements.update({amount:(p==="monthly"?monthlyCents:weeklyCents)});}catch(e){}
       }
     }
@@ -273,28 +271,29 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     var laeEmail={{ (user_email or "")|tojson }}, laeEl=null;
     function billing(){
       var email=(laeEmail||(emailEl&&emailEl.value)||"").trim();
-      var name=(nameEl&&nameEl.value||"").trim()||email.split("@")[0]||"Member";
+      var name=(nameEl&&nameEl.value||"").trim();
       var bd={name:name,email:email}; var ph={{ (user_phone or "")|tojson }}; if(ph){bd.phone=ph;} return bd;
     }
     function limpiarSetup(){ try{fetch(cancelSetupUrl,{method:"POST",credentials:"same-origin",keepalive:true}).catch(function(){});}catch(e){} }
     function limpiarIntento(){ try{fetch(cancelUrl,{method:"POST",credentials:"same-origin",keepalive:true}).catch(function(){});}catch(e){} }
     if(!window.Stripe||!btn){ if(load){load.textContent="The secure payment form could not load. Please refresh the page.";} return; }
     var stripe=Stripe({{ stripe_pk|tojson }}), elements=null, clientSecret=null, listo=false;
-    var appearance={theme:"night",variables:{colorPrimary:"#5EC98C",colorBackground:"#24272F",colorText:"#FFFFFF",colorTextPlaceholder:"#A7ADB9",colorDanger:"#F87171",borderRadius:"6px",spacingUnit:"4px",fontSizeBase:"16px",fontFamily:"Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",fontWeightNormal:"400",fontWeightMedium:"500",fontWeightBold:"700"},rules:{".Input":{backgroundColor:"#24272F",border:"1px solid #24272F",boxShadow:"none",padding:"17px 14px"},".Input:focus":{border:"1px solid #5EC98C",boxShadow:"none"},".Label":{color:"#FFFFFF",fontSize:"13px",fontWeight:"500"},".Tab":{backgroundColor:"#24272F",border:"1px solid #24272F"},".Tab--selected":{backgroundColor:"#5EC98C",border:"1px solid #5EC98C",color:"#0D0F15",boxShadow:"none"}}};
-    var fields={billingDetails:{name:"never",email:"never",phone:"auto",address:{country:"auto",postalCode:"auto",line1:"auto",line2:"never",city:"auto",state:"auto"}}};
+    var appearance={theme:"night",labels:"floating",variables:{colorPrimary:"#5EC98C",colorBackground:"#343437",colorText:"#FFFFFF",colorTextSecondary:"#9AA5B1",colorTextPlaceholder:"#9AA5B1",colorDanger:"#FF6B8A",fontFamily:"Inter, -apple-system, system-ui, sans-serif",fontSizeBase:"16px",borderRadius:"4px",spacingGridRow:"8px",spacingGridColumn:"8px"},rules:{".Input":{border:"none",boxShadow:"none"},".Input:focus":{boxShadow:"0 0 0 2px #5EC98C"},".Tab":{border:"none",backgroundColor:"#343437"}}};
+    var fonts=[{cssSrc:"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap"}];
+    var fields={billingDetails:{name:"never",email:"never"}};
     if(trial){
-      elements=stripe.elements({mode:"setup",currency:"usd",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance});
+      elements=stripe.elements({mode:"payment",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",setupFutureUsage:"off_session",paymentMethodCreation:"manual",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance,fonts:fonts});
     }else{
-      elements=stripe.elements({mode:"subscription",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance});
+      elements=stripe.elements({mode:"subscription",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance,fonts:fonts});
     }
-    laeEl=elements.create("linkAuthentication",{defaultValues:{email:laeEmail}});
+    laeEl=elements.create("linkAuthentication",{});
     laeEl.on("change",function(ev){ if(ev&&ev.value&&ev.value.email){laeEmail=ev.value.email;} });
     laeEl.mount("#co-lae");
-    var pe=elements.create("payment",{layout:{type:"tabs",defaultCollapsed:false},wallets:{applePay:"never",googlePay:"never",link:"auto"},fields:fields,defaultValues:{billingDetails:{email:laeEmail}}});
-    pe.on("ready",function(){ listo=true; if(load){load.style.display='none';} btn.style.display='block'; });
+    var pe=elements.create("payment",{layout:"tabs",wallets:{applePay:"never",googlePay:"never"},fields:fields});
+    pe.on("ready",function(){ listo=true; if(load){load.style.display='none';} btn.disabled=false; });
     pe.on("loaderror",function(ev){ console.error("[co-pe] loaderror: "+((ev&&ev.error&&ev.error.message)||"unknown")); showErr("The secure payment form could not load. Please refresh the page."); });
     pe.mount("#co-pe-form");
-    setTimeout(function(){ if(!listo){ if(load){load.textContent="The secure payment form could not load. Please refresh the page.";} } },20000);
+    setTimeout(function(){ if(!listo){ if(load){load.style.display='block';load.textContent="The secure payment form could not load. Please refresh the page.";} } },20000);
     btn.addEventListener("click",function(){
       if(!elements||btn.disabled){return;}
       var b=billing();
@@ -308,25 +307,25 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
       submitPromise.then(function(sub){
         if(sub&&sub.error){throw sub.error;}
         if(trial){
-          return fetch(setupUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}",credentials:"same-origin"});
+          return stripe.createPaymentMethod({elements:elements,params:{billing_details:b}}).then(function(pmRes){
+            if(pmRes&&pmRes.error){throw pmRes.error;}
+            var pm=pmRes&&pmRes.paymentMethod;
+            if(!pm||!pm.id){throw new Error("Your card could not be confirmed. Please try again.");}
+            return {trialPm:pm.id};
+          });
         }
-        return fetch(payUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({flow:"payment_element",plan:plan}),credentials:"same-origin"});
-      }).then(function(r){
-        if(!r.ok){throw new Error("We could not start your payment. Please try again.");}
-        return r.json();
-      }).then(function(d){
-        if(!d.clientSecret){throw new Error("We could not start your payment. Please try again.");}
-        clientSecret=d.clientSecret;
-        if(trial){
-          return stripe.confirmSetup({elements:elements,clientSecret:clientSecret,confirmParams:{return_url:window.location.origin+checkoutUrl+"?checkout=setup",payment_method_data:{billing_details:b}},redirect:"if_required"});
-        }
-        return stripe.confirmPayment({elements:elements,clientSecret:clientSecret,confirmParams:{return_url:window.location.origin+checkoutUrl+"?checkout=pi",payment_method_data:{billing_details:b}},redirect:"if_required"});
+        return fetch(payUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({flow:"payment_element",plan:plan}),credentials:"same-origin"}).then(function(r){
+          if(!r.ok){throw new Error("We could not start your payment. Please try again.");}
+          return r.json();
+        }).then(function(d){
+          if(!d.clientSecret){throw new Error("We could not start your payment. Please try again.");}
+          clientSecret=d.clientSecret;
+          return stripe.confirmPayment({elements:elements,clientSecret:clientSecret,confirmParams:{return_url:window.location.origin+checkoutUrl+"?checkout=pi",payment_method_data:{billing_details:b}},redirect:"if_required"});
+        });
       }).then(function(res){
-        if(res&&res.error){ if(trial){limpiarSetup();}else{limpiarIntento();} throw res.error; }
+        if(res&&res.error){ limpiarIntento(); throw res.error; }
         if(trial){
-          var si=res&&res.setupIntent;
-          if(!si||si.status!=="succeeded"){ limpiarSetup(); throw new Error("Your card could not be confirmed. Please try again."); }
-          return fetch(startUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({setupIntent:si.id,plan:plan}),credentials:"same-origin"}).then(function(r){
+          return fetch(startUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({paymentMethod:res.trialPm,plan:plan}),credentials:"same-origin"}).then(function(r){
             return r.json().catch(function(){return {};}).then(function(d){
               if(!r.ok){throw new Error((d&&d.error)||"We could not start your free trial. Please try again.");}
               return d;
@@ -343,7 +342,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
         }
         throw new Error("Your payment was not completed. Please try again.");
       }).catch(function(e){
-        if(clientSecret){ if(trial){limpiarSetup();}else{limpiarIntento();} }
+        if(clientSecret){ limpiarIntento(); }
         btn.disabled=false;
         btn.textContent=original;
         showErr((e&&e.message)||"Your payment could not be completed. Please check your card and try again.");
