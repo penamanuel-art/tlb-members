@@ -19677,6 +19677,85 @@ def _checkout_handle_live_platinum_sub(stripe, db, user, customer_id,
             "sub": _principal}
 
 
+@app.route("/api/checkout/trial-intent", methods=["POST"])
+@login_required
+def checkout_trial_intent():
+    """PaymentIntent de verificación pa' la prueba gratis (2026-12-12,
+    forma de la referencia): captura manual = hold temporal que
+    verifica la tarjeta sin cobrar; al arrancar el trial se cancela
+    y el hold se libera antes del primer pago. Con PI presente el
+    Payment Element muestra el mandato «By confirming your
+    payment…» y las pestañas Card/Bank de Link, igual que la
+    referencia. La página lo pide SOLO al pulsar el botón."""
+    if not STRIPE_SECRET_KEY:
+        return jsonify({"error": "stripe not configured"}), 503
+    user = current_user()
+    if user is None:
+        return jsonify({"error": "login required"}), 401
+    if not _platinum_trial_eligible(user):
+        return jsonify({"error": "trial not available"}), 409
+    _body = request.get_json(silent=True) or {}
+    plan = _platinum_plan(_body.get("plan"))
+    email = (user["email"] or "").strip()
+    try:
+        customer_id = (user["stripe_customer_id"] or "").strip()
+    except (KeyError, IndexError, TypeError):
+        customer_id = ""
+    try:
+        import stripe
+        stripe.api_key = STRIPE_SECRET_KEY
+        db = get_db()
+        _previo = session.get("checkout_setup_attempt")
+        if _previo:
+            session.pop("checkout_setup_attempt", None)
+            try:
+                _checkout_limpiar_setup(user, _previo)
+                _row = db.execute(
+                    "SELECT stripe_customer_id FROM users WHERE id = ?",
+                    (user["id"],)).fetchone()
+                if _row:
+                    customer_id = (
+                        _row["stripe_customer_id"] or "").strip()
+            except Exception:
+                pass
+        customer_id, customer_new = _stripe_customer_for_member(
+            stripe, db, user, email, customer_id)
+        if not customer_id:
+            return jsonify({"error": "could not create customer"}), 502
+        amount = (PLATINUM_MONTHLY_CENTS if plan == "monthly"
+                  else PLATINUM_WEEKLY_CENTS)
+        pi = stripe.PaymentIntent.create(
+            amount=amount,
+            currency="usd",
+            customer=customer_id,
+            capture_method="manual",
+            setup_future_usage="off_session",
+            payment_method_types=["card", "link"],
+            description="Platinum free trial card verification",
+            metadata={
+                "member_email": email,
+                "member_id": str(user["id"]),
+                "access": "platinum",
+                "plan": "platinum",
+                "billing": plan,
+                "offer": PLATINUM_TRIAL_OFFER,
+                "source": "checkout-trial",
+            },
+        )
+        session["checkout_setup_attempt"] = {
+            "member_id": user["id"],
+            "customer_id": customer_id,
+            "customer_new": bool(customer_new),
+            "payment_intent_id": pi.get("id"),
+        }
+        return jsonify({"clientSecret": pi.get("client_secret") or "",
+                        "paymentIntent": pi.get("id")})
+    except Exception as _e:
+        print("[checkout-trial] trial-intent error: %r" % (_e,),
+              flush=True)
+        return jsonify({"error": "could not start trial"}), 502
+
+
 @app.route("/api/checkout/start-trial", methods=["POST"])
 @login_required
 def checkout_start_trial():
@@ -19698,7 +19777,8 @@ def checkout_start_trial():
     _body = request.get_json(silent=True) or {}
     setup_intent_id = (_body.get("setupIntent") or "").strip()
     payment_method_id = (_body.get("paymentMethod") or "").strip()
-    if not setup_intent_id and not payment_method_id:
+    payment_intent_id = (_body.get("paymentIntent") or "").strip()
+    if not setup_intent_id and not payment_method_id and not payment_intent_id:
         return jsonify({"error": "setup intent required"}), 400
     plan = _platinum_plan(_body.get("plan"))
     email = (user["email"] or "").strip()
@@ -19710,7 +19790,23 @@ def checkout_start_trial():
             return jsonify({"error": "could not start trial"}), 502
         monthly_price_id = _platinum_monthly_price_id(stripe)
         db = get_db()
-        if payment_method_id and not setup_intent_id:
+        _hold_pi = None
+        if payment_intent_id and not setup_intent_id:
+            # PI de verificación confirmado (hold temporal): la
+            # tarjeta/banco quedó verificado; se crea el trial con
+            # ese método y el hold se libera cancelando el PI.
+            _pi = stripe.PaymentIntent.retrieve(payment_intent_id)
+            if (_pi.get("status") or "") not in (
+                    "requires_capture", "succeeded"):
+                return jsonify({"error": "card not confirmed"}), 409
+            customer_id = (_pi.get("customer") or "").strip()
+            pm_id = _pi.get("payment_method")
+            if isinstance(pm_id, dict):
+                pm_id = pm_id.get("id")
+            if not customer_id or not pm_id:
+                return jsonify({"error": "card not confirmed"}), 409
+            _hold_pi = _pi
+        elif payment_method_id and not setup_intent_id:
             # Flujo nuevo (2026-12-12, forma de la referencia): el
             # Payment Element en modo payment diferido crea el
             # PaymentMethod (tarjeta o banco Link) y aquí se pega al
@@ -19781,6 +19877,12 @@ def checkout_start_trial():
             if not _vivo.get("ok"):
                 return jsonify({"error": "could not start trial"}), 502
             session.pop("checkout_setup_attempt", None)
+            if _hold_pi is not None and (
+                    _hold_pi.get("status") or "") == "requires_capture":
+                try:
+                    stripe.PaymentIntent.cancel(_hold_pi.get("id"))
+                except Exception:
+                    pass
             try:
                 _send_trial_confirmation_email(
                     db, user, sub=_vivo.get("sub"), source="start-trial-live")
@@ -19821,6 +19923,12 @@ def checkout_start_trial():
         # La suscripción nació trialing con la tarjeta confirmada: se
         # activa el acceso ya, sin esperar a que el webhook de la
         # factura $0 llegue. El webhook sigue siendo idempotente.
+        if _hold_pi is not None and (
+                _hold_pi.get("status") or "") == "requires_capture":
+            try:
+                stripe.PaymentIntent.cancel(_hold_pi.get("id"))
+            except Exception:
+                pass
         _trial_txt = _checkout_activate_access(db, user, customer_id, sub)
         try:
             _send_trial_confirmation_email(
@@ -19853,6 +19961,18 @@ def checkout_cancel_setup():
         return jsonify({"ok": False, "error": "login required"}), 401
     intento = session.get("checkout_setup_attempt") or {}
     session.pop("checkout_setup_attempt", None)
+    if intento.get("payment_intent_id") and STRIPE_SECRET_KEY:
+        try:
+            import stripe
+            stripe.api_key = STRIPE_SECRET_KEY
+            _pi = stripe.PaymentIntent.retrieve(
+                intento["payment_intent_id"])
+            if (_pi.get("status") or "") in (
+                    "requires_capture", "requires_confirmation",
+                    "requires_payment_method", "requires_action"):
+                stripe.PaymentIntent.cancel(intento["payment_intent_id"])
+        except Exception:
+            pass
     limpio = False
     if intento:
         try:
@@ -23549,20 +23669,33 @@ def admin_api_stripe_business_name():
         acct = stripe.Account.retrieve()
         perfil = acct.get("business_profile") or {}
         antes = perfil.get("name")
-        despues = antes
+        display_antes = ((acct.get("settings") or {})
+                         .get("dashboard") or {}).get("display_name")
+        despues, display_despues, err = antes, display_antes, None
         if request.method == "POST":
-            stripe.Account.modify(
-                acct.get("id"),
-                business_profile={"name": "The Sharp Team"})
+            try:
+                stripe.Account.modify(
+                    acct.get("id"),
+                    business_profile={"name": "The Sharp Team"},
+                    settings={"dashboard": {
+                        "display_name": "The Sharp Team"}})
+            except Exception as _e:
+                err = "%s: %s" % (type(_e).__name__, _e)
             acct = stripe.Account.retrieve()
             perfil = acct.get("business_profile") or {}
             despues = perfil.get("name")
+            display_despues = ((acct.get("settings") or {})
+                               .get("dashboard") or {}).get(
+                                   "display_name")
         return jsonify({"ok": True, "antes": antes,
                         "nombre": despues,
-                        "url": perfil.get("url")})
+                        "display_antes": display_antes,
+                        "display_name": display_despues,
+                        "url": perfil.get("url"), "err": err})
     except Exception as _e:
         print("[stripe-business-name] error: %r" % (_e,), flush=True)
-        return jsonify({"error": "could not update"}), 502
+        return jsonify({"error": "could not update",
+                        "err": "%s: %s" % (type(_e).__name__, _e)}), 502
 
 
 @app.route("/admin/api/stripe-reconcile", methods=["POST"])
