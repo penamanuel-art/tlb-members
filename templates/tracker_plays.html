@@ -1102,7 +1102,8 @@
   function computeSources(){
     var box=document.getElementById('tkSources'); if(!box) return;
     var list=rows.filter(passesPeriod);
-    var defs=[{src:'official', name:'Program plays', color:'#69DC9E'}, {src:'own', name:'My own bets', color:'#9AA1AE'}, {src:'paper', name:'Sharp Paper Plays', color:'#81D4FA'}];
+    var defs=[{src:'official', name:'Program plays', color:'#69DC9E'}, {src:'own', name:'My own bets', color:'#9AA1AE'}, {src:'paper', name:'Sharp Paper Plays', color:'#81D4FA'}]
+      .filter(function(d){ return d.src!=='paper' || rows.some(function(r){ return (r.getAttribute('data-source')||'')==='paper'; }); });
     var gs=defs.map(function(d){
       var g={def:d, n:0, w:0, l:0, p:0, profit:0, risked:0};
       list.forEach(function(r){
