@@ -115,18 +115,6 @@
   .mb-bd td.pos { color:#69DC9E; font-weight:700; }
   .mb-bd td.neg { color:#F28B82; font-weight:700; }
   /* ===== SHARP PAPER PLAYS (solo dueño, 2026-12-12) ===== */
-  .spp-bar { height:8px; background:#14161D; border:1px solid #2A2E3A; border-radius:999px; overflow:hidden; margin:8px 0 4px; }
-  .spp-bar i { display:block; height:100%; background:#5EC98C; border-radius:999px; }
-  .spp-row { display:flex; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid rgba(42,46,58,.55); }
-  .spp-row:last-child { border-bottom:0; }
-  .spp-main { flex:1; min-width:0; }
-  .spp-pick { font-size:14px; font-weight:700; color:#fff; margin:0; line-height:1.35; }
-  .spp-pick .pr { color:#69DC9E; }
-  .spp-sub { color:#9AA1AE; font-size:12px; margin:2px 0 0; line-height:1.5; }
-  .spp-res { text-align:right; flex:none; }
-  .spp-res .st { font-size:10px; letter-spacing:1.2px; font-weight:800; display:block; }
-  .spp-res .pf { font-size:15px; font-weight:800; display:block; margin-top:2px; }
-  .spp-won { color:#69DC9E; } .spp-lost { color:#F28B82; } .spp-pend { color:#9AA1AE; }
   .bd-t { margin-top:10px; }
   .tkc-thumbbtn { padding:0; border:0; background:none; cursor:pointer; flex:none; border-radius:10px; line-height:0; }
   .tkc-thumbbtn:focus-visible { outline:2px solid #69DC9E; }
@@ -351,36 +339,6 @@
   <div class="mb-stat"><div class="k">PENDING</div><div class="v" id="mbStPending">{{ stats_all.pending }}</div></div>
   <div class="mb-stat"><div class="k">AVG CLV</div><div class="v {% if stats_all.clv_avg is not none and stats_all.clv_avg > 0 %}blue{% endif %}" id="mbStClv">{{ ('%+.2f pts' % stats_all.clv_avg) if stats_all.clv_avg is not none else '—' }}</div></div>
 </div>
-
-{% if paper %}
-<div class="mb-card" data-tabs="overview">
-  <div class="tk-kicker">💎 SHARP PAPER PLAYS</div>
-  <h3 style="margin-top:4px">Paper test — 200 plays at ${{ paper.stake_ref }}</h3>
-  <p class="note">Only ✅ RECOMENDADA scanner alerts enter this paper test. They settle on their own; nothing here is a real bet or an official play. At 200 settled, the system gets its verdict.</p>
-  <div class="spp-bar"><i style="width:{{ (paper.progreso_200.recomendadas_liquidadas / 2)|round(1) }}%"></i></div>
-  <p class="note" style="margin:0 0 8px"><b style="color:#fff">{{ paper.progreso_200.recomendadas_liquidadas }} of 200</b> settled · {{ paper.resumen.pendientes }} pending</p>
-  <div class="mb-stats" style="margin:0 0 6px">
-    <div class="mb-stat"><div class="k">RECORD</div><div class="v">{{ paper.resumen.recomendadas.w }}-{{ paper.resumen.recomendadas.l }}</div></div>
-    <div class="mb-stat"><div class="k">NET · ${{ paper.stake_ref }}/PLAY</div><div class="v {% if paper.resumen.recomendadas.neto > 0 %}green{% elif paper.resumen.recomendadas.neto < 0 %}red{% endif %}">{{ fmt_money(paper.resumen.recomendadas.neto) }}</div></div>
-    <div class="mb-stat"><div class="k">ROI</div><div class="v">{% if paper.resumen.recomendadas.roi_pct is not none %}{{ '%+.1f%%' % paper.resumen.recomendadas.roi_pct }}{% else %}—{% endif %}</div></div>
-    <div class="mb-stat"><div class="k">SETTLED</div><div class="v">{{ paper.resumen.recomendadas.n }} / 200</div></div>
-  </div>
-  {% for j in paper.jugadas %}
-  <div class="spp-row">
-    <div class="spp-main">
-      <p class="spp-pick">{{ j.pick }} <span class="pr">{{ fmt_odds(j.precio) }}</span></p>
-      <p class="spp-sub">{{ j.partido }} · {{ j.hora }}{% if j.marcador %} · {{ j.marcador }}{% endif %}</p>
-      <p class="spp-sub">Model {{ j.modelo_pct }}% · Market {{ j.mercado_pct }}% · Edge +{{ j.ventaja_pts }}{% if j.casa %} · {{ j.casa }}{% endif %}</p>
-    </div>
-    <div class="spp-res">
-      {% if j.resultado == 'WON' %}<span class="st spp-won">✅ WON</span><span class="pf spp-won">{{ fmt_money(j.profit) }}</span>
-      {% elif j.resultado == 'LOST' %}<span class="st spp-lost">❌ LOST</span><span class="pf spp-lost">{{ fmt_money(j.profit) }}</span>
-      {% else %}<span class="st spp-pend">PENDING</span><span class="pf spp-pend">${{ paper.stake_ref }}</span>{% endif %}
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
 
 <div class="tk-quad" data-tabs="overview open">
   <div class="tk-panel">
