@@ -200,7 +200,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     <div class="co-card-b">
       {% if stripe_embed_ok %}
       <div class="co-field" id="co-lae"></div>
-      {% if not trial_eligible %}<p class="co-fine">By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>{% endif %}
+      <p class="co-fine">By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>
       <p class="co-load" id="co-loading">Loading secure payment form…</p>
       <div id="co-pe-form"></div>
       {% else %}
@@ -274,14 +274,14 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     function billing(){
       var email=(laeEmail||(emailEl&&emailEl.value)||"").trim();
       var name=(nameEl&&nameEl.value||"").trim()||email.split("@")[0]||"Member";
-      return {name:name,email:email,phone:{{ (user_phone or "")|tojson }}};
+      var bd={name:name,email:email}; var ph={{ (user_phone or "")|tojson }}; if(ph){bd.phone=ph;} return bd;
     }
     function limpiarSetup(){ try{fetch(cancelSetupUrl,{method:"POST",credentials:"same-origin",keepalive:true}).catch(function(){});}catch(e){} }
     function limpiarIntento(){ try{fetch(cancelUrl,{method:"POST",credentials:"same-origin",keepalive:true}).catch(function(){});}catch(e){} }
     if(!window.Stripe||!btn){ if(load){load.textContent="The secure payment form could not load. Please refresh the page.";} return; }
     var stripe=Stripe({{ stripe_pk|tojson }}), elements=null, clientSecret=null, listo=false;
     var appearance={theme:"night",variables:{colorPrimary:"#5EC98C",colorBackground:"#24272F",colorText:"#FFFFFF",colorTextPlaceholder:"#A7ADB9",colorDanger:"#F87171",borderRadius:"6px",spacingUnit:"4px",fontSizeBase:"16px",fontFamily:"Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",fontWeightNormal:"400",fontWeightMedium:"500",fontWeightBold:"700"},rules:{".Input":{backgroundColor:"#24272F",border:"1px solid #24272F",boxShadow:"none",padding:"17px 14px"},".Input:focus":{border:"1px solid #5EC98C",boxShadow:"none"},".Label":{color:"#FFFFFF",fontSize:"13px",fontWeight:"500"},".Tab":{backgroundColor:"#24272F",border:"1px solid #24272F"},".Tab--selected":{backgroundColor:"#5EC98C",border:"1px solid #5EC98C",color:"#0D0F15",boxShadow:"none"}}};
-    var fields={billingDetails:{name:"never",email:"never",phone:"never",address:{country:"auto",postalCode:"auto",line1:"auto",line2:"never",city:"auto",state:"auto"}}};
+    var fields={billingDetails:{name:"never",email:"never",phone:"auto",address:{country:"auto",postalCode:"auto",line1:"auto",line2:"never",city:"auto",state:"auto"}}};
     if(trial){
       elements=stripe.elements({mode:"setup",currency:"usd",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance});
     }else{
