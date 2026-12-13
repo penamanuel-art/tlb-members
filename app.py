@@ -19697,7 +19697,8 @@ def checkout_start_trial():
         return jsonify({"error": "trial not available"}), 409
     _body = request.get_json(silent=True) or {}
     setup_intent_id = (_body.get("setupIntent") or "").strip()
-    if not setup_intent_id:
+    payment_method_id = (_body.get("paymentMethod") or "").strip()
+    if not setup_intent_id and not payment_method_id:
         return jsonify({"error": "setup intent required"}), 400
     plan = _platinum_plan(_body.get("plan"))
     email = (user["email"] or "").strip()
@@ -19709,15 +19710,46 @@ def checkout_start_trial():
             return jsonify({"error": "could not start trial"}), 502
         monthly_price_id = _platinum_monthly_price_id(stripe)
         db = get_db()
-        si = stripe.SetupIntent.retrieve(setup_intent_id)
-        if (si.get("status") or "") != "succeeded":
-            return jsonify({"error": "card not confirmed"}), 409
-        customer_id = (si.get("customer") or "").strip()
-        pm_id = si.get("payment_method")
-        if isinstance(pm_id, dict):
-            pm_id = pm_id.get("id")
-        if not customer_id or not pm_id:
-            return jsonify({"error": "card not confirmed"}), 409
+        if payment_method_id and not setup_intent_id:
+            # Flujo nuevo (2026-12-12, forma de la referencia): el
+            # Payment Element en modo payment diferido crea el
+            # PaymentMethod (tarjeta o banco Link) y aquí se pega al
+            # cliente del miembro antes de crear la suscripción trial.
+            try:
+                _guardado_pm = (user["stripe_customer_id"] or "").strip()
+            except (KeyError, IndexError, TypeError):
+                _guardado_pm = ""
+            customer_id, _customer_new = _stripe_customer_for_member(
+                stripe, db, user, email, _guardado_pm)
+            if not customer_id:
+                return jsonify({"error": "could not start trial"}), 502
+            _pm = stripe.PaymentMethod.retrieve(payment_method_id)
+            _pm_cust = _pm.get("customer")
+            if isinstance(_pm_cust, dict):
+                _pm_cust = _pm_cust.get("id")
+            if _pm_cust and _pm_cust != customer_id:
+                return jsonify({"error": "card not confirmed"}), 409
+            if not _pm_cust:
+                stripe.PaymentMethod.attach(
+                    payment_method_id, customer=customer_id)
+            try:
+                stripe.Customer.modify(
+                    customer_id,
+                    invoice_settings={
+                        "default_payment_method": payment_method_id})
+            except Exception:
+                pass
+            pm_id = payment_method_id
+        else:
+            si = stripe.SetupIntent.retrieve(setup_intent_id)
+            if (si.get("status") or "") != "succeeded":
+                return jsonify({"error": "card not confirmed"}), 409
+            customer_id = (si.get("customer") or "").strip()
+            pm_id = si.get("payment_method")
+            if isinstance(pm_id, dict):
+                pm_id = pm_id.get("id")
+            if not customer_id or not pm_id:
+                return jsonify({"error": "card not confirmed"}), 409
         try:
             _guardado = (user["stripe_customer_id"] or "").strip()
         except (KeyError, IndexError, TypeError):
@@ -19767,7 +19799,7 @@ def checkout_start_trial():
             trial_period_days=PLATINUM_TRIAL_DAYS,
             default_payment_method=pm_id,
             payment_settings={
-                "payment_method_types": ["card"],
+                "payment_method_types": ["card", "link"],
                 "save_default_payment_method": "on_subscription",
             },
             expand=["latest_invoice"],
@@ -23497,6 +23529,40 @@ def admin_api_past_due_cutoff():
                             "error": type(exc).__name__})
     return jsonify({"ok": True, "dry": dry, "past_due": reporte,
                     "cortados": cortados, "errores": errores})
+
+
+@app.route("/admin/api/stripe-business-name", methods=["GET", "POST"])
+def admin_api_stripe_business_name():
+    """Nombre público del negocio en Stripe (2026-12-12): el texto
+    de autorización del Payment Element («By confirming your
+    payment, you allow <nombre>…») usa el business_profile.name
+    de la cuenta; sin nombre caía al dominio (www.thesharpteam.bet)
+    y se veía improvisado. GET devuelve el actual; POST lo fija a
+    «The Sharp Team». Auth: sesión admin O X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    if not stripe_configurado():
+        return jsonify({"error": "stripe not configured"}), 400
+    import stripe
+    stripe.api_key = STRIPE_SECRET_KEY
+    try:
+        acct = stripe.Account.retrieve()
+        perfil = acct.get("business_profile") or {}
+        antes = perfil.get("name")
+        despues = antes
+        if request.method == "POST":
+            stripe.Account.modify(
+                acct.get("id"),
+                business_profile={"name": "The Sharp Team"})
+            acct = stripe.Account.retrieve()
+            perfil = acct.get("business_profile") or {}
+            despues = perfil.get("name")
+        return jsonify({"ok": True, "antes": antes,
+                        "nombre": despues,
+                        "url": perfil.get("url")})
+    except Exception as _e:
+        print("[stripe-business-name] error: %r" % (_e,), flush=True)
+        return jsonify({"error": "could not update"}), 502
 
 
 @app.route("/admin/api/stripe-reconcile", methods=["POST"])
