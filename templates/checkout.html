@@ -200,7 +200,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     <div class="co-card-b">
       {% if stripe_embed_ok %}
       <div class="co-field" id="co-lae"></div>
-      <p class="co-fine">By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>
+      {% if not trial_eligible %}<p class="co-fine">By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>{% endif %}
       <p class="co-load" id="co-loading">Loading secure payment form…</p>
       <div id="co-pe-form"></div>
       {% else %}
@@ -283,9 +283,9 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     var appearance={theme:"night",variables:{colorPrimary:"#5EC98C",colorBackground:"#24272F",colorText:"#FFFFFF",colorTextPlaceholder:"#A7ADB9",colorDanger:"#F87171",borderRadius:"6px",spacingUnit:"4px",fontSizeBase:"16px",fontFamily:"Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",fontWeightNormal:"400",fontWeightMedium:"500",fontWeightBold:"700"},rules:{".Input":{backgroundColor:"#24272F",border:"1px solid #24272F",boxShadow:"none",padding:"17px 14px"},".Input:focus":{border:"1px solid #5EC98C",boxShadow:"none"},".Label":{color:"#FFFFFF",fontSize:"13px",fontWeight:"500"},".Tab":{backgroundColor:"#24272F",border:"1px solid #24272F"},".Tab--selected":{backgroundColor:"#5EC98C",border:"1px solid #5EC98C",color:"#0D0F15",boxShadow:"none"}}};
     var fields={billingDetails:{name:"never",email:"never",phone:"never",address:{country:"auto",postalCode:"auto",line1:"auto",line2:"never",city:"auto",state:"auto"}}};
     if(trial){
-      elements=stripe.elements({mode:"setup",currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:appearance});
+      elements=stripe.elements({mode:"setup",currency:"usd",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance});
     }else{
-      elements=stripe.elements({mode:"subscription",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:appearance});
+      elements=stripe.elements({mode:"subscription",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",locale:"en",paymentMethodTypes:["card","link"],appearance:appearance});
     }
     laeEl=elements.create("linkAuthentication",{defaultValues:{email:laeEmail}});
     laeEl.on("change",function(ev){ if(ev&&ev.value&&ev.value.email){laeEmail=ev.value.email;} });
