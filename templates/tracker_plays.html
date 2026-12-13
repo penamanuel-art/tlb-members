@@ -85,6 +85,10 @@
   .mb-period .plabel { font-size:10px; letter-spacing:1.2px; color:#9AA1AE; font-weight:800; margin-right:2px; }
   .mb-pchip { border:1px solid #2A2E3A; background:#20232D; color:#C7CDD6; font-size:12.5px; font-weight:700; padding:7px 12px; border-radius:999px; cursor:pointer; font-family:inherit; }
   .mb-pchip.active { background:#5EC98C; color:#06281B; border-color:#69DC9E; }
+  /* Source en UNA línea corrediza, igual que .tk-tabs (orden de Alex 2026-12-12 20:47 ET): nunca baja a otra línea; si no cabe, se desplaza de lado. */
+  #mbSource { flex-wrap:nowrap; overflow-x:auto; padding:2px 0 4px; scrollbar-width:none; }
+  #mbSource::-webkit-scrollbar { display:none; }
+  #mbSource .plabel, #mbSource .mb-pchip { flex:0 0 auto; white-space:nowrap; }
   .mb-miles { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
   .mb-mile { background:#20232D; border:1px solid #2A2E3A; border-radius:999px; padding:7px 12px; font-size:12.5px; color:#9AA1AE; font-weight:600; }
   .mb-mile b { color:#fff; }
