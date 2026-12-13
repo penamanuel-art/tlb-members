@@ -26,23 +26,22 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 .co-row.r1{background:#24272F}
 .co-row.r2{border-top:1px solid rgba(65,69,83,.6);padding:11px 16px}
 .co-row.r3{border-top:1px solid rgba(65,69,83,.6);align-items:center;justify-content:flex-start;gap:10px;padding:9px 16px}
-.co-row .lab{font-size:16px;font-weight:400;color:#FFFFFF;line-height:1.3}
-.co-row.r2 .lab{font-weight:700}
-.co-row .sub{margin-top:4px;font-size:11px;white-space:nowrap;color:#9BA0AC;line-height:1.35}
+.co-row .lab{font-size:16px;font-weight:400;color:#FFFFFF;line-height:1.5}
+.co-row .sub{margin-top:2px;font-size:12px;white-space:nowrap;color:#9BA0AC;line-height:16px}
 .co-row.r2 .sub{margin-top:2px}
 .co-row .amt{text-align:right;font-size:16px;font-weight:400;color:#FFFFFF;line-height:1.2;white-space:nowrap}
-.co-row .amt .big{font-size:16px;font-weight:500}
-.co-row .amt .sub{text-align:right;font-size:10px}
-.co-switch{position:relative;width:44px;height:22px;flex:none;border:0;border-radius:999px;background:#8799AB;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:background .18s}
-.co-switch .knob{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#FFFFFF;transition:left .18s}
+.co-row .amt .big{font-size:16px;font-weight:400}
+.co-row .amt .sub{text-align:right;font-size:12px}
+.co-switch{position:relative;width:44px;height:24px;flex:none;border:0;border-radius:999px;background:#8799AB;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;transition:background .18s}
+.co-switch .knob{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#FFFFFF;transition:left .18s}
 .co-switch[aria-checked="true"]{background:#5EC98C}
-.co-switch[aria-checked="true"] .knob{left:24px}
-.co-save{background:#B7DD99;color:#0D0F15;font-size:13px;font-weight:700;border-radius:6px;padding:4px 8px;white-space:nowrap;line-height:1.3}
-.co-plan-txt{font-size:15px;color:#9BA0AC}
-.co-div{display:flex;align-items:center;gap:12px;margin:26px 0 16px;color:#9BA0AC;font-size:11px;font-weight:600;letter-spacing:1.8px}
+.co-switch[aria-checked="true"] .knob{left:22px}
+.co-save{background:#B7DD99;color:#0D0F15;font-size:12px;font-weight:600;border-radius:4px;padding:4px 8px;white-space:nowrap;line-height:16px}
+.co-plan-txt{font-size:12px;font-weight:400;color:#9BA0AC;line-height:16px}
+.co-div{display:flex;align-items:center;gap:12px;margin:26px 0 16px;color:#9BA0AC;font-size:12px;font-weight:400;line-height:16px}
 .co-div:before,.co-div:after{content:"";height:1px;background:#414553;flex:1}
 .co-card{border:1px solid #414553;border-radius:14px;overflow:hidden;background:#20232D}
-.co-card-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid rgba(65,69,83,.6);font-size:16px;font-weight:500;color:#FFFFFF}
+.co-card-h{display:flex;align-items:center;gap:10px;padding:16px;border-bottom:1px solid rgba(65,69,83,.6);font-size:16px;font-weight:400;color:#FFFFFF}
 .co-card-h svg{color:#9BA0AC}
 .co-card-b{padding:14px}
 .co-input{width:100%;height:60px;box-sizing:border-box;background:#24272F;border:1px solid #24272F;border-radius:6px;color:#FFFFFF;font-size:16px;padding:0 14px;outline:none;font-family:inherit}
@@ -50,15 +49,16 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 #co-name{height:48px}
 .co-input:focus{border-color:#5EC98C}
 .co-field{margin:0 0 10px}
-.co-auth{margin:14px 2px 0;font-size:15px;line-height:1.5;color:#9BA0AC}
+.co-fine{margin:0 0 8px;font-size:12px;font-weight:400;line-height:16px;color:#9BA0AC}
+.co-fine a{color:#9BA0AC;text-decoration:underline}
 .co-err{display:none;margin:12px 0 0;font-size:13px;line-height:1.5;color:#F87171;font-weight:600}
 .co-load{margin:10px 0;text-align:center;font-size:13px;font-weight:500;color:#9BA0AC}
-.co-btn{display:block;width:100%;margin:18px 0 0;background:#5EC98C;color:#0D0F15;border:0;border-radius:8px;text-align:center;font-size:16px;font-weight:700;padding:15px 12px;cursor:pointer;font-family:inherit}
+.co-btn{display:block;width:100%;margin:16px 0 0;background:#5EC98C;color:#0D0F15;border:0;border-radius:6px;text-align:center;font-size:16px;font-weight:600;line-height:24px;padding:8px 12px;cursor:pointer;font-family:inherit}
 .co-btn[disabled]{opacity:.65;cursor:wait}
-.co-legal{margin:20px 2px 0;font-size:13px;line-height:1.6;color:#9BA0AC}
-.co-legal p{margin:0 0 12px}
-.co-legal a{color:#69DC9E;text-decoration:underline}
-.co-q{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;background:#1D2028;border:1px solid #414553;color:#FFFFFF!important;border-radius:999px;padding:12px 18px;font-size:13px;font-weight:600;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+.co-legal{margin:16px 16px 0;font-size:12px;font-weight:400;line-height:16px;color:#9BA0AC}
+.co-legal p{margin:0 0 8px}
+.co-legal a{color:#9BA0AC;text-decoration:underline}
+.co-q{display:block;width:fit-content;margin:28px auto 0;background:#232730;border:1px solid #414553;color:#FFFFFF!important;border-radius:999px;padding:10px 14px;font-size:14px;font-weight:500;text-decoration:none;text-align:center}
 .co-note{margin:0 0 14px;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.45);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.55;color:#F87171}
 .co-note a{color:#FFFFFF;font-weight:700}
 .co-done{margin:8px auto 0;background:#20232D;border:1px solid rgba(105,220,158,.45);border-radius:16px;padding:24px 18px 20px;text-align:center;min-height:642px;box-sizing:border-box}
@@ -198,14 +198,15 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
   <section class="co-card" aria-label="Credit card">
     <div class="co-card-h"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg>Credit Card</div>
     <div class="co-card-b">
-      <div class="co-field"><input class="co-input" id="co-email" type="email" autocomplete="email" placeholder="Email" value="{{ user_email }}"></div>
       {% if stripe_embed_ok %}
+      <div class="co-field" id="co-lae"></div>
+      <p class="co-fine">By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We place a temporary hold to verify your card; it's released before your first payment.</p>
       <p class="co-load" id="co-loading">Loading secure payment form…</p>
       <div id="co-pe-form"></div>
       {% else %}
+      <div class="co-field"><input class="co-input" id="co-email" type="email" autocomplete="email" placeholder="Email" value="{{ user_email }}"></div>
       <p class="co-load">Secure payment is temporarily unavailable. Please try again in a few minutes.</p>
       {% endif %}
-      <p class="co-auth">By confirming, you authorize The Sharp Team to charge your card for future payments in accordance with its terms.</p>
       <div class="co-field" style="margin-top:14px"><input class="co-input" id="co-name" type="text" autocomplete="name" placeholder="Full Name" value="{{ user_nombre }}"></div>
       <p class="co-err" id="co-error"></p>
     </div>
@@ -215,11 +216,11 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
 
   <div class="co-legal">
     {% if trial_eligible %}
-    <p>By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. We may place a temporary authorization hold to verify your card; it's released before your first payment. $0 is charged today. <span id="co-legal-charge">Your first charge is $15.99 on {{ first_charge_date }}, then $15.99/week</span> until you cancel. Cancel anytime from your account before renewal to avoid the next charge.</p>
+    <p>$0 is charged today. <span id="co-legal-charge">Your first charge is $15.99 on {{ first_charge_date }}, then $15.99/week</span> until you cancel. Cancel anytime from your account before renewal to avoid the next charge.</p>
     {% else %}
-    <p>By providing your card information, you allow The Sharp Team to charge your card for future payments in accordance with its terms. <span id="co-legal-charge">$15.99 is charged today, then $15.99/week</span> until you cancel. Cancel anytime from your account before renewal to avoid the next charge.</p>
+    <p><span id="co-legal-charge">$15.99 is charged today, then $15.99/week</span> until you cancel. Cancel anytime from your account before renewal to avoid the next charge.</p>
     {% endif %}
-    <p>Payments are processed securely by Stripe — we never see or store your card number. You can review important information on the <a href="{{ url_for('terms_page') }}">Terms of Service</a> and <a href="{{ url_for('privacy_page') }}">Privacy Policy</a>.</p>
+    <p>You can review important information on the <a href="{{ url_for('terms_page') }}">Terms of Service</a> and <a href="{{ url_for('privacy_page') }}">Privacy Policy</a>.</p>
     <p><a href="{{ url_for('privacy_page') }}">Notice at collection</a> · <a href="{{ url_for('privacy_page') }}">Your Privacy Choices</a></p>
     <p>21+ only. Gambling problem? Free, confidential help: 1-800-GAMBLER.</p>
   </div>
@@ -269,8 +270,9 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     if(swEl){ swEl.addEventListener("click",function(){ setPlan(plan==="monthly"?"weekly":"monthly"); }); }
     if(plan!=="weekly"){ setPlan(plan); }
     function showErr(msg){ if(err){err.textContent=msg;err.style.display='block';} }
+    var laeEmail={{ (user_email or "")|tojson }}, laeEl=null;
     function billing(){
-      var email=(emailEl&&emailEl.value||"").trim();
+      var email=(laeEmail||(emailEl&&emailEl.value)||"").trim();
       var name=(nameEl&&nameEl.value||"").trim()||email.split("@")[0]||"Member";
       return {name:name,email:email,phone:{{ (user_phone or "")|tojson }}};
     }
@@ -285,7 +287,10 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     }else{
       elements=stripe.elements({mode:"subscription",amount:(plan==="monthly"?monthlyCents:weeklyCents),currency:"usd",locale:"en",paymentMethodTypes:["card"],appearance:appearance});
     }
-    var pe=elements.create("payment",{layout:{type:"tabs",defaultCollapsed:false},wallets:{applePay:"never",googlePay:"never",link:"never"},fields:fields});
+    laeEl=elements.create("linkAuthentication",{defaultValues:{email:laeEmail}});
+    laeEl.on("change",function(ev){ if(ev&&ev.value&&ev.value.email){laeEmail=ev.value.email;} });
+    laeEl.mount("#co-lae");
+    var pe=elements.create("payment",{layout:{type:"tabs",defaultCollapsed:false},wallets:{applePay:"never",googlePay:"never",link:"auto"},fields:fields,defaultValues:{billingDetails:{email:laeEmail}}});
     pe.on("ready",function(){ listo=true; if(load){load.style.display='none';} btn.style.display='block'; });
     pe.on("loaderror",function(ev){ console.error("[co-pe] loaderror: "+((ev&&ev.error&&ev.error.message)||"unknown")); showErr("The secure payment form could not load. Please refresh the page."); });
     pe.mount("#co-pe-form");
@@ -293,7 +298,7 @@ body{padding-bottom:calc(8px + env(safe-area-inset-bottom))!important}
     btn.addEventListener("click",function(){
       if(!elements||btn.disabled){return;}
       var b=billing();
-      if(!b.email||b.email.indexOf("@")<1){ showErr("Please enter your email."); if(emailEl){emailEl.focus();} return; }
+      if(!b.email||b.email.indexOf("@")<1){ showErr("Please enter your email."); if(laeEl&&laeEl.focus){laeEl.focus();}else if(emailEl){emailEl.focus();} return; }
       if(!b.name){ showErr("Please enter your full name."); if(nameEl){nameEl.focus();} return; }
       btn.disabled=true;
       var original=btn.textContent;
