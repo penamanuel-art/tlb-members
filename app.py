@@ -6340,30 +6340,6 @@ LIVE_GRADED_URL = (
     "/data-board/data/live_graded.json"
 )
 
-# Sharp Paper Plays (2026-12-12, orden de Alex): prueba EN PAPEL de 200
-# jugadas del escáner Sharp Edge. El JSON vive en data-board (lo publica
-# hidden_files/escaner-valor/tracker-publish.py tras cada registro y
-# liquidación). SOLO lo ve Alex como dueño en su tracker: jamás a
-# miembros, jamás jugada oficial. Fail-open: sin datos, la sección no
-# se muestra.
-SHARP_PAPER_URL = (
-    "https://raw.githubusercontent.com/penamanuel-art/tlb-members"
-    "/data-board/data/sharp_paper.json"
-)
-
-
-def load_sharp_paper():
-    """Tracker en papel Sharp Edge: {jugadas, resumen, progreso_200}.
-    Fail-open None: sin datos válidos la sección no se pinta."""
-    try:
-        data = _json_remoto_o_local(
-            SHARP_PAPER_URL,
-            os.path.join(BASE_DIR, "data", "sharp_paper.json"), ttl=60)
-    except Exception:
-        return None
-    if isinstance(data, dict) and isinstance(data.get("jugadas"), list):
-        return data
-    return None
 
 # Miembros reales en Telegram (2026-10-25, pedido de Alex): el JSON lo
 # publica el cron telegram-members-count en la rama data-board (sin
@@ -16365,15 +16341,6 @@ def _my_bets_center(user):
     # oficial, y la plantilla cambia de bucket con sus chips usando
     # las filas ya separadas por data-source. El desglose «By source»
     # se queda: ya es separado por definición.
-    # Sharp Paper Plays (2026-12-12): SOLO pa' Alex como dueño. La
-    # prueba en papel de 200 jugadas del escáner vive en su tracker,
-    # nunca en el escáner ni a la vista de miembros.
-    ctx["paper"] = None
-    try:
-        if (user["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL:
-            ctx["paper"] = load_sharp_paper()
-    except Exception:
-        ctx["paper"] = None
     _off_rows = [r for r in all_rows if r.get("source") == "official"]
     ctx["official_rows"] = _off_rows
     ctx["stats_all"] = _stats_from_rows(_off_rows)
