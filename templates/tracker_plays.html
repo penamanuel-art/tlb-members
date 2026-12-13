@@ -51,6 +51,9 @@
   .wgt-nivel.gold { color:#69DC9E; background:rgba(94,201,140,.06); border:1px solid rgba(105,220,158,.35); }
   .wgt-nivel.elite, .wgt-nivel.platinum { color:#69DC9E; background:rgba(94,201,140,.06); border:1px solid rgba(105,220,158,.35); }
   .wgt-nivel.own { color:#69DC9E; background:rgba(94,201,140,.06); border:1px solid rgba(105,220,158,.35); }
+  .wgt-nivel.paper { color:#81D4FA; background:rgba(129,212,250,.07); border:1px solid rgba(129,212,250,.4); }
+  .tk-ownbanner.paper { border-color:rgba(129,212,250,.35); background:rgba(129,212,250,.05); }
+  .tk-ownbanner.paper .tk-ownbanner-t { color:#81D4FA; }
   .mb-clv { font-size:10px; font-weight:800; letter-spacing:.8px; border-radius:999px; padding:3px 8px; }
   .mb-clv.pos { color:#69DC9E; background:rgba(94,201,140,.06); border:1px solid rgba(105,220,158,.35); }
   .mb-clv.neg { color:#F28B82; background:rgba(242,139,130,.08); border:1px solid rgba(242,139,130,.35); }
@@ -291,12 +294,20 @@
   <span class="plabel">SOURCE</span>
   <button type="button" class="mb-pchip active" data-src="official">Program plays<span id="tkSrcOff"></span></button>
   <button type="button" class="mb-pchip" data-src="own">My own bets<span id="tkSrcOwn"></span></button>
+  {% if paper_meta %}<button type="button" class="mb-pchip" data-src="paper">Sharp Paper Plays<span id="tkSrcPaper"></span></button>{% endif %}
 </div>
 
 <div class="tk-ownbanner" id="tkOwnBanner" style="display:none;">
   <div class="tk-ownbanner-t">PERSONAL BETS ONLY</div>
   <div class="tk-ownbanner-s">Your own plays, tracked separately &mdash; they never count toward the official program record.</div>
 </div>
+
+{% if paper_meta %}
+<div class="tk-ownbanner paper" id="tkPaperBanner" style="display:none;">
+  <div class="tk-ownbanner-t">💎 SHARP PAPER PLAYS &middot; PAPER TEST</div>
+  <div class="tk-ownbanner-s">Sharp Edge scanner plays on paper at $100 each &mdash; only ✅ RECOMENDADA alerts enter. <b style="color:#fff">{{ paper_meta.settled }} of {{ paper_meta.meta }}</b> settled{% if paper_meta.pendientes %} &middot; {{ paper_meta.pendientes }} pending{% endif %}. Nothing here is a real bet or an official play; at {{ paper_meta.meta }} settled the system gets its verdict.</div>
+</div>
+{% endif %}
 
 <div class="tk-hero" data-tabs="overview">
   <div class="tk-hero-top">
@@ -410,6 +421,7 @@
       <option value="">All bets</option>
       <option value="official" {% if filters.source == 'official' %}selected{% endif %}>Program plays</option>
       <option value="own" {% if filters.source == 'own' %}selected{% endif %}>My own bets</option>
+      {% if paper_meta %}<option value="paper" {% if filters.source == 'paper' %}selected{% endif %}>Sharp Paper Plays</option>{% endif %}
     </select>
     <select name="result">
       <option value="">Any result</option>
@@ -495,7 +507,7 @@
 {% if rows %}
 <div class="wgt-list" data-tabs="overview open">
   {% for r in rows %}
-  <article class="wgt-row {{ 'won' if r.resultado == 'W' else '' }}" data-fecha="{{ r.fecha or '' }}" data-res="{{ r.resultado or '' }}" data-profit="{{ r.profit if r.profit is not none else 0 }}" data-stake="{{ r.stake_monto or 0 }}" data-clv="{{ r.clv_pts if r.clv_pts is not none else '' }}" data-source="{{ r.source or '' }}" data-league="{{ r.liga or '' }}" data-level="{{ nivel_display(r.nivel) if r.source != 'own' else '' }}" data-market="{{ r.mercado or 'Moneyline' }}" data-book="{{ r.casa or '' }}" data-odds="{{ r.cuota if r.cuota is not none else '' }}" data-mbase="{{ r.mercado_base or 'Moneyline' }}" data-matchup="{{ r.matchup or '' }}">
+  <article class="wgt-row {{ 'won' if r.resultado == 'W' else '' }}" data-fecha="{{ r.fecha or '' }}" data-res="{{ r.resultado or '' }}" data-profit="{{ r.profit if r.profit is not none else 0 }}" data-stake="{{ r.stake_monto or 0 }}" data-clv="{{ r.clv_pts if r.clv_pts is not none else '' }}" data-source="{{ r.source or '' }}" data-league="{{ r.liga or '' }}" data-level="{{ nivel_display(r.nivel) if r.source not in ('own', 'paper') else '' }}" data-market="{{ r.mercado or 'Moneyline' }}" data-book="{{ r.casa or '' }}" data-odds="{{ r.cuota if r.cuota is not none else '' }}" data-mbase="{{ r.mercado_base or 'Moneyline' }}" data-matchup="{{ r.matchup or '' }}">
     {% if r.sharp %}
     <div class="smc">
       <div class="smc-top"><span class="smc-tag">🔥 SHARP</span><span class="smc-pick">{{ r.sharp.team }} ML <span class="price">{{ r.cuota_txt }}</span></span>{% if r.resultado == 'W' %}<span class="smc-pend won">WON · {{ fmt_money(r.profit) }}</span>{% elif r.resultado == 'L' %}<span class="smc-pend lost">LOST · {{ fmt_money(r.profit) }}</span>{% elif r.resultado == 'P' %}<span class="smc-pend">PUSH · $0</span>{% else %}<span class="smc-pend">PENDING · ${{ '%.0f' % r.stake_monto }}</span>{% endif %}</div>
@@ -516,6 +528,8 @@
         <div class="tkc-meta">
           {% if r.source == 'own' %}
           <span class="wgt-nivel own">MY BET</span><span class="tkc-kind">{{ r.mercado }}{% if r.liga %} · {{ r.liga }}{% endif %}</span>
+          {% elif r.source == 'paper' %}
+          <span class="wgt-nivel paper">PAPER</span><span class="tkc-kind">Sharp Edge scanner · paper test{% if r.liga %} · {{ r.liga }}{% endif %}</span>
           {% else %}
           <span class="wgt-nivel {{ r.nivel|lower }}">{{ nivel_display(r.nivel) }}</span><span class="tkc-kind">{{ 'Platinum' if r.nivel in ['ELITE','PLATINUM'] else 'Gold' }} play</span>
           {% endif %}
@@ -539,7 +553,9 @@
     </div>
     {% endif %}
     <div class="wgt-actions">
-      {% if r.source == 'own' %}
+      {% if r.source == 'paper' %}
+      <span class="wgt-locked" title="Paper play: it settles on its own when the game ends.">📄 Paper · settles on its own</span>
+      {% elif r.source == 'own' %}
       <form method="post" action="{{ url_for('mybets_resultado', bet_id=r.id) }}"><input type="hidden" name="resultado" value="W"><button class="wgt-btn win" type="submit" title="Mark as won">✓</button></form>
       <form method="post" action="{{ url_for('mybets_resultado', bet_id=r.id) }}"><input type="hidden" name="resultado" value="L"><button class="wgt-btn loss" type="submit" title="Mark as lost">✕</button></form>
       <form method="post" action="{{ url_for('mybets_resultado', bet_id=r.id) }}"><input type="hidden" name="resultado" value="P"><button class="wgt-btn push" type="submit" title="Mark as push">½</button></form>
@@ -926,7 +942,7 @@
   function drawBreakdowns(list){
     var body=document.getElementById('bdBody'); if(!body) return;
     var h='';
-    h+=bdHTML('By source', bdAgg(list, 'data-source', function(v){ return v==='official'?'Program plays':(v==='own'?'My own bets':''); }));
+    h+=bdHTML('By source', bdAgg(list, 'data-source', function(v){ return v==='official'?'Program plays':(v==='own'?'My own bets':(v==='paper'?'Sharp Paper Plays':'')); }));
     h+=bdHTML('By market', bdAgg(list, 'data-market'));
     h+=bdHTML('By book', bdAgg(list, 'data-book'));
     h+=bdHTML('By league', bdAgg(list, 'data-league'));
@@ -981,6 +997,8 @@
     srcChips.forEach(function(ch){ ch.classList.toggle('active', (ch.getAttribute('data-src')||'')===TK.src); });
     var ob=document.getElementById('tkOwnBanner');
     if(ob) ob.style.display=(TK.src==='own')?'':'none';
+    var pb=document.getElementById('tkPaperBanner');
+    if(pb) pb.style.display=(TK.src==='paper')?'':'none';
   }
   function applyRows(){
     var vis=0;
@@ -1084,7 +1102,7 @@
   function computeSources(){
     var box=document.getElementById('tkSources'); if(!box) return;
     var list=rows.filter(passesPeriod);
-    var defs=[{src:'official', name:'Program plays', color:'#69DC9E'}, {src:'own', name:'My own bets', color:'#9AA1AE'}];
+    var defs=[{src:'official', name:'Program plays', color:'#69DC9E'}, {src:'own', name:'My own bets', color:'#9AA1AE'}, {src:'paper', name:'Sharp Paper Plays', color:'#81D4FA'}];
     var gs=defs.map(function(d){
       var g={def:d, n:0, w:0, l:0, p:0, profit:0, risked:0};
       list.forEach(function(r){
@@ -1213,10 +1231,12 @@
     if(o) o.textContent=open;
     if(h) h.textContent=hist;
     var so=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='official'; }).length;
-    var sw=rows.length-so;
-    var e1=document.getElementById('tkSrcOff'), e2=document.getElementById('tkSrcOwn');
+    var sw=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='own'; }).length;
+    var sp=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='paper'; }).length;
+    var e1=document.getElementById('tkSrcOff'), e2=document.getElementById('tkSrcOwn'), e3=document.getElementById('tkSrcPaper');
     if(e1) e1.textContent=so? ' '+so : '';
     if(e2) e2.textContent=sw? ' '+sw : '';
+    if(e3) e3.textContent=sp? ' '+sp : '';
   }
   function refreshDynamic(){
     var needs=document.getElementById('tkNeeds');
@@ -1481,6 +1501,7 @@
           if(mp) parts.push(esc(mp));
           else if(g.f){ try{ var dd=parseDate(g.f); parts.push(fmtDay(dd)+', '+dd.getFullYear()); }catch(e){} }
           var own=(r.getAttribute('data-source')||'')==='own';
+          var paper=(r.getAttribute('data-source')||'')==='paper';
           var det=[];
           var ot=hOddsTxt(r); if(ot) det.push(ot);
           det.push(hStakeTxt(r));
@@ -1488,7 +1509,7 @@
           h+='<article class="hist-row '+cls+'">'
             +'<div class="hist-main"><p class="hist-pick">'+esc(histTitle(r))+'</p>'
             +'<p class="hist-sub">'+parts.join(' &middot; ')+'</p>'
-            +'<p class="hist-det">'+det.join(' &middot; ')+' &middot; <span class="srcdot'+(own?' own':'')+'"></span>'+(own?'My own bets':'Program plays')+'</p></div>'
+            +'<p class="hist-det">'+det.join(' &middot; ')+' &middot; <span class="srcdot'+(own?' own':'')+'"></span>'+(own?'My own bets':(paper?'Sharp Paper Plays':'Program plays'))+'</p></div>'
             +'<div class="hist-res">'+rightHtml+pill+'</div>'
             +'</article>';
         });
