@@ -23698,6 +23698,52 @@ def admin_api_stripe_business_name():
                         "err": "%s: %s" % (type(_e).__name__, _e)}), 502
 
 
+@app.route("/admin/api/stripe-payment-domain", methods=["GET", "POST"])
+def admin_api_stripe_payment_domain():
+    """Dominio de métodos de pago en Stripe (2026-12-12): las
+    pestañas Card/Bank de Link y la casilla de guardar datos solo
+    pintan si el dominio está registrado en Stripe con Link
+    prendido. GET lista los dominios; POST registra
+    www.thesharpteam.bet y thesharpteam.bet con Link activo.
+    Auth: sesión admin O X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    if not stripe_configurado():
+        return jsonify({"error": "stripe not configured"}), 400
+    import stripe
+    stripe.api_key = STRIPE_SECRET_KEY
+    try:
+        dominios = []
+        for d in stripe.PaymentMethodDomain.list(limit=20).data:
+            dominios.append({
+                "domain": d.get("domain_name"),
+                "enabled": d.get("enabled"),
+                "link": ((d.get("link") or {}).get("enabled")),
+            })
+        creados = []
+        if request.method == "POST":
+            existentes = {d["domain"] for d in dominios}
+            for nombre in ("www.thesharpteam.bet", "thesharpteam.bet"):
+                if nombre in existentes:
+                    continue
+                d = stripe.PaymentMethodDomain.create(
+                    domain_name=nombre,
+                    enabled=True,
+                    link={"enabled": True},
+                )
+                creados.append({
+                    "domain": d.get("domain_name"),
+                    "enabled": d.get("enabled"),
+                    "link": ((d.get("link") or {}).get("enabled")),
+                })
+        return jsonify({"ok": True, "dominios": dominios,
+                        "creados": creados})
+    except Exception as _e:
+        print("[stripe-payment-domain] error: %r" % (_e,), flush=True)
+        return jsonify({"error": "could not update",
+                        "err": "%s: %s" % (type(_e).__name__, _e)}), 502
+
+
 @app.route("/admin/api/stripe-reconcile", methods=["POST"])
 def admin_api_stripe_reconcile():
     """Reconciliación diaria BD ↔ Stripe (2026-12-12, orden de Alex:
