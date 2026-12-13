@@ -6340,6 +6340,91 @@ LIVE_GRADED_URL = (
     "/data-board/data/live_graded.json"
 )
 
+# Sharp Paper Plays (2026-12-12, orden de Alex): prueba EN PAPEL de 200
+# jugadas del escáner Sharp Edge, como FUENTE PROPIA al lado de Program
+# plays y My own bets en el tracker de Alex. El JSON vive en data-board
+# (lo publica hidden_files/escaner-valor/tracker-publish.py tras cada
+# registro y liquidación). SOLO lo ve Alex como dueño: jamás a
+# miembros, jamás jugada oficial, jamás mezclado con Programa ni con
+# My Own Bet. Fail-open: sin datos, la fuente no aparece.
+SHARP_PAPER_URL = (
+    "https://raw.githubusercontent.com/penamanuel-art/tlb-members"
+    "/data-board/data/sharp_paper.json"
+)
+
+
+def load_sharp_paper():
+    """Tracker en papel Sharp Edge: {jugadas, resumen, progreso_200}.
+    Fail-open None: sin datos válidos la fuente no se muestra."""
+    try:
+        data = _json_remoto_o_local(
+            SHARP_PAPER_URL, "data/sharp_paper.json", ttl=60)
+    except Exception:
+        return None
+    if isinstance(data, dict) and isinstance(data.get("jugadas"), list):
+        return data
+    return None
+
+
+def _paper_rows(paper):
+    """Jugadas en papel como filas del tracker (source='paper').
+
+    Cada fila lleva su contabilidad propia a $100 por jugada; el
+    resultado llega ya liquidado del tracker interno (W/L/pendiente)
+    y aquí no se recalcula nada. Ids negativos pa' no chocar con las
+    filas reales ni con sus acciones."""
+    out = []
+    icons = {"NBA": "🏀", "NCAAB": "🏀", "WNBA": "🏀", "NHL": "🏒",
+             "NFL": "🏈", "NCAAF": "🏈", "MLB": "⚾"}
+    for i, j in enumerate(paper.get("jugadas") or []):
+        try:
+            precio = int(j.get("precio"))
+        except (TypeError, ValueError):
+            continue
+        commence = (j.get("commence") or "")[:10]
+        try:
+            d = datetime.fromisoformat(commence)
+            fecha_corta = d.strftime("%a %b ") + str(d.day)
+        except Exception:
+            fecha_corta = commence
+        if j.get("hora"):
+            fecha_corta = fecha_corta + " · " + str(j["hora"]).split(" ", 1)[-1]
+        estado = j.get("estado")
+        resultado = "W" if estado == "WON" else ("L" if estado == "LOST" else "")
+        marcador = ""
+        if estado in ("WON", "LOST") and j.get("marcador"):
+            marcador = "Final " + str(j["marcador"])
+        out.append({
+            "id": -(i + 1),
+            "source": "paper",
+            "fecha": commence,
+            "fecha_corta": fecha_corta,
+            "resultado": resultado,
+            "profit": (float(j["profit"]) if j.get("profit") is not None else None),
+            "stake_monto": 100.0,
+            "stake_unidades": "1.00",
+            "cuota": precio,
+            "cuota_txt": fmt_odds(precio),
+            "casa": j.get("casa") or "",
+            "liga": j.get("liga") or "",
+            "mercado": "Moneyline",
+            "mercado_base": "Moneyline",
+            "pick": (j.get("pick") or "") + " ML",
+            "juego": j.get("partido") or "",
+            "matchup": j.get("partido") or "",
+            "marcador": marcador,
+            "nivel": "",
+            "clv_pts": None,
+            "sharp": None,
+            "foto": "",
+            "comprobante": "",
+            "logo": "",
+            "abbr": "",
+            "sport_icon": icons.get(j.get("liga") or "", "💎"),
+            "cierre": None,
+        })
+    return out
+
 
 # Miembros reales en Telegram (2026-10-25, pedido de Alex): el JSON lo
 # publica el cron telegram-members-count en la rama data-board (sin
@@ -16282,6 +16367,28 @@ def _my_bets_center(user):
     ctx = _tracker_context(user)
     all_rows = [dict(r, source="official") for r in ctx["rows"]] + \
         [dict(r, source="own") for r in ctx.get("own_rows", [])]
+    # Sharp Paper Plays (2026-12-12, orden de Alex): fuente propia al
+    # ladito de Programa y My Own Bet, SOLO en la sesión de Alex como
+    # dueño. Su contabilidad va separada (200 jugadas, $100, solo
+    # recomendadas del escáner); jamás entra a stats oficiales, Coach
+    # ni a la vista de ningún miembro.
+    paper_meta = None
+    try:
+        if (user["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL:
+            _paper = load_sharp_paper()
+            if _paper:
+                _prows = _paper_rows(_paper)
+                if _prows:
+                    all_rows += _prows
+                    _pr = (_paper.get("progreso_200") or {})
+                    paper_meta = {
+                        "settled": int(_pr.get("recomendadas_liquidadas") or 0),
+                        "meta": int(_pr.get("meta") or 200),
+                        "pendientes": int((_paper.get("resumen") or {})
+                                          .get("pendientes") or 0),
+                    }
+    except Exception:
+        paper_meta = None
     all_rows.sort(key=lambda r: (r["fecha"], r["id"]), reverse=True)
     for _r in all_rows:
         _r.setdefault("clv_pts", None)
@@ -16330,7 +16437,10 @@ def _my_bets_center(user):
         rows=rows_f, all_rows=all_rows, filters=f,
         stats_f=_stats_from_rows(rows_f),
         breakdowns=_mybets_breakdowns(all_rows),
-        coach=_coach_insights(all_rows, ctx.get("stats_all") or {}),
+        coach=_coach_insights(
+            [r for r in all_rows if r.get("source") != "paper"],
+            ctx.get("stats_all") or {}),
+        paper_meta=paper_meta,
         books=books, markets=markets, tk_goal=_tk_goal,
     )
     # Titulares del Overview 100% POR FUENTE (2026-11-08, orden de
@@ -16591,7 +16701,7 @@ def _mybets_breakdowns(rows):
             d["roi"] = (d["profit"] / d["risked"] * 100.0) if d["risked"] else 0.0
         return sorted(out.items(), key=lambda kv: -kv[1]["n"])
     return {
-        "source": _agg(lambda r: "Program plays" if r.get("source") == "official" else "My own bets"),
+        "source": _agg(lambda r: "Program plays" if r.get("source") == "official" else ("Sharp Paper Plays" if r.get("source") == "paper" else "My own bets")),
         "market": _agg(lambda r: r.get("mercado") or "Moneyline"),
         "book": _agg(lambda r: r.get("casa") or ""),
         "league": _agg(lambda r: r.get("liga") or ""),
