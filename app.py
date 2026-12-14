@@ -424,7 +424,7 @@ PANEL_EMAIL_PATH = os.path.join(BASE_DIR, "data", "panel-email.json")
 _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
-ALEX_MEMBER_EMAIL = "pena.manuel@myyahoo.com"
+ALEX_MEMBER_EMAIL = "alexpenathasharp@gmail.com"
 MASTERCLASS_PATH = os.path.join(BASE_DIR, "data", "masterclass.json")
 RESULTS_PATH = os.path.join(BASE_DIR, "data", "results.json")
 ARCHIVE_PATH = os.path.join(BASE_DIR, "data", "archive.json")
