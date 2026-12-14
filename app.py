@@ -6389,7 +6389,7 @@ def _paper_rows(paper):
             fecha_corta = commence
         if j.get("hora"):
             fecha_corta = fecha_corta + " · " + str(j["hora"]).split(" ", 1)[-1]
-        estado = j.get("estado")
+        estado = j.get("resultado")
         resultado = "W" if estado == "WON" else ("L" if estado == "LOST" else "")
         marcador = ""
         if estado in ("WON", "LOST") and j.get("marcador"):
