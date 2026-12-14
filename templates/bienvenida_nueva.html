@@ -22,6 +22,13 @@
 .bv h1,.bv h2,.bv h3,.bv h4{font-family:'Unbounded',sans-serif;}
 .bv button,.bv input{font-family:inherit;}
 .bv p{line-height:1.65;}
+/* Ancho completo (orden de Alex 2026-12-14): esta página sale de la
+   tarjeta centrada .auth-card de style.css (max-width:420px +
+   padding:24px dejaban las tarjetas en 320px a 402px de viewport,
+   41px por lado); el contenido ocupa el ancho útil como el
+   Dashboard en vivo: 20px por lado y tarjetas a 362px. La regla vive
+   solo en esta plantilla y solo aplica a su propia sección. */
+section.auth-card.bv{max-width:none;margin:0;padding:0 4px;background:transparent;border:none;border-radius:0;box-shadow:none;}
 .bv-greet{color:var(--muted);font-size:.95rem;margin:0 0 10px;}
 .bv-greet .accent{font-weight:700;}
 .bv-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(105,220,158,.10);border:1px solid rgba(105,220,158,.45);color:#69DC9E;font-weight:700;font-size:.85rem;padding:7px 14px;border-radius:999px;}
@@ -77,11 +84,11 @@
     <div class="bv-card-head">
       <span class="bv-ico" style="background:#FBBF24;color:#231a02;">✓</span>
       <div>
-        <h3>Finish setting up your account</h3>
-        <p>You're in — this takes 10 seconds and keeps your access safe: set your password, add your name and phone, and tell us where you bet.</p>
+        <h3>Create your password</h3>
+        <p>Step 1 of your setup — it takes a few seconds: set your password first, then your name, phone and the books you bet with.</p>
       </div>
     </div>
-    <a class="btn btn-primary btn-block" href="{{ url_for('setup_page') }}" style="margin-top:16px;">Set up my account →</a>
+    <a class="btn btn-primary btn-block" href="{{ url_for('setup_page') }}" style="margin-top:16px;">Create my password →</a>
   </div>
   {% endif %}
 
