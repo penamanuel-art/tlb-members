@@ -362,31 +362,191 @@
   function tstAcc(btn){var panel=btn.nextElementSibling;var wasOpen=btn.classList.contains('open');tstAccReset();if(!wasOpen&&panel){btn.classList.add('open');btn.setAttribute('aria-expanded','true');panel.style.maxHeight=panel.scrollHeight+'px';panel.setAttribute('aria-hidden','false');}}
   </script>
   <div id="tst-menu-sheet" hidden style="position:fixed;inset:0;z-index:2000;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#0D0F15;padding:calc(14px + env(safe-area-inset-top)) 14px calc(200px + env(safe-area-inset-bottom));">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;"><span style="display:flex;align-items:center;gap:8px;font-size:14.3px;font-weight:800;font-style:italic;"><img src="{{ url_for('static', filename='img/apple-touch-icon-v2.png') }}" alt="" style="width:30px;height:30px;border-radius:50%;display:block;">THE <span style="color:#69DC9E;">SHARP</span> TEAM</span><button type="button" onclick="document.getElementById('tst-menu-sheet').hidden=true;document.getElementById('tst-menubtn').setAttribute('aria-expanded','false');document.body.style.overflow='';" style="background:none;border:0;color:#9AA1AE;font-size:18.7px;cursor:pointer;padding:4px 8px;">✕</button></div>
-    {# MENÚ — ESTRUCTURA DE LA FOTO DE WISE GUY (2026-11-13, Alex mandó la
-       foto del menú de WGT: «Eso es un menú, configuración profesional»):
-       lista plana, texto grande, sin grupos ni flechas — en este orden:
-       Unlock Platinum (menta) · Betting Lines · Sportsbooks ·
-       Masterclass · About · pill de racha (solo si hay racha real de
-       2+ días) · My Tools · My Bets · Account · botón grande menta
-       «View picks →» · Log out. Idéntico en home_lux.html, base.html
-       y base_v2.html: si se cambia uno, se cambian los tres. Las
-       herramientas viven dentro de «My Tools» (página All tools),
-       nunca regadas en el menú. Sin «Admin» (orden 2026-11-12). #}
+    {# MENÚ — FORMA NUEVA (2026-12-14, orden de Alex: «Móntalo»): pantalla
+       completa medida en vivo de la referencia — buscador que filtra los
+       enlaces del menú, 4 tarjetas rápidas, MOST USED, lista principal con
+       acordeones (mecanismo tstAcc/tstAccReset de arriba) y Log out al
+       final. Sustituye la lista plana del 2026-11-13. Se conserva la
+       pastilla de racha (2+ días) y el Admin solo-Alex tal como estaban en
+       el código. SOLO destinos reales verificados contra app.py. Por ahora
+       solo en home_lux.html; base.html/base_v2.html quedan como fase 2. #}
+<style>
+  #tst-menu-sheet{padding:0 20px calc(120px + env(safe-area-inset-bottom))!important}
+  .tst-m-head{position:sticky;top:0;z-index:5;background:#1D2029;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 0 12px;}
+  .tst-m-logo{display:flex;align-items:center;gap:8px;font-size:14.3px;font-weight:800;font-style:italic;color:#fff;text-decoration:none;white-space:nowrap;}
+  .tst-m-logo img{width:30px;height:30px;border-radius:50%;display:block}
+  .tst-m-logo b{color:#69DC9E;font-weight:800}
+  .tst-m-pill{margin-left:auto;background:#5EC98C;color:#0D0F15;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:999px;text-decoration:none;white-space:nowrap;}
+  .tst-m-x{flex:0 0 auto;width:38px;height:38px;border-radius:10px;border:1px solid #414553;background:#1D2028;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+  .tst-m-search{display:flex;align-items:center;gap:9px;background:#1D2028;border:1px solid #414553;border-radius:12px;height:46px;padding:0 14px;margin:2px 0 14px;}
+  .tst-m-search span{color:#9BA0AC;font-size:15px;line-height:1}
+  .tst-m-search input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:15px;font-family:inherit;min-width:0}
+  .tst-m-search input::placeholder{color:#9BA0AC}
+  .tst-m-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tst-m-qcard{background:#20232D;border:1px solid #414553;border-radius:12px;padding:14px;text-decoration:none;display:block}
+  .tst-m-qcard b{display:block;color:#fff;font-size:15.5px;font-weight:700;line-height:1.25}
+  .tst-m-qcard small{display:block;color:#9BA0AC;font-size:12.5px;line-height:1.35;margin-top:3px}
+  .tst-m-sect{font-size:12px;font-weight:700;letter-spacing:1.4px;color:#9BA0AC;text-transform:uppercase;margin:20px 0 10px}
+  .tst-m-used{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .tst-m-ucard{background:#24272F;border-radius:12px;padding:12px 10px;text-decoration:none;display:block}
+  .tst-m-ucard b{display:block;color:#fff;font-size:14px;font-weight:700;line-height:1.25}
+  .tst-m-ucard small{display:block;color:#9BA0AC;font-size:11.5px;line-height:1.35;margin-top:3px}
+  .tst-m-nav{margin-top:14px}
+  #tst-menu-sheet .tst-m-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:55px;color:#fff;font-size:17.5px;font-weight:600;text-decoration:none;background:none;border:0;width:100%;text-align:left;padding:0;cursor:pointer;font-family:inherit;border-top:0}
+  #tst-menu-sheet .tst-m-row .tst-m-chev{color:#9BA0AC;font-size:14px;transition:transform .25s ease;flex:0 0 auto}
+  #tst-menu-sheet .tst-m-row.open .tst-m-chev{transform:rotate(180deg)}
+  .tst-m-panel{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .tst-m-feat{display:block;background:rgba(94,201,140,.10);border:1px solid rgba(105,220,158,.5);border-radius:12px;padding:14px;text-decoration:none;margin:2px 0 6px}
+  .tst-m-feat b{display:block;color:#69DC9E;font-size:15.5px;font-weight:700}
+  .tst-m-feat small{display:block;color:#9BA0AC;font-size:12.5px;margin-top:3px;line-height:1.35}
+  .tst-m-group{font-size:11.5px;font-weight:700;letter-spacing:1.4px;color:#9BA0AC;text-transform:uppercase;margin:16px 0 4px}
+  .tst-m-link{display:flex;align-items:center;padding:13px 2px;border-top:1px solid #24272F;color:#fff;font-size:15.5px;font-weight:500;text-decoration:none}
+  .tst-m-link.first{color:#69DC9E;font-weight:700}
+  .tst-m-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 4px}
+  .tst-m-chip{background:#1D2028;border:1px solid #414553;border-radius:999px;padding:10px 8px;color:#fff;font-size:13.5px;font-weight:500;text-decoration:none;text-align:center;line-height:1.3}
+  .tst-m-out{display:flex;padding:14px 0;margin-top:10px;font-size:15px;color:#9BA0AC;text-decoration:none}
+  .tst-m-streak{padding:12px 0 0}
+  .tst-m-streak span{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(105,220,158,.45);border-radius:999px;color:#69DC9E;font-size:13.5px;font-weight:600}
+</style>
 
-    {% if not miembro_platinum %}<a href="{{ url_for('desbloquear_platinum') }}" style="display:flex;padding:15px 0;border-bottom:1px solid #1D2029;font-size:16.5px;font-weight:600;color:#69DC9E;">Unlock Platinum</a>{% endif %}
-    <a href="{{ url_for('game_center') }}" style="display:flex;padding:15px 0;font-size:16.5px;">Betting Lines</a>
-    <a href="{{ url_for('balances') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">Sportsbooks</a>
-    <a href="{{ url_for('masterclass') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">Masterclass</a>
-    <a href="{{ url_for('about') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">About</a>
-    {% if racha_dias and racha_dias >= 2 %}<div style="padding:13px 0;border-top:1px solid #1D2029;"><span style="display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid rgba(17,203,135,.45);border-radius:999px;color:#69DC9E;font-size:13.8px;font-weight:600;">🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
-    <a href="{{ url_for('tools') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">My Tools</a>
-    <a href="{{ url_for('tracker_plays') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">My Bets</a>
-    <a href="{{ url_for('cuenta') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">Account</a>
-    {% if is_alex %}<a href="{{ url_for('admin_dashboard') }}" style="display:flex;padding:15px 0;border-top:1px solid #1D2029;font-size:16.5px;">Admin</a>{% endif %}
-    <a href="{{ url_for('home') }}" style="display:block;text-align:center;background:#5EC98C;color:#0D0F15;font-weight:700;font-size:16.5px;padding:15px;border-radius:14px;margin-top:18px;text-decoration:none;">View picks →</a>
-    <a href="{{ url_for('logout') }}" style="display:flex;padding:13px 0;margin-top:6px;font-size:14.3px;color:#9AA1AE;">Log out</a>
-    {# Entrada «Admin» ELIMINADA del menú ☰ (2026-11-12, orden de Alex en llamada: «quita el admin de ahí que yo lo voy a poner en otro sitio»). La ruta /admin y el enlace Admin de la barra superior NO se tocan. #}
+<script>
+function tstMenuSearch(q){
+  q=(q||'').trim().toLowerCase();
+  var sheet=document.getElementById('tst-menu-sheet');
+  var items=sheet.querySelectorAll('[data-s]');
+  items.forEach(function(el){el.style.display=(!q||el.getAttribute('data-s').indexOf(q)>-1)?'':'none';});
+  sheet.querySelectorAll('.tst-m-sect,.tst-m-group').forEach(function(h){h.style.display=q?'none':'';});
+  if(!q){if(window.tstAccReset)window.tstAccReset();return;}
+  sheet.querySelectorAll('.tst-acc-head').forEach(function(h){
+    var p=h.nextElementSibling;if(!p)return;
+    var hit=p.querySelector('[data-s]:not([style*="none"])');
+    var any=false;p.querySelectorAll('[data-s]').forEach(function(el){if(el.style.display!=='none')any=true;});
+    if(any&&!h.classList.contains('open')){window.tstAcc(h);}
+  });
+}
+</script>
+
+{# ---- Cabecera fija del menú abierto: logo · pastilla verde · ✕ ---- #}
+<div class="tst-m-head">
+  <a class="tst-m-logo" href="{{ url_for('home') }}"><img src="{{ url_for('static', filename='img/apple-touch-icon-v2.png') }}" alt="">THE <b>SHARP</b> TEAM</a>
+  <a class="tst-m-pill" href="{{ url_for('home') }}">Today's picks →</a>
+  <button class="tst-m-x" type="button" aria-label="Close menu" onclick="document.getElementById('tst-menu-sheet').hidden=true;document.getElementById('tst-menubtn').setAttribute('aria-expanded','false');document.body.style.overflow='';">✕</button>
+</div>
+
+{# ---- Buscador: filtra en vivo los enlaces del propio menú ---- #}
+<label class="tst-m-search"><span>🔍</span><input type="search" placeholder="Search picks, odds, tools and more" oninput="tstMenuSearch(this.value)" aria-label="Search the menu"></label>
+
+{# ---- 4 tarjetas rápidas 2×2 ---- #}
+<div class="tst-m-quick">
+  <a class="tst-m-qcard" data-s="my bets tracker wagers" href="{{ url_for('tracker_plays') }}"><b>My Bets</b><small>All your wagers in one place</small></a>
+  <a class="tst-m-qcard" data-s="my tools odds splits calculators" href="{{ url_for('tools') }}"><b>My Tools</b><small>Lines, splits and calculators</small></a>
+  <a class="tst-m-qcard" data-s="account profile plan billing" href="{{ url_for('cuenta') }}"><b>Account</b><small>Profile, plan &amp; billing</small></a>
+  <a class="tst-m-qcard" data-s="alerts line moves new picks notifications" href="{{ url_for('alertas') }}"><b>Alerts</b><small>Line moves and new picks</small></a>
+</div>
+
+{% if racha_dias and racha_dias >= 2 %}<div class="tst-m-streak"><span>🔥 {{ racha_dias }}-day win streak</span></div>{% endif %}
+
+{# ---- MOST USED 3×2 ---- #}
+<div class="tst-m-sect">Most used</div>
+<div class="tst-m-used">
+  <a class="tst-m-ucard" data-s="today's picks today plays board" href="{{ url_for('home') }}"><b>Today's picks</b><small>Every pick for today</small></a>
+  <a class="tst-m-ucard" data-s="betting splits sharp money public bets" href="{{ url_for('betting_splits') }}"><b>Betting splits</b><small>Sharp money and public bets</small></a>
+  <a class="tst-m-ucard" data-s="odds screen best price lines" href="{{ url_for('game_center') }}"><b>Odds screen</b><small>Best price for every game</small></a>
+  <a class="tst-m-ucard" data-s="ai betting coach ask best bet" href="{{ url_for('ai_coach_page') }}"><b>AI betting coach</b><small>Ask the best bet, fast</small></a>
+  <a class="tst-m-ucard" data-s="results record graded" href="{{ url_for('records') }}"><b>Results</b><small>Every pick, graded in public</small></a>
+  <a class="tst-m-ucard" data-s="line movement odds moving line moves" href="{{ url_for('tools_line_moves') }}"><b>Line movement</b><small>Where the odds are moving</small></a>
+</div>
+
+{# ---- Lista principal ---- #}
+<nav class="tst-m-nav">
+  <a class="tst-m-row" data-s="today board plays" href="{{ url_for('home') }}">Today</a>
+
+  <button class="tst-m-row tst-acc-head" type="button" aria-expanded="false" onclick="tstAcc(this)">Picks <span class="tst-m-chev">▾</span></button>
+  <div class="tst-m-panel" aria-hidden="true">
+    <a class="tst-m-feat" data-s="today's picks" href="{{ url_for('home') }}"><b>Today's picks →</b><small>Every Sharp Team pick for today</small></a>
+    <div class="tst-m-group">Our picks</div>
+    {% if not miembro_platinum %}<a class="tst-m-link first" data-s="unlock platinum" href="{{ url_for('desbloquear_platinum') }}">Unlock Platinum</a>{% endif %}
+    <a class="tst-m-link{% if miembro_platinum %} first{% endif %}" data-s="free picks today" href="{{ url_for('free_plays') }}">Today's free picks</a>
+    <a class="tst-m-link" data-s="pick ledger record" href="{{ url_for('records') }}">Pick ledger</a>
+    <a class="tst-m-link" data-s="career record full record" href="{{ url_for('career_record') }}">Career record</a>
+    <a class="tst-m-link" data-s="results yesterday graded" href="{{ url_for('resultados') }}">Results</a>
+    <a class="tst-m-link" data-s="archive past cards" href="{{ url_for('archivo') }}">Archive</a>
+  </div>
+
+  <button class="tst-m-row tst-acc-head" type="button" aria-expanded="false" onclick="tstAcc(this)">Betting Splits <span class="tst-m-chev">▾</span></button>
+  <div class="tst-m-panel" aria-hidden="true">
+    <a class="tst-m-feat" data-s="all betting splits" href="{{ url_for('betting_splits') }}"><b>All betting splits →</b><small>Where the public and the sharp money are, on every game</small></a>
+    <div class="tst-m-group">Sharp money</div>
+    <a class="tst-m-link first" data-s="sharp money tracker" href="{{ url_for('sharp_money') }}">Sharp money tracker</a>
+    <a class="tst-m-link" data-s="public betting report" href="{{ url_for('public_betting_report') }}">Public betting report</a>
+    <a class="tst-m-link" data-s="reverse line movement rlm" href="{{ url_for('reverse_line_movement') }}">Reverse line movement</a>
+    <a class="tst-m-link" data-s="line movement tracker moves" href="{{ url_for('tools_line_moves') }}">Line movement tracker</a>
+    <a class="tst-m-link" data-s="market report" href="{{ url_for('market_report') }}">Market report</a>
+  </div>
+
+  <button class="tst-m-row tst-acc-head" type="button" aria-expanded="false" onclick="tstAcc(this)">Odds <span class="tst-m-chev">▾</span></button>
+  <div class="tst-m-panel" aria-hidden="true">
+    <div class="tst-m-group">Compare prices</div>
+    <a class="tst-m-link first" data-s="odds screen lines" href="{{ url_for('game_center') }}">Odds screen</a>
+    <a class="tst-m-link" data-s="best line best price" href="{{ url_for('best_line') }}">Best line</a>
+    <a class="tst-m-link" data-s="live lines odds board" href="{{ url_for('odds_board') }}">Live lines</a>
+    <a class="tst-m-link" data-s="player props" href="{{ url_for('props') }}">Player props</a>
+    <div class="tst-m-group">Futures</div>
+    <a class="tst-m-link" data-s="futures odds" href="{{ url_for('futures_page') }}">Futures odds</a>
+    <a class="tst-m-link" data-s="closing line value clv" href="{{ url_for('closing_line_value_page') }}">Closing line value</a>
+  </div>
+
+  <button class="tst-m-row tst-acc-head" type="button" aria-expanded="false" onclick="tstAcc(this)">Tools <span class="tst-m-chev">▾</span></button>
+  <div class="tst-m-panel" aria-hidden="true">
+    <div class="tst-m-group">Betting tools</div>
+    <a class="tst-m-link first" data-s="+ev board expected value" href="{{ url_for('ev_board') }}">+EV board</a>
+    <a class="tst-m-link" data-s="parlay builder" href="{{ url_for('parlay_builder') }}">Parlay builder</a>
+    <a class="tst-m-link" data-s="bet tracker my bets" href="{{ url_for('tracker') }}">Bet tracker</a>
+    <a class="tst-m-link" data-s="ai assistant" href="{{ url_for('ai_assistant') }}">AI assistant</a>
+    <a class="tst-m-link" data-s="all tools" href="{{ url_for('tools') }}">All tools →</a>
+    <div class="tst-m-group">Calculators</div>
+    <div class="tst-m-chips">
+      <a class="tst-m-chip" data-s="odds converter calculator" href="{{ url_for('tools_calculators') }}#converter">Odds converter</a>
+      <a class="tst-m-chip" data-s="parlay calculator" href="{{ url_for('tools_parlay_calculator') }}">Parlay calculator</a>
+      <a class="tst-m-chip" data-s="hedge calculator" href="{{ url_for('tools_calculators') }}#hedge">Hedge</a>
+      <a class="tst-m-chip" data-s="no vig calculator fair odds" href="{{ url_for('tools_calculators') }}#novig">No-vig</a>
+      <a class="tst-m-chip" data-s="ev kelly calculator" href="{{ url_for('tools_calculators') }}#kelly">EV &amp; Kelly</a>
+      <a class="tst-m-chip" data-s="arbitrage calculator" href="{{ url_for('tools_calculators') }}#arbitrage">Arbitrage</a>
+      <a class="tst-m-chip" data-s="middle calculator" href="{{ url_for('tools_calculators') }}#middle">Middle</a>
+      <a class="tst-m-chip" data-s="round robin calculator" href="{{ url_for('tools_calculators') }}#roundrobin">Round robin</a>
+      <a class="tst-m-chip" data-s="clv calculator closing line value" href="{{ url_for('tools_calculators') }}#clv">CLV</a>
+    </div>
+  </div>
+
+  <button class="tst-m-row tst-acc-head" type="button" aria-expanded="false" onclick="tstAcc(this)">Learn <span class="tst-m-chev">▾</span></button>
+  <div class="tst-m-panel" aria-hidden="true">
+    <div class="tst-m-group">Start here</div>
+    <a class="tst-m-link first" data-s="masterclass 30 day" href="{{ url_for('masterclass') }}">30-day masterclass</a>
+    <a class="tst-m-link" data-s="video tutorials" href="{{ url_for('tutorials_page') }}">Video tutorials</a>
+    <a class="tst-m-link" data-s="how to verify picks" href="{{ url_for('verify_page') }}">How we verify picks</a>
+    <a class="tst-m-link" data-s="betting glossary" href="{{ url_for('guide_glossary') }}">Betting glossary</a>
+    <div class="tst-m-group">Betting guides</div>
+    <div class="tst-m-chips">
+      <a class="tst-m-chip" data-s="moneyline guide" href="{{ url_for('guide_moneyline') }}">Moneyline</a>
+      <a class="tst-m-chip" data-s="spread guide" href="{{ url_for('guide_spread') }}">Spread</a>
+      <a class="tst-m-chip" data-s="totals over under guide" href="{{ url_for('guide_total') }}">Totals</a>
+      <a class="tst-m-chip" data-s="american odds guide" href="{{ url_for('guide_american_odds') }}">American odds</a>
+      <a class="tst-m-chip" data-s="vig guide juice" href="{{ url_for('guide_vig') }}">The vig</a>
+      <a class="tst-m-chip" data-s="reading the card guide" href="{{ url_for('guide_reading_card') }}">Reading the card</a>
+    </div>
+    <div class="tst-m-group">About us</div>
+    <a class="tst-m-link" data-s="about us" href="{{ url_for('about') }}">About us</a>
+    <a class="tst-m-link" data-s="testimonials reviews" href="{{ url_for('testimonials_page') }}">Testimonials</a>
+    <a class="tst-m-link" data-s="faqs questions" href="{{ url_for('faqs_page') }}">FAQs</a>
+    <a class="tst-m-link" data-s="contact support" href="{{ url_for('contact_page') }}">Contact</a>
+  </div>
+
+  <a class="tst-m-row" data-s="results record" href="{{ url_for('records') }}">Results</a>
+  {% if is_alex %}<a class="tst-m-row" data-s="admin" href="{{ url_for('admin_dashboard') }}">Admin</a>{% endif %}
+</nav>
+
+<a class="tst-m-out" data-s="log out sign out" href="{{ url_for('logout') }}">Log out</a>
+
   </div>
   </div>
 
