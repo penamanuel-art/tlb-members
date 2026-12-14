@@ -16,6 +16,13 @@
 .bv h1,.bv h2,.bv h3,.bv h4{font-family:'Unbounded',sans-serif;}
 .bv button,.bv input{font-family:inherit;}
 .bv p{line-height:1.65;}
+/* Ancho completo (orden de Alex 2026-12-14): esta página sale de la
+   tarjeta centrada .auth-card de style.css (max-width:420px +
+   padding:24px dejaban las tarjetas en 320px a 402px de viewport,
+   41px por lado); el contenido ocupa el ancho útil como el
+   Dashboard en vivo: 20px por lado y tarjetas a 362px. La regla vive
+   solo en esta plantilla y solo aplica a su propia sección. */
+section.auth-card.bv{max-width:none;margin:0;padding:0 4px;background:transparent;border:none;border-radius:0;box-shadow:none;}
 .bv-pill{display:inline-flex;align-items:center;gap:8px;background:var(--green-dim);border:1px solid rgba(34,197,94,.45);color:var(--green-bright);font-weight:700;font-size:.85rem;padding:7px 14px;border-radius:999px;}
 .bv-pill .dot{width:8px;height:8px;border-radius:50%;background:#2ee6a8;display:inline-block;}
 .bv h1{font-size:2rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin:16px 0 10px;}
