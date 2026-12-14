@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-13T21:57:22.489466-05:00",
+ "updated_et": "2026-12-13T23:55:20.248904-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
-   "w": 1,
-   "l": 1,
-   "n": 2,
-   "neto": 10.0,
-   "roi_pct": 5.0
+   "w": 2,
+   "l": 2,
+   "n": 4,
+   "neto": -21.97,
+   "roi_pct": -5.5
   },
   "no_recomendadas": {
    "w": 0,
@@ -18,18 +18,18 @@
    "roi_pct": null
   },
   "total": {
-   "w": 1,
-   "l": 1,
-   "n": 2,
-   "neto": 10.0,
-   "roi_pct": 5.0
+   "w": 2,
+   "l": 2,
+   "n": 4,
+   "neto": -21.97,
+   "roi_pct": -5.5
   },
-  "pendientes": 11
+  "pendientes": 9
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 2,
+  "recomendadas_liquidadas": 4,
   "meta": 200,
-  "faltan": 198
+  "faltan": 196
  },
  "jugadas": [
   {
@@ -390,7 +390,16 @@
      -121
     ],
     "precio_alerta": -121
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": null,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": null
   },
   {
    "id": "CBB|401926860|Howard Bison|-105|modelo",
@@ -461,11 +470,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35178624",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Sacramento Kings 110-122 New Orleans Pelicans",
+   "profit": -100.0,
+   "liquidada": "2026-12-13T23:54:54.583931-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-12T21:26:30.960248-05:00",
@@ -507,11 +516,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/34118188",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Buffalo Bills 40-37 Green Bay Packers",
+   "profit": 68.03,
+   "liquidada": "2026-12-13T23:55:03.050053-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-13T17:28:57.070406-05:00",
@@ -617,19 +626,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-13T21:57:22.511322-05:00",
+  "actualizado_et": "2026-12-13T23:55:20.249382-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 2,
-   "w": 1,
-   "l": 1,
-   "neto": 10.0,
-   "roi_pct": 5.0,
-   "brier": 0.2895,
+   "n": 4,
+   "w": 2,
+   "l": 2,
+   "neto": -21.97,
+   "roi_pct": -5.5,
+   "brier": 0.2238,
    "clv": {
-    "n_con_cierre": 2,
-    "clv_promedio_pts": -0.42,
-    "beat_close_pct": 0.0
+    "n_con_cierre": 4,
+    "clv_promedio_pts": -0.83,
+    "beat_close_pct": 25.0
    },
    "buckets": {
     "30-40": {
@@ -638,9 +647,9 @@
      "acierto_real_pct": null
     },
     "40-50": {
-     "n": 0,
-     "prob_predicha_pct": null,
-     "acierto_real_pct": null
+     "n": 1,
+     "prob_predicha_pct": 44.8,
+     "acierto_real_pct": 0.0
     },
     "50-60": {
      "n": 2,
@@ -648,9 +657,9 @@
      "acierto_real_pct": 50.0
     },
     "60-70": {
-     "n": 0,
-     "prob_predicha_pct": null,
-     "acierto_real_pct": null
+     "n": 1,
+     "prob_predicha_pct": 66.0,
+     "acierto_real_pct": 100.0
     },
     "70-80": {
      "n": 0,
@@ -666,16 +675,61 @@
   },
   "por_liga": {
    "NBA": {
-    "n": 1,
+    "n": 2,
     "w": 0,
-    "l": 1,
-    "neto": -100.0,
+    "l": 2,
+    "neto": -200.0,
     "roi_pct": -100.0,
-    "brier": 0.3399,
+    "brier": 0.2703,
+    "clv": {
+     "n_con_cierre": 2,
+     "clv_promedio_pts": -1.52,
+     "beat_close_pct": 0.0
+    },
+    "buckets": {
+     "30-40": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "40-50": {
+      "n": 1,
+      "prob_predicha_pct": 44.8,
+      "acierto_real_pct": 0.0
+     },
+     "50-60": {
+      "n": 1,
+      "prob_predicha_pct": 58.3,
+      "acierto_real_pct": 0.0
+     },
+     "60-70": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "70-80": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "80-+": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     }
+    }
+   },
+   "NFL": {
+    "n": 1,
+    "w": 1,
+    "l": 0,
+    "neto": 68.03,
+    "roi_pct": 68.0,
+    "brier": 0.1156,
     "clv": {
      "n_con_cierre": 1,
-     "clv_promedio_pts": 0.0,
-     "beat_close_pct": 0.0
+     "clv_promedio_pts": 0.56,
+     "beat_close_pct": 100.0
     },
     "buckets": {
      "30-40": {
@@ -689,14 +743,14 @@
       "acierto_real_pct": null
      },
      "50-60": {
-      "n": 1,
-      "prob_predicha_pct": 58.3,
-      "acierto_real_pct": 0.0
-     },
-     "60-70": {
       "n": 0,
       "prob_predicha_pct": null,
       "acierto_real_pct": null
+     },
+     "60-70": {
+      "n": 1,
+      "prob_predicha_pct": 66.0,
+      "acierto_real_pct": 100.0
      },
      "70-80": {
       "n": 0,
@@ -756,7 +810,7 @@
     }
    }
   },
-  "pendientes": 11,
+  "pendientes": 9,
   "muestra_chica": true
  }
 }
