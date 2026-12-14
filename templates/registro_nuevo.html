@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Create your free account | The Sharp Team</title>
-<meta name="description" content="Create your free account: today's plays inside your Dashboard, every play with its real ticket. Gold plays free for life. Platinum unlocks inside — $1 your first week, then $15.99/week.">
+<meta name="description" content="Create your free account: today's plays inside your Dashboard, every play with its real ticket. Gold plays free for life. Platinum unlocks inside — your first 7 days free, then $15.99/week.">
 <meta name="theme-color" content="#0D0F15">
 <link rel="icon" type="image/x-icon" href="/static/img/favicon.ico">
 <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png">
@@ -314,6 +314,11 @@ img{display:block;max-width:100%}
       </div>
       <h1 class="hero-h"><span>The Sharp Team's plays.</span><span class="acc">Every sport. Every day.</span><span class="acc">Free.</span></h1>
       <p class="hero-sub">Every official play goes live on your dashboard the moment it is released — and the email lands at the same time. <b>Your dashboard is always first</b>, and <b>the email makes sure you never miss one</b>.</p>
+      <div class="pills" style="margin-top:16px">
+        <span class="pill2">$0 — free account</span>
+        <span class="pill2">No card required</span>
+        <span class="pill2">No expiration</span>
+      </div>
 
       <div class="divider"><span>FROM THE OWNER'S OWN BANKROLL</span></div>
 
@@ -394,7 +399,7 @@ img{display:block;max-width:100%}
           <div class="hl">
             <div class="cell"><div class="num">100%</div><div class="lab">Of plays posted with a real ticket</div></div>
             <div class="cell"><div class="num">7</div><div class="lab">Days a week — plays posted daily</div></div>
-            <div class="cell"><div class="num">$1</div><div class="lab">Platinum — your first week</div></div>
+            <div class="cell"><div class="num">7 days</div><div class="lab">Platinum — free week to start</div></div>
           </div>
         </div>
 
@@ -415,6 +420,7 @@ img{display:block;max-width:100%}
           <div class="crow"><span class="ck">✓</span><span><b>Your member dashboard</b> — every play live the moment it is released, the fastest way to see today's card.</span></div>
           <div class="crow"><span class="ck">✓</span><span><b>Email alerts</b> — sent at the same moment the plays post.</span></div>
           <div class="crow"><span class="ck">✓</span><span><b>Free tools</b> — betting lines, splits and calculators, free forever.</span></div>
+          <div class="crow"><span class="ck">✓</span><span><b>Masterclass</b> — the free 30-day course on discipline, units and bankroll.</span></div>
         </div>
 
         <!-- ===== PLATINUM ===== -->
@@ -422,8 +428,8 @@ img{display:block;max-width:100%}
           <div class="up-label">Platinum</div>
           <div class="ctitle" style="margin-top:6px">Want every play?</div>
           <p class="up-body">Platinum is where the strongest plays live — the day's best, all in one place.</p>
-          <p class="uprice"><b>$1</b> your first week, then <b>$15.99/week</b></p>
-          <a class="btn full" href="{{ url_for('desbloquear_platinum') }}">Start your $1 week</a>
+          <p class="uprice"><b>7 days free</b> to start, then <b>$15.99/week</b> — or <b>$47.62/month</b> on monthly billing</p>
+          <a class="btn full" href="{{ url_for('desbloquear_platinum') }}">Start your free week</a>
           <a class="seelink" href="#included">See what's included ↓</a>
         </div>
 
@@ -504,6 +510,19 @@ img{display:block;max-width:100%}
     </div>
   </section>
 
+  <!-- ===== POR QUÉ GRATIS ===== -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="eyebrow">No catch</span>
+      <h2>Why is it free?</h2>
+    </div>
+    <div class="ddcard">
+      <p style="color:var(--muted);font-size:15px;line-height:1.65">Because the record sells itself. The free Gold plays are our showcase: every one is posted before game time with its real ticket and graded in public — wins and losses alike. Judge us on the full record, not on promises. Some members later choose Platinum for the full card and every tool, and that is what keeps the lights on — but the free account stays free for as long as you want it.</p>
+      <a class="seelink" href="#receipts" style="text-align:left">See the real tickets ↓</a>
+      <p style="color:var(--muted);font-size:14px;margin-top:10px">And the complete graded record — every play, every result — lives open inside your free account.</p>
+    </div>
+  </section>
+
   <!-- ===== FAQ ===== -->
   <section class="sec">
     <div class="sec-head">
@@ -512,36 +531,20 @@ img{display:block;max-width:100%}
     </div>
     <div class="faqbox">
       <div class="fi">
-        <button class="fq" type="button">Is this actually free?<span class="pm">+</span></button>
-        <div class="fa">Yes — your account is free forever. The Gold plays, your dashboard, the email alerts and the free tools are all included at no cost, and we never ask for a card to join. There is no trial clock: free means free, for as long as you want to stay.</div>
+        <button class="fq" type="button">Is the free account really free?<span class="pm">+</span></button>
+        <div class="fa">Yes. No card, no trial clock, no expiration: the Gold plays, your dashboard, the email alerts, the free tools and the Masterclass are all included at no cost, for as long as you want to stay.</div>
       </div>
       <div class="fi">
-        <button class="fq" type="button">Will I need a credit card?<span class="pm">+</span></button>
-        <div class="fa">No. Signing up takes just your email address — no card, no payment details, nothing to cancel later. If you ever decide to try Platinum inside your dashboard, that is the only moment a card would ever come up, and it is entirely your choice.</div>
+        <button class="fq" type="button">How many free plays do I get?<span class="pm">+</span></button>
+        <div class="fa">At least one free Gold play every day — and on many days the Gold card carries more. Each one posts in your dashboard before game time with its real ticket, and the email lands at the same moment.</div>
       </div>
       <div class="fi">
-        <button class="fq" type="button">What will I get in my account?<span class="pm">+</span></button>
-        <div class="fa">Every day's Gold plays, posted in your dashboard before game time, each one with its real ticket. You also get email alerts the moment plays post, plus free tools — betting lines, splits and calculators — all season long.</div>
+        <button class="fq" type="button">What's the difference between free and Platinum?<span class="pm">+</span></button>
+        <div class="fa">Free gives you the daily Gold plays, your dashboard, the alerts, the free tools and the Masterclass. Platinum adds The Sharp Edge Play — our main play of the day — and unlocks every member tool. Platinum starts with a 7-day free week, then $15.99/week, or $47.62/month on monthly billing.</div>
       </div>
       <div class="fi">
-        <button class="fq" type="button">What sports are covered?<span class="pm">+</span></button>
-        <div class="fa">Every major season: NFL and college football, NBA and college basketball, NHL hockey and MLB baseball. If there is a real edge on the board that day, it gets posted — no filler plays just to fill a card.</div>
-      </div>
-      <div class="fi">
-        <button class="fq" type="button">How will I get the picks?<span class="pm">+</span></button>
-        <div class="fa">Two ways, at the same moment: they go live in your member dashboard the instant they are released, and an email lands at the same time so you never miss one. Your dashboard is always first — it is the fastest way to see today's card.</div>
-      </div>
-      <div class="fi">
-        <button class="fq" type="button">What is Platinum?<span class="pm">+</span></button>
-        <div class="fa">Platinum is the optional upgrade inside your dashboard, where the strongest plays of the day live, all in one place. It starts at $1 for your first week, then $15.99/week — and your free Gold account keeps working either way.</div>
-      </div>
-      <div class="fi">
-        <button class="fq" type="button">Will you sell my email?<span class="pm">+</span></button>
-        <div class="fa">Never. Your email is used for one thing: sending you the plays and your account messages. We respect your privacy, and every email carries an unsubscribe link if you ever want out.</div>
-      </div>
-      <div class="fi">
-        <button class="fq" type="button">Can I cancel anytime?<span class="pm">+</span></button>
-        <div class="fa">Yes. A free account needs no cancelling at all — just stop opening the emails, or unsubscribe in one click. And if you ever join Platinum, you can cancel in your account settings anytime — no calls, no hassle.</div>
+        <button class="fq" type="button">Do I need a credit card?<span class="pm">+</span></button>
+        <div class="fa">Not to join, and not to stay free — signing up takes just your email. A card only comes up if you choose to start the Platinum free week inside your account, and nothing is charged during those 7 free days.</div>
       </div>
     </div>
   </section>
@@ -576,7 +579,7 @@ img{display:block;max-width:100%}
 <!-- ===== BARRA FIJA INFERIOR ===== -->
 <div class="stickybar">
   <div class="in">
-    <span class="lt">Gold plays free, every day. <a href="{{ url_for('desbloquear_platinum') }}">Platinum for $1 →</a></span>
+    <span class="lt">Gold plays free, every day. <a href="{{ url_for('desbloquear_platinum') }}">Platinum — free week →</a></span>
     <a class="btn" href="#signup">Create free account</a>
   </div>
 </div>
