@@ -111,7 +111,7 @@
       <div class="st-field">
         <label class="st-lab" for="s-phone">Your WhatsApp number</label>
         <input class="st-input" id="s-phone" type="tel" name="phone" autocomplete="tel" placeholder="(555) 123-4567" value="{{ setup.telefono }}">
-        <label class="st-sms" for="s-sms"><input id="s-sms" type="checkbox" name="sms_optin" value="1"> Text me the plays when they go live</label>
+        <label class="st-sms" for="s-sms"><input id="s-sms" type="checkbox" name="sms_optin" value="1"{% if sms_saved %} checked{% endif %}> Text me the plays when they go live</label>
       </div>
     </div>
 
