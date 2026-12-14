@@ -880,7 +880,10 @@ def login_required(view):
         # completo sin confirmar. Cae en /bienvenida (la pantalla de
         # confirmación pendiente) hasta que el clic en el email la
         # active. Excepciones: la propia /bienvenida y /cuenta/completar
-        # (fijar sus datos/contraseña antes de confirmar), y la cuenta
+        # (fijar sus datos/contraseña antes de confirmar), /setup
+        # (la página de pasos del mismo onboarding — agregada
+        # 2026-12-14; sin ella el no verificado rebotaba a /bienvenida
+        # y el setup quedaba inalcanzable), y la cuenta
         # de Alex / admin (_admin_o_cuenta_alex).
         # NOTA 2026-11-22: la confirmación de email volvió pa' los
         # registros nuevos (orden de Alex — «activarle el email de
@@ -894,7 +897,7 @@ def login_required(view):
             except (KeyError, IndexError, TypeError):
                 _verif_gate = False
             if not _verif_gate and request.endpoint not in (
-                    "bienvenida", "cuenta_completar"):
+                    "bienvenida", "cuenta_completar", "setup_page"):
                 flash("Confirm your email to open your Dashboard — "
                       "we emailed you the link.", "warn")
                 return redirect(url_for("bienvenida"))
@@ -11591,7 +11594,12 @@ def bienvenida():
     # contraseña propia sin fijar, nombre provisional (la parte local
     # del correo) o teléfono sin registrar.
     _setup = _setup_estado(current_user())
-    return render_template("bienvenida.html", nombre=session.get("nombre", ""), fb_reg=fb_reg, fb_event_id=fb_event_id, offer_free_month=_fm, setup=_setup, variante_bienvenida=_variante)
+    # 2026-12-14 (flujo de registro espejo de la referencia, orden de
+    # Alex): /bienvenida sirve la plantilla NUEVA (bienvenida_nueva.html)
+    # — píldora de cuenta activa, tarjeta de setup hacia /setup, tarjeta
+    # Platinum por variante y los 4 pasos de la página de gracias.
+    # bienvenida.html queda en el repo como respaldo sin uso.
+    return render_template("bienvenida_nueva.html", nombre=session.get("nombre", ""), fb_reg=fb_reg, fb_event_id=fb_event_id, offer_free_month=_fm, setup=_setup, variante_bienvenida=_variante)
 
 
 @app.route("/bienvenida-previa")
@@ -11620,7 +11628,8 @@ def bienvenida_previa():
     }
     return render_template("bienvenida_nueva.html", nombre="Alex",
                            fb_reg=False, fb_event_id=None,
-                           offer_free_month=True, setup=_setup_demo)
+                           offer_free_month=False, setup=_setup_demo,
+                           variante_bienvenida="entrada")
 
 @app.route("/previa-azul-oscuro")
 def previa_azul_oscuro():
@@ -14849,6 +14858,33 @@ def cuenta_completar():
         db.commit()
         if nombre:
             session["nombre"] = nombre
+    # Flujo /setup (2026-12-14): el formulario de pasos manda
+    # setup_flow=1 con los libros (bet_books) y el rango de bankroll.
+    # Esos dos campos existían en users desde 2026-11-11 pero este
+    # handler nunca los leía — los pasos 3 y 4 no guardaban nada.
+    # Ahora se guardan validados (libros contra BET_BOOKS + la marca
+    # «None yet», excluyente; rango contra BANKROLL_RANGES) y el
+    # guardado del flujo cae en el Dashboard (la puerta de
+    # confirmación sigue aguantando al no verificado en /bienvenida,
+    # como siempre). Sin setup_flow, el comportamiento es el de
+    # siempre, intacto.
+    if request.form.get("setup_flow") == "1":
+        _books = [b for b in request.form.getlist("bet_books")
+                  if b in BET_BOOKS or b == SETUP_BOOK_NONE]
+        if SETUP_BOOK_NONE in _books:
+            _books = [SETUP_BOOK_NONE]
+        _sets2 = ["bet_books = ?"]
+        _params2 = [json.dumps(_books)]
+        _brange = (request.form.get("bankroll_range") or "").strip()
+        if _brange in BANKROLL_RANGES:
+            _sets2.append("bankroll_range = ?")
+            _params2.append(_brange)
+        _params2.append(user["id"])
+        db.execute(f"UPDATE users SET {', '.join(_sets2)} WHERE id = ?",
+                   tuple(_params2))
+        db.commit()
+        flash("Saved — your account setup is updated.", "ok")
+        return redirect(url_for("home"))
     flash("Saved — your account setup is updated.", "ok")
     return redirect(url_for("bienvenida"))
 
