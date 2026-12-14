@@ -14812,6 +14812,10 @@ def setup_page():
         _br_saved = (user["bankroll_range"] or "") if user else ""
     except Exception:
         _br_saved = ""
+    try:
+        _sms_saved = bool(user["sms_optin"]) if user else False
+    except Exception:
+        _sms_saved = False
     return render_template(
         "setup.html",
         setup=_setup,
@@ -14819,6 +14823,7 @@ def setup_page():
         books_all=SETUP_BOOKS + [SETUP_BOOK_NONE],
         books_saved=_books_saved,
         bankroll_ranges=BANKROLL_RANGES, bankroll_saved=_br_saved,
+        sms_saved=_sms_saved,
     )
 
 
