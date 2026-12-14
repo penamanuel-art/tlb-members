@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-13T20:55:24.758858-05:00",
+ "updated_et": "2026-12-13T21:55:29.552818-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
-   "w": 0,
+   "w": 1,
    "l": 1,
-   "n": 1,
-   "neto": -100.0,
-   "roi_pct": -100.0
+   "n": 2,
+   "neto": 10.0,
+   "roi_pct": 5.0
   },
   "no_recomendadas": {
    "w": 0,
@@ -18,18 +18,18 @@
    "roi_pct": null
   },
   "total": {
-   "w": 0,
+   "w": 1,
    "l": 1,
-   "n": 1,
-   "neto": -100.0,
-   "roi_pct": -100.0
+   "n": 2,
+   "neto": 10.0,
+   "roi_pct": 5.0
   },
-  "pendientes": 11
+  "pendientes": 10
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 1,
+  "recomendadas_liquidadas": 2,
   "meta": 200,
-  "faltan": 199
+  "faltan": 198
  },
  "jugadas": [
   {
@@ -445,13 +445,7 @@
    "beat_close": false,
    "cierre_ts": "2026-12-13T20:55:20.627696-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado",
-   "cierre_candidata": {
-    "precio_pick": 160,
-    "precio_otro": -191,
-    "casa": "DraftKings",
-    "ts": "2026-12-13T20:55:20.627696-05:00"
-   }
+   "cierre_estado": "capturado"
   },
   {
    "id": "NFL|401873122|Buffalo Bills|-147|modelo",
@@ -522,11 +516,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35175582",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Anaheim Ducks 4-3 Toronto Maple Leafs",
+   "profit": 110.0,
+   "liquidada": "2026-12-13T21:54:54.845694-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-13T00:26:05.117828-05:00",
@@ -586,18 +580,18 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-13T20:55:24.759349-05:00",
+  "actualizado_et": "2026-12-13T21:55:29.553175-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 1,
-   "w": 0,
+   "n": 2,
+   "w": 1,
    "l": 1,
-   "neto": -100.0,
-   "roi_pct": -100.0,
-   "brier": 0.3399,
+   "neto": 10.0,
+   "roi_pct": 5.0,
+   "brier": 0.2895,
    "clv": {
-    "n_con_cierre": 1,
-    "clv_promedio_pts": 0.0,
+    "n_con_cierre": 2,
+    "clv_promedio_pts": -0.42,
     "beat_close_pct": 0.0
    },
    "buckets": {
@@ -612,9 +606,9 @@
      "acierto_real_pct": null
     },
     "50-60": {
-     "n": 1,
-     "prob_predicha_pct": 58.3,
-     "acierto_real_pct": 0.0
+     "n": 2,
+     "prob_predicha_pct": 54.7,
+     "acierto_real_pct": 50.0
     },
     "60-70": {
      "n": 0,
@@ -678,9 +672,54 @@
       "acierto_real_pct": null
      }
     }
+   },
+   "NHL": {
+    "n": 1,
+    "w": 1,
+    "l": 0,
+    "neto": 110.0,
+    "roi_pct": 110.0,
+    "brier": 0.2391,
+    "clv": {
+     "n_con_cierre": 1,
+     "clv_promedio_pts": -0.84,
+     "beat_close_pct": 0.0
+    },
+    "buckets": {
+     "30-40": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "40-50": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "50-60": {
+      "n": 1,
+      "prob_predicha_pct": 51.1,
+      "acierto_real_pct": 100.0
+     },
+     "60-70": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "70-80": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "80-+": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     }
+    }
    }
   },
-  "pendientes": 11,
+  "pendientes": 10,
   "muestra_chica": true
  }
 }
