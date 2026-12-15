@@ -4498,6 +4498,8 @@ def racha_platinum():
             for j in d.get("jugadas") or []:
                 if j.get("resultado") not in ("WON", "LOST"):
                     continue
+                if j.get("solo_conteo"):
+                    continue
                 if (j.get("nivel") or "").upper() not in ("ELITE", "PLATINUM"):
                     continue
                 seq.append(j["resultado"])
@@ -4548,6 +4550,8 @@ def tirita_record10():
             f = d.get("fecha") or ""
             for j in d.get("jugadas") or []:
                 if j.get("resultado") not in ("WON", "LOST"):
+                    continue
+                if j.get("solo_conteo"):
                     continue
                 if ultima_global is None or f > ultima_global:
                     ultima_global = f
@@ -4647,6 +4651,8 @@ def hot_home_cards():
                 if j.get("resultado") not in ("WON", "LOST"):
                     continue
                 if j.get("bloqueada"):
+                    continue
+                if j.get("solo_conteo"):
                     continue
                 niv = (j.get("nivel") or "").upper()
                 if niv in ("ELITE", "PLATINUM"):
@@ -4964,7 +4970,7 @@ def program_streak():
     ordered = []
     for d in load_archive():
         for j in d.get("jugadas", []) or []:
-            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
+            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada") and not j.get("solo_conteo"):
                 ordered.append(j["resultado"])
     if not ordered:
         return None
@@ -4996,7 +5002,8 @@ def win_streak_days():
         return 0
     for d in dias:
         jugadas = [j for j in (d.get("jugadas", []) or [])
-                   if isinstance(j, dict) and not j.get("bloqueada")]
+                   if isinstance(j, dict) and not j.get("bloqueada")
+                   and not j.get("solo_conteo")]
         if not jugadas:
             continue
         if any(j.get("resultado") not in ("WON", "LOST", "PUSH")
@@ -5088,7 +5095,7 @@ def resumen_ayer():
     ayer = (datetime.now(TZ).date() - timedelta(days=1)).isoformat()
     for d in load_archive():
         if d.get("fecha") == ayer:
-            js = [j for j in (d.get("jugadas", []) or []) if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada")]
+            js = [j for j in (d.get("jugadas", []) or []) if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada") and not j.get("solo_conteo")]
             if not js:
                 return None
             w = sum(1 for j in js if j["resultado"] == "WON")
@@ -5158,6 +5165,7 @@ def recientes_oficiales(n=6):
             if (
                 j.get("resultado") in ("WON", "LOST")
                 and not j.get("bloqueada")
+                and not j.get("solo_conteo")
                 and j.get("pick")
             ):
                 # Unidades de profit (2026-10-15): la fila de Receipts
@@ -5267,6 +5275,9 @@ def official_tracker_full():
         for j in d.get("jugadas", []) or []:
             if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
                 settled.append((d.get("fecha") or "", j))
+    # Solo conteo (2026-12-15): cuentan en TODOS los agregados de esta
+    # función (vía settled) pero jamás aparecen en listados ni tarjetas.
+    settled_vis = [(f, j) for f, j in settled if not j.get("solo_conteo")]
 
     def _agg(items):
         w = sum(1 for _, j in items if j["resultado"] == "WON")
@@ -5312,7 +5323,7 @@ def official_tracker_full():
     # Rachas (orden cronológico)
     racha_actual, mejor_w, peor_l = "—", 0, 0
     run_w = run_l = 0
-    for _, j in settled:
+    for _, j in settled_vis:
         if j["resultado"] == "WON":
             run_w += 1; run_l = 0
         else:
@@ -5331,7 +5342,7 @@ def official_tracker_full():
     ult7 = _agg([it for it in settled if _en_rango(it, 7)])
     ult30 = _agg([it for it in settled if _en_rango(it, 30)])
 
-    ordenadas = sorted(settled, key=lambda it: float(it[1].get("profit") or 0.0))
+    ordenadas = sorted(settled_vis, key=lambda it: float(it[1].get("profit") or 0.0))
     # Share de victorias (2026-10-14): id estable por jugada + gate de
     # compartibilidad (ganada, con ticket y marcador parseable).
     _seen_pid = {}
@@ -5364,7 +5375,7 @@ def official_tracker_full():
                 "liga": _league_of_archive_play(j) or "",
                 "abbr": j.get("abbr") or "", "opp_abbr": j.get("opp_abbr") or "",
                 "unidades": round(float(j.get("profit") or 0.0) / 25.0, 2),
-                "share_id": _share_id(f, j)} for f, j in reversed(settled[-12:])]
+                "share_id": _share_id(f, j)} for f, j in reversed(settled_vis[-12:])]
     # LIBRO COMPLETO (2026-10-15, pedido por Alex): TODAS las liquidadas,
     # mas nuevas primero, para la contabilidad por programa del tracker
     # (cada jugada con su informacion y su ticket al lado).
@@ -5375,7 +5386,7 @@ def official_tracker_full():
                   "liga": _league_of_archive_play(j) or "",
                   "abbr": j.get("abbr") or "", "opp_abbr": j.get("opp_abbr") or "",
                   "unidades": round(float(j.get("profit") or 0.0) / 25.0, 2),
-                  "share_id": _share_id(f, j)} for f, j in reversed(settled)]
+                  "share_id": _share_id(f, j)} for f, j in reversed(settled_vis)]
     # Record por liga (2026-10-14, pedido por Alex) con PUERTA DE
     # RECONCILIACIÓN DURA: la sección solo existe si TODAS las jugadas
     # liquidadas tienen liga derivable (_league_of_archive_play: campo
@@ -5466,7 +5477,7 @@ def official_tracker_full():
     # trajo Alex): las jugadas del mismo día se califican juntas — un día
     # con derrota en la liga corta la racha y ese día no cuenta.
     _por_dia_liga = {}
-    for f, j in settled:
+    for f, j in settled_vis:
         _Lr = _league_of_archive_play(j) or ""
         if _Lr:
             _por_dia_liga.setdefault(_Lr, {}).setdefault(f, []).append(j)
@@ -5524,7 +5535,7 @@ def official_tracker_full():
         for _d in _dias_desc:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if _jug and _ultimo_dia_t is None:
                 _ultimo_dia_t = _d.get("fecha")
             if not _cerrada:
@@ -5543,7 +5554,7 @@ def official_tracker_full():
         for _d in _dias_desc:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if not _jug:
                 continue
             if sum(float(j.get("profit") or 0) for j in _jug) > 0:
@@ -7337,6 +7348,8 @@ def sync_free_plays(db):
     for d in load_archive():
         fecha = (d.get("fecha") or "").strip()
         for j in d.get("jugadas", []) or []:
+            if j.get("solo_conteo"):
+                continue
             pick = j.get("pick")
             if not pick:
                 continue
@@ -8594,7 +8607,7 @@ def compute_ticker_days():
     if dia is not None:
         jugadas = [
             j for j in (dia.get("jugadas", []) or [])
-            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada")
+            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada") and not j.get("solo_conteo")
         ]
     if not jugadas:
         return [{
@@ -8667,7 +8680,7 @@ def last_elite_win():
         return None
     for d in sorted(arch.get("dias", []), key=lambda x: x.get("fecha", ""), reverse=True):
         for j in d.get("jugadas", []):
-            if j.get("nivel") == "ELITE" and j.get("resultado") == "WON" and j.get("profit") and not j.get("bloqueada"):
+            if j.get("nivel") == "ELITE" and j.get("resultado") == "WON" and j.get("profit") and not j.get("bloqueada") and not j.get("solo_conteo"):
                 return int(round(j["profit"]))
     return None
 
@@ -8860,7 +8873,7 @@ def hot_run_cards(value_rows):
     settled = []
     for d in sorted(load_archive(), key=lambda x: x.get("fecha") or ""):
         for j in d.get("jugadas", []) or []:
-            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
+            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada") and not j.get("solo_conteo"):
                 settled.append(j)
 
     # En vivo (2026-10-24, pedido por Alex): las jugadas oficiales que ya
@@ -8951,7 +8964,7 @@ def _vantage_home_extra(plays):
             for j in d.get("jugadas", []) or []:
                 if j.get("id"):
                     arch_ids.add(j["id"])
-                if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
+                if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada") and not j.get("solo_conteo"):
                     neto_dia += float(j.get("profit") or 0.0)
                     settled_dia = True
                     if (j.get("nivel") or "").upper() in ("ELITE", "PLATINUM"):
@@ -9193,7 +9206,7 @@ def home():
         for _d in _dias_arch:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if _jug and _ultimo_dia is None:
                 _ultimo_dia = _d.get("fecha")
             if not _plat_cerrada:
@@ -9210,7 +9223,7 @@ def home():
         for _d in _dias_arch:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if not _jug:
                 continue
             if sum(float(j.get("profit") or 0) for j in _jug) > 0:
@@ -9522,7 +9535,8 @@ def home():
                 continue
             _grad = [j for j in (_d.get("jugadas") or [])
                      if j.get("resultado") in ("WON", "LOST")
-                     and not j.get("bloqueada") and j.get("pick")]
+                     and not j.get("bloqueada") and not j.get("solo_conteo")
+                     and j.get("pick")]
             if not _grad:
                 continue
             _grupos_y = {}
@@ -9943,7 +9957,9 @@ def admin_home_preview():
         risk_hoy=risk_hoy,
         tracked_ids=tracked_ids,
         hot_cards=hot_cards,
-        dias=load_archive(),
+        dias=[{**d, "jugadas": [j for j in (d.get("jugadas") or [])
+                                if not j.get("solo_conteo")]}
+              for d in load_archive()],
         hoy_iso=datetime.now(TZ).strftime("%Y-%m-%d"),
         ayer_iso=(datetime.now(TZ) - timedelta(days=1)).strftime("%Y-%m-%d"),
         tst_version=PUBLIC_RELEASE,
@@ -12376,7 +12392,8 @@ def previa_market_report():
         dias = []
     for d in dias:
         js_all = [j for j in (d.get("jugadas", []) or [])
-                  if isinstance(j, dict) and not j.get("bloqueada")]
+                  if isinstance(j, dict) and not j.get("bloqueada")
+                  and not j.get("solo_conteo")]
         if not js_all:
             continue
         if any(j.get("resultado") not in ("WON", "LOST", "PUSH")
@@ -13472,7 +13489,8 @@ def market_report():
         dias = []
     for d in dias:
         js_all = [j for j in (d.get("jugadas", []) or [])
-                  if isinstance(j, dict) and not j.get("bloqueada")]
+                  if isinstance(j, dict) and not j.get("bloqueada")
+                  and not j.get("solo_conteo")]
         if not js_all:
             continue
         if any(j.get("resultado") not in ("WON", "LOST", "PUSH")
@@ -14102,7 +14120,7 @@ def previa_dashboard_limpio():
         for _d in _dias_arch:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if _jug and _ultimo_dia is None:
                 _ultimo_dia = _d.get("fecha")
             if not _plat_cerrada:
@@ -14119,7 +14137,7 @@ def previa_dashboard_limpio():
         for _d in _dias_arch:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if not _jug:
                 continue
             if sum(float(j.get("profit") or 0) for j in _jug) > 0:
@@ -14148,7 +14166,8 @@ def previa_dashboard_limpio():
                 continue
             _grad = [j for j in (_d.get("jugadas") or [])
                      if j.get("resultado") in ("WON", "LOST")
-                     and not j.get("bloqueada") and j.get("pick")]
+                     and not j.get("bloqueada") and not j.get("solo_conteo")
+                     and j.get("pick")]
             if not _grad:
                 continue
             _grupos_y = {}
@@ -14356,6 +14375,8 @@ def _datos_previa_admin():
                     continue
                 _res = str(_j.get("resultado") or "").upper()
                 if _res not in ("WON", "LOST"):
+                    continue
+                if _j.get("solo_conteo"):
                     continue
                 _prof = _j.get("profit")
                 _pu = None
@@ -18453,7 +18474,9 @@ def archivo():
     record_checkin(db, session["user_id"])
     return render_template(
         "archivo.html",
-        dias=load_archive(),
+        dias=[{**d, "jugadas": [j for j in (d.get("jugadas") or [])
+                                if not j.get("solo_conteo")]}
+              for d in load_archive()],
         res=program_stats(),
     )
 
@@ -18502,6 +18525,8 @@ def records():
                 primera = fecha
         for j in d.get("jugadas", []) or []:
             if j.get("bloqueada"):
+                continue
+            if j.get("solo_conteo"):
                 continue
             res = (j.get("resultado") or "").upper()
             if res not in ("WON", "LOST", "PUSH", "VOID"):
@@ -18594,6 +18619,8 @@ def career_record():
             primera = fecha
         for j in d.get("jugadas", []) or []:
             if j.get("bloqueada"):
+                continue
+            if j.get("solo_conteo"):
                 continue
             res = (j.get("resultado") or "").upper()
             if res not in ("WON", "LOST", "PUSH", "VOID"):
@@ -18791,7 +18818,8 @@ def _desbloquear_board():
         board.update({"w": _w, "l": _l, "total": _w + _l,
                       "win_rate": round(_w / (_w + _l) * 100, 1) if (_w + _l) else 0.0,
                       "record": f"{_w}–{_l}"})
-        newest = list(reversed(settled))
+        newest = [it for it in reversed(settled)
+                  if not it[1].get("solo_conteo")]
 
         def _wl(items):
             w = sum(1 for _, j in items if j["resultado"] == "WON")
@@ -24556,7 +24584,7 @@ def _tira_actual():
         for _d in dias_desc:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if _jug and _ultimo_dia_t is None:
                 _ultimo_dia_t = _d.get("fecha")
             if not _cerrada:
@@ -24574,7 +24602,7 @@ def _tira_actual():
         for _d in dias_desc:
             _jug = [j for j in (_d.get("jugadas") or [])
                     if j.get("resultado") in ("WON", "LOST")
-                    and not j.get("bloqueada")]
+                    and not j.get("bloqueada") and not j.get("solo_conteo")]
             if not _jug:
                 continue
             if sum(float(j.get("profit") or 0) for j in _jug) > 0:
@@ -24652,7 +24680,7 @@ def official_tracker_export():
     dias = sorted(load_archive(), key=lambda d: d.get("fecha") or "")
     for d in dias:
         for j in d.get("jugadas", []) or []:
-            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada"):
+            if j.get("resultado") in ("WON", "LOST") and not j.get("bloqueada") and not j.get("solo_conteo"):
                 game = ""
                 if j.get("team_name") and j.get("opp_name"):
                     game = "%s vs %s" % (j["team_name"], j["opp_name"])
@@ -25006,7 +25034,7 @@ def admin_seed_tracker():
     for d in load_archive():
         fecha = d.get("fecha", "")
         for j in d.get("jugadas", []) or []:
-            if j.get("resultado") not in ("WON", "LOST") or not j.get("pick"):
+            if j.get("resultado") not in ("WON", "LOST") or not j.get("pick") or j.get("solo_conteo"):
                 continue
             slug = "".join(c if c.isalnum() else "-" for c in j["pick"].lower())
             slug = "-".join(s for s in slug.split("-") if s)
@@ -25099,7 +25127,7 @@ def admin_api_seed_tracker_alex():
     for d in load_archive():
         fecha = (d.get("fecha") or "").strip()
         for j in d.get("jugadas", []) or []:
-            if j.get("resultado") not in ("WON", "LOST") or not j.get("pick"):
+            if j.get("resultado") not in ("WON", "LOST") or not j.get("pick") or j.get("solo_conteo"):
                 continue
             settled += 1
             key = (fecha, _norm_free_pick(j["pick"]).lower())
@@ -26448,7 +26476,7 @@ def admin_record_pagina():
         for dia in reversed(sorted(load_archive(), key=lambda x: str(x.get("fecha", "")))):
             jug = [j for j in (dia.get("jugadas") or []) if isinstance(j, dict)
                    and str(j.get("resultado") or "").upper() in ("WON", "LOST")
-                   and not j.get("bloqueada")]
+                   and not j.get("bloqueada") and not j.get("solo_conteo")]
             if not jug:
                 continue
             w = sum(1 for j in jug if str(j.get("resultado")).upper() == "WON")
