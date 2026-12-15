@@ -1181,23 +1181,20 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% for p in golds %}
         {% include "_play_card_v8.html" %}
       {% endfor %}
-      {% if teaser_platinum and not miembro_platinum %}
-      {# Nada inline por los plays Platinum: la jugada Platinum NO
-         sale ni se ve; su tarjetita teaser va ABAJO, después de las
-         Gold (orden de Alex 2026-12-11, prueba en vivo: «Nada más
-         tienen que salir dos las gratis. La que es platinum no sale.
-         Sale la tarjetita abajo»). #}
-      {% else %}
+      {# 2026-12-15, orden de Alex en llamada: la jugada Platinum SÍ sale
+         en la card como tarjeta Platinum BLOQUEADA pa' cuentas sin
+         Platinum (antes el bloque teaser la escondía por completo y ni
+         el dueño la veía en su cuenta free: veía 3 Gold y la Platinum
+         no aparecía). El Platinum la ve completa, como siempre. #}
       {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
       {% for p in plats %}
         {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
       {% endfor %}
-      {% endif %}
       {# 2026-12-12, orden de Alex: la tarjetica del candado
          («The Sharp Edge Play is on today's board» + botón
-         «See Platinum Plays») se eliminó del Dashboard. La
-         jugada Platinum sigue sin salir inline pa' no
-         miembros (bloque de arriba intacto). #}
+         «See Platinum Plays») se eliminó del Dashboard.
+         (Actualizado 2026-12-15: la jugada Platinum ya sale
+         inline como tarjeta bloqueada — ver bloque de arriba.) #}
   {% elif previa_tarjetas %}
   <p class="dn-fineprint">Preview for you only, Alex — yesterday's card, so you can see how the cards look.</p>
   {% for p in previa_tarjetas %}
