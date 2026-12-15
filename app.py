@@ -26321,6 +26321,7 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
     pa' que un mismo aparato no suene dos veces. Ningún otro miembro
     puede recibir por este camino: los correos son SOLO los de Alex."""
     _EMAILS_ALEX_PUSH = (
+        "alexpenathasharp@gmail.com",
         "pena.manuel@myyahoo.com",
         "thesharpteam8@gmail.com",
         "alexpena1509@gmail.com",
@@ -26338,7 +26339,7 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
         subs = db.execute(
             "SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth FROM push_subscriptions ps"
             " JOIN users u ON u.id = ps.member_id"
-            " WHERE u.is_admin = 1 OR lower(u.email) IN (?, ?, ?)",
+            " WHERE u.is_admin = 1 OR lower(u.email) IN (?, ?, ?, ?)",
             _EMAILS_ALEX_PUSH,
         ).fetchall()
         enviados = 0
