@@ -1164,6 +1164,20 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     .v8-btn{flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#FFFFFF;background:#1D2028;border:1px solid #414553;border-radius:9px;padding:10px 2px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;font-family:inherit;box-sizing:border-box}
     .v8-btn.place{flex:1.3 1 0}
     .v8-btn.share{flex:0 0 38px;font-size:15px}
+    /* Tarjeta GANCHO Platinum (orden de Alex 2026-12-15 15:49 ET, con su
+       foto de la referencia: la forma es la de la foto — tarjeta oscura de
+       borde fino dorado, candado dorado en su cuadrito, titular que dice
+       claro que HOY hay jugada Platinum bloqueada y botón ancho que lleva
+       al pago —; marca y textos nuestros. Medidas muestreadas de la foto:
+       borde #55492E, cuadrito del candado #372F1A, candado #FFC435,
+       botón #1C2029 con borde #2C2E3B.) */
+    .hk-card{background:linear-gradient(180deg,#1D2029,#191B22);border:1px solid #55492E;border-radius:18px;padding:20px 17px 17px;margin:0 0 16px;font-family:'IBM Plex Sans',sans-serif;color:#FFFFFF;-webkit-font-smoothing:antialiased}
+    .hk-row{display:flex;align-items:center;gap:14px}
+    .hk-chip{flex:none;width:38px;height:38px;border-radius:10px;background:#372F1A;display:flex;align-items:center;justify-content:center}
+    .hk-txt{min-width:0}
+    .hk-title{font-size:18px;font-weight:700;line-height:1.25;color:#FFFFFF}
+    .hk-sub{font-size:15px;font-weight:400;line-height:1.35;color:#9BA0AC;margin-top:5px}
+    .hk-btn{display:block;margin-top:18px;text-align:center;background:#1C2029;border:1px solid #2C2E3B;border-radius:12px;padding:13px 10px;font-size:15px;font-weight:600;color:#FFFFFF;text-decoration:none;font-family:inherit}
   </style>
 
   {# Loop de jugadas (2026-12-11 ~12:18 ET, colapso a 2 niveles):
@@ -1181,15 +1195,30 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% for p in golds %}
         {% include "_play_card_v8.html" %}
       {% endfor %}
-      {# 2026-12-15, orden de Alex en llamada: la jugada Platinum SÍ sale
-         en la card como tarjeta Platinum BLOQUEADA pa' cuentas sin
-         Platinum (antes el bloque teaser la escondía por completo y ni
-         el dueño la veía en su cuenta free: veía 3 Gold y la Platinum
-         no aparecía). El Platinum la ve completa, como siempre. #}
+      {# 2026-12-15 15:49 ET, orden de Alex en llamada (con su foto de la
+         referencia): pa' cuentas SIN Platinum, la sección Platinum es la
+         tarjeta GANCHO dedicada — se ve claro y completo que hoy hay
+         jugada Platinum dentro, bloqueada, con su candado y su botón que
+         lleva al pago («ese es el gancho»). La tarjeta bloqueada de la
+         jugada lo decía muy chiquitico abajo y eso no servía. El miembro
+         Platinum ve la tarjeta real de la jugada, como siempre. #}
       {% if plats %}<div class="pdl-board-sub"><span class="pdl-state">PLATINUM</span><span class="pdl-count">{{ plats|length }} play{{ 's' if plats|length != 1 }}</span></div>{% endif %}
+      {% if miembro_platinum %}
       {% for p in plats %}
-        {% if not miembro_platinum %}{% include "_play_card_locked.html" %}{% else %}{% include "_play_card_v8.html" %}{% endif %}
+        {% include "_play_card_v8.html" %}
       {% endfor %}
+      {% elif plats %}
+      <div class="hk-card">
+        <div class="hk-row">
+          <div class="hk-chip"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FFC435" stroke-width="2" stroke-linecap="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></div>
+          <div class="hk-txt">
+            <div class="hk-title">{{ plats|length }} Sharp Edge Play{{ 's' if plats|length != 1 }} on today's board</div>
+            <div class="hk-sub">The Sharp Edge Play is part of Platinum, separate from today's Gold plays.</div>
+          </div>
+        </div>
+        <a class="hk-btn" href="{{ url_for('desbloquear_platinum') }}">See the Sharp Edge Play &#8599;</a>
+      </div>
+      {% endif %}
       {# 2026-12-12, orden de Alex: la tarjetica del candado
          («The Sharp Edge Play is on today's board» + botón
          «See Platinum Plays») se eliminó del Dashboard.
