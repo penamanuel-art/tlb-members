@@ -2350,7 +2350,7 @@ def notify_new_member(nombre: str, email: str):
     # llega también al teléfono, no solo por email. Fail-safe total.
     try:
         _push_admin_alex(
-            "🆕 New member registered",
+            "🎉 New member registered",
             f"{nombre} ({email}) just joined The Sharp Team.")
     except Exception:
         pass
@@ -21965,7 +21965,7 @@ def admin_api_push_test_admin():
     data = request.get_json(silent=True) or {}
     tipo = (data.get("tipo") or "").strip().lower()
     muestras = {
-        "registro": ("TEST · 🆕 New member registered",
+        "registro": ("TEST · 🎉 New member registered",
                      "Test alert — Test Member (test@example.com) just joined The Sharp Team."),
         "cancelacion": ("TEST · ⚠️ Cancellation requested",
                         "Test alert — Test Member (test@example.com) asked to cancel their membership."),
