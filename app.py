@@ -9075,7 +9075,7 @@ def home():
     record_checkin(db, session["user_id"])
     _registrar_visita(current_user())
     try:
-        _notify_login_telegram(current_user())  # 2026-10-05: aviso a Alex en cada visita (desde 2026-11-29 solo por push)
+        _notify_login_telegram(current_user())  # 2026-10-05: aviso a Alex en cada visita (2026-11-29 a 2026-12-16 solo por push; Telegram restaurado el 2026-12-16)
     except Exception:
         pass
     auto_grado_tracked(db, current_user())
@@ -11319,10 +11319,12 @@ def _is_bot_ua(ua):
 
 
 def _notify_click_telegram(slug):
-    """Aviso en tiempo real SOLO por push a Alex cuando tocan un link
-    rastreado. (El nombre conserva "_telegram" por compatibilidad con
-    el llamador; el envío a Telegram se ELIMINÓ el 2026-11-29 por
-    orden de Alex: solo push, pa' que no le lleguen duplicados.)
+    """Aviso en tiempo real por push y Telegram a Alex cuando tocan
+    un link rastreado. (El nombre conserva "_telegram" por
+    compatibilidad con el llamador; el envío a Telegram se ELIMINÓ
+    el 2026-11-29 por orden de Alex y se RESTAURÓ el 2026-12-16 por
+    orden nueva suya — el espejo por Telegram vive dentro de
+    _push_admin_alex.)
 
     Nunca bloquea: la push es fail-safe y todo error se traga en
     silencio.
@@ -11400,14 +11402,16 @@ def _notify_click_telegram(slug):
         _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
         enviados = _push_admin_alex(_titulo_click, _texto_click)
-        if enviados > 0 and slug == "dashboard":
+        _salio_click = enviados > 0 or _ULTIMO_TG_ADMIN_OK
+        if _salio_click and slug == "dashboard":
             try:
                 if _uid_click:
                     _last_login_notify[f"login:{_uid_click}"] = time.time()
             except Exception:
                 pass
-        print(f"[click-notify] push a Alex: enviados={enviados}", flush=True)
-        return enviados > 0
+        print(f"[click-notify] aviso a Alex: push={enviados} "
+              f"telegram={_ULTIMO_TG_ADMIN_OK}", flush=True)
+        return _salio_click
     except Exception as e:
         print(f"[click-notify] push FAILED: {type(e).__name__}: {e}", flush=True)
         return False
@@ -11421,10 +11425,12 @@ _LOGIN_NOTIFY_COOLDOWN_SEC = 86400  # 24 h por miembro, en memoria
 
 
 def _notify_login_telegram(user):
-    """Aviso a Alex SOLO por push cada vez que un miembro entra al
-    Dashboard. (El nombre conserva "_telegram" por compatibilidad con
-    el llamador; el envío a Telegram se ELIMINÓ el 2026-11-29 por
-    orden de Alex: solo push, pa' que no le lleguen duplicados.)
+    """Aviso a Alex por push y Telegram cada vez que un miembro entra
+    al Dashboard. (El nombre conserva "_telegram" por compatibilidad
+    con el llamador; el envío a Telegram se ELIMINÓ el 2026-11-29 por
+    orden de Alex y se RESTAURÓ el 2026-12-16 por orden nueva suya:
+    «Ponla como estaba antes, que era por Telegram» — el espejo por
+    Telegram vive dentro de _push_admin_alex.)
 
     Pedido por Alex 2026-10-05: notificación en CADA visita al Dashboard
     (no solo al login, porque la sesión queda abierta permanente).
@@ -11437,7 +11443,7 @@ def _notify_login_telegram(user):
     24 h por miembro (2026-10-26, orden de
     Alex): una sola notificación al día por usuario, aunque recargue
     o navegue y vuelva al /home; la marca del cooldown se guarda
-    SOLO si la push salió a al menos un aparato de Alex.
+    SOLO si el aviso salió por al menos un canal (push o Telegram).
     Nunca bloquea la carga: todo error se traga en silencio.
     """
     email = (_uget(user, "email") or "").strip().lower()
@@ -11465,7 +11471,9 @@ def _notify_login_telegram(user):
     text = f"Miembro {nombre} entró al Dashboard"
     try:
         enviados = _push_admin_alex("👤", text)
-        if enviados > 0:
+        # La marca del cooldown se guarda si el aviso salió por
+        # CUALQUIERA de los dos canales (push o Telegram restaurado).
+        if enviados > 0 or _ULTIMO_TG_ADMIN_OK:
             _last_login_notify[key] = now
             return True
         return False
@@ -11527,7 +11535,7 @@ def tracked_link(slug):
                         _registrar_actividad(_u_magic["id"], "login")
         except Exception:
             pass  # la entrada directa nunca bloquea el redirect
-    # Aviso en tiempo real por push a Alex (desde 2026-11-29; antes era Telegram).
+    # Aviso en tiempo real por push y Telegram a Alex (Telegram restaurado el 2026-12-16; entre el 2026-11-29 y esa fecha fue solo push).
     try:
         _notify_click_telegram(slug)
     except Exception:
@@ -26342,6 +26350,47 @@ def _tg_send_photo(chat_id, photo_path, caption=""):
         return False, "telegram foto falló: %s%s" % (e, extra)
 
 
+_ULTIMO_TG_ADMIN_OK = False
+
+
+def _tg_admin_alex(texto):
+    """Aviso administrativo a Alex por Telegram (RESTAURADO 2026-12-16,
+    orden de Alex ~3:18 PM ET: «Ponla como estaba antes, que era por
+    Telegram»; ampliación ~3:19 PM ET: «de miembros también»).
+
+    Antes del 2026-11-29 las alertas de entrada al Dashboard y de clic
+    en links salían SOLO por Telegram al chat personal de Alex
+    (CLICK_NOTIFY_CHAT_ID, vía Bot API con timeout corto); ese día se
+    pasaron a push de app y el envío por Telegram se eliminó de
+    _notify_login_telegram y _notify_click_telegram. Hoy Telegram
+    vuelve como canal de TODOS los avisos de gestión que pasan por
+    _push_admin_alex: entrada al Dashboard, clic en link rastreado,
+    registro nuevo, Platinum nuevo, cancelación pedida, suscripción
+    terminada y baja de email. La push de app se queda como canal
+    adicional. Fail-safe total: nunca lanza excepción y el timeout es
+    corto pa' no frenar la carga de ninguna página.
+    """
+    try:
+        if not TELEGRAM_BOT_TOKEN or not CLICK_NOTIFY_CHAT_ID:
+            print("[tg-admin] sin token o sin chat id — no se envió", flush=True)
+            return False
+        payload = json.dumps(
+            {"chat_id": CLICK_NOTIFY_CHAT_ID, "text": texto}
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.telegram.org/bot%s/sendMessage" % TELEGRAM_BOT_TOKEN,
+            data=payload, headers={"Content-Type": "application/json"},
+            method="POST")
+        with urllib.request.urlopen(req, timeout=8) as r:
+            body = r.read(500).decode("utf-8", "replace")
+            ok = 200 <= r.status < 300
+            print(f"[tg-admin] telegram HTTP {r.status}: {body[:200]}", flush=True)
+            return ok
+    except Exception as e:
+        print(f"[tg-admin] FAILED: {type(e).__name__}: {e}", flush=True)
+        return False
+
+
 def _push_admin_alex(titulo, cuerpo, url="/admin"):
     """Push SOLO a Alex para eventos de gestión (2026-11-15, pedido por
     Alex): registro nuevo, petición de cancelación y suscripción terminada.
@@ -26365,6 +26414,17 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
         "thesharpteam8@gmail.com",
         "alexpena1509@gmail.com",
     )
+    # Espejo por Telegram (RESTAURADO 2026-12-16, orden de Alex):
+    # TODO aviso que sale por esta función le llega a Alex TAMBIÉN por
+    # Telegram, como estaba antes del 2026-11-29, con el mismo texto
+    # (título + cuerpo en una línea; en la alerta de entrada eso da el
+    # formato histórico «👤 Miembro {nombre} entró al Dashboard»). El
+    # resultado queda en _ULTIMO_TG_ADMIN_OK pa' que las alertas con
+    # cooldown de 24 h (entrada/clic) marquen su marca si el aviso
+    # salió por Telegram aunque la push haya devuelto 0.
+    global _ULTIMO_TG_ADMIN_OK
+    _ULTIMO_TG_ADMIN_OK = _tg_admin_alex(
+        ((titulo + " ") if titulo else "") + (cuerpo or ""))
     try:
         if not (HAVE_WEBPUSH and VAPID_PRIVATE_KEY and VAPID_PUBLIC_KEY and webpush):
             return 0
