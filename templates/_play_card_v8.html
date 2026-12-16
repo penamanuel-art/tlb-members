@@ -504,32 +504,13 @@
 .tstf-badge.won{color:#69DC9E;border-color:#223334;background:rgba(94,201,140,.10)}
 .tstf-badge.lost{color:#F87171;border-color:#8A2F2F;background:rgba(248,113,113,.10)}
 .tstf-btns{display:flex;gap:10px}
-/* Score en vivo POR FUERA de la tarjeta (orden de Alex 2026-12-11
-   ~8:58 PM ET: «Por fuera. Pegada a la linea de abajo. Por fuera va
-   a poner el scorecito. Y entonces abajo le va a agregar como un
-   cuadrito» + ~9:00 PM ET: «que se quede la vaina como antes. Cosa
-   que esa tirita nada mas aparezca cuando el juego este en vivo.
-   Pero que se vea como que es parte de la misma tarjeta» + ~9:01 PM
-   ET: cada equipo con su loguito pegado a su nombre): la tarjeta
-   queda en su forma y alto de siempre, y el score va en un
-   cuadrito debajo de la tarjeta, mismo ancho y rayita verde a la
-   izquierda. AJUSTES ~9:09-9:10 PM ET: despegado un espacio
-   finititico (6px CSS) del borde de abajo, fondo y forma de
-   botoncito como el boton «View plays» de la tarjeta de resumen
-   (#1C202B, borde 1.2px #2A3348, esquinas redondeadas 12px).
-   Solo con el juego corriendo; sin juego, la tarjeta queda sola.
-   Se actualiza solo cada 10 s (polling) con hechos que el watcher
-   empuja directo a la app, sin pasar por el CDN de GitHub.
-   AJUSTE ~9:22 PM ET: loguito un poquitito mas pegado al nombre
-   (margin-right:-2px en .tstf-live-logo, los dos lados igual,
-   juntitos sin tocarse; los demas espacios quedan igual).
-   El envoltorio lleva el aire de 28px de siempre entre tarjetas. */
+/* Score en vivo pegado a la tarjeta: QUITADO por orden de Alex
+   2026-12-15 ~10:43 PM ET («Quítale el score a las tarjetas»).
+   La tirita .tstf-livestrip que iba fuera/debajo de cada tarjeta
+   ya no se pinta; la tarjeta queda sin score visible. El panel
+   Today Projection es otro bloque y no se tocó. */
 .tstf-wrap{margin-bottom:28px}
 .tstf-wrap .tstf-card{margin-bottom:0}
-.tstf-livestrip{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;padding:12px 14px;background:#1C202B;border:1.2px solid #2A3348;border-left:3px solid #69DC9E;border-radius:12px;color:#69DC9E;font-family:'JetBrains Mono',monospace;font-size:17.85px;font-weight:700;letter-spacing:0;line-height:1.35;white-space:nowrap}/* 2026-12-11 ~10:05 PM ET, orden final de Alex: se queda la letra del LIVE NOW (JetBrains Mono 700, como b958bcb; la reversion a Inter de las ~10:04 PM queda sin efecto) pero un chin mas grande (15px -> 17px) y los numeros mas pegados al nombre de cada equipo: letter-spacing 1.5px -> 0 y .tstf-live-num con margin-left:-3px (gap nombre->numero 8.94px -> 6.14px visual a 402px, medido; peor caso SA 105 - BOS 109 4th Quarter cabe sin overflow). *//* 2026-12-11 ~10:10-10:13 PM ET, orden de Alex: TODO lo de adentro +5% parejo (letra/numeros/nombres 17px -> 17.85px, loguitos 21px -> 22.05px), sin achicar numeros ni letras, y la tirita un chin mas estrecha de alto (padding vertical 14px -> 12px; alto visual 45.3px -> ~42.9px a 402px, ancho igual 374.8px). Gap interno 6px -> 4px, lo minimo medido pa' que el peor caso (SA 105 - BOS 109 4th Quarter 0:59) quepa sin overflow con el contenido 5% mas grande. *//* 2026-12-11 ~10:14 PM ET, orden de Alex: todas las letras y numeros del cuadrito en el colorcito menta del LIVE NOW (#69DC9E, mismo verde de la divisora de punticos); solo el color del texto. */
-.tstf-livestrip[hidden]{display:none}
-.tstf-live-num{margin-left:-4px}/* 2026-12-11 ~10:18 PM ET, orden de Alex: los numeros un chin chin mas pegaditos al nombre del equipo, los dos lados sin tocarse (-3px -> -4px). */
-.tstf-live-logo{height:22.05px;width:auto;max-width:25.2px;object-fit:contain;flex:none;margin-right:-2px}
 .tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
 .tstf-place{flex:2.2}
 .tstf-icon{flex:1.15}
@@ -597,121 +578,7 @@
   </div>
   </div>
 </div>
-<div class="tstf-livestrip" data-live-strip="{{ p.id }}" hidden></div>
 </div>
-<script>
-(function(){
-  if (window.__tstfLiveStripInit) return;
-  window.__tstfLiveStripInit = true;
-  var lastTs = 0;
-  function paint(d){
-    if (d && d.updated_ts) lastTs = d.updated_ts;
-    var stale = !lastTs || (Date.now()/1000 - lastTs > 120);
-    var byId = {};
-    if (!stale && d && d.rows) d.rows.forEach(function(r){
-      if (r.play_id && r.state === 'in' && r.strip_txt) byId[r.play_id] = r;
-    });
-    function logo(url){
-      if (!url) return null;
-      var img = document.createElement('img');
-      img.className = 'tstf-live-logo';
-      img.alt = '';
-      img.onerror = function(){ img.remove(); };
-      // Igualar el espacio VISUAL logo->nombre en los dos lados
-      // (orden de Alex 2026-12-11 ~10:20 PM ET: «el logo de Boston
-      // esta pegado mas de Boston que el de San Antonio y su
-      // logo»). Los PNG traen aire transparente distinto (SA
-      // 60/500 a la derecha, BOS 20/500): con el mismo CSS el gap
-      // visual salia SA 3.95px vs BOS 2.45px a 402px. Se mide el
-      // aire derecho real de cada logo y se ajusta su margin-right
-      // pa' que el gap visual sea el mismo en los dos lados
-      // (referencia: aire 40/500; ancho total sin cambio). Si el
-      // canvas no se puede leer, queda el CSS de siempre (-2px).
-      img.crossOrigin = 'anonymous';
-      img.onload = function(){
-        try {
-          var W = 100, H = Math.max(1, Math.round(100 * img.naturalHeight / img.naturalWidth));
-          var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-          var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, W, H);
-          var px = cx.getImageData(0, 0, W, H).data, right = -1;
-          for (var x = W - 1; x >= 0 && right < 0; x--) {
-            for (var y = 0; y < H; y++) {
-              if (px[(y * W + x) * 4 + 3] > 10) { right = x; break; }
-            }
-          }
-          if (right >= 0) {
-            var padFrac = (W - 1 - right) / W;
-            var cssW = Math.min(25.2, 22.05 * img.naturalWidth / img.naturalHeight);
-            img.style.marginRight = (-2 + (0.08 - padFrac) * cssW).toFixed(2) + 'px';
-          }
-        } catch (e) {}
-      };
-      img.src = url;
-      return img;
-    }
-    document.querySelectorAll('[data-live-strip]').forEach(function(el){
-      var r = byId[el.getAttribute('data-live-strip')];
-      if (r) {
-        // [logo] SA 48 - [logo] BOS 53 · 3rd 5:00 (orden de Alex
-        // 2026-12-11 ~9:21 PM ET: el loguito ANTES del nombre en
-        // los dos lados; ajuste ~9:40 PM ET: cada equipo con su
-        // puntaje pegado a su nombre en los dos lados — «San
-        // Antonio 48 y despues el loguito, Boston, y despues el
-        // puntaje de Boston»; sin logo en la fuente, no sale nada).
-        el.textContent = '';
-        var la = logo(r.strip_away_logo);
-        if (la) el.appendChild(la);
-        var txt = r.strip_score || r.strip_txt;
-        var m = /^(.+?) (\d+) - (\d+) (.+)$/.exec(txt);
-        // Numero en su propio span (.tstf-live-num) pa' pegarlo al
-        // nombre del equipo (orden de Alex 2026-12-11 ~10:05 PM ET:
-        // «acerca los numeros del score de cada equipo mas pegado
-        // al nombre del equipo», los dos lados igual).
-        function numSpan(n){
-          var s = document.createElement('span');
-          s.className = 'tstf-live-num';
-          s.textContent = n;
-          return s;
-        }
-        var sc = document.createElement('span');
-        if (m) {
-          sc.appendChild(document.createTextNode(m[1] + ' '));
-          sc.appendChild(numSpan(m[2]));
-          sc.appendChild(document.createTextNode(' -'));
-        } else {
-          sc.textContent = txt;
-        }
-        el.appendChild(sc);
-        var lh = logo(r.strip_home_logo);
-        if (lh) el.appendChild(lh);
-        if (m) {
-          var hm = document.createElement('span');
-          hm.appendChild(document.createTextNode(m[4] + ' '));
-          hm.appendChild(numSpan(m[3]));
-          el.appendChild(hm);
-        }
-        if (r.strip_mid) {
-          var md = document.createElement('span');
-          md.textContent = r.strip_mid;
-          el.appendChild(md);
-        }
-        el.hidden = false;
-      } else {
-        el.hidden = true;
-      }
-    });
-  }
-  function tick(){
-    fetch('{{ url_for('api_live_panel') }}', {headers:{'Accept':'application/json'}})
-      .then(function(resp){ return resp.ok ? resp.json() : null; })
-      .then(paint)
-      .catch(function(){ paint(null); });
-  }
-  tick();
-  setInterval(tick, 10000);
-})();
-</script>
-
 
 {# Ventanitas de las pastillas (orden Alex 2026-12-09 ~4:05 PM ET, sus
    fotos): se despliegan SOBRE la tarjeta, no en el Slip. Solo datos
