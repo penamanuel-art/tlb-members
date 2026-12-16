@@ -9075,7 +9075,7 @@ def home():
     record_checkin(db, session["user_id"])
     _registrar_visita(current_user())
     try:
-        _notify_login_telegram(current_user())  # 2026-10-05: aviso a Alex en cada visita (2026-11-29 a 2026-12-16 solo por push; Telegram restaurado el 2026-12-16)
+        _notify_login_telegram(current_user())  # 2026-10-05: aviso a Alex en cada visita; desde 2026-12-16 SOLO push y SIN cooldown (suena en cada entrada; también dispara /api/app-mode)
     except Exception:
         pass
     auto_grado_tracked(db, current_user())
@@ -11418,19 +11418,40 @@ def _notify_click_telegram(slug):
 
 
 _last_login_notify = {}
-# 2026-10-26 (orden de Alex): suena UNA sola vez al día por miembro.
-# Antes eran solo 10 seg, por eso cada vez que volvía al /home (otra
-# página, recarga) sonaba de nuevo siendo el mismo usuario.
-_LOGIN_NOTIFY_COOLDOWN_SEC = 86400  # 24 h por miembro, en memoria
+# El cooldown de 24 h por miembro (2026-10-26) se ELIMINÓ el
+# 2026-12-16 por orden expresa de Alex (~3:59 PM ET): «Yo la quiero
+# cada vez que uno entre. Si yo entro cien veces que suene cien
+# veces.» Este dict ya NO frena la alerta de entrada; lo sigue
+# escribiendo el aviso de clic (/go) como registro, sin efecto.
 
 
-def _notify_login_telegram(user):
-    """Aviso a Alex por push y Telegram cada vez que un miembro entra
-    al Dashboard. (El nombre conserva "_telegram" por compatibilidad
-    con el llamador; el envío a Telegram se ELIMINÓ el 2026-11-29 por
-    orden de Alex y se RESTAURÓ el 2026-12-16 por orden nueva suya:
-    «Ponla como estaba antes, que era por Telegram» — el espejo por
-    Telegram vive dentro de _push_admin_alex.)
+def _hora_et():
+    from datetime import datetime
+    return datetime.now(TZ).strftime("%Y-%m-%d %I:%M %p ET")
+
+
+def _log_alerta_entrada(detalle):
+    """Log OBLIGATORIO de la alerta de entrada (2026-12-16, orden de
+    Alex): cada disparo, envío y supresión deja línea con hora en el
+    centro de notificaciones del admin (tabla notificaciones, visible
+    en /admin/notificaciones) y en el stdout del proceso. Antes esta
+    alerta moría en silencio (cooldown en memoria, excepciones
+    tragadas) y no quedaba rastro de por qué no sonó. Nunca lanza."""
+    try:
+        print(f"[login-notify] {detalle}", flush=True)
+    except Exception:
+        pass
+    try:
+        log_notificacion(get_db(), "entrada", "👤 Entrada al Dashboard", detalle)
+    except Exception:
+        pass
+
+
+def _notify_login_telegram(user, via="home"):
+    """Aviso a Alex SOLO por push cada vez que un miembro entra al
+    Dashboard. (El nombre conserva "_telegram" por compatibilidad con
+    los llamadores; el espejo por Telegram se quitó el 2026-12-16 en
+    6f4eeec por orden de Alex: los avisos de gestión van SOLO push.)
 
     Pedido por Alex 2026-10-05: notificación en CADA visita al Dashboard
     (no solo al login, porque la sesión queda abierta permanente).
@@ -11439,46 +11460,49 @@ def _notify_login_telegram(user):
     REVERTIDO el 2026-12-15 en la noche (orden NUEVA de Alex: «A mí
     siempre me llega cuando yo entro, ponlo»): sus propias entradas
     SÍ se notifican otra vez. Se excluyen logins de admin, salvo su
-    propia cuenta de miembro. No avisa bots/crawlers. Cooldown de
-    24 h por miembro (2026-10-26, orden de
-    Alex): una sola notificación al día por usuario, aunque recargue
-    o navegue y vuelva al /home; la marca del cooldown se guarda
-    SOLO si el aviso salió por al menos un canal (push o Telegram).
-    Nunca bloquea la carga: todo error se traga en silencio.
+    propia cuenta de miembro. No avisa bots/crawlers.
+    CAMBIOS 2026-12-16 (órdenes de Alex): (1) la alerta TAMBIÉN se
+    dispara desde la apertura como app (/api/app-mode, via="app") —
+    antes solo salía desde /home y quien entraba por la app contaba
+    la entrada pero el aviso nunca sonaba; (2) SIN cooldown: fuera el
+    freno de 24 h por miembro — «Yo la quiero cada vez que uno entre.
+    Si yo entro cien veces que suene cien veces.»; (3) LOG
+    OBLIGATORIO: cada disparo, envío y supresión queda registrado con
+    hora (_log_alerta_entrada), pa' que nunca más muera en silencio
+    sin rastro.
+    Nunca bloquea la carga: todo error se traga, pero queda en el log.
     """
     email = (_uget(user, "email") or "").strip().lower()
+    nombre = _uget(user, "nombre") or "?"
     # 2026-12-15 en la noche (orden de Alex que REEMPLAZA la del
     # 2026-10-10): su propia cuenta de miembro YA NO se excluye de
     # esta alerta — su entrada le tiene que sonar como la de cualquier
     # miembro. La exclusión de admin sigue, pero no contra su cuenta.
     if _uget(user, "is_admin") and email != ALEX_MEMBER_EMAIL:
+        _log_alerta_entrada(
+            f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=cuenta-admin")
         return False
     try:
         ua = request.headers.get("User-Agent", "") or ""
     except Exception:
         ua = ""
     if _is_bot_ua(ua):
-        return False
-    now = time.time()
-    key = f"login:{_uget(user, 'id')}"
-    if now - _last_login_notify.get(key, 0) < _LOGIN_NOTIFY_COOLDOWN_SEC:
+        _log_alerta_entrada(
+            f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=bot-ua")
         return False
     # 2026-10-26 (orden de Alex, diseño 2): solo "Miembro {nombre} entró
     # al Dashboard" — sin email, sin nivel (Free/Platinum) y sin hora.
     # 2026-12-15 (orden de Alex): el muñequito 👤 SUBE al título (donde
     # iba el 🦈) y el cuerpo queda sin emoji. Solo en ESTA alerta.
-    nombre = _uget(user, "nombre") or "?"
     text = f"Miembro {nombre} entró al Dashboard"
     try:
         enviados = _push_admin_alex("👤", text)
-        # La marca del cooldown se guarda si el aviso salió por
-        # CUALQUIERA de los dos canales (push o Telegram restaurado).
-        if enviados > 0 or _ULTIMO_TG_ADMIN_OK:
-            _last_login_notify[key] = now
-            return True
-        return False
+        _log_alerta_entrada(
+            f"{_hora_et()} | DISPARO via={via} miembro={nombre} ({email}) ENVIO sent={enviados}")
+        return enviados > 0
     except Exception as e:
-        print(f"[login-notify] push FAILED: {type(e).__name__}: {e}", flush=True)
+        _log_alerta_entrada(
+            f"{_hora_et()} | FALLO via={via} miembro={nombre} ({email}) error={type(e).__name__}: {e}")
         return False
 
 
@@ -26116,6 +26140,16 @@ def api_app_mode():
             (ahora, ahora, uid),
         )
         db.commit()
+    except Exception:
+        pass
+    # 2026-12-16 (orden de Alex): la apertura como app TAMBIÉN dispara
+    # la alerta de entrada al Dashboard, en este mismo punto donde se
+    # cuenta la apertura. Antes el aviso solo salía desde /home y
+    # quien entraba por la app contaba la entrada pero el aviso nunca
+    # sonaba. Misma función, mismo formato y sin cooldown (orden del
+    # mismo día: suena en CADA entrada). Fail-soft, como todo aquí.
+    try:
+        _notify_login_telegram(current_user(), via="app")
     except Exception:
         pass
     return jsonify({"ok": True})
