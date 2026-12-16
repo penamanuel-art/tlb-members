@@ -3676,7 +3676,19 @@ body .tstf-card{background:#151E2E !important;background-image:none !important;
 body .tstf-abajo{background:#0B1220 !important}
 body .tstf-btn{background:#0B1220 !important;border-color:#263348 !important}
 body .tstf-datos{background:#0B1220 !important;border-color:#263348 !important}
-body .tstf-perfo{border-top-color:#263348 !important}
+body .tstf-perfo{border-top-color:#175646 !important}
+/* Rayita punteada de la tarjeta de jugada en el tono DESVANECIDO
+   (orden de Alex 2026-12-16 ~2:47 PM ET: «que no se vea tan
+   verde... el color que se ve mas desvanecido»): la division
+   .tstf-perfo que separa la parte de abajo de la tarjeta pasa
+   del verde brillante #69DC9E (el que mandaba por especificidad
+   desde el bloque de la Vuelta) al tinte apagado #175646, el
+   mismo tono medio del desvanecido de las tarjetas de programa.
+   SOLO el color: el punteado dashed, el grosor de 1px y su
+   posicion quedan igual; las muescas ::before/::after no se
+   tocan. El selector lleva .tstf-card pa' ganarle en
+   especificidad a la regla anterior, como iba en 50db343. */
+body .tstf-card .tstf-perfo{border-top-color:#175646 !important}
 body .tstf-perfo::before,body .tstf-perfo::after{
   background:#0B1220 !important;border-color:#263348 !important}
 body .tstf-pill{background:#4ADE95 !important;color:#0B1220 !important}
@@ -3738,8 +3750,19 @@ body .tst-tb-card{background:#151E2E !important;background-color:#151E2E !import
    desvanecido DENTRO, en dos capas sobre el relleno plano
    #151E2E: el resplandor de la esquina superior izquierda mas
    el lavado izquierda->derecha que se apaga al 70%. Los textos
-   y los tamanos NO cambian. SOLO estas dos tarjetas. */
-body .tst-tb-card{border:1px solid #263348 !important;background-color:#151E2E !important;background-image:radial-gradient(120% 90% at 0 0,rgba(16,204,135,.22),rgba(16,204,135,0) 60%),linear-gradient(100deg,rgba(16,204,135,.12),rgba(16,204,135,0) 70%) !important}
+   y los tamanos NO cambian. SOLO estas dos tarjetas.
+   ENCIMA (orden de Alex 2026-12-16 ~2:43 PM ET): vuelve TAMBIEN
+   el bordecito desvanecido POR FUERA, igual al de las 2:23 PM
+   (commit 50db343): marco finito de 1px + espina de 3px a la
+   izquierda con el degradado #10CC87 0% -> #175646 28% ->
+   #263348 62% -> 100% que se apaga hacia la derecha. Ahora la
+   tarjeta lleva LAS DOS cosas: el resplandor interior de arriba
+   Y el marco desvanecido. Se combinan con el MISMO mecanismo en
+   capas del fondo de las 2:23 PM (shorthand con origen/recorte
+   por capa): las dos capas del resplandor y el relleno plano
+   #151E2E van en padding-box, y el degradado del marco va en la
+   capa de abajo en border-box, respetando el radio de 20px. */
+body .tst-tb-card{border:1px solid transparent !important;border-left:3px solid transparent !important;background:radial-gradient(120% 90% at 0 0,rgba(16,204,135,.22),rgba(16,204,135,0) 60%) padding-box,linear-gradient(100deg,rgba(16,204,135,.12),rgba(16,204,135,0) 70%) padding-box,linear-gradient(#151E2E,#151E2E) padding-box,linear-gradient(90deg,#10CC87 0%,#175646 28%,#263348 62%,#263348 100%) border-box !important;background-color:#151E2E !important}
 body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
 /* «You're already a member» SIN la linea cuadrada alrededor
    (orden de Alex 2026-12-16: «tiene una línea como cuadrada que
