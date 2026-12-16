@@ -1089,6 +1089,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .hd9 .stat9 span{font-size:8.5px;font-weight:700;letter-spacing:0.3px;margin-top:4px;white-space:nowrap}
   .hd9 .stat9-p b,.hd9 .stat9-p span{color:#69DC9E}
   .hd9 .stat9-g b,.hd9 .stat9-g span{color:#F2CD6B}
+  .hd9 .bl9{margin:10px 2px 0;font-size:12.5px;line-height:1.45;color:#8FAE99}
   </style>
   <section class="hd9" id="dnBoard">
     {% set _dow9 = hd9_fecha_txt.split(' ')[0] if hd9_fecha_txt else '' %}
@@ -1126,6 +1127,19 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         </div>
         {% endif %}
       </div>
+      {# ===== Línea chiquita con la información del día DEBAJO de la
+           caja «Board Live» (2026-12-15, orden de Alex con la foto de
+           la referencia: «Tú vas a poner el titulito ese chiquitico
+           abajo de donde dice Board Live, con nuestra información,
+           con las jugadas que están hoy de verdad»): los conteos se
+           calculan EN VIVO de `plays` (total, Sharp Edge y Gold; la
+           categoría en 0 se omite) y sin jugadas la línea no sale. ===== #}
+      {% if plays %}
+      {% set _total9 = plays|length %}
+      {% set _nse9 = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+      {% set _ngl9 = plays|selectattr('nivel','equalto','GOLD')|list|length %}
+      <p class="bl9">Plays: {{ _total9 }} play{{ 's' if _total9 != 1 }}{% if _nse9 %} ({{ _nse9 }} Sharp Edge){% endif %}.{% if _ngl9 %} Gold: {{ _ngl9 }} play{{ 's' if _ngl9 != 1 }}.{% endif %} On the board right now.</p>
+      {% endif %}
     </div>
   </section>
   {% else %}
