@@ -1381,6 +1381,16 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
      los tres iconos a la derecha, FUERA de la tarjeta. El id
      lpOutsideTitle se conserva: el JS lo muestra/oculta con el
      panel, igual que antes. #}
+  {# 2026-12-15 ~11:48 PM ET: Alex — «Pero déjale el título que
+     está»: el panel CONSERVA su título de sección sobre el
+     encabezado nuevo, tal como estaba antes del rediseño (misma
+     clase pdl-plays-head, mismo sitio). Precisión de la misma
+     orden (~11:49 PM): el título NO es fijo — sigue la regla
+     día/noche del título del encabezado (hd9_cuando): de día
+     «Today Projection», de noche «Tonight Projection». Se
+     muestra/oculta con el panel (id lpSectionTitle; el JS de
+     lpRender lo mueve junto a lpOutsideTitle). #}
+  <div class="pdl-plays-head" id="lpSectionTitle"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}><h2>{% if hd9_cuando == "Tonight's" %}Tonight{% else %}Today{% endif %} Projection</h2></div>
   <div class="lp-head2" id="lpOutsideTitle"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}>
     <div class="lp-head2-l">
       <div class="lp-today{% if live_panel.today_neg %} neg{% endif %}" id="lpToday"{% if not live_panel.today %} style="display:none"{% endif %}>{% set _tp = live_panel.today.split(' ', 1) %}<span>{{ _tp[0] }}</span>{% if _tp|length > 1 %} <span class="lp-tg">{{ _tp[1] }}</span>{% endif %}</div>
@@ -1452,8 +1462,9 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     }
     function lpRender(d){
       var lpT = document.getElementById('lpOutsideTitle');
-      if(!d || !d.visible || !d.rows || !d.rows.length){ if(lpT) lpT.style.display = 'none'; lpPanel.style.display = 'none'; return; }
-      if(lpT) lpT.style.display = ''; lpPanel.style.display = '';
+      var lpST = document.getElementById('lpSectionTitle');
+      if(!d || !d.visible || !d.rows || !d.rows.length){ if(lpT) lpT.style.display = 'none'; if(lpST) lpST.style.display = 'none'; lpPanel.style.display = 'none'; return; }
+      if(lpT) lpT.style.display = ''; if(lpST) lpST.style.display = ''; lpPanel.style.display = '';
       var td = document.getElementById('lpToday');
       if(td){
         var t = d.today || '';
