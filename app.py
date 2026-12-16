@@ -874,33 +874,14 @@ def login_required(view):
             session.clear()
             flash("Log in to continue.", "warn")
             return redirect(url_for("login", next=request.path))
-        # Puerta de confirmación (2026-11-11, orden de Alex): la cuenta
-        # SIN confirmar no ve NINGUNA página de miembro — ni siquiera con
-        # la sesión recién registrada, que antes entraba al Dashboard
-        # completo sin confirmar. Cae en /bienvenida (la pantalla de
-        # confirmación pendiente) hasta que el clic en el email la
-        # active. Excepciones: la propia /bienvenida y /cuenta/completar
-        # (fijar sus datos/contraseña antes de confirmar), /setup
-        # (la página de pasos del mismo onboarding — agregada
-        # 2026-12-14; sin ella el no verificado rebotaba a /bienvenida
-        # y el setup quedaba inalcanzable), y la cuenta
-        # de Alex / admin (_admin_o_cuenta_alex).
-        # NOTA 2026-11-22: la confirmación de email volvió pa' los
-        # registros nuevos (orden de Alex — «activarle el email de
-        # confirmación para evitar robo»; revierte el auto-confirm del
-        # 2026-11-21, commit 01533b5): la cuenta nueva nace SIN
-        # verificar y esta puerta la aguanta en /bienvenida hasta que
-        # el clic en el correo de activación la confirme.
-        if not _admin_o_cuenta_alex(_u_gate):
-            try:
-                _verif_gate = bool(_u_gate["email_verified"])
-            except (KeyError, IndexError, TypeError):
-                _verif_gate = False
-            if not _verif_gate and request.endpoint not in (
-                    "bienvenida", "cuenta_completar", "setup_page"):
-                flash("Confirm your email to open your Dashboard — "
-                      "we emailed you the link.", "warn")
-                return redirect(url_for("bienvenida"))
+        # SIN puerta de confirmación (2026-12-16, orden de Alex —
+        # «Vamos a hacerlo sin confirmación de email»): la puerta del
+        # 2026-11-11 que aguantaba a la cuenta sin confirmar en
+        # /bienvenida SE ELIMINÓ. La cuenta nueva nace verificada y
+        # activa (ver register) y entra directo a su Dashboard; las
+        # cuentas viejas que quedaron sin confirmar se marcan
+        # verificadas al entrar con su contraseña (ver login). Ninguna
+        # página de miembro frena ya por confirmación de email.
         # SIN candado de puerta pa' la cohorte nueva (2026-11-21,
         # decisión final de Alex — modelo puerta gratis estilo WGT,
         # opción 1 elegida por él): el registrado sin pagar entra como
@@ -10969,13 +10950,13 @@ def register():
         # embudo de WGT): el registro pide SOLO el correo (+ la intención
         # declarada, lista blanca) y la cuenta entra AL INSTANTE con la
         # sesión abierta. Nombre, teléfono y contraseña se piden DENTRO,
-        # en /bienvenida («Finish setting up your account»). La cuenta
-        # nace SIN verificar: la sesión de entrada es la única vía de
-        # estar dentro sin verificar — el login normal sigue exigiendo
-        # la activación y CompleteRegistration de Meta sigue saliendo
-        # SOLO al activar (activar_cuenta), como siempre. (El paréntesis
-        # sin confirmación del 2026-11-21 se revirtió el 2026-11-22 por
-        # orden de Alex — «para evitar robo».)
+        # en /bienvenida («Finish setting up your account»).
+        # SIN CONFIRMACIÓN DE EMAIL (2026-12-16, orden de Alex —
+        # «Vamos a hacerlo sin confirmación de email»): la cuenta nace
+        # VERIFICADA y activa, y los efectos que antes disparaba
+        # activar_cuenta (aviso de miembro nuevo, email de bienvenida,
+        # CompleteRegistration de Meta) salen AQUÍ, al registrarse.
+        # Revierte la reactivación de la confirmación del 2026-11-22.
         email = request.form.get("email", "").strip().lower()
         _intent = (request.form.get("signup_intent") or "").strip().lower()
         if _intent not in ("platinum", "free"):
@@ -11051,39 +11032,69 @@ def register():
         # entrar se quitó la misma noche — decisión final de Alex,
         # modelo puerta gratis. El webhook invoice.paid enciende su
         # Platinum cuando paga.
-        # CONFIRMACIÓN DE EMAIL REACTIVADA (2026-11-22, orden de
-        # Alex — «activarle el email de confirmación para evitar
-        # robo»; revierte el commit 01533b5 del 2026-11-21): la
-        # cuenta nace SIN verificar (email_verified = 0, activated_at
-        # NULL) y el candado de confirmación del 2026-11-11 en
-        # login_required la aguanta en /bienvenida — sin ver el
-        # Dashboard — hasta que haga clic en el correo de activación.
-        # Los efectos de siempre (aviso de miembro nuevo, email de
-        # bienvenida y CompleteRegistration de Meta) vuelven a
-        # dispararse en /activar/<token> (activar_cuenta), SOLO al
-        # activar, una sola vez. El correo de activación sale por la
-        # vía de siempre tras el INSERT. Las cuentas viejas no se
-        # tocan: las verificadas entran normal y las que nunca se
-        # verificaron siguen bloqueadas con reenvío, como siempre.
+        # SIN CONFIRMACIÓN DE EMAIL (2026-12-16, orden de Alex —
+        # «Vamos a hacerlo sin confirmación de email»; revierte la
+        # reactivación del 2026-11-22): la cuenta nace VERIFICADA y
+        # activa (email_verified = 1, activated_at = ahora) — jamás
+        # pasa por el estado «sin confirmar», así la limpieza de
+        # cuentas nunca confirmadas nunca la trata como tal. Los
+        # efectos de siempre (aviso de miembro nuevo a Alex, email
+        # de bienvenida y CompleteRegistration de Meta) se disparan
+        # AQUÍ, al registrarse, una sola vez — los mismos que antes
+        # disparaba activar_cuenta. El token se sigue generando y
+        # guardando: es el marcador que abre la puerta estrecha de
+        # la bienvenida en _dispatch_email. /activar/<token> queda
+        # como ruta heredada: si alguien toca un enlace viejo, la
+        # guardia de «ya verificada» solo le abre la sesión, sin
+        # repetir ningún efecto. Las cuentas viejas no se tocan en
+        # este paso: las que quedaron sin confirmar entran con su
+        # contraseña y se marcan verificadas en el login.
         _tok = secrets.token_urlsafe(32)
         _local = email.split("@", 1)[0].strip(" ._-") or "Member"
         nombre = _local[:60]
         _nuevo_id = insert_returning_id(
             db,
-            "INSERT INTO users (nombre, email, password_hash, phone, sms_optin, created_at, lang, email_verified, activation_token, signup_offer, signup_intent, password_propia, platinum_unlocked, platinum_trial_ends) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, 0, 0, NULL)",
-            (nombre, email, hash_password(secrets.token_urlsafe(32)), (_whatsapp or None), 0, now_iso(), _lang, _tok, OFERTA_ENTRADA_1, _intent),
+            "INSERT INTO users (nombre, email, password_hash, phone, sms_optin, created_at, lang, email_verified, activation_token, activated_at, signup_offer, signup_intent, password_propia, platinum_unlocked, platinum_trial_ends) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, 0, 0, NULL)",
+            (nombre, email, hash_password(secrets.token_urlsafe(32)), (_whatsapp or None), 0, now_iso(), _lang, _tok, now_iso(), OFERTA_ENTRADA_1, _intent),
         )
         db.commit()
-        send_activation_email(nombre, email, _tok, _lang)
         session["user_id"] = _nuevo_id
         session["nombre"] = nombre
         session["is_admin"] = False
         session.permanent = True
         _registrar_actividad(_nuevo_id, "login")
-        # SIN efectos de activación aquí (2026-11-22): el aviso de
-        # miembro nuevo, el email de bienvenida y el
-        # CompleteRegistration de Meta se disparan SOLO al activar la
-        # cuenta en activar_cuenta, como era antes del 2026-11-21.
+        # EFECTOS DE CUENTA NUEVA (2026-12-16): sin confirmación de
+        # email, los efectos que antes disparaba activar_cuenta salen
+        # AL REGISTRARSE, una sola vez: aviso de miembro nuevo a Alex
+        # (log + email + push de notify_new_member), email de
+        # bienvenida al miembro, segmento «Vivos» de Resend y
+        # CompleteRegistration de Meta (CAPI aquí; el pixel de
+        # /bienvenida lo deduplica con el mismo event_id en sesión).
+        log_notificacion(db, "miembro_nuevo", f"New member: {nombre}", email)
+        notify_new_member(nombre, email)
+        _resend_vivos_add(email, nombre)
+        try:
+            send_welcome_email(nombre, email, activation_token=_tok)
+            db.execute("UPDATE users SET welcome_email_sent = 1 WHERE id = ?", (_nuevo_id,))
+            db.commit()
+        except Exception:
+            pass
+        _fb_event_id_reg = uuid.uuid4().hex
+        session["fb_reg"] = 1
+        session["fb_event_id"] = _fb_event_id_reg
+        _client_ip_reg = (request.headers.get("X-Forwarded-For", "") or "").split(",")[0].strip() or request.remote_addr
+        _send_meta_capi_registration(
+            email,
+            _fb_event_id_reg,
+            _client_ip_reg,
+            request.user_agent.string if request.user_agent else "",
+            request.cookies.get("_fbp"),
+            request.cookies.get("_fbc"),
+            request.url,
+            phone=(_whatsapp or None),
+            user_id=_nuevo_id,
+            nombre=nombre,
+        )
         # 2026-11-09 (mes gratis): el puente a /desbloquear-platinum al
         # registrarse MURIÓ — nadie cae en la página de pago al entrar;
         # su Platinum ya está encendido por el mes gratis y la venta va
@@ -15045,34 +15056,24 @@ def login():
                 db.execute("UPDATE users SET is_admin = 1 WHERE id = ?", (user["id"],))
                 db.commit()
                 es_admin = True
-        # Cuenta SIN ACTIVAR (2026-10-18): llenó el formulario pero nunca
-        # tocó el enlace del correo — no entra; se le reenvía la activación
-        # al momento (token nuevo). El admin nunca se bloquea a sí mismo.
+        # Cuenta SIN CONFIRMAR del flujo viejo (2026-12-16, orden de
+        # Alex — registro sin confirmación de email): el freno que la
+        # bloqueaba en el login y le reenviaba la activación SE
+        # ELIMINÓ — es el mismo freno que salió del registro. Quien
+        # entra con su contraseña correcta queda marcado verificado y
+        # activo en el acto (como ya se hacía con el admin) y entra
+        # normal a su Dashboard. Sin efectos de miembro nuevo: no es
+        # un registro, es una cuenta vieja entrando por primera vez.
         _verificado = 1
         try:
             _verificado = user["email_verified"]
         except Exception:
             _verificado = 1
-        if not _verificado and es_admin:
-            db.execute("UPDATE users SET email_verified = 1, activation_token = NULL WHERE id = ?",
-                       (user["id"],))
+        if not _verificado:
+            db.execute("UPDATE users SET email_verified = 1, activation_token = NULL, activated_at = COALESCE(activated_at, ?) WHERE id = ?",
+                       (now_iso(), user["id"]))
             db.commit()
             _verificado = 1
-        if not _verificado:
-            _tok = secrets.token_urlsafe(32)
-            db.execute("UPDATE users SET activation_token = ? WHERE id = ?",
-                       (_tok, user["id"]))
-            db.commit()
-            _ulang = "en"
-            try:
-                _ulang = user["lang"] or "en"
-            except Exception:
-                _ulang = "en"
-            send_activation_email(user["nombre"], email, _tok, _ulang)
-            # Aviso GRANDE de confirmacion (2026-10-23, pedido de Alex:
-            # "la mas grande") - bloque propio en login.html en vez de
-            # la linea flash pequena.
-            return render_template("login.html", sin_confirmar_email=email), 403
         session["user_id"] = user["id"]
         session["nombre"] = user["nombre"]
         session["is_admin"] = es_admin

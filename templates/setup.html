@@ -75,25 +75,9 @@ section.auth-card.bv{max-width:none;margin:0;padding:0 4px;background:transparen
   <h1>Welcome in. <span class="accent">Let's set you up.</span></h1>
   <p class="bv-sub">Four quick steps and you're done — <strong>everything here is skippable</strong>, and your plays are already waiting on your dashboard.</p>
 
-  {% if setup and not setup.verificado %}
-  {# Confirmación de correo (2026-11-11): el reenvío vivía en la tarjeta
-     incrustada de /bienvenida; al salir el formulario de ahí, el
-     reenvío vive aquí — mismo endpoint reenviar_activacion. #}
-  <div class="bv-card" style="border-color:rgba(232,199,102,.55);background:rgba(232,199,102,.05);">
-    <div class="bv-card-head">
-      <span class="bv-ico" style="background:#e8c766;color:#171106;">✉</span>
-      <div>
-        <h3>Confirm your email</h3>
-        <p>We sent the confirmation link to <strong>{{ setup.email }}</strong>. Confirming makes your account a full member account — until then, this session is your only way in.</p>
-      </div>
-    </div>
-    <form method="post" action="{{ url_for('reenviar_activacion') }}">
-      <input type="hidden" name="email" value="{{ setup.email }}">
-      <input type="hidden" name="lang" value="en">
-      <button type="submit" class="bv-btn-outline" style="width:100%;cursor:pointer;margin-top:14px;">Resend my confirmation email</button>
-    </form>
-  </div>
-  {% endif %}
+  {# Sin tarjeta de confirmación de correo (2026-12-16, orden de Alex):
+     el registro ya no pide confirmar el email — la cuenta nace activa
+     y este paso desapareció del flujo. #}
 
   <form method="post" action="{{ url_for('cuenta_completar') }}">
     <input type="hidden" name="setup_flow" value="1">
