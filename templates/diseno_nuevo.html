@@ -1054,7 +1054,12 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        de opciones (clases .hd9). Datos vivos: saludo y nombre de la
        ruta, fecha corta del día (hd9_fecha_txt) y los conteos reales
        de la card de hoy calculados de `plays`, igual que la tarjeta
-       normal. Los miembros ven la .pdl-board de siempre en el else. ===== #}
+       normal. Los miembros ven la .pdl-board de siempre en el else.
+       Estado en espera (aprobado por Alex el 2026-12-15, «Móntalo así
+       en mi previa»): sin jugadas de hoy la pestaña dice «BOARD
+       PENDING», la caja dice «No plays posted yet» con la hora real de
+       salida según el día ET (2:00 PM ET lun–vie, 11:00 AM ET sáb–dom)
+       y los contadores van en guiones, sin números inventados. ===== #}
   <style>
   .hd9{background:linear-gradient(180deg,#222937,#1E222A);border:1.5px solid #1B7A46;border-radius:12px;padding:0;overflow:hidden;margin-top:14px;color:#FFFFFF}
   .hd9 .tk9{display:flex;justify-content:space-between;align-items:stretch;background:#14532D;min-height:38px}
@@ -1083,8 +1088,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .hd9 .stat9-g b,.hd9 .stat9-g span{color:#F2CD6B}
   </style>
   <section class="hd9" id="dnBoard">
+    {% set _dow9 = hd9_fecha_txt.split(' ')[0] if hd9_fecha_txt else '' %}
+    {% set _drop9 = "Today's board drops at 11:00 AM ET" if _dow9 in ['SAT', 'SUN'] else "Today's board drops at 2:00 PM ET" %}
     <div class="tk9">
-      <div class="tk9-tab"><span class="dot9"></span>LIVE BOARD</div>
+      <div class="tk9-tab"><span class="dot9"></span>{{ 'LIVE BOARD' if plays else 'BOARD PENDING' }}</div>
       <div class="tk9-date">{{ hd9_fecha_txt }} · ET</div>
     </div>
     <div class="bd9">
@@ -1102,16 +1109,16 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           {% else %}
           <span class="ck9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
           <div>
-            <div class="st9-t">Not posted yet</div>
-            <div class="bs9">{{ estado.sub }}</div>
+            <div class="st9-t">No plays posted yet</div>
+            <div class="bs9">{{ _drop9 }}</div>
           </div>
           {% endif %}
         </div>
         {% set _np9 = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
         {% set _ng9 = plays|selectattr('nivel','equalto','GOLD')|list|length %}
         <div class="st9-stats">
-          <div class="stat9 stat9-p"><b>{{ _np9 }}</b><span>PLAT</span></div>
-          <div class="stat9 stat9-g"><b>{{ _ng9 }}</b><span>GOLD</span></div>
+          <div class="stat9 stat9-p"><b>{{ _np9 if plays else '—' }}</b><span>PLAT</span></div>
+          <div class="stat9 stat9-g"><b>{{ _ng9 if plays else '—' }}</b><span>GOLD</span></div>
         </div>
       </div>
     </div>
