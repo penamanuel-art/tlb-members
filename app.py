@@ -11328,6 +11328,7 @@ def _notify_click_telegram(slug):
     if _is_bot_ua(_ua_click):
         print(f"[click-notify] robot ignorado ({slug}): {_ua_click[:60]}", flush=True)
         return False
+    _titulo_click = "🦈"
     if slug == "dashboard":
         # 2026-12-09 (orden de Alex): el botón naranja del email pita
         # igual que el link, diciendo claro que vino del email. Si hay
@@ -11360,14 +11361,17 @@ def _notify_click_telegram(slug):
         # pa' que el /home que sigue NO pite una segunda vez: un solo
         # pitido por entrada.
         if _nombre_click:
-            _texto_click = f"👤 Miembro {_nombre_click} entró al Dashboard"
+            # 2026-12-15 (orden de Alex): la MISMA alerta de entrada al
+            # Dashboard lleva el 👤 en el título y el cuerpo sin emoji.
+            _texto_click = f"Miembro {_nombre_click} entró al Dashboard"
+            _titulo_click = "👤"
         else:
             _texto_click = ("Go to your Dashboard was tapped from the email 👆 "
                             "The member could not be identified.")
     else:
         _texto_click = "Someone just tapped your link! 👆 They're on their way to your page — could be a new member."
     try:
-        enviados = _push_admin_alex("🦈", _texto_click)
+        enviados = _push_admin_alex(_titulo_click, _texto_click)
         if enviados > 0 and slug == "dashboard":
             try:
                 if _uid_click:
@@ -11423,10 +11427,12 @@ def _notify_login_telegram(user):
         return False
     # 2026-10-26 (orden de Alex, diseño 2): solo "Miembro {nombre} entró
     # al Dashboard" — sin email, sin nivel (Free/Platinum) y sin hora.
+    # 2026-12-15 (orden de Alex): el muñequito 👤 SUBE al título (donde
+    # iba el 🦈) y el cuerpo queda sin emoji. Solo en ESTA alerta.
     nombre = _uget(user, "nombre") or "?"
-    text = f"👤 Miembro {nombre} entró al Dashboard"
+    text = f"Miembro {nombre} entró al Dashboard"
     try:
-        enviados = _push_admin_alex("🦈", text)
+        enviados = _push_admin_alex("👤", text)
         if enviados > 0:
             _last_login_notify[key] = now
             return True
