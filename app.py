@@ -29917,13 +29917,18 @@ def api_push_edge():
     body = data.get("body") or "New +EV edge on the board."
     url = data.get("url") or "/ev-board"
     image = data.get("image") or ""
+    # Icono por liga (orden de Alex 2026-12-16): el emisor puede mandar
+    # "icon" con el logo de la liga de la jugada y el service worker lo
+    # usa en vez del icono fijo de la app; sin "icon", la push va igual
+    # que siempre (el SW cae a su icono por defecto).
+    icon = data.get("icon") or ""
     # Filtro por preferencia (pedido Alex 2026-10-08, estilo WGT):
     # notif_type mapea al campo notif_* del usuario.
     notif_type = data.get("notif_type") or "notif_ev"
     allowed_types = {"notif_plays", "notif_graded", "notif_live", "notif_reminder", "notif_ev", "notif_price", "notif_sharp", "notif_masterclass"}
     if notif_type not in allowed_types:
         notif_type = "notif_ev"
-    payload = json.dumps({"title": title, "body": body, "url": url, "image": image})
+    payload = json.dumps({"title": title, "body": body, "url": url, "image": image, "icon": icon})
     db = get_db()
     # Dedupe anti-repetición (2026-10-30, orden de Alex: «ponla una sola vez»):
     # si el MISMO push (título+cuerpo+url+tipo+destinatarios) ya salió hace
@@ -29932,7 +29937,7 @@ def api_push_edge():
     # tras procesar el envío hizo que la free pick llegara 3 veces).
     import hashlib as _hl, time as _tm
     _sig_src = "|".join([
-        str(title), str(body), str(url), str(image), str(notif_type),
+        str(title), str(body), str(url), str(image), str(icon), str(notif_type),
         ",".join(sorted(str(e).lower() for e in (data.get("emails") or []))),
         ",".join(sorted(str(e).lower() for e in (data.get("exclude_emails") or []))),
     ])
