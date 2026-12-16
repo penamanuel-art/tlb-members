@@ -912,32 +912,50 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    usamos en este chat»). Los datos los publica el watcher de
    marcadores en data-board y la proyección la calcula el servidor;
    el poller de abajo refresca cada 30 s sin recargar. ===== */
-.lp-panel{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#20232D;border:1px solid #2A3348;border-radius:20px;padding:18px 16px 8px;margin-top:16px}
-.lp-head{display:flex;align-items:center;gap:8px}
-.lp-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-.01em}
-.lp-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.12em;color:#F87171}
-.lp-live i{width:8px;height:8px;border-radius:50%;background:#F87171;display:block}
-.lp-proj{margin-top:5px;font-size:13px;font-weight:500;color:#69DC9E}
+.lp-panel{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#20232D;border:1px solid #2A3348;border-radius:20px;padding:6px 0;margin-top:14px}
+/* 2026-12-15 ~11:35 PM ET (orden de Alex: «mismo diseño, copia
+   igual», con su foto del panel de Action): el encabezado sale de
+   la tarjeta — «Today:» en blanco con el récord en verde, la línea
+   «Projected:» en verde debajo y los tres iconos (refrescar,
+   ajustes, compartir) a la derecha; la tarjeta lleva SOLO las
+   filas, con las divisorias de borde a borde. Medidas tomadas de
+   los píxeles de su foto (ancho 1320 → pantalla de 402). */
+.lp-head2{display:flex;align-items:flex-start;gap:10px;margin-top:22px}
+.lp-head2-l{flex:1;min-width:0}
+.lp-head2-r{display:flex;gap:4px;padding-top:1px}
+.lp-icobtn{appearance:none;-webkit-appearance:none;background:none;border:0;margin:0;padding:5px;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center}
+.lp-icobtn svg{width:21px;height:21px;display:block}
+.lp-today{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.15;white-space:nowrap}
+.lp-today .lp-tg{color:#69DC9E}
+.lp-today.neg .lp-tg{color:#F87171}
+.lp-proj{margin-top:4px;font-size:13.5px;font-weight:600;color:#69DC9E;white-space:nowrap}
 .lp-proj.neg{color:#F87171}
-.lp-today{margin-top:6px;font-size:15px;font-weight:500;color:#FFFFFF;letter-spacing:-.01em}
-.lp-today.pos{color:#69DC9E}
-.lp-today.neg{color:#F87171}
-/* 2026-12-15 ~10:54 PM ET (orden de Alex, con su captura): el cuadro del ✓ de las filas liquidadas salía muy grande — queda más fino y pequeño, al tamaño de los logos de equipo (40px). */
-.lp-badge{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff}
-.lp-badge.won{background:#5EC98C}
-.lp-badge.lost{background:#F87171}
-.lp-badge.push{background:#565E6E}
 .lp-amt.pos{color:#69DC9E}
 .lp-amt.neg{color:#F87171}
 .lp-amt.neu{color:#9BA0AC}
-.lp-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-top:1px solid #2A3348}
-.lp-ring{flex:0 0 auto;position:relative;width:52px;height:52px;border-radius:14px;background:#20232D;display:flex;align-items:center;justify-content:center}
-.lp-logo{width:40px;height:40px;object-fit:contain;display:block}
-.lp-badge-logo{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;object-fit:contain;display:block;background:#fff;border-radius:50%;padding:2px;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+.lp-row{display:flex;align-items:center;gap:13px;padding:13px 18px;border-top:1px solid #2A3348}
+.lp-row:first-child{border-top:none}
+.lp-ring{flex:0 0 auto;position:relative;width:43px;height:43px;border-radius:11px;background:#30323F;display:flex;align-items:center;justify-content:center}
+.lp-logo{width:33px;height:33px;object-fit:contain;display:block}
+.lp-badge-logo{position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;object-fit:contain;display:block;background:#14161D;border:2px solid #1D2028;border-radius:50%;padding:1px;box-sizing:border-box;box-shadow:0 1px 5px rgba(0,0,0,.45)}
+/* Fila liquidada, forma EXACTA de la foto (precisión de Alex,
+   2026-12-15 ~11:36 PM ET): cuadro verde oscuro redondeado con un
+   CÍRCULO verde claro adentro y el ✓ en verde oscuro dentro del
+   círculo — colores medidos de su foto (cuadro #054B2A, círculo
+   #24D273, marca #00571A). Perdida y empate siguen la misma forma
+   en rojo y gris. El icono es un solo SVG (clase .lp-settle). */
+.lp-settle{flex:0 0 auto;width:43px;height:43px;display:block}
 .lp-main{flex:1;min-width:0}
 .lp-pick{font-size:19px;font-weight:800;color:#fff;white-space:nowrap;letter-spacing:-.01em}
-.lp-score{margin-top:4px;font-size:15px;font-weight:500;color:#9BA0AC;white-space:nowrap}
+.lp-score{margin-top:4px;font-size:14px;font-weight:500;color:#9BA0AC;white-space:nowrap}
+.lp-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
 .lp-amt{font-size:19px;font-weight:800;color:#C6CBD6;white-space:nowrap}
+.lp-book{width:19px;height:19px;border-radius:5px;display:block;object-fit:cover}
+/* DraftKings: el sitio solo tiene su logo completo (wordmark
+   ancho), no un icono cuadrado — distintivo simple con su inicial
+   en su verde, como se acordó. Novig sí tiene icono cuadrado
+   propio en static/img/books/novig.png y se usa ese. */
+.lp-book-dk{width:19px;height:19px;border-radius:5px;background:#53B700;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
 </style>
 
 </head>
@@ -1357,28 +1375,40 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
      recargar la página — el «nunca lo pusiste» de Alex. El JS lo
      muestra en cuanto el payload trae filas y lo oculta si el
      panel muere (limpieza de las 2 AM). #}
-  <div class="pdl-plays-head" id="lpOutsideTitle"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}><h2>Today Projection</h2></div>
-  <section class="lp-panel" id="livePanel"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}>
-    <div class="lp-head">
-      <div class="lp-title">Today's plays</div>
-      <span class="lp-live" id="lpLive"{% if not live_panel.any_live %} style="display:none"{% endif %}><i></i>LIVE</span>
+  {# 2026-12-15 ~11:35 PM ET: encabezado estilo Action (foto de
+     Alex) — «Today:» blanco + récord verde, «Projected:» verde y
+     los tres iconos a la derecha, FUERA de la tarjeta. El id
+     lpOutsideTitle se conserva: el JS lo muestra/oculta con el
+     panel, igual que antes. #}
+  <div class="lp-head2" id="lpOutsideTitle"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}>
+    <div class="lp-head2-l">
+      <div class="lp-today{% if live_panel.today_neg %} neg{% endif %}" id="lpToday"{% if not live_panel.today %} style="display:none"{% endif %}>{% set _tp = live_panel.today.split(' ', 1) %}<span>{{ _tp[0] }}</span>{% if _tp|length > 1 %} <span class="lp-tg">{{ _tp[1] }}</span>{% endif %}</div>
+      <div class="lp-proj{% if live_panel.neg %} neg{% endif %}" id="lpHeadline"{% if not live_panel.headline %} style="display:none"{% endif %}>{{ live_panel.headline }}</div>
     </div>
-    <div class="lp-today{% if live_panel.today_neg %} neg{% elif live_panel.today_pos %} pos{% endif %}" id="lpToday"{% if not live_panel.today %} style="display:none"{% endif %}>{{ live_panel.today }}</div>
-    <div class="lp-proj{% if live_panel.neg %} neg{% endif %}" id="lpHeadline"{% if not live_panel.headline %} style="display:none"{% endif %}>{{ live_panel.headline }}</div>
+    <div class="lp-head2-r">
+      <button type="button" class="lp-icobtn" id="lpRefresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+      <button type="button" class="lp-icobtn" aria-label="Filters"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 8h9M19 8h2M3 16h3M13 16h8"/><circle cx="16" cy="8" r="2.3"/><circle cx="9.5" cy="16" r="2.3"/></svg></button>
+      <button type="button" class="lp-icobtn" id="lpShare" aria-label="Share"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5V3.5"/><path d="M7.5 6L12 2.5 16.5 6"/><path d="M9 10.5H5.5v10h13v-10H15"/></svg></button>
+    </div>
+  </div>
+  <section class="lp-panel" id="livePanel"{% if not (live_panel and live_panel.rows) %} style="display:none"{% endif %}>
     <div id="lpRows">
     {% for r in live_panel.rows %}
       <div class="lp-row">
         {% if r.final %}
-        <div class="lp-badge {{ r.badge_cls }}">{{ r.badge_txt }}</div>
+        {% if r.badge_cls == 'won' %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#054B2A"/><circle cx="21.5" cy="21.5" r="13" fill="#24D273"/><path d="M15.3 22.1l4.3 4.3 8.1-8.6" fill="none" stroke="#00571A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{% elif r.badge_cls == 'lost' %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#4B2027"/><circle cx="21.5" cy="21.5" r="13" fill="#F87171"/><path d="M17.2 17.2l8.6 8.6M25.8 17.2l-8.6 8.6" fill="none" stroke="#571B1B" stroke-width="3.4" stroke-linecap="round"/></svg>{% else %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#39404E"/><circle cx="21.5" cy="21.5" r="13" fill="#9BA0AC"/><path d="M16 18.6h11M16 24.4h11" fill="none" stroke="#22262E" stroke-width="3.4" stroke-linecap="round"/></svg>{% endif %}
         {% else %}
-        <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A3348" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% if r.logo %}<img class="lp-badge-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}{% elif r.logo %}<img class="lp-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}</div>
+        <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="28" height="28" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A3348" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% if r.logo %}<img class="lp-badge-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}{% elif r.logo %}<img class="lp-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}</div>
         {% endif %}
         <div class="lp-main"><div class="lp-pick">{{ r.pick_txt }}</div><div class="lp-score">{{ r.score_txt }}</div></div>
+        <div class="lp-right">
         {% if r.final %}
         <div class="lp-amt {{ r.result_cls }}">{{ r.result_txt }}</div>
         {% else %}
         <div class="lp-amt">{{ r.stake_txt }}</div>
         {% endif %}
+        {% if r.book == 'DraftKings' %}<span class="lp-book-dk" title="DraftKings">D</span>{% elif r.book %}<img class="lp-book" src="{{ url_for('static', filename='img/books/' ~ (r.book|lower|replace(' ', '')) ~ '.png') }}" alt="{{ r.book }}" loading="lazy">{% endif %}
+        </div>
       </div>
     {% endfor %}
     </div>
@@ -1396,32 +1426,54 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         return r.logo ? '<img class="lp-logo" src="' + lpEsc(r.logo) + '" alt="" loading="lazy">' : '';
       }
       var off = (LP_C * (1 - r.ring_pct / 100)).toFixed(1);
-      var s = '<svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A3348" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
+      var s = '<svg width="28" height="28" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A3348" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="' + lpEsc(r.ring_color) + '" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="' + off + '" transform="rotate(-90 18 18)"/></svg>';
       // Fila EN VIVO: anillo + badge del logo en la esquina.
       if(r.logo) s += '<img class="lp-badge-logo" src="' + lpEsc(r.logo) + '" alt="" loading="lazy">';
       return s;
+    }
+    // Icono de liquidada: la forma EXACTA de la foto de Alex
+    // (2026-12-15 ~11:36 PM ET) — cuadro oscuro redondeado, círculo
+    // claro adentro y la marca oscura dentro del círculo. Mismos
+    // SVG que pinta el servidor.
+    function lpSettle(cls){
+      if(cls === 'lost') return '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#4B2027"/><circle cx="21.5" cy="21.5" r="13" fill="#F87171"/><path d="M17.2 17.2l8.6 8.6M25.8 17.2l-8.6 8.6" fill="none" stroke="#571B1B" stroke-width="3.4" stroke-linecap="round"/></svg>';
+      if(cls === 'push') return '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#39404E"/><circle cx="21.5" cy="21.5" r="13" fill="#9BA0AC"/><path d="M16 18.6h11M16 24.4h11" fill="none" stroke="#22262E" stroke-width="3.4" stroke-linecap="round"/></svg>';
+      return '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#054B2A"/><circle cx="21.5" cy="21.5" r="13" fill="#24D273"/><path d="M15.3 22.1l4.3 4.3 8.1-8.6" fill="none" stroke="#00571A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    }
+    function lpBook(r){
+      if(!r.book) return '';
+      if(r.book === 'DraftKings') return '<span class="lp-book-dk" title="DraftKings">D</span>';
+      var f = String(r.book).toLowerCase().replace(/\s/g, '');
+      return '<img class="lp-book" src="/static/img/books/' + lpEsc(f) + '.png" alt="' + lpEsc(r.book) + '" loading="lazy">';
     }
     function lpRender(d){
       var lpT = document.getElementById('lpOutsideTitle');
       if(!d || !d.visible || !d.rows || !d.rows.length){ if(lpT) lpT.style.display = 'none'; lpPanel.style.display = 'none'; return; }
       if(lpT) lpT.style.display = ''; lpPanel.style.display = '';
       var td = document.getElementById('lpToday');
-      if(td){ td.textContent = d.today || ''; td.style.display = d.today ? '' : 'none'; td.classList.toggle('neg', !!d.today_neg); td.classList.toggle('pos', !!d.today_pos); }
+      if(td){
+        var t = d.today || '';
+        td.style.display = t ? '' : 'none';
+        td.classList.toggle('neg', !!d.today_neg);
+        if(t){
+          var sp = t.indexOf(' ');
+          if(sp > 0) td.innerHTML = '<span>' + lpEsc(t.slice(0, sp)) + '</span> <span class="lp-tg">' + lpEsc(t.slice(sp + 1)) + '</span>';
+          else td.textContent = t;
+        }
+      }
       var h = document.getElementById('lpHeadline');
       if(h){ h.textContent = d.headline || ''; h.style.display = d.headline ? '' : 'none'; h.classList.toggle('neg', !!d.neg); }
-      var lv = document.getElementById('lpLive');
-      if(lv){ lv.style.display = d.any_live ? '' : 'none'; }
       var html = '';
       d.rows.forEach(function(r){
         var left, amt;
         if(r.final){
-          left = '<div class="lp-badge ' + lpEsc(r.badge_cls) + '">' + lpEsc(r.badge_txt) + '</div>';
+          left = lpSettle(r.badge_cls);
           amt = '<div class="lp-amt ' + lpEsc(r.result_cls) + '">' + lpEsc(r.result_txt) + '</div>';
         } else {
           left = '<div class="lp-ring">' + lpRing(r) + '</div>';
           amt = '<div class="lp-amt">' + lpEsc(r.stake_txt) + '</div>';
         }
-        html += '<div class="lp-row">' + left + '<div class="lp-main"><div class="lp-pick">' + lpEsc(r.pick_txt) + '</div><div class="lp-score">' + lpEsc(r.score_txt) + '</div></div>' + amt + '</div>';
+        html += '<div class="lp-row">' + left + '<div class="lp-main"><div class="lp-pick">' + lpEsc(r.pick_txt) + '</div><div class="lp-score">' + lpEsc(r.score_txt) + '</div></div><div class="lp-right">' + amt + lpBook(r) + '</div></div>';
       });
       document.getElementById('lpRows').innerHTML = html;
     }
@@ -1433,6 +1485,16 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     }
     lpTick();
     setInterval(lpTick, 30000);
+    // Iconos del encabezado (forma de la foto de Action): refrescar
+    // corre el mismo poller de siempre y compartir usa la hoja
+    // nativa del teléfono (o copia el enlace).
+    var lpRb = document.getElementById('lpRefresh');
+    if(lpRb) lpRb.addEventListener('click', lpTick);
+    var lpSb = document.getElementById('lpShare');
+    if(lpSb) lpSb.addEventListener('click', function(){
+      if(navigator.share){ navigator.share({title: document.title, url: location.href}).catch(function(){}); }
+      else if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(location.href); }
+    });
   })();
   </script>
 
