@@ -11319,12 +11319,10 @@ def _is_bot_ua(ua):
 
 
 def _notify_click_telegram(slug):
-    """Aviso en tiempo real por push y Telegram a Alex cuando tocan
-    un link rastreado. (El nombre conserva "_telegram" por
-    compatibilidad con el llamador; el envío a Telegram se ELIMINÓ
-    el 2026-11-29 por orden de Alex y se RESTAURÓ el 2026-12-16 por
-    orden nueva suya — el espejo por Telegram vive dentro de
-    _push_admin_alex.)
+    """Aviso en tiempo real SOLO por push a Alex cuando tocan un
+    link rastreado. (El nombre conserva "_telegram" por
+    compatibilidad con el llamador; el espejo por Telegram se quitó
+    el 2026-12-16 en 6f4eeec: los avisos de gestión van solo push.)
 
     Nunca bloquea: la push es fail-safe y todo error se traga en
     silencio.
@@ -11383,13 +11381,25 @@ def _notify_click_telegram(slug):
                     _uid_click = _uget(_u_click, "id")
         except Exception:
             _nombre_click = _nombre_click or ""
+        # Fusión del MISMO evento de entrada (2026-12-16): si la
+        # alerta de entrada de este miembro ya salió dentro de la
+        # ventana corta (por /home o por la app), este toque es el
+        # mismo evento y NO suena otra vez — un solo pitido por
+        # entrada entre los tres disparos (clic, /home y app). El
+        # toque se sigue guardando en link_clicks y el redirect no
+        # cambia; la supresión queda en el log de la alerta.
+        if _uid_click and (time.time() - _last_login_notify.get(f"login:{_uid_click}", 0) < _LOGIN_NOTIFY_DEDUPE_SEC):
+            _log_alerta_entrada(
+                f"{_hora_et()} | SUPRIMIDA via=click miembro={_nombre_click} motivo=duplicado-misma-entrada")
+            print(f"[click-notify] duplicado de la misma entrada ({slug}): no suena otra vez", flush=True)
+            return False
         # LA MISMA notificacion de entrada al Dashboard (orden de Alex
         # 2026-12-09 ~3:52 PM ET: «ya teniamos una push notification
         # para cuando un miembro entra al dashboard, es la misma
         # notificacion»): mismo texto exacto que _notify_login_telegram.
-        # Al sonar aqui se marca el cooldown de entrada de ese miembro
-        # pa' que el /home que sigue NO pite una segunda vez: un solo
-        # pitido por entrada.
+        # Al sonar aqui se marca el último envío de la alerta de
+        # entrada de ese miembro pa' que el /home que sigue NO pite
+        # una segunda vez: un solo pitido por entrada.
         if _nombre_click:
             # 2026-12-15 (orden de Alex): la MISMA alerta de entrada al
             # Dashboard lleva el 👤 en el título y el cuerpo sin emoji.
