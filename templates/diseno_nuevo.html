@@ -3722,19 +3722,24 @@ body .dnaf-srow.on{background:rgba(74,222,149,.12) !important}
    acepto que pierdan su degradado dorado/verde: «No importa, está
    bien»); la insignia FREE va en el dorado de la paleta */
 body .tst-tb-card{background:#151E2E !important;background-color:#151E2E !important;background-image:none !important;border:1px solid #263348 !important;border-radius:20px !important}
-/* Bordecito verde con DESVANECIDO en las DOS tarjetas de programa
-   (orden de Alex 2026-12-16 ~2:23-2:24 PM ET): el mismo tratamiento
-   finito de las Hot (espina de 3px a la izquierda + marco de 1px),
-   pero el verde NO va parejo: nace fuerte a la izquierda (#10CC87,
-   el de las Hot) y se va apagando hacia la derecha, pasando por el
-   tenido #175646, hasta perderse en el borde normal #263348 — como
-   el brillo de los banners Bonus/Owner medido el 2026-12-11
-   (brillo a la izquierda que se apaga hacia la derecha). Se pinta
-   con el fondo en capas (relleno plano padding-box / degradado
-   border-box) pa' respetar el radio de 20px; el relleno sigue
-   plano #151E2E, los textos y el tamano NO cambian
-   (box-sizing: border-box). SOLO estas dos tarjetas. */
-body .tst-tb-card{border:1px solid transparent !important;border-left:3px solid transparent !important;background:linear-gradient(#151E2E,#151E2E) padding-box,linear-gradient(90deg,#10CC87 0%,#175646 28%,#263348 62%,#263348 100%) border-box !important}
+/* DESVANECIDO VERDE POR DENTRO en las DOS tarjetas de programa
+   (correccion de Alex 2026-12-16 ~2:31 PM ET: el desvanecido de
+   las 2:23 PM quedo EN EL BORDE y no es ahi — va POR DENTRO de
+   la tarjeta y MAS GRANDE, como en la tarjeta de la referencia).
+   Forma medida en vivo en wiseguyteam.com el mismo dia (CSS
+   servido por su app, no captura): su tarjeta destacada en verde
+   lleva la base plana con borde normal de 1px y el color como
+   RESPLANDOR INTERIOR — radial-gradient(120% 90% at 0 0,
+   rgba(16,204,135,.22), transparente 60%) en su tarjeta hero de
+   programa y linear-gradient(100deg, rgba(16,204,135,.12),
+   transparente 70%) en su banner ancho; su borde es plano, sin
+   degradado y sin espina. Aca igual: fuera el degradado del
+   borde y la espina de 3px; borde normal 1px #263348 y el
+   desvanecido DENTRO, en dos capas sobre el relleno plano
+   #151E2E: el resplandor de la esquina superior izquierda mas
+   el lavado izquierda->derecha que se apaga al 70%. Los textos
+   y los tamanos NO cambian. SOLO estas dos tarjetas. */
+body .tst-tb-card{border:1px solid #263348 !important;background-color:#151E2E !important;background-image:radial-gradient(120% 90% at 0 0,rgba(16,204,135,.22),rgba(16,204,135,0) 60%),linear-gradient(100deg,rgba(16,204,135,.12),rgba(16,204,135,0) 70%) !important}
 body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
 /* «You're already a member» SIN la linea cuadrada alrededor
    (orden de Alex 2026-12-16: «tiene una línea como cuadrada que
