@@ -26353,44 +26353,6 @@ def _tg_send_photo(chat_id, photo_path, caption=""):
 _ULTIMO_TG_ADMIN_OK = False
 
 
-def _tg_admin_alex(texto):
-    """Aviso administrativo a Alex por Telegram (RESTAURADO 2026-12-16,
-    orden de Alex ~3:18 PM ET: «Ponla como estaba antes, que era por
-    Telegram»; ampliación ~3:19 PM ET: «de miembros también»).
-
-    Antes del 2026-11-29 las alertas de entrada al Dashboard y de clic
-    en links salían SOLO por Telegram al chat personal de Alex
-    (CLICK_NOTIFY_CHAT_ID, vía Bot API con timeout corto); ese día se
-    pasaron a push de app y el envío por Telegram se eliminó de
-    _notify_login_telegram y _notify_click_telegram. Hoy Telegram
-    vuelve como canal de TODOS los avisos de gestión que pasan por
-    _push_admin_alex: entrada al Dashboard, clic en link rastreado,
-    registro nuevo, Platinum nuevo, cancelación pedida, suscripción
-    terminada y baja de email. La push de app se queda como canal
-    adicional. Fail-safe total: nunca lanza excepción y el timeout es
-    corto pa' no frenar la carga de ninguna página.
-    """
-    try:
-        if not TELEGRAM_BOT_TOKEN or not CLICK_NOTIFY_CHAT_ID:
-            print("[tg-admin] sin token o sin chat id — no se envió", flush=True)
-            return False
-        payload = json.dumps(
-            {"chat_id": CLICK_NOTIFY_CHAT_ID, "text": texto}
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            "https://api.telegram.org/bot%s/sendMessage" % TELEGRAM_BOT_TOKEN,
-            data=payload, headers={"Content-Type": "application/json"},
-            method="POST")
-        with urllib.request.urlopen(req, timeout=8) as r:
-            body = r.read(500).decode("utf-8", "replace")
-            ok = 200 <= r.status < 300
-            print(f"[tg-admin] telegram HTTP {r.status}: {body[:200]}", flush=True)
-            return ok
-    except Exception as e:
-        print(f"[tg-admin] FAILED: {type(e).__name__}: {e}", flush=True)
-        return False
-
-
 def _push_admin_alex(titulo, cuerpo, url="/admin"):
     """Push SOLO a Alex para eventos de gestión (2026-11-15, pedido por
     Alex): registro nuevo, petición de cancelación y suscripción terminada.
@@ -26414,17 +26376,11 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
         "thesharpteam8@gmail.com",
         "alexpena1509@gmail.com",
     )
-    # Espejo por Telegram (RESTAURADO 2026-12-16, orden de Alex):
-    # TODO aviso que sale por esta función le llega a Alex TAMBIÉN por
-    # Telegram, como estaba antes del 2026-11-29, con el mismo texto
-    # (título + cuerpo en una línea; en la alerta de entrada eso da el
-    # formato histórico «👤 Miembro {nombre} entró al Dashboard»). El
-    # resultado queda en _ULTIMO_TG_ADMIN_OK pa' que las alertas con
-    # cooldown de 24 h (entrada/clic) marquen su marca si el aviso
-    # salió por Telegram aunque la push haya devuelto 0.
-    global _ULTIMO_TG_ADMIN_OK
-    _ULTIMO_TG_ADMIN_OK = _tg_admin_alex(
-        ((titulo + " ") if titulo else "") + (cuerpo or ""))
+    # SIN espejo por Telegram (orden de Alex 2026-12-16 ~3:31 PM ET:
+    # los avisos de gestión van SOLO por push, NO por Telegram — se
+    # quitó el espejo _tg_admin_alex que se había restaurado ese mismo
+    # día). _ULTIMO_TG_ADMIN_OK queda siempre en False: las marcas de
+    # cooldown de entrada/clic dependen solo de la push (enviados > 0).
     try:
         if not (HAVE_WEBPUSH and VAPID_PRIVATE_KEY and VAPID_PUBLIC_KEY and webpush):
             return 0
