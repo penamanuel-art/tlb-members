@@ -1245,6 +1245,53 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   <p class="dn-fineprint">Stakes are shown in units and in dollars. One unit is 1% of your bankroll, so your dollar amounts follow the bankroll you set. Track saves the play to My Bets at your own size, and it grades on its own. <a href="{{ url_for('bankroll') }}">Change your unit</a></p>
   {% endif %}
 
+  {% if hot_home %}
+  <section class="dn-sec">
+    <div class="dn-hot-head">
+      <div>
+        <h2>Hot right now</h2>
+        <p class="dn-hot-sub">Current winning runs, graded plays only</p>
+      </div>
+    </div>
+    <div class="dn-hot-row" id="dnHotRow">
+      {% for c in hot_home %}
+      <article class="dn-hot-card{% if c.temp == 'cold' %} cold{% endif %}">
+        <div class="dn-hot-top"><span class="dn-hot-pill">{{ c.pill }}</span>{% set _hl = {'CBB': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NCAAF': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'NFL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png', 'NHL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png', 'MLB': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png', 'WNBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png'}.get((c.tag or '')|upper, '') %}{% if _hl %}<span class="dn-hot-liga"><img class="dn-hot-ligalogo" src="{{ _hl }}" alt="{{ c.tag }}" loading="lazy" onerror="this.remove()"><span class="dn-hot-tag">{{ c.tag }}</span></span>{% else %}<span class="dn-hot-tag">{{ c.tag }}</span>{% endif %}</div>
+        <div class="dn-hot-num">{{ c.num }}{% if c.word %} <span class="w">{{ c.word }}</span>{% endif %}{% if c.pct %}<span class="dn-hot-pct">{{ c.pct }}%</span>{% endif %}</div>
+        <p class="dn-hot-sub2">{{ c.sub }}</p>
+        {% if c.streak %}<div class="dn-hot-streakrow"><span class="dn-hot-streak">🔥 {{ c.streak }} STRAIGHT WINS</span></div>{% endif %}
+        <div class="dn-hot-dots">{% for r in c.seq %}<span{% if r == 'LOST' %} class="l"{% endif %}></span>{% endfor %}</div>
+        <div class="dn-hot-foot"><span class="dn-hot-note">Graded win or lose</span><button type="button" class="dn-hot-link" onclick="dnHotOpen({{ loop.index0 }})">See the plays ›</button></div>
+      </article>
+      {% endfor %}
+    </div>
+    {% if hot_home|length > 1 %}<div class="dn-hot-track"><div class="dn-hot-fill" id="dnHotFill"></div></div>{% endif %}
+    {% if hot_home|length > 1 %}<div class="dn-hot-pages" id="dnHotPages">{% for c in hot_home %}<span{% if loop.first %} class="on"{% endif %}></span>{% endfor %}</div>{% endif %}
+    <p class="dn-hot-cap">Tap a run for every play in it, wins and losses.</p>
+  </section>
+<script>
+(function(){
+  var row = document.getElementById('dnHotRow'), fill = document.getElementById('dnHotFill');
+  if(!row || !fill) return;
+  var pages = document.getElementById('dnHotPages');
+  function upd(){
+    var max = row.scrollWidth - row.clientWidth;
+    var w = Math.min(100, row.clientWidth / row.scrollWidth * 100);
+    fill.style.width = w + '%';
+    var frac = max > 0 ? row.scrollLeft / max : 0;
+    fill.style.marginLeft = (frac * (100 - w)) + '%';
+    if(pages){
+      var n = pages.children.length, idx = Math.round(frac * (n - 1));
+      for(var i = 0; i < n; i++){ pages.children[i].className = (i === idx) ? 'on' : ''; }
+    }
+  }
+  row.addEventListener('scroll', upd, {passive:true});
+  window.addEventListener('resize', upd);
+  window.addEventListener('load', upd);
+  upd();
+})();
+</script>
+
   {# ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
      pon lo que está en el homepage como ellos»; 2026-12-11 ~12:18 ET,
      colapso a 2 niveles: solo Gold + Platinum, Platinum es la top):
@@ -1500,52 +1547,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   })();
   </script>
 
-  {% if hot_home %}
-  <section class="dn-sec">
-    <div class="dn-hot-head">
-      <div>
-        <h2>Hot right now</h2>
-        <p class="dn-hot-sub">Current winning runs, graded plays only</p>
-      </div>
-    </div>
-    <div class="dn-hot-row" id="dnHotRow">
-      {% for c in hot_home %}
-      <article class="dn-hot-card{% if c.temp == 'cold' %} cold{% endif %}">
-        <div class="dn-hot-top"><span class="dn-hot-pill">{{ c.pill }}</span>{% set _hl = {'CBB': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NCAAF': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'NFL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png', 'NHL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png', 'MLB': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png', 'WNBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png'}.get((c.tag or '')|upper, '') %}{% if _hl %}<span class="dn-hot-liga"><img class="dn-hot-ligalogo" src="{{ _hl }}" alt="{{ c.tag }}" loading="lazy" onerror="this.remove()"><span class="dn-hot-tag">{{ c.tag }}</span></span>{% else %}<span class="dn-hot-tag">{{ c.tag }}</span>{% endif %}</div>
-        <div class="dn-hot-num">{{ c.num }}{% if c.word %} <span class="w">{{ c.word }}</span>{% endif %}{% if c.pct %}<span class="dn-hot-pct">{{ c.pct }}%</span>{% endif %}</div>
-        <p class="dn-hot-sub2">{{ c.sub }}</p>
-        {% if c.streak %}<div class="dn-hot-streakrow"><span class="dn-hot-streak">🔥 {{ c.streak }} STRAIGHT WINS</span></div>{% endif %}
-        <div class="dn-hot-dots">{% for r in c.seq %}<span{% if r == 'LOST' %} class="l"{% endif %}></span>{% endfor %}</div>
-        <div class="dn-hot-foot"><span class="dn-hot-note">Graded win or lose</span><button type="button" class="dn-hot-link" onclick="dnHotOpen({{ loop.index0 }})">See the plays ›</button></div>
-      </article>
-      {% endfor %}
-    </div>
-    {% if hot_home|length > 1 %}<div class="dn-hot-track"><div class="dn-hot-fill" id="dnHotFill"></div></div>{% endif %}
-    {% if hot_home|length > 1 %}<div class="dn-hot-pages" id="dnHotPages">{% for c in hot_home %}<span{% if loop.first %} class="on"{% endif %}></span>{% endfor %}</div>{% endif %}
-    <p class="dn-hot-cap">Tap a run for every play in it, wins and losses.</p>
-  </section>
-<script>
-(function(){
-  var row = document.getElementById('dnHotRow'), fill = document.getElementById('dnHotFill');
-  if(!row || !fill) return;
-  var pages = document.getElementById('dnHotPages');
-  function upd(){
-    var max = row.scrollWidth - row.clientWidth;
-    var w = Math.min(100, row.clientWidth / row.scrollWidth * 100);
-    fill.style.width = w + '%';
-    var frac = max > 0 ? row.scrollLeft / max : 0;
-    fill.style.marginLeft = (frac * (100 - w)) + '%';
-    if(pages){
-      var n = pages.children.length, idx = Math.round(frac * (n - 1));
-      for(var i = 0; i < n; i++){ pages.children[i].className = (i === idx) ? 'on' : ''; }
-    }
-  }
-  row.addEventListener('scroll', upd, {passive:true});
-  window.addEventListener('resize', upd);
-  window.addEventListener('load', upd);
-  upd();
-})();
-</script>
 
   {% if ayer %}
   <section class="dn-yest">
