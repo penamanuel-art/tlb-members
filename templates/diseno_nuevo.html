@@ -1046,22 +1046,22 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        scores queda dentro del bloque sustituido (su destino, Betting
        Lines/Odds, sigue en la barra inferior y el menú) y la fila de
        riesgo depende de datos que esta ruta no calcula. ===== #}
-  {% if previa_hd9 %}
-  {# ===== PREVIA ENCABEZADO OPCIÓN 9 («Verde Sharp neón — contadores»)
-       SOLO pa' la cuenta de Alex (2026-12-15, orden suya en llamada:
-       «Ponme la número nueve... a mí solo en mi Dashboard para yo ver
-       cómo se ve»). Forma y colores exactos de la opción 9 del Space
-       de opciones (clases .hd9). Datos vivos: saludo y nombre de la
-       ruta, fecha corta del día (hd9_fecha_txt) y los conteos reales
-       de la card de hoy calculados de `plays`, igual que la tarjeta
-       normal. Los miembros ven la .pdl-board de siempre en el else.
-       Estado en espera (aprobado por Alex el 2026-12-15, «Móntalo así
-       en mi previa»; forma limpia corregida por él la misma noche —
-       «eso se ve feísimo... dos líneas. No.»): sin jugadas de hoy la
-       pestaña dice «BOARD PENDING», NO va el título «Tonight's /
-       Today's Action» ni los contadores, y la caja dice «Today's
-       board is not posted yet» con la hora real de salida según el
-       día ET (2:00 PM ET lun–vie, 11:00 AM ET sáb–dom). ===== #}
+  {# ===== ENCABEZADO OPCIÓN 9 («Verde Sharp neón — contadores»)
+       PUBLICADO pa' TODOS los miembros (2026-12-15: fue previa solo
+       de la cuenta de Alex durante el día; él lo aprobó ajuste a
+       ajuste en llamada y ordenó ~21:57 ET «Sí, déjala así y
+       publícala ahora en vivo»). Es EL encabezado único del
+       Dashboard: la tarjeta .pdl-board anterior se retiró — no hay
+       dos encabezados. Forma y colores exactos de la opción 9 del
+       Space de opciones (clases .hd9). Datos vivos: saludo y nombre
+       de la ruta, fecha corta del día (hd9_fecha_txt) y los conteos
+       reales de la card de hoy calculados de `plays`. Estado en
+       espera (aprobado por Alex el 2026-12-15): sin jugadas de hoy
+       la pestaña dice «BOARD PENDING», NO va el título «Tonight's /
+       Today's Action» ni los contadores ni la línea .bl9, y la caja
+       dice «Today's board is not posted yet» con la hora real de
+       salida según el día ET (2:00 PM ET lun–vie, 11:00 AM ET
+       sáb–dom). ===== #}
   <style>
   .hd9{background:linear-gradient(160deg,#232732,#1C1F28);border:1.5px solid #1B7A46;border-radius:12px;padding:0;overflow:hidden;margin-top:14px;color:#FFFFFF}
   .hd9 .tk9{display:flex;justify-content:space-between;align-items:stretch;background:#14532D;min-height:38px}
@@ -1142,37 +1142,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% endif %}
     </div>
   </section>
-  {% else %}
-  <section class="pdl-board" id="dnBoard">
-    <div class="pdl-date">{{ fecha|upper }} · ET</div>
-    <div class="pdl-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
-    <h1 class="pdl-title">Today's <span>board</span></h1>
-    <a class="pdl-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
-    <div class="pdl-status">
-      {% if plays %}
-      <span class="pdl-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#000000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-      {% else %}
-      <span class="pdl-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
-      {% endif %}
-      <div>
-        {% if plays %}
-        {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
-        {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
-        {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
-        {% set _partes = [] %}
-        {% if _np %}{% set _ = _partes.append('Platinum: ' ~ _np ~ ' play' ~ ('s' if _np != 1 else '')) %}{% endif %}
-        {% if _ng %}{% set _ = _partes.append('Gold: ' ~ _ng ~ ' play' ~ ('s' if _ng != 1 else '')) %}{% endif %}
-        {% if _nf %}{% set _ = _partes.append('Free: ' ~ _nf ~ ' play' ~ ('s' if _nf != 1 else '')) %}{% endif %}
-        <div class="pdl-status-t">Today's board is posted</div>
-        <p class="pdl-status-p">{{ _partes|join('. ') }}. On the board right now.</p>
-        {% else %}
-        <div class="pdl-status-t">Not posted yet</div>
-        <p class="pdl-status-p">{{ estado.sub }}</p>
-        {% endif %}
-      </div>
-    </div>
-  </section>
-  {% endif %}
 
   <div class="pdl-plays-head" id="dnYourPlays">
     <h2>Your plays</h2>
