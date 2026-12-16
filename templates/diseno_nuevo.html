@@ -3680,6 +3680,14 @@ body .tstf-perfo{border-top-color:#263348 !important}
 body .tstf-perfo::before,body .tstf-perfo::after{
   background:#0B1220 !important;border-color:#263348 !important}
 body .tstf-pill{background:#4ADE95 !important;color:#0B1220 !important}
+/* Pastilla OFFICIALS de la tarjeta de jugada MAS PEQUENITA y fina
+   (orden de Alex 2026-12-16 ~2:25 PM ET: pa' que la tarjeta luzca
+   menos rustica): SOLO esta tirita — letra 15px -> 12px, peso
+   700 -> 600, padding 7px 14px -> 5px 10px, letter-spacing
+   1.5px -> 1.2px, radio 8px -> 7px. Sigue legible; nada mas de
+   la tarjeta se toca (ni el VERIFIED, ni precios, ni equipos,
+   ni la rayita). */
+body .tstf-pill{font-size:12px !important;font-weight:600 !important;letter-spacing:1.2px !important;padding:5px 10px !important;border-radius:7px !important}
 body .tstf-track{background:#4ADE95 !important;border-color:#4ADE95 !important;color:#0B1220 !important}
 body .tstf-tracked{color:#4ADE95 !important;border-color:rgba(74,222,149,.38) !important}
 body .tstf-val .usd{color:#4ADE95 !important}
@@ -3714,6 +3722,19 @@ body .dnaf-srow.on{background:rgba(74,222,149,.12) !important}
    acepto que pierdan su degradado dorado/verde: «No importa, está
    bien»); la insignia FREE va en el dorado de la paleta */
 body .tst-tb-card{background:#151E2E !important;background-color:#151E2E !important;background-image:none !important;border:1px solid #263348 !important;border-radius:20px !important}
+/* Bordecito verde con DESVANECIDO en las DOS tarjetas de programa
+   (orden de Alex 2026-12-16 ~2:23-2:24 PM ET): el mismo tratamiento
+   finito de las Hot (espina de 3px a la izquierda + marco de 1px),
+   pero el verde NO va parejo: nace fuerte a la izquierda (#10CC87,
+   el de las Hot) y se va apagando hacia la derecha, pasando por el
+   tenido #175646, hasta perderse en el borde normal #263348 — como
+   el brillo de los banners Bonus/Owner medido el 2026-12-11
+   (brillo a la izquierda que se apaga hacia la derecha). Se pinta
+   con el fondo en capas (relleno plano padding-box / degradado
+   border-box) pa' respetar el radio de 20px; el relleno sigue
+   plano #151E2E, los textos y el tamano NO cambian
+   (box-sizing: border-box). SOLO estas dos tarjetas. */
+body .tst-tb-card{border:1px solid transparent !important;border-left:3px solid transparent !important;background:linear-gradient(#151E2E,#151E2E) padding-box,linear-gradient(90deg,#10CC87 0%,#175646 28%,#263348 62%,#263348 100%) border-box !important}
 body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
 /* «You're already a member» SIN la linea cuadrada alrededor
    (orden de Alex 2026-12-16: «tiene una línea como cuadrada que
