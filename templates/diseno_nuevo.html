@@ -1078,6 +1078,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .hd9 .st9-main{flex:1.2;display:flex;align-items:center;gap:11px;padding:14px 12px;min-width:0}
   .hd9 .ck9{flex:0 0 auto;width:42px;height:42px;border-radius:11px;background:rgba(105,220,158,.13);border:1px solid rgba(105,220,158,.55);display:flex;align-items:center;justify-content:center}
   .hd9 .st9-t{font-size:16px;font-weight:700;color:#FFFFFF}
+  .hd9 .st9-t.big9{font-size:21px}
   .hd9 .bs9{font-size:13px;color:#8FAE99}
   .hd9 .st9-stats{flex:1;display:flex;border-left:1px solid #1E4630}
   .hd9 .stat9{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px}
@@ -1103,7 +1104,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           {% if plays %}
           <span class="ck9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
           <div>
-            <div class="st9-t">Board Live</div>
+            <div class="st9-t big9">Board Live</div>
             <div class="bs9">Plays active {{ 'tonight' if hd9_cuando == "Tonight's" else 'today' }}</div>
           </div>
           {% else %}
@@ -1117,7 +1118,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% set _np9 = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
         {% set _ng9 = plays|selectattr('nivel','equalto','GOLD')|list|length %}
         <div class="st9-stats">
-          <div class="stat9 stat9-p"><b>{{ _np9 if plays else '—' }}</b><span>PLAT</span></div>
+          <div class="stat9 stat9-p"><b>{{ _np9 if plays else '—' }}</b><span>SHARP EDGE</span></div>
           <div class="stat9 stat9-g"><b>{{ _ng9 if plays else '—' }}</b><span>GOLD</span></div>
         </div>
       </div>
