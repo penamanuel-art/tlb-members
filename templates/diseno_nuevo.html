@@ -3667,13 +3667,32 @@ body .pdl-watch{background:#4ADE95 !important;border-color:#4ADE95 !important;co
   padding:7px 13px !important;font-size:13.5px !important;gap:7px !important}
 body .pdl-watch-ic svg{width:18px !important;height:18px !important}
 /* Tarjeta de jugada: plana de la paleta, division de abajo en el
-   fondo, rayita izquierda en el verde de la paleta */
-body .tstf-card{background:#151E2E !important;background-image:none !important;
+   fondo, rayita izquierda en el verde de la paleta.
+   DESVANECIDO VERDE POR DENTRO tambien en la tarjeta de jugada
+   (orden de Alex 2026-12-16 ~3:02 PM ET: «ponle el fondo del
+   desvanecido»): el MISMO resplandor interior de las tarjetas
+   de programa, con sus dos capas y sus valores exactos —
+   radial-gradient(120% 90% at 0 0, rgba(16,204,135,.22),
+   transparente 60%) + linear-gradient(100deg,
+   rgba(16,204,135,.12), transparente 70%) — sobre el fondo de
+   la tarjeta COMPLETA, conservando su estructura de DOS TONOS:
+   la parte de arriba sigue en #151E2E y la de abajo
+   (.tstf-abajo, bajo el Posted y la rayita punteada) sigue en
+   #0B1220, con el corte visible. La tarjeta lleva las dos
+   capas sobre su tono; en la parte de abajo continua el lavado
+   izquierda->derecha (la capa lineal, que es la que llega a
+   esa altura: el radial de la esquina ya se apago antes de la
+   division) sobre el tono oscuro con la misma fuerza, pa' que
+   el resplandor nazca a la izquierda y se apague hacia la
+   derecha a todo lo alto sin recomenzar en la division.
+   Bordes, rayita izquierda, sombra, rayita punteada, pastilla
+   OFFICIALS, textos y tamanos NO se tocan. */
+body .tstf-card{background:radial-gradient(120% 90% at 0 0,rgba(16,204,135,.22),rgba(16,204,135,0) 60%) padding-box,linear-gradient(100deg,rgba(16,204,135,.12),rgba(16,204,135,0) 70%) padding-box,linear-gradient(#151E2E,#151E2E) padding-box !important;background-color:#151E2E !important;
   border-top-color:#263348 !important;border-right-color:#263348 !important;
   border-bottom-color:#263348 !important;
   border-left:2px solid #4ADE95 !important;
   box-shadow:inset 3px 0 6px -3px rgba(74,222,149,.55),-2px 0 10px -4px rgba(74,222,149,.45) !important}
-body .tstf-abajo{background:#0B1220 !important}
+body .tstf-abajo{background:linear-gradient(100deg,rgba(16,204,135,.12),rgba(16,204,135,0) 70%) padding-box,linear-gradient(#0B1220,#0B1220) padding-box !important;background-color:#0B1220 !important}
 body .tstf-btn{background:#0B1220 !important;border-color:#263348 !important}
 body .tstf-datos{background:#0B1220 !important;border-color:#263348 !important}
 body .tstf-perfo{border-top-color:#175646 !important}
