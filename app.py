@@ -23888,7 +23888,8 @@ def admin_api_stripe_reconcile():
     stripe.api_key = STRIPE_SECRET_KEY
     db = get_db()
     _CASA = {"pena.manuel@myyahoo.com", "alexpena1509@gmail.com",
-             "thesharpteam8@gmail.com", "system@value.local"}
+             "thesharpteam8@gmail.com", "system@value.local",
+             "alexpenathasharp@gmail.com"}
     _VIVOS = ("active", "trialing")
     _TERMINALES = ("canceled", "unpaid", "incomplete_expired")
     rows = db.execute(
