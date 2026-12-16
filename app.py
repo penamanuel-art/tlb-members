@@ -2351,7 +2351,7 @@ def notify_new_member(nombre: str, email: str):
     try:
         _push_admin_alex(
             "🎉 New member registered",
-            f"{nombre} ({email}) just joined The Sharp Team.")
+            f"{nombre}\n{email}\nJust joined The Sharp Team")
     except Exception:
         pass
 
@@ -21966,7 +21966,7 @@ def admin_api_push_test_admin():
     tipo = (data.get("tipo") or "").strip().lower()
     muestras = {
         "registro": ("TEST · 🎉 New member registered",
-                     "Test alert — Test Member (test@example.com) just joined The Sharp Team."),
+                     "Test Member\ntest@example.com\nJust joined The Sharp Team"),
         "cancelacion": ("TEST · ⚠️ Cancellation requested",
                         "Test alert — Test Member (test@example.com) asked to cancel their membership."),
         "baja": ("TEST · 🔴 Subscription ended",
