@@ -11421,8 +11421,14 @@ _last_login_notify = {}
 # El cooldown de 24 h por miembro (2026-10-26) se ELIMINÓ el
 # 2026-12-16 por orden expresa de Alex (~3:59 PM ET): «Yo la quiero
 # cada vez que uno entre. Si yo entro cien veces que suene cien
-# veces.» Este dict ya NO frena la alerta de entrada; lo sigue
-# escribiendo el aviso de clic (/go) como registro, sin efecto.
+# veces.» Este dict ya NO es un cooldown: guarda la hora del último
+# ENVÍO de la alerta por miembro y solo fusiona, dentro de una
+# ventana corta de segundos, los disparos del MISMO evento de
+# entrada (/home + /api/app-mode + clic del email llegan casi a la
+# vez y son UNA sola entrada). Pasada la ventana, la próxima
+# entrada suena otra vez. Lo escriben _notify_login_telegram al
+# enviar y el aviso de clic (/go) cuando su push sale.
+_LOGIN_NOTIFY_DEDUPE_SEC = 20  # ventana de fusión del mismo evento, en memoria
 
 
 def _hora_et():
@@ -11466,7 +11472,12 @@ def _notify_login_telegram(user, via="home"):
     antes solo salía desde /home y quien entraba por la app contaba
     la entrada pero el aviso nunca sonaba; (2) SIN cooldown: fuera el
     freno de 24 h por miembro — «Yo la quiero cada vez que uno entre.
-    Si yo entro cien veces que suene cien veces.»; (3) LOG
+    Si yo entro cien veces que suene cien veces.» — con UNA sola
+    fusión permitida: los disparos del MISMO evento de entrada
+    (/home, app y clic del email, casi simultáneos) se unen en un
+    solo aviso dentro de una ventana de 20 s, porque Alex reportó
+    que llegaba DOBLE; entradas pasados esos segundos suenan otra
+    vez; (3) LOG
     OBLIGATORIO: cada disparo, envío y supresión queda registrado con
     hora (_log_alerta_entrada), pa' que nunca más muera en silencio
     sin rastro.
@@ -11490,6 +11501,18 @@ def _notify_login_telegram(user, via="home"):
         _log_alerta_entrada(
             f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=bot-ua")
         return False
+    # Fusión del MISMO evento de entrada (2026-12-16): /home, la
+    # apertura como app y el clic del email disparan casi a la vez
+    # por UNA entrada; si esta alerta ya salió pa' este miembro
+    # dentro de la ventana corta, este disparo es el duplicado y se
+    # une (queda en el log como SUPRIMIDA). NO es cooldown: pasada
+    # la ventana, la próxima entrada suena otra vez.
+    key = f"login:{_uget(user, 'id')}"
+    now = time.time()
+    if now - _last_login_notify.get(key, 0) < _LOGIN_NOTIFY_DEDUPE_SEC:
+        _log_alerta_entrada(
+            f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=duplicado-misma-entrada")
+        return False
     # 2026-10-26 (orden de Alex, diseño 2): solo "Miembro {nombre} entró
     # al Dashboard" — sin email, sin nivel (Free/Platinum) y sin hora.
     # 2026-12-15 (orden de Alex): el muñequito 👤 SUBE al título (donde
@@ -11497,6 +11520,8 @@ def _notify_login_telegram(user, via="home"):
     text = f"Miembro {nombre} entró al Dashboard"
     try:
         enviados = _push_admin_alex("👤", text)
+        if enviados > 0:
+            _last_login_notify[key] = now
         _log_alerta_entrada(
             f"{_hora_et()} | DISPARO via={via} miembro={nombre} ({email}) ENVIO sent={enviados}")
         return enviados > 0
