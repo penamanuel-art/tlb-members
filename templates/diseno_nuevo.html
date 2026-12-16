@@ -945,6 +945,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    #24D273, marca #00571A). Perdida y empate siguen la misma forma
    en rojo y gris. El icono es un solo SVG (clase .lp-settle). */
 .lp-settle{flex:0 0 auto;width:43px;height:43px;display:block}
+.lp-sbox{flex:0 0 auto;position:relative;width:43px;height:43px}
 .lp-main{flex:1;min-width:0}
 .lp-pick{font-size:19px;font-weight:800;color:#fff;white-space:nowrap;letter-spacing:-.01em}
 .lp-score{margin-top:4px;font-size:14px;font-weight:500;color:#9BA0AC;white-space:nowrap}
@@ -1396,7 +1397,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     {% for r in live_panel.rows %}
       <div class="lp-row">
         {% if r.final %}
-        {% if r.badge_cls == 'won' %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#054B2A"/><circle cx="21.5" cy="21.5" r="13" fill="#24D273"/><path d="M15.3 22.1l4.3 4.3 8.1-8.6" fill="none" stroke="#00571A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{% elif r.badge_cls == 'lost' %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#4B2027"/><circle cx="21.5" cy="21.5" r="13" fill="#F87171"/><path d="M17.2 17.2l8.6 8.6M25.8 17.2l-8.6 8.6" fill="none" stroke="#571B1B" stroke-width="3.4" stroke-linecap="round"/></svg>{% else %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#39404E"/><circle cx="21.5" cy="21.5" r="13" fill="#9BA0AC"/><path d="M16 18.6h11M16 24.4h11" fill="none" stroke="#22262E" stroke-width="3.4" stroke-linecap="round"/></svg>{% endif %}
+        <div class="lp-sbox">{% if r.badge_cls == 'won' %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#054B2A"/><circle cx="21.5" cy="21.5" r="13" fill="#24D273"/><path d="M15.3 22.1l4.3 4.3 8.1-8.6" fill="none" stroke="#00571A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>{% elif r.badge_cls == 'lost' %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#4B2027"/><circle cx="21.5" cy="21.5" r="13" fill="#F87171"/><path d="M17.2 17.2l8.6 8.6M25.8 17.2l-8.6 8.6" fill="none" stroke="#571B1B" stroke-width="3.4" stroke-linecap="round"/></svg>{% else %}<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#39404E"/><circle cx="21.5" cy="21.5" r="13" fill="#9BA0AC"/><path d="M16 18.6h11M16 24.4h11" fill="none" stroke="#22262E" stroke-width="3.4" stroke-linecap="round"/></svg>{% endif %}{% if r.logo %}<img class="lp-badge-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}</div>
         {% else %}
         <div class="lp-ring">{% if r.ring_pct is not none %}<svg width="28" height="28" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="#2A3348" stroke-width="4.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ r.ring_color }}" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ (97.4 * (1 - r.ring_pct / 100))|round(1) }}" transform="rotate(-90 18 18)"/></svg>{% if r.logo %}<img class="lp-badge-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}{% elif r.logo %}<img class="lp-logo" src="{{ r.logo }}" alt="" loading="lazy">{% endif %}</div>
         {% endif %}
@@ -1435,10 +1436,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     // (2026-12-15 ~11:36 PM ET) — cuadro oscuro redondeado, círculo
     // claro adentro y la marca oscura dentro del círculo. Mismos
     // SVG que pinta el servidor.
-    function lpSettle(cls){
-      if(cls === 'lost') return '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#4B2027"/><circle cx="21.5" cy="21.5" r="13" fill="#F87171"/><path d="M17.2 17.2l8.6 8.6M25.8 17.2l-8.6 8.6" fill="none" stroke="#571B1B" stroke-width="3.4" stroke-linecap="round"/></svg>';
-      if(cls === 'push') return '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#39404E"/><circle cx="21.5" cy="21.5" r="13" fill="#9BA0AC"/><path d="M16 18.6h11M16 24.4h11" fill="none" stroke="#22262E" stroke-width="3.4" stroke-linecap="round"/></svg>';
-      return '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#054B2A"/><circle cx="21.5" cy="21.5" r="13" fill="#24D273"/><path d="M15.3 22.1l4.3 4.3 8.1-8.6" fill="none" stroke="#00571A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    function lpSettle(r){
+      var cls = r.badge_cls, s;
+      if(cls === 'lost') s = '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#4B2027"/><circle cx="21.5" cy="21.5" r="13" fill="#F87171"/><path d="M17.2 17.2l8.6 8.6M25.8 17.2l-8.6 8.6" fill="none" stroke="#571B1B" stroke-width="3.4" stroke-linecap="round"/></svg>';
+      else if(cls === 'push') s = '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#39404E"/><circle cx="21.5" cy="21.5" r="13" fill="#9BA0AC"/><path d="M16 18.6h11M16 24.4h11" fill="none" stroke="#22262E" stroke-width="3.4" stroke-linecap="round"/></svg>';
+      else s = '<svg class="lp-settle" viewBox="0 0 43 43" aria-hidden="true"><rect width="43" height="43" rx="11" fill="#054B2A"/><circle cx="21.5" cy="21.5" r="13" fill="#24D273"/><path d="M15.3 22.1l4.3 4.3 8.1-8.6" fill="none" stroke="#00571A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      if(r.logo) s += '<img class="lp-badge-logo" src="' + lpEsc(r.logo) + '" alt="" loading="lazy">';
+      return '<div class="lp-sbox">' + s + '</div>';
     }
     function lpBook(r){
       if(!r.book) return '';
@@ -1467,7 +1471,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       d.rows.forEach(function(r){
         var left, amt;
         if(r.final){
-          left = lpSettle(r.badge_cls);
+          left = lpSettle(r);
           amt = '<div class="lp-amt ' + lpEsc(r.result_cls) + '">' + lpEsc(r.result_txt) + '</div>';
         } else {
           left = '<div class="lp-ring">' + lpRing(r) + '</div>';
