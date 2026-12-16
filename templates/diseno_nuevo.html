@@ -3676,10 +3676,21 @@ body .pdl-watch-ic svg{width:18px !important;height:18px !important}
    vuelve a su verde brillante #69DC9E de antes de hoy (se
    deshace el tinte #175646 de f50dca8: su regla fuerte se
    retira y la regla de este bloque vuelve a #263348, como
-   estaba; manda el #69DC9E del bloque de la Vuelta). */
-body .tstf-card{background:#151E2E !important;background-image:none !important;
-  border-top-color:#263348 !important;border-right-color:#263348 !important;
-  border-bottom-color:#263348 !important;
+   estaba; manda el #69DC9E del bloque de la Vuelta).
+   DESVANECIDO SOLO EN EL BORDE DERECHO (orden de Alex
+   2026-12-16 ~5:15 PM ET): el marco desvanecido de las
+   tarjetas de programa (.tst-tb-card) copiado en espejo al
+   lado DERECHO de la de jugada — a la izquierda ya va su
+   tirita 3D (#4ADE95, intacta). Empieza gordito (3px) y
+   fuerte en #10CC87 pegado al borde derecho y se apaga
+   hacia la izquierda pasando por #175646 (72%) hasta
+   #263348 (38%), con el mismo mecanismo en capas de las
+   de programa: relleno plano #151E2E en padding-box y el
+   degradado del marco en border-box. NADA adentro: el
+   interior sigue plano en dos tonos y la rayita punteada
+   sigue #69DC9E. */
+body .tstf-card{border-top:1px solid transparent !important;border-bottom:1px solid transparent !important;border-right:3px solid transparent !important;
+  background:linear-gradient(#151E2E,#151E2E) padding-box,linear-gradient(90deg,#263348 0%,#263348 38%,#175646 72%,#10CC87 100%) border-box !important;background-color:#151E2E !important;
   border-left:2px solid #4ADE95 !important;
   box-shadow:inset 3px 0 6px -3px rgba(74,222,149,.55),-2px 0 10px -4px rgba(74,222,149,.45) !important}
 body .tstf-abajo{background:#0B1220 !important}
