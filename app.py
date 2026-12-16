@@ -6277,6 +6277,11 @@ def live_panel_payload(platinum):
                 "_srank": (0 if fact.get("state") == "in" else
                            1 if fact.get("state") == "post" else 2),
                 "play_id": play.get("id"),
+                # 2026-12-15: la casa de la jugada pa' el icono de la
+                # fila en el panel (copia de la forma de Action que
+                # pidió Alex). Solo se EXPONE el dato; no cambia
+                # ninguna lógica del panel.
+                "book": (play.get("casa") or ""),
                 "state": fact.get("state"),
                 "strip_txt": strip_txt,
                 "strip_score": strip_score,
