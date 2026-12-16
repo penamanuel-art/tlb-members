@@ -3599,5 +3599,109 @@ body .pdl-refresh,body .dn-chan-btn,body .dn-hot-pct{
 body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
 body .tstf-tracked{color:#14C8B4 !important}
 </style>
+{% if is_alex and request.args.get('prueba') == 'paleta-alex' %}
+<style>
+/* PRUEBA paleta de Alex SOLO pa' su sesion de dueno (2026-12-16,
+   orden suya en llamada: «Póngalo en el dashboard a mí, a mí solo,
+   para yo ver cómo quedan»): fondo #0B1220, tarjetas #151E2E,
+   borde #263348, texto #F5F7FA, texto suave #A7B1C2, verde
+   #4ADE95, dorado #F2C14E — los codigos exactos que el dicto.
+   Solo entra con ?prueba=paleta-alex en su sesion; los miembros
+   siguen viendo el tema en vivo (candidato 2) sin cambio alguno.
+   El rojo LOST y la pastilla HOT rosa se quedan como estan hoy
+   (la paleta no trae equivalente). Va AL FINAL pa' que mande
+   sobre los demas grupos de tema. */
+:root{
+  --bg-app:#0B1220; --bg-header:rgba(11,18,32,.94);
+  --bg-surface:#151E2E; --bg-card:#151E2E; --bg-chip:#151E2E;
+  --bg-pill:#151E2E; --border-subtle:#263348;
+  --border-strong:rgba(74,222,149,.38); --accent:#4ADE95;
+  --accent-soft:#4ADE95; --accent-ink:#0B1220;
+  --accent-glow:rgba(74,222,149,.22); --text-main:#F5F7FA;
+  --text-muted:#A7B1C2; --text-dim:#A7B1C2;
+  --bg:#0B1220 !important; --panel:#151E2E !important;
+  --panel2:#0B1220 !important; --surf2:#151E2E !important;
+  --surface:#151E2E !important; --surface2:#151E2E !important;
+  --line:#263348 !important; --border:#263348 !important;
+  --acc:#4ADE95 !important; --accent:#4ADE95 !important;
+  --accbg:rgba(74,222,149,.10) !important;
+  --accline:rgba(74,222,149,.42) !important;
+  --txt:#F5F7FA !important; --text:#F5F7FA !important;
+  --mut:#A7B1C2 !important; --faint:#A7B1C2 !important;
+  --muted:#A7B1C2 !important;
+}
+body{background:#0B1220 !important;color:#F5F7FA !important}
+body .dn-top{background:rgba(11,18,32,.94) !important}
+/* Tarjetas y paneles: planos de la paleta, borde de la paleta */
+body .lp-panel,body .pdl-board,body .dn-hot-card,body .tst-strip,
+body .dn-chan-card,body .dn-hero-card,body .dn-board,
+body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
+body .dnaf,body .pdl-empty,body .dn-sheet-sum,body .dn-mem.big,
+body .dn-bubble,body .v5pop-in,body #tourCard,
+body .tstc-bubble,body .dn-sheet,body .v5-sheet,body .dn-modal,
+body .tst-modal,body .dn-card,body .dn-panel,body .dn-box,
+body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
+  background:#151E2E !important;background-image:none !important;
+  border-color:#263348 !important;border-radius:20px !important}
+body .dn-hot-card{border:1px solid #263348 !important}
+body .dn-hot-card.cold{border-left-color:#F87171 !important}
+/* Tarjeta del board: caja de estado en el fondo, boton en verde */
+body .pdl-status{background:#0B1220 !important;border-color:#263348 !important}
+body .pdl-status-ic{color:#4ADE95 !important}
+body .pdl-title span{color:#4ADE95 !important}
+body .pdl-watch{background:#4ADE95 !important;border-color:#4ADE95 !important;color:#0B1220 !important}
+/* Tarjeta de jugada: plana de la paleta, division de abajo en el
+   fondo, rayita izquierda en el verde de la paleta */
+body .tstf-card{background:#151E2E !important;background-image:none !important;
+  border-top-color:#263348 !important;border-right-color:#263348 !important;
+  border-bottom-color:#263348 !important;
+  border-left:2px solid #4ADE95 !important;
+  box-shadow:inset 3px 0 6px -3px rgba(74,222,149,.55),-2px 0 10px -4px rgba(74,222,149,.45) !important}
+body .tstf-abajo{background:#0B1220 !important}
+body .tstf-btn{background:#0B1220 !important;border-color:#263348 !important}
+body .tstf-datos{background:#0B1220 !important;border-color:#263348 !important}
+body .tstf-perfo{border-top-color:#263348 !important}
+body .tstf-perfo::before,body .tstf-perfo::after{
+  background:#0B1220 !important;border-color:#263348 !important}
+body .tstf-pill{background:#4ADE95 !important;color:#0B1220 !important}
+body .tstf-track{background:#4ADE95 !important;border-color:#4ADE95 !important;color:#0B1220 !important}
+body .tstf-tracked{color:#4ADE95 !important;border-color:rgba(74,222,149,.38) !important}
+body .tstf-val .usd{color:#4ADE95 !important}
+body .tstf-liga{color:#A7B1C2 !important}
+body .tstf-bloque{border-left-color:#4ADE95 !important}
+body .tstf-badge{color:#4ADE95 !important;border-color:rgba(74,222,149,.38) !important;background:rgba(74,222,149,.10) !important}
+body .tstf-badge.won{color:#4ADE95 !important;border-color:rgba(74,222,149,.42) !important;background:rgba(74,222,149,.10) !important}
+body .v5m{border-top-color:#263348 !important;border-left-color:#4ADE95 !important}
+body .v8-divider,body .v8-pdiv{background:#4ADE95 !important}
+body .v8-hdrband{border-bottom-color:#4ADE95 !important}
+body .tstf-div{background:#4ADE95 !important}
+/* Botones principales en verde lleno, acentos en verde */
+body .dn-viewpicks,body .dn-view,body .dn-risk-pill,body .dn-cta,
+body .dn-sheet-done,body .dn-sheet-save,body .dnaf-go,body .dn-al-push,
+body .dn-bubble .dn-b-btn,body .tst-strip-btn.gold,body .tst-modal-update,
+body .v5c-matched,body .gold{background:#4ADE95 !important;border-color:#4ADE95 !important;color:#0B1220 !important}
+body .dn-strip,body .pdl-title span,body .gold,body .dn-tb-btn,body .dn-tb-x,body .pdl-state,
+body .lp-proj,body .v8-level{color:#4ADE95 !important}
+body .dn-tb-btn,body .dn-tb-x,body .pdl-state{border-color:rgba(74,222,149,.55) !important}
+body [style*="color:#14C8B4"],body [style*="color: #14C8B4"]{color:#4ADE95 !important}
+body [style*="background:#14C8B4"],body [style*="background: #14C8B4"]{background:#4ADE95 !important}
+body [style*="border-color:#14C8B4"],body [style*="border-color: #14C8B4"]{border-color:#4ADE95 !important}
+/* Bloques internos */
+body .dnaf{border-color:#263348 !important}
+body .dnaf-block,body .dnaf-guide-logo,
+body .dnaf-bar,body .dnaf-srow,body .tst-strip-btn,body .tst-sheet-field,
+body .pdl-refresh,body .dn-chan-btn,body .dn-hot-pct{
+  background:#151E2E !important;background-image:none !important;
+  border-color:#263348 !important}
+body .dnaf-srow.on{background:rgba(74,222,149,.12) !important}
+/* Tarjetas de programa planas con la paleta (en esta prueba Alex
+   acepto que pierdan su degradado dorado/verde: «No importa, está
+   bien»); la insignia FREE va en el dorado de la paleta */
+body .tst-tb-card{background:#151E2E !important;background-color:#151E2E !important;background-image:none !important;border:1px solid #263348 !important;border-radius:20px !important}
+body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
+body .tst-tb-member{background:#0B1220 !important;color:#4ADE95 !important;border:1px solid #4ADE95 !important}
+body .tst-tb-btn{background:#151E2E !important;border-color:#263348 !important;color:#F5F7FA !important}
+</style>
+{% endif %}
 </body>
 </html>
