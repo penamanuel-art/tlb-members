@@ -14,7 +14,7 @@ self.addEventListener("push", (event) => {
     ? "\u{1F988}" : data.title;
   const options = {
     body: data.body || "New +EV edge on the board.",
-    icon: "/static/img/apple-touch-icon.png",
+    icon: data.icon || "/static/img/apple-touch-icon.png",
     badge: "/static/img/apple-touch-icon.png",
     data: { url: data.url || "/ev-board" },
   };
