@@ -3642,8 +3642,18 @@ body .tst-modal,body .dn-card,body .dn-panel,body .dn-box,
 body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
   background:#151E2E !important;background-image:none !important;
   border-color:#263348 !important;border-radius:20px !important}
-body .dn-hot-card{border:1px solid #263348 !important}
-body .dn-hot-card.cold{border-left-color:#F87171 !important}
+/* Detalle «3D» de las tarjetas Hot (orden de Alex 2026-12-16,
+   como el de la referencia medido en vivo hoy): espina solida de
+   3px a todo lo alto del borde izquierdo siguiendo la esquina
+   redondeada + el borde de la tarjeta tenido del mismo color a
+   baja intensidad (el tenido medido en la referencia: RGB
+   23,86,70 = #175646). Verde esmeralda #10CC87 = el de Official
+   Plays. Nuestras tarjetas Hot son todas corridas de jugadas
+   oficiales del programa (pastillas OFFICIAL y GOLD): no hay
+   equivalente a «Owner Selections», asi que el dorado #FEC42D
+   no se usa. La fria conserva su rojo, con la misma espina. */
+body .dn-hot-card{border:1px solid #175646 !important;border-left:3px solid #10CC87 !important}
+body .dn-hot-card.cold{border-color:#263348 !important;border-left:3px solid #F87171 !important}
 /* Tarjeta del board: caja de estado en el fondo, boton en verde */
 body .pdl-status{background:#0B1220 !important;border-color:#263348 !important}
 body .pdl-status-ic{color:#4ADE95 !important}
@@ -3702,7 +3712,11 @@ body .dnaf-srow.on{background:rgba(74,222,149,.12) !important}
    bien»); la insignia FREE va en el dorado de la paleta */
 body .tst-tb-card{background:#151E2E !important;background-color:#151E2E !important;background-image:none !important;border:1px solid #263348 !important;border-radius:20px !important}
 body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
-body .tst-tb-member{background:#0B1220 !important;color:#4ADE95 !important;border:1px solid #4ADE95 !important}
+/* «You're already a member» SIN la linea cuadrada alrededor
+   (orden de Alex 2026-12-16: «tiene una línea como cuadrada que
+   se ve fea, quítale»): se quita SOLO el borde; el texto, su
+   fondo y su color quedan como estaban. */
+body .tst-tb-member{background:#0B1220 !important;color:#4ADE95 !important}
 body .tst-tb-btn{background:#151E2E !important;border-color:#263348 !important;color:#F5F7FA !important}
 </style>
 </body>
