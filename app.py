@@ -11401,19 +11401,23 @@ def _notify_login_telegram(user):
     Pedido por Alex 2026-10-05: notificación en CADA visita al Dashboard
     (no solo al login, porque la sesión queda abierta permanente).
     CAMBIO 2026-10-10 (orden de Alex): la cuenta de miembro de Alex
-    (pena.manuel@myyahoo.com) YA NO se notifica — solo avisa cuando
-    OTROS miembros entran. Se excluyen logins de admin. No avisa
-    bots/crawlers. Cooldown de 24 h por miembro (2026-10-26, orden de
+    YA NO se notificaba — solo avisaba cuando OTROS miembros entraban.
+    REVERTIDO el 2026-12-15 en la noche (orden NUEVA de Alex: «A mí
+    siempre me llega cuando yo entro, ponlo»): sus propias entradas
+    SÍ se notifican otra vez. Se excluyen logins de admin, salvo su
+    propia cuenta de miembro. No avisa bots/crawlers. Cooldown de
+    24 h por miembro (2026-10-26, orden de
     Alex): una sola notificación al día por usuario, aunque recargue
     o navegue y vuelva al /home; la marca del cooldown se guarda
     SOLO si la push salió a al menos un aparato de Alex.
     Nunca bloquea la carga: todo error se traga en silencio.
     """
     email = (_uget(user, "email") or "").strip().lower()
-    # Alex no se notifica a sí mismo (2026-10-10, orden de Alex): solo cuando otros miembros entran.
-    if email == ALEX_MEMBER_EMAIL:
-        return False
-    if _uget(user, "is_admin"):
+    # 2026-12-15 en la noche (orden de Alex que REEMPLAZA la del
+    # 2026-10-10): su propia cuenta de miembro YA NO se excluye de
+    # esta alerta — su entrada le tiene que sonar como la de cualquier
+    # miembro. La exclusión de admin sigue, pero no contra su cuenta.
+    if _uget(user, "is_admin") and email != ALEX_MEMBER_EMAIL:
         return False
     try:
         ua = request.headers.get("User-Agent", "") or ""
