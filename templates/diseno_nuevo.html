@@ -839,18 +839,18 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
    esquinas +4px y sombras difusas. Alex la aprobó en la previa el 2026-11-30 ~00:06 con un solo
    ajuste: la línea verde de las tarjetas de jugada a la IZQUIERDA,
    no arriba (regla al final del documento). */
-.pdl-board{background:linear-gradient(180deg,#222937,#1E222A);border:1px solid #2A3348;border-radius:20px;padding:20px 16px 22px;margin-top:14px}
-.pdl-date{font-size:13px;font-weight:700;letter-spacing:.14em;color:#9BA0AC}
-.pdl-greet{margin-top:9px;font-size:16px;font-weight:500;color:#FFFFFF}
-.pdl-title{font-family:'Unbounded',sans-serif;font-size:30px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
-.pdl-title span{color:#69DC9E}
-.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #2A3348;border-radius:8px;color:#FFFFFF;font-size:15px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
+.pdl-board{background:#051B24;border:1px solid #2A2E3A;border-radius:28px;padding:20px 16px 22px;margin-top:14px;box-shadow:0 18px 42px rgba(2,3,14,.45)}
+.pdl-date{font-size:12px;font-weight:700;letter-spacing:.14em;color:#9AA1AE}
+.pdl-greet{margin-top:9px;font-size:16.5px;font-weight:500;color:#F2F5FB}
+.pdl-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:7px 0 0;white-space:nowrap}
+.pdl-title span{color:#14C8B4}
+.pdl-watch{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 18px;border:1px solid #2A2E3A;border-radius:999px;color:#F2F5FB;font-size:15.5px;font-weight:500;text-decoration:none;background:rgba(255,255,255,.02)}
 .pdl-watch-ic{display:flex;flex:none}
-.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid #223334;background:linear-gradient(90deg,#1E3837 0%,#171D23 50%,#161921 60%);border-radius:20px;padding:16px}
-.pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#5EC98C;display:flex;align-items:center;justify-content:center}
-.pdl-check.off{background:#20232D;border:1px solid #2A3348}
-.pdl-status-t{font-family:'Unbounded',sans-serif;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.25}
-.pdl-status-p{margin:5px 0 0;font-size:13px;line-height:1.5;color:#9BA0AC}
+.pdl-status{display:flex;gap:14px;align-items:center;margin-top:18px;border:1px solid rgba(20,200,180,.32);background:rgba(16,204,135,.045);border-radius:20px;padding:16px}
+.pdl-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#14C8B4;display:flex;align-items:center;justify-content:center}
+.pdl-check.off{background:#262B38;border:1px solid #2A2E3A}
+.pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
+.pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
 .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
 .pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;margin:0;color:#FFFFFF;white-space:nowrap}
 /* Orden Alex 2026-12-11 ~3:01 PM ET: el título «Your plays» al MISMO tamaño que «Tonight's board» (var(--ds-title) 19px / 800 / -.01em, Unbounded) — solo este h2; «Today Projection» usa la misma clase y no se toca. */
@@ -1066,106 +1066,45 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        scores queda dentro del bloque sustituido (su destino, Betting
        Lines/Odds, sigue en la barra inferior y el menú) y la fila de
        riesgo depende de datos que esta ruta no calcula. ===== #}
-  {# ===== ENCABEZADO OPCIÓN 9 («Verde Sharp neón — contadores»)
-       PUBLICADO pa' TODOS los miembros (2026-12-15: fue previa solo
-       de la cuenta de Alex durante el día; él lo aprobó ajuste a
-       ajuste en llamada y ordenó ~21:57 ET «Sí, déjala así y
-       publícala ahora en vivo»). Es EL encabezado único del
-       Dashboard: la tarjeta .pdl-board anterior se retiró — no hay
-       dos encabezados. Forma y colores exactos de la opción 9 del
-       Space de opciones (clases .hd9). Datos vivos: saludo y nombre
-       de la ruta, fecha corta del día (hd9_fecha_txt) y los conteos
-       reales de la card de hoy calculados de `plays`. Estado en
-       espera (aprobado por Alex el 2026-12-15): sin jugadas de hoy
-       la pestaña dice «BOARD PENDING», NO va el título «Tonight's /
-       Today's Action» ni los contadores ni la línea .bl9, y la caja
-       dice «Today's board is not posted yet» con la hora real de
-       salida según el día ET (2:00 PM ET lun–vie, 11:00 AM ET
-       sáb–dom). ===== #}
-  <style>
-  /* Ancho (2026-12-15 ~10:19 PM ET, orden de Alex: «La tarjeta de
-     arriba, la primera, ponla un poco más ancha»): la .hd9 medía
-     EXACTAMENTE igual que una tarjeta de jugada (368px visuales a
-     402px con el zoom .85 de .dn-wrap, márgenes de 17px por lado);
-     se estira un poco con márgenes laterales de -8px y nada más se
-     toca de la tarjeta ni de la página. */
-  .hd9{background:linear-gradient(160deg,#232732,#1C1F28);border:1px solid #2A3348;border-radius:12px;padding:0;overflow:hidden;margin-top:14px;margin-left:-8px;margin-right:-8px;color:#FFFFFF}
-  .hd9 .tk9{display:flex;justify-content:space-between;align-items:stretch;background:#14532D;min-height:38px}
-  .hd9 .tk9-tab{display:flex;align-items:center;gap:8px;background:#0B3D24;color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:2.2px;padding:9px 30px 9px 14px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
-  .hd9 .dot9{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#69DC9E}
-  .hd9 .tk9-date{align-self:center;color:#A7E8C3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;letter-spacing:1.6px;padding:0 13px 0 6px;white-space:nowrap}
-  .hd9 .bd9{padding:18px 16px 28px}
-  .hd9 .ev9{color:#9DBFA9;font-size:15px;font-weight:500}
-  .hd9 .tt9{font-size:40px;line-height:1.05;letter-spacing:-0.3px;margin:6px 0 15px;color:#FFFFFF}
-  .hd9 .thin9{font-weight:300}
-  .hd9 .bold9{font-weight:800;color:#1AE099}
-  @media (max-width:380px){.hd9 .tt9{font-size:36px}}
-  .hd9 .btn9{display:inline-flex;align-items:center;gap:7px;border-radius:999px;border:1px solid #5EC98C;background:rgba(94,201,140,.12);color:#FFFFFF;font-size:14px;font-weight:600;padding:7px 14px 7px 11px;text-decoration:none}
-  .hd9 .btn9 .arr{color:#69DC9E;font-size:15px;font-weight:700}
-  .hd9 .st9{display:flex;margin-top:18px;border:1px solid #1E4630;border-radius:14px;background:#14171F;overflow:hidden}
-  .hd9 .st9-main{flex:1.2;display:flex;align-items:center;gap:11px;padding:14px 12px;min-width:0}
-  .hd9 .ck9{flex:0 0 auto;width:42px;height:42px;border-radius:11px;background:rgba(105,220,158,.13);border:1px solid rgba(105,220,158,.55);display:flex;align-items:center;justify-content:center}
-  .hd9 .st9-t{font-size:16px;font-weight:700;color:#FFFFFF}
-  .hd9 .st9-t.big9{font-size:21px}
-  .hd9 .bs9{font-size:13px;color:#8FAE99}
-  .hd9 .st9-stats{flex:1;display:flex;border-left:1px solid #1E4630}
-  .hd9 .stat9{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 4px}
-  .hd9 .stat9 + .stat9{border-left:1px solid #1E4630}
-  .hd9 .stat9 b{font-size:21px;line-height:1}
-  .hd9 .stat9 span{font-size:8.5px;font-weight:700;letter-spacing:0.3px;margin-top:4px;white-space:nowrap}
-  .hd9 .stat9-p b,.hd9 .stat9-p span{color:#69DC9E}
-  .hd9 .stat9-g b,.hd9 .stat9-g span{color:#F2CD6B}
-  .hd9 .bl9{margin:10px 2px 0;font-size:14px;line-height:1.45;color:#8FAE99}
-  </style>
-  <section class="hd9" id="dnBoard">
-    {% set _dow9 = hd9_fecha_txt.split(' ')[0] if hd9_fecha_txt else '' %}
-    {% set _drop9 = "Today's board drops at 11:00 AM ET" if _dow9 in ['SAT', 'SUN'] else "Today's board drops at 2:00 PM ET" %}
-    <div class="tk9">
-      <div class="tk9-tab"><span class="dot9"></span>{{ 'LIVE BOARD' if plays else 'BOARD PENDING' }}</div>
-      <div class="tk9-date">{{ hd9_fecha_txt }} · ET</div>
-    </div>
-    <div class="bd9">
-      <div class="ev9">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
-      {% if plays %}<h1 class="tt9"><span class="thin9">{{ hd9_cuando }}</span> <span class="bold9">Action</span></h1>{% endif %}
-      <a class="btn9" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="#69DC9E" stroke="none"/></svg>How it works<span class="arr">&rarr;</span></a>
-      <div class="st9">
-        <div class="st9-main">
-          {% if plays %}
-          <span class="ck9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-          <div>
-            <div class="st9-t big9">Board Live</div>
-            <div class="bs9">Plays active {{ 'tonight' if hd9_cuando == "Tonight's" else 'today' }}</div>
-          </div>
-          {% else %}
-          <span class="ck9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
-          <div>
-            <div class="st9-t">Today's board is not posted yet</div>
-            <div class="bs9">{{ _drop9 }}</div>
-          </div>
-          {% endif %}
-        </div>
+  {# ===== TARJETA DEL BOARD RESTAURADA (2026-12-16, orden de
+       Alex en llamada ~12:34 AM ET: «Quita esa tarjeta de arriba…
+       pon la que tenía anteriormente cuando estaba violeta»):
+       fuera el encabezado .hd9 («Tonight's Action», publicado el
+       2026-12-15) y de vuelta la tarjeta .pdl-board TAL COMO
+       ESTABA justo antes del cambio de paleta WGT del 2026-12-11
+       (commit 4ab699f90b): fondo #051B24, «Today's board» en dos
+       tonos con el span en turquesa #14C8B4, pastilla «Watch how
+       it works» y caja de estado con los conteos reales por nivel
+       calculados en vivo de `plays`. Sus 12 reglas CSS .pdl-*
+       exclusivas volvieron a los valores de esa época en su
+       bloque de estilos; el resto del Dashboard no se tocó. ===== #}
+  <section class="pdl-board" id="dnBoard">
+    <div class="pdl-date">{{ fecha|upper }} · ET</div>
+    <div class="pdl-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
+    <h1 class="pdl-title">Today's <span>board</span></h1>
+    <a class="pdl-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="pdl-watch-ic"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+    <div class="pdl-status">
+      {% if plays %}
+      <span class="pdl-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#03141B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+      {% else %}
+      <span class="pdl-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#14C8B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+      {% endif %}
+      <div>
         {% if plays %}
-        {% set _np9 = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
-        {% set _ng9 = plays|selectattr('nivel','equalto','GOLD')|list|length %}
-        <div class="st9-stats">
-          <div class="stat9 stat9-p"><b>{{ _np9 if plays else '—' }}</b><span>SHARP EDGE</span></div>
-          <div class="stat9 stat9-g"><b>{{ _ng9 if plays else '—' }}</b><span>GOLD</span></div>
-        </div>
+        {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+        {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
+        {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
+        {% set _partes = [] %}
+        {% if _np %}{% set _ = _partes.append('Sharp Edge: ' ~ _np ~ ' play' ~ ('s' if _np != 1 else '')) %}{% endif %}
+        {% if _ng %}{% set _ = _partes.append('Gold: ' ~ _ng ~ ' play' ~ ('s' if _ng != 1 else '')) %}{% endif %}
+        {% if _nf %}{% set _ = _partes.append('Free: ' ~ _nf ~ ' play' ~ ('s' if _nf != 1 else '')) %}{% endif %}
+        <div class="pdl-status-t">Today's board is posted</div>
+        <p class="pdl-status-p">{{ _partes|join('. ') }}. On the board right now.</p>
+        {% else %}
+        <div class="pdl-status-t">Not posted yet</div>
+        <p class="pdl-status-p">{{ estado.sub }}</p>
         {% endif %}
       </div>
-      {# ===== Línea chiquita con la información del día DEBAJO de la
-           caja «Board Live» (2026-12-15, orden de Alex con la foto de
-           la referencia: «Tú vas a poner el titulito ese chiquitico
-           abajo de donde dice Board Live, con nuestra información,
-           con las jugadas que están hoy de verdad»): los conteos se
-           calculan EN VIVO de `plays` (total, Sharp Edge y Gold; la
-           categoría en 0 se omite) y sin jugadas la línea no sale. ===== #}
-      {% if plays %}
-      {% set _total9 = plays|length %}
-      {% set _nse9 = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
-      {% set _ngl9 = plays|selectattr('nivel','equalto','GOLD')|list|length %}
-      <p class="bl9">Plays: {{ _total9 }} play{{ 's' if _total9 != 1 }}{% if _nse9 %} ({{ _nse9 }} Sharp Edge){% endif %}.{% if _ngl9 %} Gold: {{ _ngl9 }} play{{ 's' if _ngl9 != 1 }}.{% endif %} On the board right now.</p>
-      {% endif %}
     </div>
   </section>
 
