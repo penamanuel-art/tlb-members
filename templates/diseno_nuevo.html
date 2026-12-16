@@ -3456,25 +3456,147 @@ body .tstf-val{font-size:26px !important}
 @media (max-width:560px){body .tstf-val{font-size:20px !important}}
 </style>
 <style>
-/* VIOLETA EN VIVO pa' TODO EL MUNDO (orden de Alex 2026-12-16 ~2:10 AM
-   ET: «ponme el dashboard violeta como estaba la semana pasada, ese
-   violeta con el fondo como oscuro»): la PRUEBA azul morado del
-   2026-12-09 hecha permanente. Son EXACTAMENTE las declaraciones de
-   la prueba (el bloque tema_prueba de arriba), sin la puerta
-   del parametro: fondo #1B1440, paneles violeta, el verde de la marca
-   se queda. Va AL FINAL del documento pa' que mande sobre los grupos
-   de tema en vivo (cian/tonos), igual que el bloque sin condicion de
-   arriba (2026-12-11). La tarjeta .pdl-board restaurada NO se toca:
-   trae su propio fondo y se ve igual sobre este fondo. */
+/* TEMA DE LA SEMANA PASADA EN VIVO pa' TODO EL MUNDO (orden de Alex
+   2026-12-16 ~2:26 AM ET: escogio el CANDIDATO 2, «el de la semana
+   pasada»): la cascada cian -> tonos TAL CUAL corria en vivo antes
+   del cambio de paleta WGT (ultimo estado: commit 4ab699f90b), sin
+   las puertas de sesion: fondo azul petroleo #021016, tarjetas
+   #06222C, borde #14505C, acento turquesa #14C8B4. Reemplaza el
+   bloque violeta (209256f) y va AL FINAL pa' que mande sobre los
+   demas grupos de tema. Las tarjetas de programa Gold/Platinum
+   (.tst-tb-card, bordecito dorado) NO se tocan: ningun selector de
+   este bloque las alcanza y su regla dorada !important de arriba
+   sigue intacta. */
+/* Tema Turquesa SOLO pa' Alex (2026-12-09): paleta exacta que
+   mando. Solo su sesion de dueno lo ve; miembros, normal. */
 :root{
-  --bg:#1B1440 !important; --panel:#2A2160 !important;
-  --panel2:#1B1440 !important; --surf2:#2A2160 !important;
-  --line:#4A3D8F !important; --surface:#2A2160 !important;
-  --surface2:#352A75 !important; --border:#4A3D8F !important;
-  --mut:#B9B2E0 !important; --faint:#B9B2E0 !important;
-  --muted:#B9B2E0 !important;
+  --bg-app:#051B24; --bg-header:rgba(5,27,36,.94);
+  --bg-surface:#03141B; --bg-card:#03141B; --bg-chip:#051B24;
+  --bg-pill:#051B24; --border-subtle:rgba(45,212,191,.18);
+  --border-strong:rgba(45,212,191,.38); --accent:#14C8B4;
+  --accent-soft:#5EEAD4; --accent-ink:#03211C;
+  --accent-glow:rgba(45,212,191,.22); --text-main:#ECFDF9;
+  --text-muted:#8FB8B2; --text-dim:#5F8580;
+  --bg:#051B24 !important; --panel:#03141B !important;
+  --panel2:#051B24 !important; --surf2:#03141B !important;
+  --surface:#03141B !important; --surface2:#03141B !important;
+  --line:rgba(45,212,191,.18) !important;
+  --border:rgba(45,212,191,.18) !important;
+  --acc:#14C8B4 !important; --accent:#14C8B4 !important;
+  --accbg:rgba(20,183,164,.10) !important;
+  --accline:rgba(20,183,164,.42) !important;
+  --txt:#ECFDF9 !important; --text:#ECFDF9 !important;
+  --mut:#8FB8B2 !important; --faint:#8FB8B2 !important;
+  --muted:#8FB8B2 !important;
 }
-body{background:#1B1440 !important}
+body{background:#051B24 !important;color:#ECFDF9 !important}
+body .dn-top{background:rgba(5,27,36,.94) !important}
+body .lp-panel,body .pdl-board,body .dn-hot-card,body .tst-strip,
+body .tstf-card,body .pdl-status,body .dn-chan-card,body .dn-hero-card,
+body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
+body .dnaf,body .dnaf-block,body .dnaf-bar,body .dnaf-srow,body .dn-board,body .pdl-empty,body .dn-sheet-sum,body .dn-mem.big{background:#03141B !important;background-image:none !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-card{border-left:2px solid #14C8B4 !important;box-shadow:inset 3px 0 6px -3px rgba(20,200,180,.55),-2px 0 10px -4px rgba(20,200,180,.45) !important}
+body .tstf-datos{background:#03141B !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-btn{background:#03141B !important;border-color:rgba(45,212,191,.18) !important}
+body .tstf-pill{background:#14C8B4 !important;color:#03211C !important}
+body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .tstf-tracked{color:#14C8B4 !important;border-color:rgba(45,212,191,.38) !important}
+body .tstf-val .usd{color:#14C8B4 !important}
+/* Dashboard completo en cian (orden de Alex): tambien lo verde de
+   la marca. WON/positivo se queda verde. */
+body .dn-viewpicks,body .dn-view,body .dn-risk-pill,body .dn-cta,
+body .dn-sheet-done,body .dn-sheet-save,body .dnaf-go,body .dn-al-push,
+body .dn-bubble .dn-b-btn,body .tst-strip-btn.gold,body .tst-modal-update,
+body .v5c-matched,body .gold{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .dn-strip,body .pdl-title span,body .gold,body .dn-tb-btn,body .dn-tb-x,body .pdl-state,
+body .lp-proj,body .v8-level{color:#14C8B4 !important}
+body .dn-tb-btn,body .dn-tb-x,body .pdl-state{border-color:rgba(20,183,164,.55) !important}
+body [style*="color:#14C8B4"],body [style*="color: #14C8B4"]{color:#14C8B4 !important}
+body .pdl-status{border-color:rgba(45,212,191,.38) !important}
+body .pdl-status-ic{color:#14C8B4 !important}
+/* Un solo acento (orden de Alex): fuera el dorado de la tarjeta */
+body .tstf-liga{color:#8FB8B2 !important}
+body .tstf-bloque{border-left-color:#14C8B4 !important}
+body .tstf-badge{color:#5EEAD4 !important;border-color:rgba(45,212,191,.38) !important;background:rgba(45,212,191,.10) !important}
+body .tstf-badge.won{color:#2BE08A !important;border-color:#1E7A4C !important;background:rgba(43,224,138,.10) !important}
+body .tstf-badge.lost{color:#FF6B6B !important;border-color:#8A2F2F !important;background:rgba(255,107,107,.10) !important}
+body .dnaf{background:#03141B !important;border-color:rgba(45,212,191,.38) !important}
+body .dnaf-block,body .dnaf-guide-logo{background:#051B24 !important;border-color:rgba(45,212,191,.18) !important}
+body .dnaf-bar,body .dnaf-srow{background:#051B24 !important;border-color:rgba(45,212,191,.18) !important}
+body .dnaf-srow.on{background:rgba(20,200,180,.12) !important}
+
+/* Todo el contenido un poquito mas oscuro que el fondo, en todo
+   (orden de Alex 2026-12-09: en todo, todos los fondos) */
+body{background:#02202A !important}
+body .dn-top{background:rgba(2,32,42,.94) !important}
+body .lp-panel,body .pdl-board,body .dn-hot-card,body .tst-strip,
+body .tstf-card,body .pdl-status,body .dn-chan-card,body .dn-hero-card,
+body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
+body .dnaf,body .dn-board,body .pdl-empty,body .dn-sheet-sum,
+body .dn-mem.big,body .dn-bubble,body .v5pop-in,body #tourCard,
+body .tstc-bubble,body .dn-sheet,body .v5-sheet,body .dn-modal,
+body .tst-modal,body .dn-card,body .dn-panel,body .dn-box,
+body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
+  background:#03141B !important;background-image:none !important}
+body .dnaf-block,body .dnaf-guide-logo,
+body .dnaf-bar,body .dnaf-srow,body .tst-strip-btn,body .tst-sheet-field,
+body .pdl-refresh,body .dn-chan-btn,body .dn-hot-pct{
+  background:#03141B !important;background-image:none !important}
+/* El boton Track va turquesa con texto oscuro: sin esto el grupo
+   de arriba le pisaba el fondo y el texto quedaba invisible */
+body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .tstf-tracked{color:#14C8B4 !important}
+/* PRUEBA de tonos solo pa' Alex (2026-12-09): escalera de la
+   referencia en nuestro turquesa — pagina lo mas oscura, tarjetas
+   un paso mas claras, hero/jugada arriba degradado suave, jugada
+   abajo mas oscura, borde visible. Acento #14C8B4 intacto.
+   Sin ?prueba=tonos (o sin ser dueno) la pagina no cambia. */
+:root{
+  --bg:#021016 !important; --panel:#06222C !important;
+  --panel2:#021016 !important; --surf2:#06222C !important;
+  --surface:#06222C !important; --surface2:#07242F !important;
+  --line:#14505C !important; --border:#14505C !important;
+}
+body{background:#021016 !important}
+body .dn-top{background:rgba(2,16,22,.94) !important}
+/* Tarjetas estandar: un paso mas claras que la pagina */
+body .lp-panel,body .dn-hot-card,body .tst-strip,
+body .pdl-status,body .dn-chan-card,
+body .dn-menu-card,body .tst-unlock-card,body .v8-card,body .dn-tb,
+body .dnaf,body .pdl-empty,body .dn-sheet-sum,
+body .dn-mem.big,body .dn-bubble,body .v5pop-in,body #tourCard,
+body .tstc-bubble,body .dn-sheet,body .v5-sheet,body .dn-modal,
+body .tst-modal,body .dn-card,body .dn-panel,body .dn-box,
+body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
+  background:#06222C !important;background-image:none !important;
+  border-color:#14505C !important}
+/* Today's board / hero: degradado suave, un paso mas claro */
+body .pdl-board,body .dn-hero-card,body .dn-board{
+  background:linear-gradient(135deg,#0A2E3A,#07242F) !important;
+  border-color:#14505C !important}
+/* Tarjeta de jugada: arriba degradado, abajo mas oscura */
+body .tstf-card{
+  background:linear-gradient(135deg,#0A2E3A,#07242F) !important;
+  border-top-color:#14505C !important;
+  border-right-color:#14505C !important;
+  border-bottom-color:#14505C !important;
+  border-left:2px solid #14C8B4 !important}
+body .tstf-abajo{background:#041820 !important}
+/* Orden de Alex 2026-12-09 noche: el fondo de los botoncitos de abajo
+   va del MISMO color de la division de abajo (desde las rayitas),
+   no del tono de arriba. Track turquesa se queda como esta. */
+body .tstf-btn{background:#041820 !important;border-color:#14505C !important}
+body .tstf-datos{background:#041820 !important;border-color:#14505C !important}
+body .tstf-perfo{border-top-color:#1B6B78 !important}
+body .tstf-perfo::before,body .tstf-perfo::after{
+  background:#021016 !important;border-color:#14505C !important}
+body .dnaf-block,body .dnaf-guide-logo,
+body .dnaf-bar,body .dnaf-srow,body .tst-strip-btn,body .tst-sheet-field,
+body .pdl-refresh,body .dn-chan-btn,body .dn-hot-pct{
+  background:#06222C !important;background-image:none !important;
+  border-color:#14505C !important}
+body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
+body .tstf-tracked{color:#14C8B4 !important}
 </style>
 </body>
 </html>
