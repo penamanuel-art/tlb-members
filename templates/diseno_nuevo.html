@@ -1056,10 +1056,12 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        de la card de hoy calculados de `plays`, igual que la tarjeta
        normal. Los miembros ven la .pdl-board de siempre en el else.
        Estado en espera (aprobado por Alex el 2026-12-15, «Móntalo así
-       en mi previa»): sin jugadas de hoy la pestaña dice «BOARD
-       PENDING», la caja dice «Nothing posted yet» con la hora real de
-       salida según el día ET (2:00 PM ET lun–vie, 11:00 AM ET sáb–dom)
-       y los contadores van en guiones, sin números inventados. ===== #}
+       en mi previa»; forma limpia corregida por él la misma noche —
+       «eso se ve feísimo... dos líneas. No.»): sin jugadas de hoy la
+       pestaña dice «BOARD PENDING», NO va el título «Tonight's /
+       Today's Action» ni los contadores, y la caja dice «Today's
+       board is not posted yet» con la hora real de salida según el
+       día ET (2:00 PM ET lun–vie, 11:00 AM ET sáb–dom). ===== #}
   <style>
   .hd9{background:linear-gradient(160deg,#232732,#1C1F28);border:1.5px solid #1B7A46;border-radius:12px;padding:0;overflow:hidden;margin-top:14px;color:#FFFFFF}
   .hd9 .tk9{display:flex;justify-content:space-between;align-items:stretch;background:#14532D;min-height:38px}
@@ -1097,7 +1099,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
     <div class="bd9">
       <div class="ev9">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
-      <h1 class="tt9"><span class="thin9">{{ hd9_cuando }}</span> <span class="bold9">Action</span></h1>
+      {% if plays %}<h1 class="tt9"><span class="thin9">{{ hd9_cuando }}</span> <span class="bold9">Action</span></h1>{% endif %}
       <a class="btn9" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="#69DC9E" stroke="none"/></svg>How it works<span class="arr">&rarr;</span></a>
       <div class="st9">
         <div class="st9-main">
@@ -1110,17 +1112,19 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
           {% else %}
           <span class="ck9"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#69DC9E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
           <div>
-            <div class="st9-t">Nothing posted yet</div>
+            <div class="st9-t">Today's board is not posted yet</div>
             <div class="bs9">{{ _drop9 }}</div>
           </div>
           {% endif %}
         </div>
+        {% if plays %}
         {% set _np9 = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
         {% set _ng9 = plays|selectattr('nivel','equalto','GOLD')|list|length %}
         <div class="st9-stats">
           <div class="stat9 stat9-p"><b>{{ _np9 if plays else '—' }}</b><span>SHARP EDGE</span></div>
           <div class="stat9 stat9-g"><b>{{ _ng9 if plays else '—' }}</b><span>GOLD</span></div>
         </div>
+        {% endif %}
       </div>
     </div>
   </section>
