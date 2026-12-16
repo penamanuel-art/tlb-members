@@ -9661,21 +9661,18 @@ def home():
         _nombre = ""
     if not _nombre:
         _nombre = primer_nombre(session.get("nombre", ""))
-    # Previa del encabezado opción 9 («Verde Sharp neón») SOLO pa' la
-    # cuenta de Alex (2026-12-15, orden suya en llamada: «Ponme la
-    # número nueve... a mí solo en mi Dashboard para yo ver cómo se
-    # ve»). Gate exacto a su email de miembro: los demás miembros ven
-    # la tarjeta .pdl-board de siempre, sin ningún cambio. La fecha
-    # corta y el Today's/Tonight's se calculan vivos aquí.
-    _es_alex_hd9 = bool(user) and (user["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL
-    _hd9_fecha = ""
-    _hd9_cuando = "Today's"
-    if _es_alex_hd9:
-        _d9 = datetime.now(TZ).date()
-        _hd9_fecha = (f"{DAYS_EN[_d9.weekday()][:3]} "
-                      f"{MONTHS_EN[_d9.month - 1][:3]} {_d9.day}").upper()
-        _hd9_cuando = ("Tonight's" if saludo_hoy() == "Good evening"
-                       else "Today's")
+    # Encabezado opción 9 («Verde Sharp neón»): fue previa SOLO pa'
+    # la cuenta de Alex el 2026-12-15 y él lo aprobó y ordenó
+    # publicarlo en vivo pa' TODOS los miembros la misma noche
+    # (~21:57 ET: «Sí, déjala así y publícala ahora en vivo»). Es EL
+    # encabezado del Dashboard (la tarjeta .pdl-board se retiró de
+    # la plantilla). La fecha corta y el Today's/Tonight's se
+    # calculan vivos aquí pa' todo el mundo.
+    _d9 = datetime.now(TZ).date()
+    _hd9_fecha = (f"{DAYS_EN[_d9.weekday()][:3]} "
+                  f"{MONTHS_EN[_d9.month - 1][:3]} {_d9.day}").upper()
+    _hd9_cuando = ("Tonight's" if saludo_hoy() == "Good evening"
+                   else "Today's")
     _live_panel = live_panel_payload(
         platinum_unlocked_for(user) and not preview_locked)
     return render_template(
@@ -9689,7 +9686,7 @@ def home():
         saludo=saludo_hoy(),
         fecha=fecha_larga(),
         dn_nombre=_nombre,
-        previa_hd9=_es_alex_hd9,
+        previa_hd9=True,
         hd9_fecha_txt=_hd9_fecha,
         hd9_cuando=_hd9_cuando,
         stats=stats,
@@ -10340,6 +10337,11 @@ def admin_diseno_nuevo():
         _nombre = ""
     if not _nombre:
         _nombre = primer_nombre(session.get("nombre", ""))
+    _d9a = datetime.now(TZ).date()
+    _hd9_fecha_adm = (f"{DAYS_EN[_d9a.weekday()][:3]} "
+                      f"{MONTHS_EN[_d9a.month - 1][:3]} {_d9a.day}").upper()
+    _hd9_cuando_adm = ("Tonight's" if saludo_hoy() == "Good evening"
+                       else "Today's")
     return render_template(
         "diseno_nuevo.html",
         plays=plays,
@@ -10349,6 +10351,9 @@ def admin_diseno_nuevo():
         saludo=saludo_hoy(),
         fecha=fecha_larga(),
         dn_nombre=_nombre,
+        previa_hd9=True,
+        hd9_fecha_txt=_hd9_fecha_adm,
+        hd9_cuando=_hd9_cuando_adm,
         stats=stats,
         estado=estado,
         card_fecha_txt=card_fecha_txt,
