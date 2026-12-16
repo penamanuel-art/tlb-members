@@ -3599,18 +3599,17 @@ body .pdl-refresh,body .dn-chan-btn,body .dn-hot-pct{
 body .tstf-track{background:#14C8B4 !important;border-color:#14C8B4 !important;color:#03211C !important}
 body .tstf-tracked{color:#14C8B4 !important}
 </style>
-{% if is_alex %}
 <style>
-/* PRUEBA paleta de Alex SOLO pa' su sesion de dueno (2026-12-16,
-   orden suya en llamada: «Póngalo en el dashboard a mí, a mí solo,
-   para yo ver cómo quedan»): fondo #0B1220, tarjetas #151E2E,
-   borde #263348, texto #F5F7FA, texto suave #A7B1C2, verde
-   #4ADE95, dorado #F2C14E — los codigos exactos que el dicto.
-   Solo entra con ?prueba=paleta-alex en su sesion; los miembros
-   siguen viendo el tema en vivo (candidato 2) sin cambio alguno.
-   El rojo LOST y la pastilla HOT rosa se quedan como estan hoy
-   (la paleta no trae equivalente). Va AL FINAL pa' que mande
-   sobre los demas grupos de tema. */
+/* TEMA DEL DASHBOARD PA' TODOS: la paleta de Alex (2026-12-16).
+   Empezo como prueba solo pa' su sesion («Póngalo en el dashboard
+   a mí, a mí solo, para yo ver cómo quedan») y el mismo dia, ya
+   viendola puesta, el ordeno: «Ahora ponlo así el dashboard
+   completo» — sin compuerta: es el tema de todos los miembros.
+   fondo #0B1220, tarjetas #151E2E, borde #263348, texto #F5F7FA,
+   texto suave #A7B1C2, verde #4ADE95, dorado #F2C14E — los
+   codigos exactos que el dicto. El rojo LOST y la pastilla HOT
+   rosa se quedan como estan (la paleta no trae equivalente).
+   Va AL FINAL pa' que mande sobre los demas grupos de tema. */
 :root{
   --bg-app:#0B1220; --bg-header:rgba(11,18,32,.94);
   --bg-surface:#151E2E; --bg-card:#151E2E; --bg-chip:#151E2E;
@@ -3649,7 +3648,11 @@ body .dn-hot-card.cold{border-left-color:#F87171 !important}
 body .pdl-status{background:#0B1220 !important;border-color:#263348 !important}
 body .pdl-status-ic{color:#4ADE95 !important}
 body .pdl-title span{color:#4ADE95 !important}
-body .pdl-watch{background:#4ADE95 !important;border-color:#4ADE95 !important;color:#0B1220 !important}
+/* Boton «Watch how it works» mas pequeno y fino (orden de Alex
+   2026-12-16 mirando su previo: solo ese boton, no la tarjeta) */
+body .pdl-watch{background:#4ADE95 !important;border-color:#4ADE95 !important;color:#0B1220 !important;
+  padding:7px 13px !important;font-size:13.5px !important;gap:7px !important}
+body .pdl-watch-ic svg{width:18px !important;height:18px !important}
 /* Tarjeta de jugada: plana de la paleta, division de abajo en el
    fondo, rayita izquierda en el verde de la paleta */
 body .tstf-card{background:#151E2E !important;background-image:none !important;
@@ -3702,6 +3705,5 @@ body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;
 body .tst-tb-member{background:#0B1220 !important;color:#4ADE95 !important;border:1px solid #4ADE95 !important}
 body .tst-tb-btn{background:#151E2E !important;border-color:#263348 !important;color:#F5F7FA !important}
 </style>
-{% endif %}
 </body>
 </html>
