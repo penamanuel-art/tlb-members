@@ -29,6 +29,19 @@ main.container{max-width:none;padding:0}
 .led-profit-num.neg{color:#f87171}
 .led-profit-sub{color:#a3a8b3;font-size:13px;font-weight:600;margin-top:3px}
 .led-profit-sub b{color:#fff}
+.led-sum{margin:16px 0 4px}
+.led-sumcard{background:#20232D;border:1px solid #2A2E3A;border-radius:14px;padding:14px 16px}
+.led-sumlabel{font-size:11px;letter-spacing:2px;color:#9AA1AE;font-weight:700}
+.led-sumbig{font-size:30px;font-weight:800;color:#fff;line-height:1.1;margin-top:5px;font-family:'Roboto Mono',monospace}
+.led-sumbig .net{font-size:19px;margin-left:10px;color:#69DC9E}
+.led-sumbig .net.neg{color:#f87171}
+.led-sumsub{color:#DDDDDD;font-size:13.5px;margin-top:4px}
+.led-sumsub b{color:#fff}
+.led-sumfoot{color:#9AA1AE;font-size:12.5px;margin-top:3px}
+.led-sumrow{display:flex;gap:10px;margin-top:10px}
+.led-sumcard.half{flex:1 1 0;padding:12px 14px}
+.led-sumbig.sm{font-size:21px}
+.led-sumcard.half .led-sumsub{font-size:12.5px;margin-top:3px}
 .led-filters{margin:14px 0 0;padding:0;background:none;border:0}
 .led .flabel{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9AA1AE;font-weight:400;margin:0 0 6px}
 .led .pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
@@ -102,6 +115,27 @@ body.has-bottomnav{padding-bottom:0!important}
 
   <h1>The Sharp Team<br><span class="mint">graded plays ledger</span></h1>
   <p class="sub">Every play since September with its graded ticket photo, win or lose.</p>
+
+  <div class="led-sum">
+    <div class="led-sumcard">
+      <div class="led-sumlabel">OFFICIAL PLAYS · ALL TIME</div>
+      <div class="led-sumbig">{{ wins }}-{{ losses }}<span class="net{% if profit_total < 0 %} neg{% endif %}">{{ fmt_units(profit_total / 100) }}</span></div>
+      <div class="led-sumsub"><b>{{ fmt_money(profit_total) }}</b> net · <b>{{ ('%.1f%%' % (100.0 * wins / (wins + losses))) if (wins + losses) else '—' }}</b> win rate</div>
+      <div class="led-sumfoot">Across {{ total }} documented plays</div>
+    </div>
+    <div class="led-sumrow">
+      <div class="led-sumcard half">
+        <div class="led-sumlabel">PLATINUM</div>
+        <div class="led-sumbig sm">{{ sum_plat.w }}-{{ sum_plat.l }}</div>
+        <div class="led-sumsub">{{ fmt_units(sum_plat.profit / 100) }} · {{ fmt_money(sum_plat.profit) }}</div>
+      </div>
+      <div class="led-sumcard half">
+        <div class="led-sumlabel">GOLD</div>
+        <div class="led-sumbig sm">{{ sum_gold.w }}-{{ sum_gold.l }}</div>
+        <div class="led-sumsub">{{ fmt_units(sum_gold.profit / 100) }} · {{ fmt_money(sum_gold.profit) }}</div>
+      </div>
+    </div>
+  </div>
   <p class="intro">Last graded play added {{ ultima_fmt }}. This is The Sharp Team graded plays ledger: every Platinum and Gold play graded since {{ primera_fmt }} that has its ticket photo on file, wins and losses alike, newest first — plus the Platinum plays from when Platinum ran as its own level, kept here as history. Tap any ticket to open it full size. Every play on this page was posted before game time — that is the rule, and this page is the proof.</p>
 
   <p class="countline"><b>{{ total }}</b> plays graded since {{ primera_fmt }} · <b>{{ con_foto }}</b> with ticket photos. <span id="ledShowing">Showing 1 to {{ [50, total]|min }}.</span></p>
