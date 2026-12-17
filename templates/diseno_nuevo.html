@@ -3658,6 +3658,14 @@ body article,body .dn-sec>div[class*="card"],body .dn-sec>div[class*="panel"]{
 body .pdl-board,body .dn-board{background:linear-gradient(180deg,#222937,#1E222A) !important;border-color:#414553 !important}
 /* Check de «board is posted»: circulo de acento en el verde de botones */
 body .pdl-check{background:#5EC98C !important}
+/* Reloj de «Not posted yet» (orden de Alex 2026-12-17, con su captura
+   de la referencia): el cuadrito verde brillante con el reloj
+   turquesa NO se veia — pasa a cuadrito oscuro de la paleta
+   (#24272F, el de los chips) y el reloj en dorado #FFC634, como
+   el de la referencia. Solo el estado .off; el check de «posted»
+   y todo lo demas quedan intactos. */
+body .pdl-check.off{background:#24272F !important}
+body .pdl-check.off svg{stroke:#FFC634 !important}
 /* Detalle «3D» de las tarjetas Hot (orden de Alex 2026-12-16,
    como el de la referencia medido en vivo hoy): espina solida de
    3px a todo lo alto del borde izquierdo siguiendo la esquina
