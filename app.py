@@ -16533,16 +16533,32 @@ def _my_bets_center(user):
     y oficiales. Lo sirven /tracker (la entrada «My Bets» del menu)
     y /tracker/plays."""
     ctx = _tracker_context(user)
-    all_rows = [dict(r, source="official") for r in ctx["rows"]] + \
-        [dict(r, source="own") for r in ctx.get("own_rows", [])]
+    # Vista de Alex (orden 2026-12-17): SU tracker enseña SOLO Program
+    # plays — My Own Bets y Sharp Paper Plays salen de su vista. Los
+    # datos NO se borran: sus apuestas propias quedan guardadas y el
+    # papel se sigue liquidando en su archivo interno; solo cambia lo
+    # que él ve. La vista de los miembros no se toca.
+    _es_alex = (user["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL
+    # La fila VALUE es un ticket PERSONAL de Alex, no una jugada del
+    # programa: fuera del bucket oficial de esta vista (la fila sigue
+    # guardada en tracked_plays y visible en la vista /tracker).
+    all_rows = [dict(r, source="official") for r in ctx["rows"]
+                if (r.get("nivel") or "").strip().upper() != "VALUE"]
+    if not _es_alex:
+        all_rows += [dict(r, source="own")
+                     for r in ctx.get("own_rows", [])]
     # Sharp Paper Plays (2026-12-12, orden de Alex): fuente propia al
     # ladito de Programa y My Own Bet, SOLO en la sesión de Alex como
     # dueño. Su contabilidad va separada (200 jugadas, $100, solo
     # recomendadas del escáner); jamás entra a stats oficiales, Coach
     # ni a la vista de ningún miembro.
+    # 2026-12-17: Alex ordenó quitar el papel de SU vista — el bloque
+    # queda inerte (la condición ya no se cumple para nadie más, porque
+    # el papel solo existía en su sesión). El archivo del papel y su
+    # liquidación siguen intactos.
     paper_meta = None
     try:
-        if (user["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL:
+        if False and _es_alex:
             _paper = load_sharp_paper()
             if _paper:
                 _prows = _paper_rows(_paper)
@@ -16603,6 +16619,7 @@ def _my_bets_center(user):
         _tk_goal = None
     ctx.update(
         rows=rows_f, all_rows=all_rows, filters=f,
+        solo_programa=_es_alex,
         stats_f=_stats_from_rows(rows_f),
         breakdowns=_mybets_breakdowns(all_rows),
         coach=_coach_insights(
@@ -17917,6 +17934,20 @@ def _tracker_context(user):
             fecha_corta = datetime.strptime(f, "%Y-%m-%d").strftime("%d %b %Y").upper()
         except (ValueError, TypeError):
             fecha_corta = f
+        _profit = play_profit_dollars(t)
+        # Cuenta de miembro de Alex: el profit mostrado es el GUARDADO en
+        # el archivo oficial, no el recalculado desde la cuota — la suma
+        # recalculada difiere por centavos del récord oficial (orden de
+        # Alex 2026-12-17: un solo número verdadero en todas partes).
+        if is_alex_member(user) and off:
+            _res_t = (t["resultado"] or "").upper()
+            _res_o = (off.get("resultado") or "").upper()
+            if ((_res_t == "W" and _res_o == "WON")
+                    or (_res_t == "L" and _res_o == "LOST")):
+                try:
+                    _profit = float(off.get("profit"))
+                except (TypeError, ValueError):
+                    pass
         rows.append({
             "id": t["id"],
             "fecha": f,
@@ -17928,7 +17959,7 @@ def _tracker_context(user):
             "stake_unidades": t["stake_unidades"],
             "stake_monto": t["stake_monto"],
             "resultado": t["resultado"] or "",
-            "profit": play_profit_dollars(t),
+            "profit": _profit,
             "casa": (off.get("casa") or "Novig"),
             "marcador": (off.get("marcador") or ""),
             # Comprobante: el ticket PROPIO de la fila (VALUE de Alex) manda;
@@ -18619,6 +18650,11 @@ def records():
     counts_sport = {}
     counts_result = {"WON": 0, "LOST": 0, "PUSH": 0, "VOID": 0}
     profit_total = 0.0
+    # Agregados por nivel pa' las tarjetas de resumen de arriba de
+    # /records (2026-12-17, forma de la referencia pedida por Alex):
+    # [ganadas, perdidas, profit $] por nivel mostrado.
+    lvl_stats = {"PLATINUM": [0, 0, 0.0], "GOLD": [0, 0, 0.0],
+                 "VAULT": [0, 0, 0.0]}
     con_foto = 0
     ultima = ""
     primera = ""
@@ -18632,8 +18668,10 @@ def records():
         for j in d.get("jugadas", []) or []:
             if j.get("bloqueada"):
                 continue
-            if j.get("solo_conteo"):
-                continue
+            # Las jugadas solo_conteo SÍ cuentan en el récord oficial y se
+            # documentan en esta página (orden de Alex 2026-12-17: un solo
+            # número verdadero en todas partes). La marca solo las oculta
+            # de las tarjetas del Dashboard y de Yesterday.
             res = (j.get("resultado") or "").upper()
             if res not in ("WON", "LOST", "PUSH", "VOID"):
                 continue
@@ -18653,6 +18691,14 @@ def records():
             lg = (j.get("liga") or "").upper()
             counts_sport[lg] = counts_sport.get(lg, 0) + 1
             counts_result[res] += 1
+            if res == "WON":
+                lvl_stats[disp][0] += 1
+            elif res == "LOST":
+                lvl_stats[disp][1] += 1
+            try:
+                lvl_stats[disp][2] += float(j.get("profit") or 0)
+            except (TypeError, ValueError):
+                pass
             try:
                 profit_total += float(j.get("profit") or 0)
             except (TypeError, ValueError):
@@ -18694,6 +18740,12 @@ def records():
                            con_foto=con_foto, counts_level=counts_level,
                            counts_sport=sports, counts_result=counts_result,
                            profit_total=profit_total,
+                           sum_plat={"w": lvl_stats["PLATINUM"][0],
+                                     "l": lvl_stats["PLATINUM"][1],
+                                     "profit": lvl_stats["PLATINUM"][2]},
+                           sum_gold={"w": lvl_stats["GOLD"][0],
+                                     "l": lvl_stats["GOLD"][1],
+                                     "profit": lvl_stats["GOLD"][2]},
                            wins=counts_result["WON"],
                            losses=counts_result["LOST"],
                            ultima_fmt=_fmt(ultima) if ultima else "",
@@ -18726,8 +18778,7 @@ def career_record():
         for j in d.get("jugadas", []) or []:
             if j.get("bloqueada"):
                 continue
-            if j.get("solo_conteo"):
-                continue
+            # solo_conteo cuenta en el récord oficial (orden Alex 2026-12-17).
             res = (j.get("resultado") or "").upper()
             if res not in ("WON", "LOST", "PUSH", "VOID"):
                 continue
@@ -25234,7 +25285,11 @@ def admin_api_seed_tracker_alex():
     for d in load_archive():
         fecha = (d.get("fecha") or "").strip()
         for j in d.get("jugadas", []) or []:
-            if j.get("resultado") not in ("WON", "LOST") or not j.get("pick") or j.get("solo_conteo"):
+            # 2026-12-17: las solo_conteo SÍ entran al tracker de Alex —
+            # cuentan en el récord oficial (órdenes de Alex del 2026-12-15
+            # y 2026-12-17); la marca solo las oculta de las tarjetas del
+            # Dashboard y de Yesterday, no de su récord.
+            if j.get("resultado") not in ("WON", "LOST") or not j.get("pick"):
                 continue
             settled += 1
             key = (fecha, _norm_free_pick(j["pick"]).lower())
@@ -25268,10 +25323,49 @@ def admin_api_seed_tracker_alex():
                 })
             except INTEGRITY_ERRORS:
                 pass
+    # Limpieza de fantasmas (2026-12-17, orden de Alex: un solo número
+    # verdadero en todas partes): filas liquidadas de Alex que no existen
+    # en el archivo oficial — ni por play_id ni por (fecha, pick
+    # normalizado) — salen de su tracker. Eran jugadas de tarjetas
+    # reemplazadas que él llegó a trackear y no son del programa. Las
+    # filas VALUE (tickets personales) y las pendientes no se tocan.
+    _of_ids = set()
+    _of_keys = set()
+    for d in load_archive():
+        _f = (d.get("fecha") or "").strip()
+        for j in d.get("jugadas", []) or []:
+            if j.get("resultado") not in ("WON", "LOST"):
+                continue
+            if (j.get("id") or "").strip():
+                _of_ids.add((j.get("id") or "").strip())
+            _pk = _norm_free_pick(j.get("pick") or "").lower()
+            if _f and _pk:
+                _of_keys.add((_f, _pk))
+    removed = []
+    _act = db.execute(
+        "SELECT id, play_id, fecha, nivel, pick, resultado "
+        "FROM tracked_plays WHERE user_id = ?", (uid,)
+    ).fetchall()
+    for r in _act:
+        if not r["resultado"]:
+            continue
+        if (r["nivel"] or "").strip().upper() == "VALUE":
+            continue
+        _pid = (r["play_id"] or "").strip()
+        if _pid and _pid in _of_ids:
+            continue
+        _k = ((r["fecha"] or "").strip(),
+              _norm_free_pick(r["pick"] or "").lower())
+        if _k in _of_keys:
+            continue
+        db.execute("DELETE FROM tracked_plays WHERE id = ?", (r["id"],))
+        removed.append({"play_id": r["play_id"], "fecha": r["fecha"],
+                        "pick": r["pick"]})
     db.commit()
     return jsonify({
         "ok": True, "user_id": uid, "added": len(added),
         "settled_total": settled, "added_rows": added,
+        "removed": removed, "removed_n": len(removed),
     })
 
 
