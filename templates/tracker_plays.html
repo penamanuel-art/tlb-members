@@ -297,7 +297,7 @@
 <div class="mb-period" id="mbSource">
   <span class="plabel">SOURCE</span>
   <button type="button" class="mb-pchip active" data-src="official">Program plays<span id="tkSrcOff"></span></button>
-  <button type="button" class="mb-pchip" data-src="own">My own bets<span id="tkSrcOwn"></span></button>
+  {% if not solo_programa %}<button type="button" class="mb-pchip" data-src="own">My own bets<span id="tkSrcOwn"></span></button>{% endif %}
   {% if paper_meta %}<button type="button" class="mb-pchip" data-src="paper">Sharp Paper Plays<span id="tkSrcPaper"></span></button>{% endif %}
 </div>
 
@@ -424,7 +424,7 @@
     <select name="source">
       <option value="">All bets</option>
       <option value="official" {% if filters.source == 'official' %}selected{% endif %}>Program plays</option>
-      <option value="own" {% if filters.source == 'own' %}selected{% endif %}>My own bets</option>
+      {% if not solo_programa %}<option value="own" {% if filters.source == 'own' %}selected{% endif %}>My own bets</option>{% endif %}
       {% if paper_meta %}<option value="paper" {% if filters.source == 'paper' %}selected{% endif %}>Sharp Paper Plays</option>{% endif %}
     </select>
     <select name="result">
