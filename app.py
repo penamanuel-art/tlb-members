@@ -425,6 +425,13 @@ _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
 ALEX_MEMBER_EMAIL = "alexpenathasharp@gmail.com"
+# Cuenta de PRUEBA de los tutoriales (2026-12-18, orden de Alex): con esta
+# cuenta se graba la serie de videos. Pa' que las grabaciones salgan limpias,
+# su Dashboard NO muestra el skeleton de carga (#dnLoad) ni la guía de
+# instalación «Add to Home Screen»: las dos cosas se le suprimen desde el
+# render con la bandera cuenta_grabacion del context processor. Los miembros
+# reales no se tocan. Pa' reactivarle todo, basta quitar este email.
+CUENTA_GRABACION_EMAIL = "thesharpteam8+tutorial1@gmail.com"
 MASTERCLASS_PATH = os.path.join(BASE_DIR, "data", "masterclass.json")
 RESULTS_PATH = os.path.join(BASE_DIR, "data", "results.json")
 ARCHIVE_PATH = os.path.join(BASE_DIR, "data", "archive.json")
@@ -7844,6 +7851,7 @@ def inject_user():
         "es_admin": bool(session.get("is_admin")),
         "cuenta_es": cuenta_es,
         "is_alex": bool(cu and (cu["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL),
+        "cuenta_grabacion": bool(cu and (cu["email"] or "").strip().lower() == CUENTA_GRABACION_EMAIL),
         "miembro_platinum": platinum_unlocked_for(cu),
         "trial_dias_left": trial_dias_left,
         "balance_total": balance_total,
