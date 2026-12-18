@@ -87,6 +87,14 @@
   </div>
   {% endfor %}
   {% endif %}
+  {% if more %}
+  <p class="tv-sec">MORE TUTORIALS IN THIS SECTION</p>
+  <div class="tv-chaps">
+    {% for m in more %}
+    <a class="tv-chap" href="{{ m.url }}" style="text-decoration:none"><span style="flex:1;min-width:0"><span style="display:block;font-weight:600">{{ m.title }}{% if m.duration %} ({{ m.duration }}){% endif %}</span>{% if m.desc %}<span style="display:block;font-size:13px;color:#9AA1AE;line-height:1.45;margin-top:2px">{{ m.desc }}</span>{% endif %}</span></a>
+    {% endfor %}
+  </div>
+  {% endif %}
   {% if v.open_url %}
   <div class="tv-btns">
     <a class="tv-btn tv-btn-ghost" href="{{ v.open_url }}">Back to {{ v.open_label|replace('Open ', '') }}</a>
