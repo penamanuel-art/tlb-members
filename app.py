@@ -425,13 +425,6 @@ _REMOTE_JSON_CACHE = {}
 # Cuenta personal de miembro de Alex (NO es la de administrador). Es la única
 # que ve la card pendiente (sin tickets) en /home — orden de Alex 2026-10-03.
 ALEX_MEMBER_EMAIL = "alexpenathasharp@gmail.com"
-# Cuenta de PRUEBA de los tutoriales (2026-12-18, orden de Alex): con esta
-# cuenta se graba la serie de videos. Pa' que las grabaciones salgan limpias,
-# su Dashboard NO muestra el skeleton de carga (#dnLoad) ni la guía de
-# instalación «Add to Home Screen»: las dos cosas se le suprimen desde el
-# render con la bandera cuenta_grabacion del context processor. Los miembros
-# reales no se tocan. Pa' reactivarle todo, basta quitar este email.
-CUENTA_GRABACION_EMAIL = "thesharpteam8+tutorial1@gmail.com"
 MASTERCLASS_PATH = os.path.join(BASE_DIR, "data", "masterclass.json")
 RESULTS_PATH = os.path.join(BASE_DIR, "data", "results.json")
 ARCHIVE_PATH = os.path.join(BASE_DIR, "data", "archive.json")
@@ -7851,7 +7844,6 @@ def inject_user():
         "es_admin": bool(session.get("is_admin")),
         "cuenta_es": cuenta_es,
         "is_alex": bool(cu and (cu["email"] or "").strip().lower() == ALEX_MEMBER_EMAIL),
-        "cuenta_grabacion": bool(cu and (cu["email"] or "").strip().lower() == CUENTA_GRABACION_EMAIL),
         "miembro_platinum": platinum_unlocked_for(cu),
         "trial_dias_left": trial_dias_left,
         "balance_total": balance_total,
@@ -31318,20 +31310,20 @@ TUTORIALS = [
      "poster169": "/static/video/notifications-poster-169.jpg",
      "thumb": "/static/video/notifications-poster.jpg",
      "thumb169": "/static/video/notifications-thumb169.jpg",
-     "duration": "1:56",
+     "duration": "1:14",
      "question": "How do I turn them on?",
-     "qanswer": "Open App settings from your Dashboard, then Notification settings, and turn on the alerts you want. On an iPhone, add The Sharp Team to your home screen first — notifications only work from there.",
-     "intro": "A 2-minute walkthrough from The Sharp Team, with captions on screen — every alert and every switch, in plain words. Welcome to The Sharp Team — today we're going to show you how to set up your notifications.",
+     "qanswer": "Open Alerts from your Dashboard and tap Push Notifications to turn them on. On an iPhone, add The Sharp Team to your home screen first — alerts only work from there.",
+     "intro": "A short walkthrough from The Sharp Team, with captions on screen — your notifications, set up once, in plain words. Welcome back to The Sharp Team. Your notifications, set up once — from then on, the plays come to you.",
      "open_label": "Open Notifications",
      "open_url": "/alertas",
      "chapters": [
-         [0, "Introduction"], [22, "Why alerts"], [29, "On your home screen"],
-         [45, "Turn them on"], [55, "Play alerts"], [70, "Price alerts"],
-         [79, "Your switches"], [93, "How to use it"], [103, "Try it yourself"],
+         [0, "Introduction"], [10, "Turn them on"], [21, "Play alerts"],
+         [35, "Prices and edges"], [46, "Your switches"], [58, "How to use it"],
+         [68, "Try it yourself"],
      ],
      "faqs": [
          ["How do I turn them on?",
-          "Open App settings from your Dashboard, then Notification settings, and switch on the alerts you want. On an iPhone, first add The Sharp Team to your home screen — notifications only work from there."],
+          "Open Alerts from your Dashboard and tap Push Notifications to turn them on. On an iPhone, first add The Sharp Team to your home screen — alerts only work from there."],
          ["What play alerts are there?",
           "Plays posted the moment today's card goes live, play graded win or lose, live scores as they happen, and a reminder about fifteen minutes before a game you tracked starts. You only get alerts for the levels you have."],
          ["How do price alerts work?",
@@ -31341,22 +31333,19 @@ TUTORIALS = [
      ],
      "steps": [
          "On an iPhone, add The Sharp Team to your home screen first — notifications only work from there.",
-         "Open App settings, then Notification settings, and turn them on.",
+         "Open Alerts and tap Push Notifications to turn them on.",
          "Pick your play alerts: plays posted, play graded, live scores and the pre-game reminder.",
          "Set a price alert from any price on the Odds Screen.",
          "Choose your switches — keep on only what you want to hear.",
      ],
      "transcript": [
-         "Welcome to The Sharp Team. Today we're going to show you how to set up your notifications.",
-         "These are your notifications — the alerts The Sharp Team sends straight to your phone. A play is posted, a play is graded, a price hits your number: you hear about it the moment it happens, without opening the app. In this video: how to turn them on, your play alerts, your price alerts, and your switches.",
-         "You don't have to keep checking your Dashboard. Turn on your alerts, and The Sharp Team pings you the moment something happens.",
-         "On an iPhone, first put The Sharp Team on your home screen — notifications only work from there. When this box appears, follow its two steps: tap Share, then choose Add to Home Screen. Then tap: I added it.",
-         "Open App settings, then Notifications, and turn them on. On an iPhone, add The Sharp Team to your home screen first — that's what lets the alerts reach your phone.",
-         "Your play alerts: plays posted, the moment today's card goes live. Play graded, win or lose. Live scores as they happen. And a reminder about fifteen minutes before a game you tracked starts. You only get alerts for the levels you have.",
-         "Price alerts are set from any price on the Odds Screen. Pick the number you want, and we push you the moment it gets there. The board is checked every fifteen minutes.",
-         "Everything else is its own switch: plus-EV alerts when a strong edge appears, price moved on today's plays, Sharp Money when the pros move a line, even your daily Masterclass lesson. Keep on only what you want to hear.",
-         "So: turn them on in App settings, pick your play alerts, set a price alert, and choose your switches. The plays come to you — you stop chasing the board.",
-         "Try it: turn on Plays posted, and the next card will ping you by itself. And don't worry — an alert never reveals a locked pick; it only tells you it's posted. That's the tour — now put it to work.",
+         "Welcome back to The Sharp Team. Your notifications, set up once — from then on, the plays come to you.",
+         "On an iPhone, first add The Sharp Team to your home screen — alerts only work from there. Then open Alerts and turn them on.",
+         "Play alerts cover your day: a card gets posted, a play gets graded, live scores while it runs, and a heads-up fifteen minutes before a game you tracked.",
+         "Price alerts start on the Odds Screen: pick the number you want, and we ping you the moment it lands. Plus-EV and Sharp Money carry alerts of their own.",
+         "Every alert has its own switch — plays, prices, Sharp Money, even the daily lesson. Keep on only what you want to hear.",
+         "So: turn them on, pick your play alerts, set your prices, choose your switches — and let the board come to you.",
+         "That's your alerts. Set them once, and you never chase the board again.",
      ]},
 ]
 
