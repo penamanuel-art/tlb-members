@@ -45,7 +45,7 @@
   {% endif %}
   {% if v.intro %}<p class="tv-intro">{{ v.intro }}</p>{% endif %}
   <div class="tv-vidbox">
-    <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.poster169 or v.thumb }}" src="{{ v.video169 or v.video }}"></video>
+    <video id="tvVideo" controls playsinline preload="metadata" poster="{{ v.poster169 or v.thumb }}" src="{{ v.video169 or v.video }}"></video>
   </div>
   <div class="tv-btns">
     {% if v.open_url %}<a class="tv-btn tv-btn-mint" href="{{ v.open_url }}">{{ v.open_label }} &rarr;</a>{% endif %}
