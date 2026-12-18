@@ -12,8 +12,8 @@
 .tv-q{font-size:16px;font-weight:800;color:#fff;margin:0 0 6px;line-height:1.35}
 .tv-qa{font-size:15px;color:#C7CDD6;line-height:1.6;margin:0}
 .tv-intro{font-size:13px;color:#9AA1AE;line-height:1.55;margin:13px 0 0}
-.tv-vidbox{background:#000;border:1px solid #2A2E3A;border-radius:20px;overflow:hidden;line-height:0;margin:16px 0 0}
-.tv-vidbox video{width:100%;height:auto;display:block;background:#000}
+.tv-vidbox{background:#000;border:1px solid #2A2E3A;border-radius:20px;overflow:hidden;line-height:0;margin:16px 0 0;display:flex;align-items:center;justify-content:center}
+.tv-vidbox video{width:auto;height:auto;max-width:100%;max-height:calc(100vh - 600px);max-height:calc(100dvh - 600px);display:block;background:#000;margin:0 auto}
 .tv-btns{display:flex;gap:9px;margin:14px 0 0}
 .tv-btn{flex:1;text-align:center;border-radius:13px;padding:13px 8px;font-size:15px;font-weight:800;text-decoration:none;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .tv-btn-ghost{background:#20232D;border:1px solid #2A2E3A;color:#EDF0F5}
@@ -45,11 +45,11 @@
   {% endif %}
   {% if v.intro %}<p class="tv-intro">{{ v.intro }}</p>{% endif %}
   <div class="tv-vidbox">
-    <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.poster169 or v.thumb }}" src="{{ v.video169 or v.video }}"{% if v.video169 %} data-wide="{{ v.video169 }}" data-wideposter="{{ v.poster169 or v.thumb }}" data-phone="{{ v.video }}" data-phoneposter="{{ v.thumb }}"{% endif %}></video>
+    <video id="tvVideo" controls playsinline preload="auto" poster="{{ v.thumb or v.poster169 }}" src="{{ v.video }}"{% if v.video169 %} data-wide="{{ v.video169 }}" data-wideposter="{{ v.poster169 or v.thumb }}" data-phone="{{ v.video }}" data-phoneposter="{{ v.thumb }}"{% endif %}></video>
   </div>
   <div class="tv-btns">
     {% if v.open_url %}<a class="tv-btn tv-btn-mint" href="{{ v.open_url }}">{{ v.open_label }} &rarr;</a>{% endif %}
-    {% if v.video169 %}<button type="button" class="tv-btn tv-btn-ghost" id="tvVerBtn" onclick="tvSwapVersion()"><span id="tvVerLabel">Phone version (vertical)</span></button>{% endif %}
+    {% if v.video169 %}<button type="button" class="tv-btn tv-btn-ghost" id="tvVerBtn" onclick="tvSwapVersion()"><span id="tvVerLabel">Wide version</span></button>{% endif %}
     <a class="tv-btn tv-btn-ghost" href="/tutorials">All tutorials</a>
   </div>
   {% if v.video169 %}
@@ -67,6 +67,7 @@
       vid.removeEventListener('loadedmetadata', h);
       try { vid.currentTime = t; } catch(e) {}
       if (wasPlaying) { vid.play(); }
+      if (window.tvFit) { tvFit(); }
     });
     vid.load();
   }
@@ -122,6 +123,17 @@ try {
   rec.unshift({n: 'Tutorials', h: '/tutorials', i: '🎬'});
   localStorage.setItem('tst_recents', JSON.stringify(rec.slice(0, 8)));
 } catch (e) {}
+function tvFit(){
+  var v = document.getElementById('tvVideo');
+  if (!v) return;
+  var box = v.closest('.tv-vidbox');
+  if (!box) return;
+  var top = box.getBoundingClientRect().top;
+  var avail = window.innerHeight - top - 76;
+  if (avail > 180) { v.style.maxHeight = avail + 'px'; }
+}
+window.addEventListener('load', tvFit);
+window.addEventListener('resize', tvFit);
 function tvSeek(s){
   var v = document.getElementById('tvVideo');
   if (!v) return;
