@@ -20,16 +20,16 @@
 .tu-card{display:block;background:#151823;border:1px solid #262B38;border-radius:22px;padding:12px 12px 15px;margin:12px 0 0}
 .tu-thumb{position:relative;border-radius:14px;overflow:hidden;background:#0D0F15;aspect-ratio:16/9;display:block}
 .tu-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tu-bigplay{position:absolute;left:14px;bottom:0;transform:translateY(38%);width:60px;height:60px;border-radius:50%;background:#5EC98C;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-.tu-dur{position:absolute;right:10px;bottom:10px;background:rgba(10,12,18,.88);color:#fff;font-size:13px;font-weight:800;border-radius:8px;padding:4px 9px}
+.tu-bigplay{position:absolute;left:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:#5EC98C;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.tu-dur{position:absolute;right:10px;bottom:10px;background:rgba(10,12,18,.88);color:#fff;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px}
 .tu-embed{position:relative;border-radius:14px;overflow:hidden;background:#0D0F15;aspect-ratio:16/9}
 .tu-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.tu-vtitle{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:32px 2px 0}
-.tu-info{display:flex;align-items:center;gap:7px;font-size:15px;color:#9AA1AE;margin:9px 2px 0}
-.tu-btns{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:15px 0 0}
-.tu-watch{display:inline-flex;align-items:center;gap:7px;background:#5EC98C;color:#06281B;font-size:15px;font-weight:800;border-radius:14px;padding:12px 15px;text-decoration:none;white-space:nowrap}
-.tu-open{display:inline-flex;align-items:center;gap:7px;background:#20232D;border:1px solid #2A2E3A;color:#EDF0F5;font-size:15px;font-weight:700;border-radius:14px;padding:12px 14px;text-decoration:none;white-space:nowrap}
-.tu-tlink{margin-left:auto;font-size:15px;color:#C7CDD6;text-decoration:underline;text-underline-offset:3px;padding-bottom:11px;white-space:nowrap}
+.tu-vtitle{font-size:19px;font-weight:700;color:#fff;line-height:1.25;margin:13px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tu-info{display:flex;align-items:center;gap:6px;font-size:13px;color:#9AA1AE;margin:7px 2px 0}
+.tu-btns{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:13px 0 0}
+.tu-watch{display:inline-flex;align-items:center;gap:6px;background:#5EC98C;color:#06281B;font-size:14px;font-weight:700;border-radius:12px;padding:10px 14px;text-decoration:none;white-space:nowrap}
+.tu-open{display:inline-flex;align-items:center;gap:6px;background:#20232D;border:1px solid #2A2E3A;color:#EDF0F5;font-size:14px;font-weight:600;border-radius:12px;padding:10px 13px;text-decoration:none;white-space:nowrap}
+.tu-tlink{margin-left:auto;font-size:13px;color:#C7CDD6;text-decoration:underline;text-underline-offset:3px;padding-bottom:9px;white-space:nowrap}
 .tu-note{font-size:13px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
 </style>
 <div class="tu-wrap">
@@ -56,14 +56,14 @@
       <div class="tu-card">
         <a class="tu-thumb" href="{{ v.url }}">
           {% if v.thumb169 %}<img src="{{ v.thumb169 }}" alt="">{% elif v.thumb %}<img src="{{ v.thumb }}" alt="">{% endif %}
-          <span class="tu-bigplay"><svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.6v10.8c0 .7.8 1.2 1.4.8l8-5.4c.5-.4.5-1.2 0-1.6l-8-5.4c-.6-.4-1.4.1-1.4.8z" fill="#06281B"/></svg></span>
+          <span class="tu-bigplay"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.6v10.8c0 .7.8 1.2 1.4.8l8-5.4c.5-.4.5-1.2 0-1.6l-8-5.4c-.6-.4-1.4.1-1.4.8z" fill="#06281B"/></svg></span>
           {% if v.duration %}<span class="tu-dur">{{ v.duration }}</span>{% endif %}
         </a>
         <p class="tu-vtitle">{{ v.title }}</p>
-        {% if v.duration %}<p class="tu-info"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ v.duration }}{% if v.open_label %} &middot; {{ v.open_label|replace('Open ', '') }}{% endif %}</p>{% endif %}
+        {% if v.duration %}<p class="tu-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ v.duration }}{% if v.open_label %} &middot; {{ v.open_label|replace('Open ', '') }}{% endif %}</p>{% endif %}
         <div class="tu-btns">
-          <a class="tu-watch" href="{{ v.url }}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>Watch</a>
-          {% if v.open_url %}<a class="tu-open" href="{{ v.open_url }}">{% if v.open_url == '/alertas' %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>{% else %}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>{% endif %}{{ v.open_label }}</a>{% endif %}
+          <a class="tu-watch" href="{{ v.url }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>Watch</a>
+          {% if v.open_url %}<a class="tu-open" href="{{ v.open_url }}">{% if v.open_url == '/alertas' %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>{% endif %}{{ v.open_label }}</a>{% endif %}
           <a class="tu-tlink" href="{{ v.url }}#tvTranscript">Transcript</a>
         </div>
       </div>
