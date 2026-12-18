@@ -963,13 +963,15 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 </head>
 <body>
 
-<div class="dn-load" id="dnLoad" aria-hidden="true">
+{# Cuenta de grabación de tutoriales (2026-12-18, orden de Alex): el skeleton
+   de carga NO se le renderiza — pa' los demás miembros sale igual que siempre. #}
+{% if not cuenta_grabacion %}<div class="dn-load" id="dnLoad" aria-hidden="true">
   <div class="sk" style="height:30px;width:62%;border-radius:10px"></div>
   <div class="sk" style="height:176px;margin-top:18px"></div>
   <div class="sk" style="height:118px;margin-top:14px"></div>
   <div class="sk" style="height:118px;margin-top:14px"></div>
   <div class="sk" style="height:118px;margin-top:14px"></div>
-</div>
+</div>{% endif %}
 
 
 {% if tirita_record10 %}
@@ -2105,7 +2107,11 @@ function dnHotClose(){
      ALEX_FORCE/ALEX_FORCE_V quedan en falso, solo como registro. */
   var ALEX_FORCE_V = 'v2';
   var ALEX_FORCE = false;
-  var ALEX_NO_INSTALL = {{ 'true' if is_alex else 'false' }};
+  /* Extensión 2026-12-18 (orden de Alex): la cuenta de prueba de los
+     tutoriales (cuenta_grabacion) recibe la MISMA supresión de la
+     instalación que la cuenta de Alex, pa' que la guía «Add to Home
+     Screen» no corte las grabaciones de la serie. */
+  var ALEX_NO_INSTALL = {{ 'true' if (is_alex or cuenta_grabacion) else 'false' }};
   /* Regla de Alex (2026-11-25): el descarte de 30 días YA NO
      EXISTE pa' nadie — la ✕ y «Not now» solo esconden la tarjeta
      en esa vista. Cualquier marca vieja (tlb_af_dismissed_at)
