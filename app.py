@@ -31392,7 +31392,10 @@ def tutorial_view(slug):
         abort(404)
     db = get_db()
     record_checkin(db, session["user_id"])
-    return render_template("tutorial_view.html", v=video)
+    more = [x for x in TUTORIALS
+            if x.get("cat") == video.get("cat")
+            and x.get("slug") != slug and x.get("video")]
+    return render_template("tutorial_view.html", v=video, more=more)
 
 # ═══════════ MONTA-TODO 2026-12-01: futures ═══════════
 # ─────────────────────────────────────────────────────────────────────────────
