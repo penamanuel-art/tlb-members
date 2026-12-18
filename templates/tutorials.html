@@ -2,83 +2,143 @@
 {% block title %}Tutorials — The Sharp Team{% endblock %}
 {% block content %}
 <style>
-.tu-wrap{max-width:560px;margin:0 auto;padding:12px 4px 34px;color:#EDF0F5}
-.tu-kick{font-size:11px;letter-spacing:2.5px;color:#69DC9E;font-weight:800;margin:0}
-.tu-status{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(105,220,158,.35);background:rgba(94,201,140,.05);border-radius:999px;padding:7px 13px;font-size:13px;color:#C7CDD6;margin:11px 0 0}
-.tu-status i{width:8px;height:8px;border-radius:50%;background:#5EC98C;flex:0 0 auto}
-.tu-h1{font-size:26px;font-weight:800;color:#fff;line-height:1.2;margin:10px 0 8px}
-.tu-h1 span{color:#69DC9E}
-.tu-sub{font-size:15px;color:#C7CDD6;line-height:1.6;margin:0 0 4px}
-.tu-sec{margin:20px 0 0}
-.tu-shead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
-.tu-stitle{font-size:16px;font-weight:700;color:#fff;margin:0;line-height:1.25}
-.tu-count{font-size:11px;letter-spacing:1.2px;color:#9AA1AE;font-weight:800;white-space:nowrap}
-.tu-soon{border:1px dashed #2A2E3A;border-radius:14px;padding:20px 14px;text-align:center;margin-top:8px}
-.tu-playico{width:46px;height:46px;margin:0 auto 10px;border-radius:50%;border:1px solid rgba(105,220,158,.35);background:rgba(94,201,140,.06);display:flex;align-items:center;justify-content:center}
-.tu-soon-t{font-size:15px;font-weight:800;color:#fff;letter-spacing:1.5px;margin:0 0 5px}
-.tu-soon-p{font-size:13px;color:#9AA1AE;line-height:1.55;margin:0}
-.tu-card{display:block;background:#151823;border:1px solid #262B38;border-radius:22px;padding:12px 12px 15px;margin:12px 0 0}
-.tu-thumb{position:relative;border-radius:14px;overflow:hidden;background:#0D0F15;aspect-ratio:16/9;display:block}
+.tu-wrap{max-width:1120px;margin:0 auto;padding:14px 4px 40px;color:#EDF0F5}
+.tu-h1{font-size:30px;font-weight:800;color:#69DC9E;line-height:1.2;margin:2px 0 8px}
+.tu-sub{font-size:15px;color:#C7CDD6;line-height:1.6;margin:0;max-width:640px}
+.tu-filter{position:sticky;top:0;z-index:30;background:#0D0F15;padding:12px 0 10px;margin:14px 0 0}
+.tu-pills{display:flex;gap:8px;overflow-x:auto;padding:0 0 2px;scrollbar-width:none}
+.tu-pills::-webkit-scrollbar{display:none}
+.tu-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;background:#1D2028;border:1px solid #414553;color:#EDF0F5;font-size:15px;font-weight:600;border-radius:999px;padding:10px 16px;cursor:pointer;font-family:inherit}
+.tu-pill b{color:#69DC9E;font-weight:700}
+.tu-pill.on{border-color:#5EC98C;background:rgba(94,201,140,.10);color:#fff}
+.tu-search{margin:10px 0 0;display:flex;align-items:center;gap:8px;background:#1D2028;border:1px solid #2A2E3A;border-radius:14px;padding:13px 15px}
+.tu-search svg{flex:0 0 auto}
+.tu-search input{flex:1;background:none;border:0;outline:0;color:#EDF0F5;font-size:16px;font-family:inherit;min-width:0}
+.tu-search input::placeholder{color:#9AA1AE}
+.tu-sec{margin:24px 0 0}
+.tu-stitle{font-size:28px;font-weight:800;color:#fff;margin:0;line-height:1.2}
+.tu-ssub{font-size:16px;color:#9AA1AE;line-height:1.55;margin:6px 0 0;max-width:640px}
+.tu-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:14px 0 0}
+@media(min-width:900px){.tu-grid{grid-template-columns:1fr 1fr}}
+.tu-card{display:flex;flex-direction:column;background:#151823;border:1px solid #262B38;border-radius:20px;overflow:hidden;text-decoration:none;color:#EDF0F5}
+@media(min-width:640px){.tu-card{flex-direction:row}}
+.tu-thumb{position:relative;display:block;background:#0D0F15;aspect-ratio:16/9;flex:0 0 auto}
+@media(min-width:640px){.tu-thumb{aspect-ratio:auto;width:47%;min-height:187px}}
 .tu-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tu-bigplay{position:absolute;left:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:#5EC98C;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.45)}
-.tu-dur{position:absolute;right:10px;bottom:10px;background:rgba(10,12,18,.88);color:#fff;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px}
-.tu-embed{position:relative;border-radius:14px;overflow:hidden;background:#0D0F15;aspect-ratio:16/9}
+.tu-embed{position:relative;background:#0D0F15;aspect-ratio:16/9;flex:0 0 auto}
+@media(min-width:640px){.tu-embed{aspect-ratio:auto;width:47%;min-height:187px}}
 .tu-embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.tu-vtitle{font-size:19px;font-weight:700;color:#fff;line-height:1.25;margin:13px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tu-info{display:flex;align-items:center;gap:6px;font-size:13px;color:#9AA1AE;margin:7px 2px 0}
-.tu-btns{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:13px 0 0}
-.tu-watch{display:inline-flex;align-items:center;gap:6px;background:#5EC98C;color:#06281B;font-size:14px;font-weight:700;border-radius:12px;padding:10px 14px;text-decoration:none;white-space:nowrap}
-.tu-open{display:inline-flex;align-items:center;gap:6px;background:#20232D;border:1px solid #2A2E3A;color:#EDF0F5;font-size:14px;font-weight:600;border-radius:12px;padding:10px 13px;text-decoration:none;white-space:nowrap}
-.tu-tlink{margin-left:auto;font-size:13px;color:#C7CDD6;text-decoration:underline;text-underline-offset:3px;padding-bottom:9px;white-space:nowrap}
-.tu-note{font-size:13px;color:#9AA1AE;line-height:1.55;margin:14px 0 0}
+.tu-bigplay{position:absolute;left:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:#5EC98C;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.45)}
+.tu-dur{position:absolute;right:12px;bottom:12px;background:rgba(10,12,18,.88);color:#fff;font-size:13px;font-weight:700;border-radius:7px;padding:3px 8px}
+.tu-panel{padding:14px 16px 16px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.tu-vtitle{font-size:21px;font-weight:700;color:#fff;line-height:1.25;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tu-meta{display:flex;align-items:center;gap:6px;font-size:15px;color:#9AA1AE;margin:8px 0 0}
+.tu-vdesc{display:none}
+@media(min-width:640px){.tu-vdesc{font-size:15px;color:#C7CDD6;line-height:1.5;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+.tu-grid-sm{display:grid;grid-template-columns:1fr;gap:14px;margin:14px 0 0}
+@media(min-width:640px){.tu-grid-sm{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.tu-grid-sm{grid-template-columns:1fr 1fr 1fr 1fr}}
+.tu-card-sm{flex-direction:column}
+.tu-card-sm .tu-thumb{width:100%;aspect-ratio:16/9;min-height:0}
+@media(min-width:640px){.tu-card-sm .tu-thumb{width:100%}}
+.tu-card-sm .tu-panel{padding:12px 14px 15px;justify-content:flex-start}
+.tu-card-sm .tu-vtitle{font-size:17px}
+.tu-card-sm .tu-meta{font-size:13px;margin-top:6px}
+.tu-card-sm .tu-vdesc{font-size:14px;margin-top:6px}
+.tu-bytool{margin:30px 0 0}
+.tu-btitle{font-size:16px;font-weight:700;color:#fff;margin:0 0 6px}
+.tu-brow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid #20232D;text-decoration:none}
+.tu-btool{font-size:14px;font-weight:600;color:#EDF0F5;white-space:nowrap}
+.tu-bname{font-size:14px;color:#9AA1AE;text-align:right}
+.tu-none{font-size:14px;color:#9AA1AE;margin:18px 0 0;display:none}
 </style>
 <div class="tu-wrap">
-  <p class="tu-kick">LEARN &middot; TUTORIALS</p>
-  <div><span class="tu-status"><i></i>{% if total_tutorials %}Video library &middot; {{ total_tutorials }} lesson{{ 's' if total_tutorials != 1 }}{% else %}Video library &middot; first lessons on the way{% endif %}</span></div>
-  <h1 class="tu-h1">Tutorials <span>&mdash; watch &amp; learn</span></h1>
+  <h1 class="tu-h1">Tutorials</h1>
   <p class="tu-sub">Short video walkthroughs of the Dashboard and every tool, in plain words &mdash; how to read a play, work the boards and track your bets like the program does.</p>
 
-  {% for c in categories %}
-  <div class="tu-sec">
-    <div class="tu-shead">
-      <h2 class="tu-stitle">{{ c.name }}</h2>
-      <span class="tu-count">{% if c.videos %}{{ c.videos|length }} LESSON{{ 'S' if c.videos|length != 1 }}{% else %}COMING SOON{% endif %}</span>
+  {% set ns = namespace(secs=[]) %}
+  {% for c in categories %}{% if c.videos %}{% set _ = ns.secs.append(c) %}{% endif %}{% endfor %}
+
+  <div class="tu-filter">
+    <div class="tu-pills">
+      <button type="button" class="tu-pill on" data-sec="all">All <b>{{ total_tutorials }}</b></button>
+      {% for c in ns.secs %}
+      <button type="button" class="tu-pill" data-sec="sec{{ loop.index }}">{% if loop.first %}Start here{% else %}{{ c.name }}{% endif %} <b>{{ c.videos|length }}</b></button>
+      {% endfor %}
     </div>
-    {% if c.videos %}
+    <label class="tu-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9AA1AE" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+      <input type="search" id="tuSearch" placeholder="Search the videos" autocomplete="off">
+    </label>
+  </div>
+
+  {% for c in ns.secs %}
+  {% set sec_first = loop.first %}
+  {% set sec_idx = loop.index %}
+  <div class="tu-sec" data-sec="sec{{ sec_idx }}">
+    <h2 class="tu-stitle">{% if sec_first %}Start here{% else %}{{ c.name }}{% endif %}</h2>
+    {% if sec_first %}<p class="tu-ssub">New here? Start with these two &mdash; the Dashboard tour and your notifications. A few minutes each, and the whole app makes sense.</p>{% endif %}
+    <div class="{% if sec_first %}tu-grid{% else %}tu-grid-sm{% endif %}">
       {% for v in c.videos %}
       {% if v.embed_url %}
-      <div class="tu-card">
+      <div class="tu-card{% if not sec_first %} tu-card-sm{% endif %}" data-title="{{ v.title|lower }}">
         <div class="tu-embed"><iframe src="{{ v.embed_url }}" title="{{ v.title }}" loading="lazy" allowfullscreen></iframe></div>
-        <p class="tu-vtitle">{{ v.title }}</p>
-        {% if v.desc %}<p class="tu-vdesc">{{ v.desc }}</p>{% endif %}
+        <div class="tu-panel">
+          <p class="tu-vtitle">{{ v.title }}</p>
+          {% if v.duration %}<p class="tu-meta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ v.duration }}{% if v.open_label %} &middot; {{ v.open_label|replace('Open ', '') }}{% endif %}</p>{% endif %}
+          {% if v.desc %}<p class="tu-vdesc">{{ v.desc }}</p>{% endif %}
+        </div>
       </div>
       {% else %}
-      <div class="tu-card">
-        <a class="tu-thumb" href="{{ v.url }}">
+      <a class="tu-card{% if not sec_first %} tu-card-sm{% endif %}" href="{{ v.url }}" data-title="{{ v.title|lower }}">
+        <span class="tu-thumb">
           {% if v.thumb169 %}<img src="{{ v.thumb169 }}" alt="">{% elif v.thumb %}<img src="{{ v.thumb }}" alt="">{% endif %}
           <span class="tu-bigplay"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.6v10.8c0 .7.8 1.2 1.4.8l8-5.4c.5-.4.5-1.2 0-1.6l-8-5.4c-.6-.4-1.4.1-1.4.8z" fill="#06281B"/></svg></span>
           {% if v.duration %}<span class="tu-dur">{{ v.duration }}</span>{% endif %}
-        </a>
-        <p class="tu-vtitle">{{ v.title }}</p>
-        {% if v.duration %}<p class="tu-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ v.duration }}{% if v.open_label %} &middot; {{ v.open_label|replace('Open ', '') }}{% endif %}</p>{% endif %}
-        <div class="tu-btns">
-          <a class="tu-watch" href="{{ v.url }}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>Watch</a>
-          {% if v.open_url %}<a class="tu-open" href="{{ v.open_url }}">{% if v.open_url == '/alertas' %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 10.8 12 3.5l8.5 7.3"/><path d="M5.5 9.5V20h13V9.5"/></svg>{% endif %}{{ v.open_label }}</a>{% endif %}
-          <a class="tu-tlink" href="{{ v.url }}#tvTranscript">Transcript</a>
-        </div>
-      </div>
+        </span>
+        <span class="tu-panel">
+          <span class="tu-vtitle">{{ v.title }}</span>
+          {% if v.duration %}<span class="tu-meta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ v.duration }}{% if v.open_label %} &middot; {{ v.open_label|replace('Open ', '') }}{% endif %}</span>{% endif %}
+          {% if v.desc %}<span class="tu-vdesc">{{ v.desc }}</span>{% endif %}
+        </span>
+      </a>
       {% endif %}
       {% endfor %}
-    {% else %}
-    <div class="tu-soon">
-      <div class="tu-playico"><svg width="17" height="17" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6c0 .8.9 1.3 1.6.9l8.4-5.8c.6-.4.6-1.4 0-1.8L5.6 1.3C4.9.9 4 1.4 4 2.2z" fill="#69DC9E"/></svg></div>
-      <p class="tu-soon-t">COMING SOON</p>
-      <p class="tu-soon-p">The first {{ c.name }} lessons are in production. The moment a video is ready, it lands right here &mdash; recorded on the real Dashboard, with real plays.</p>
     </div>
-    {% endif %}
   </div>
   {% endfor %}
+  <p class="tu-none" id="tuNone">No videos match that search.</p>
 
-  <p class="tu-note">New lessons are added as they&rsquo;re produced &mdash; when a new tool lands, its walkthrough follows here.</p>
+  {% if ns.secs %}
+  <div class="tu-bytool">
+    <p class="tu-btitle">Find it by tool</p>
+    {% for c in ns.secs %}{% for v in c.videos %}
+    <a class="tu-brow" href="{{ v.url }}">
+      <span class="tu-btool">{% if v.open_label %}{{ v.open_label|replace('Open ', '') }}{% else %}{{ v.title }}{% endif %}</span>
+      <span class="tu-bname">{{ v.title }}{% if v.duration %} &middot; {{ v.duration }}{% endif %}</span>
+    </a>
+    {% endfor %}{% endfor %}
+  </div>
+  {% endif %}
+
+  <script>
+  (function(){
+    var pills=document.querySelectorAll('.tu-pill'),secs=document.querySelectorAll('.tu-sec'),inp=document.getElementById('tuSearch'),none=document.getElementById('tuNone'),cur='all';
+    function apply(){
+      var q=(inp.value||'').toLowerCase().trim(),any=false;
+      secs.forEach(function(s){
+        var vis=0;
+        s.querySelectorAll('.tu-card').forEach(function(card){
+          var ok=(cur==='all'||s.getAttribute('data-sec')===cur)&&(!q||(card.getAttribute('data-title')||'').indexOf(q)>-1);
+          card.style.display=ok?'':'none'; if(ok){vis++;any=true;}
+        });
+        s.style.display=vis?'':'none';
+      });
+      none.style.display=any?'none':'block';
+    }
+    pills.forEach(function(p){p.addEventListener('click',function(){pills.forEach(function(x){x.classList.remove('on')});p.classList.add('on');cur=p.getAttribute('data-sec');apply();});});
+    inp.addEventListener('input',apply);
+  })();
+  </script>
 </div>
 {% endblock %}
