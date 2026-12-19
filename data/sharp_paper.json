@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-19T14:26:05.410878-05:00",
+ "updated_et": "2026-12-19T15:25:09.882125-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
@@ -266,7 +266,17 @@
      -110
     ],
     "precio_alerta": -110
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": 50.0,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": "sin_captura",
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
   },
   {
    "id": "NHL|401892968|Winnipeg Jets|ml|130|modelo",
@@ -653,15 +663,21 @@
     ],
     "precio_alerta": -125
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
-   "entrada_implicita_novig": null,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_precio": -118,
+   "cierre_precio_otro": -102,
+   "cierre_implicita_novig": 51.74,
+   "entrada_implicita_novig": 53.2,
+   "clv_pts": -1.46,
+   "beat_close": false,
+   "cierre_ts": "2026-12-19T15:25:05.410115-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "capturado",
+   "cierre_candidata": {
+    "precio_pick": -118,
+    "precio_otro": -102,
+    "casa": "DraftKings",
+    "ts": "2026-12-19T15:25:05.410115-05:00"
+   }
   },
   {
    "id": "NBA|401910142|Minnesota Timberwolves|-110|modelo",
@@ -2187,7 +2203,7 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-19T14:26:05.413617-05:00",
+  "actualizado_et": "2026-12-19T15:25:09.882772-05:00",
   "stake_ref": 100,
   "global": {
    "n": 33,
