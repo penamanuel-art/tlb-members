@@ -297,6 +297,7 @@
 <div class="mb-period" id="mbSource">
   <span class="plabel">SOURCE</span>
   <button type="button" class="mb-pchip active" data-src="official">Program plays<span id="tkSrcOff"></span></button>
+  {% if personal_rows %}<button type="button" class="mb-pchip" data-src="personal">My personal plays<span id="tkSrcPersonal"></span></button>{% endif %}
   {% if not solo_programa %}<button type="button" class="mb-pchip" data-src="own">My own bets<span id="tkSrcOwn"></span></button>{% endif %}
   {% if paper_meta %}<button type="button" class="mb-pchip" data-src="paper">Sharp Paper Plays<span id="tkSrcPaper"></span></button>{% endif %}
 </div>
@@ -511,7 +512,7 @@
 {% if rows %}
 <div class="wgt-list" data-tabs="overview open">
   {% for r in rows %}
-  <article class="wgt-row {{ 'won' if r.resultado == 'W' else '' }}" data-fecha="{{ r.fecha or '' }}" data-res="{{ r.resultado or '' }}" data-profit="{{ r.profit if r.profit is not none else 0 }}" data-stake="{{ r.stake_monto or 0 }}" data-clv="{{ r.clv_pts if r.clv_pts is not none else '' }}" data-source="{{ r.source or '' }}" data-league="{{ r.liga or '' }}" data-level="{{ nivel_display(r.nivel) if r.source not in ('own', 'paper') else '' }}" data-market="{{ r.mercado or 'Moneyline' }}" data-book="{{ r.casa or '' }}" data-odds="{{ r.cuota if r.cuota is not none else '' }}" data-mbase="{{ r.mercado_base or 'Moneyline' }}" data-matchup="{{ r.matchup or '' }}">
+  <article class="wgt-row {{ 'won' if r.resultado == 'W' else '' }}" data-fecha="{{ r.fecha or '' }}" data-res="{{ r.resultado or '' }}" data-profit="{{ r.profit if r.profit is not none else 0 }}" data-stake="{{ r.stake_monto or 0 }}" data-clv="{{ r.clv_pts if r.clv_pts is not none else '' }}" data-source="{{ r.source or '' }}" data-league="{{ r.liga or '' }}" data-level="{{ nivel_display(r.nivel) if r.source not in ('own', 'paper', 'personal') else '' }}" data-market="{{ r.mercado or 'Moneyline' }}" data-book="{{ r.casa or '' }}" data-odds="{{ r.cuota if r.cuota is not none else '' }}" data-mbase="{{ r.mercado_base or 'Moneyline' }}" data-matchup="{{ r.matchup or '' }}">
     {% if r.sharp %}
     <div class="smc">
       <div class="smc-top"><span class="smc-tag">🔥 SHARP</span><span class="smc-pick">{{ r.sharp.team }} ML <span class="price">{{ r.cuota_txt }}</span></span>{% if r.resultado == 'W' %}<span class="smc-pend won">WON · {{ fmt_money(r.profit) }}</span>{% elif r.resultado == 'L' %}<span class="smc-pend lost">LOST · {{ fmt_money(r.profit) }}</span>{% elif r.resultado == 'P' %}<span class="smc-pend">PUSH · $0</span>{% else %}<span class="smc-pend">PENDING · ${{ '%.0f' % r.stake_monto }}</span>{% endif %}</div>
@@ -532,6 +533,9 @@
         <div class="tkc-meta">
           {% if r.source == 'own' %}
           <span class="wgt-nivel own">MY BET</span><span class="tkc-kind">{{ r.mercado }}{% if r.liga %} · {{ r.liga }}{% endif %}</span>
+          {% elif r.source == 'personal' %}
+          <span class="wgt-nivel own">PERSONAL</span><span class="tkc-kind">{{ r.mercado }}{% if r.liga %} · {{ r.liga }}{% endif %}</span>
+          {% if r.origen %}<span class="tkc-kind" style="color:#81D4FA">{{ r.origen }}</span>{% endif %}
           {% elif r.source == 'paper' %}
           <span class="wgt-nivel paper">PAPER</span><span class="tkc-kind">Sharp Edge scanner · paper test{% if r.liga %} · {{ r.liga }}{% endif %}</span>
           {% else %}
@@ -540,7 +544,7 @@
           {% if r.clv_pts is not none %}<span class="mb-clv {{ 'pos' if r.clv_pts >= 0 else 'neg' }}">CLV {{ '%+.2f' % r.clv_pts }} pts</span>{% endif %}
         </div>
         <p class="tkc-pick">{{ r.pick }}</p>
-        {% if r.marcador %}<p class="tkc-match">{{ r.marcador }}</p>{% elif r.juego %}<p class="tkc-match">{{ r.juego }} · {{ r.fecha_corta }} · {{ r.cuota_txt }}</p>{% else %}<p class="tkc-match">{{ r.fecha_corta }} · {{ r.cuota_txt }}</p>{% endif %}
+        {% if r.marcador %}<p class="tkc-match">{{ r.marcador }}</p>{% elif r.juego %}<p class="tkc-match">{{ r.juego }} · {{ r.fecha_corta }}{% if r.source == 'personal' and r.hora %} · {{ r.hora }}{% endif %} · {{ r.cuota_txt }}</p>{% else %}<p class="tkc-match">{{ r.fecha_corta }}{% if r.source == 'personal' and r.hora %} · {{ r.hora }}{% endif %} · {{ r.cuota_txt }}</p>{% endif %}
         <p class="tkc-sub">Stake ${{ '%.0f' % r.stake_monto }} ({{ r.stake_unidades }}u){% if r.casa %} · {{ r.casa }}{% endif %}{% if r.cierre %} · Closed {{ fmt_odds(r.cierre) }}{% endif %}</p>
       </div>
       <div class="tkc-res">
@@ -566,6 +570,8 @@
       <form method="post" action="{{ url_for('mybets_resultado', bet_id=r.id) }}"><input type="hidden" name="resultado" value=""><button class="wgt-btn" type="submit" title="Back to pending">↺</button></form>
       <a class="mb-edit" href="{{ url_for('mybets_edit', bet_id=r.id) }}">Edit</a>
       <form method="post" action="{{ url_for('mybets_borrar', bet_id=r.id) }}" onsubmit="return confirm('Remove this bet from My Bets?');"><button class="wgt-btn" type="submit" title="Remove">🗑</button></form>
+      {% elif r.source == 'personal' %}
+      <span class="wgt-locked" title="Personal play: it settles on its own when the game ends.">👤 Personal · settles on its own</span>
       {% else %}
       <form method="post" action="{{ url_for('set_result', tracked_id=r.id) }}"><input type="hidden" name="resultado" value="W"><button class="wgt-btn win" type="submit" title="Mark as won">✓</button></form>
       <form method="post" action="{{ url_for('set_result', tracked_id=r.id) }}"><input type="hidden" name="resultado" value="L"><button class="wgt-btn loss" type="submit" title="Mark as lost">✕</button></form>
@@ -982,7 +988,7 @@
   function drawBreakdowns(list){
     var body=document.getElementById('bdBody'); if(!body) return;
     var h='';
-    h+=bdHTML('By source', bdAgg(list, 'data-source', function(v){ return v==='official'?'Program plays':(v==='own'?'My own bets':(v==='paper'?'Sharp Paper Plays':'')); }));
+    h+=bdHTML('By source', bdAgg(list, 'data-source', function(v){ return v==='official'?'Program plays':(v==='own'?'My own bets':(v==='paper'?'Sharp Paper Plays':(v==='personal'?'My personal plays':''))); }));
     h+=bdHTML('By market', bdAgg(list, 'data-market'));
     h+=bdHTML('By book', bdAgg(list, 'data-book'));
     h+=bdHTML('By league', bdAgg(list, 'data-league'));
@@ -1065,7 +1071,11 @@
           });
         }
         if(hiddenBySrc>0){
-          le.textContent='Nothing here under '+(TK.src==='own'?'My own bets':'Program plays')+' \u2014 switch to '+(TK.src==='own'?'Program plays':'My own bets')+' to see '+(TK.src==='own'?'your program plays':'your own bets')+'.';
+          if(TK.src==='personal'){
+            le.textContent='Nothing here under My personal plays \u2014 switch to Program plays to see your program plays.';
+          } else {
+            le.textContent='Nothing here under '+(TK.src==='own'?'My own bets':'Program plays')+' \u2014 switch to '+(TK.src==='own'?'Program plays':'My own bets')+' to see '+(TK.src==='own'?'your program plays':'your own bets')+'.';
+          }
         }
         else le.textContent = TK.tab==='open' ? 'No open bets right now. Track a play from today\u2019s board and it will wait here until it settles.'
           : TK.tab==='overview' ? 'No open bets right now \u2014 your settled plays live in the History tab.'
@@ -1274,10 +1284,13 @@
     var so=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='official'; }).length;
     var sw=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='own'; }).length;
     var sp=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='paper'; }).length;
+    var spp=rows.filter(function(r){ return (r.getAttribute('data-source')||'')==='personal'; }).length;
     var e1=document.getElementById('tkSrcOff'), e2=document.getElementById('tkSrcOwn'), e3=document.getElementById('tkSrcPaper');
+    var e4=document.getElementById('tkSrcPersonal');
     if(e1) e1.textContent=so? ' '+so : '';
     if(e2) e2.textContent=sw? ' '+sw : '';
     if(e3) e3.textContent=sp? ' '+sp : '';
+    if(e4) e4.textContent=spp? ' '+spp : '';
   }
   function refreshDynamic(){
     var needs=document.getElementById('tkNeeds');
@@ -1543,6 +1556,7 @@
           else if(g.f){ try{ var dd=parseDate(g.f); parts.push(fmtDay(dd)+', '+dd.getFullYear()); }catch(e){} }
           var own=(r.getAttribute('data-source')||'')==='own';
           var paper=(r.getAttribute('data-source')||'')==='paper';
+          var pers=(r.getAttribute('data-source')||'')==='personal';
           var det=[];
           var ot=hOddsTxt(r); if(ot) det.push(ot);
           det.push(hStakeTxt(r));
@@ -1550,7 +1564,7 @@
           h+='<article class="hist-row '+cls+'">'
             +'<div class="hist-main"><p class="hist-pick">'+esc(histTitle(r))+'</p>'
             +'<p class="hist-sub">'+parts.join(' &middot; ')+'</p>'
-            +'<p class="hist-det">'+det.join(' &middot; ')+' &middot; <span class="srcdot'+(own?' own':'')+'"></span>'+(own?'My own bets':(paper?'Sharp Paper Plays':'Program plays'))+'</p></div>'
+            +'<p class="hist-det">'+det.join(' &middot; ')+' &middot; <span class="srcdot'+(own?' own':'')+'"></span>'+(own?'My own bets':(paper?'Sharp Paper Plays':(pers?'My personal plays':'Program plays')))+'</p></div>'
             +'<div class="hist-res">'+rightHtml+pill+'</div>'
             +'</article>';
         });
