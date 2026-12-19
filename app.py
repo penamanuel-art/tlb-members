@@ -16802,6 +16802,7 @@ def _own_row(b, settings=None):
     stake = float(b.get("stake_monto") or 0)
     sharp = None
     origen = ""
+    hora = ""
     _raw_meta = b.get("meta")
     if _raw_meta:
         try:
@@ -16815,11 +16816,17 @@ def _own_row(b, settings=None):
                 # meta; la sección personal del tracker lo enseña tal
                 # cual, sin inventar origen pa' las filas que no traen).
                 origen = (_mj.get("origen") or "").strip()
+                # Hora del juego (2026-12-19: la captura diaria Wise
+                # Guy la guarda en el meta como «5:00 PM ET»; la
+                # sección personal la enseña junto a la fecha).
+                hora = (_mj.get("hora") or "").strip()
         except Exception:
             sharp = None
             origen = ""
+            hora = ""
     return {
         "id": b["id"], "source": "own", "sharp": sharp, "origen": origen,
+        "hora": hora,
         "fecha": f, "fecha_corta": fecha_corta,
         "pick": b.get("pick") or "", "juego": b.get("juego") or "",
         "liga": b.get("liga") or "", "mercado": b.get("mercado") or "Moneyline",
@@ -17789,6 +17796,46 @@ def api_own_bets_grade():
             bet["marcador"] = marcador
         _email_own_settled(owner, bet)
     return jsonify({"ok": True})
+
+
+@app.route("/admin/api/own-bets/meta", methods=["POST"])
+def api_own_bets_meta():
+    """Fusiona claves en el meta JSON de una apuesta propia SIN tocar
+    ningún otro campo ni clave existente (2026-12-19: la captura diaria
+    Wise Guy guarda «hora» en el meta de las filas nuevas, y las filas
+    ya creadas — 42/43 — necesitan el relleno sin perder la anotación
+    del stake real del ticket que ya vive en su meta; la lista de
+    own-bets no expone el meta, así que borrar/re-agregar no es vía).
+    Auth: sesión admin o X-Admin-Key, igual que add/grade/delete."""
+    if not _admin_api_autorizado():
+        return jsonify({"ok": False}), 403
+    data = request.get_json(silent=True) or {}
+    try:
+        bet_id = int(data.get("id") or 0)
+    except (TypeError, ValueError):
+        bet_id = 0
+    new_meta = data.get("meta")
+    if not bet_id or not isinstance(new_meta, dict) or not new_meta:
+        return jsonify({"ok": False, "error": "datos"}), 400
+    db = get_db()
+    row = db.execute("SELECT * FROM own_bets WHERE id = ?",
+                     (bet_id,)).fetchone()
+    if not row:
+        return jsonify({"ok": False, "error": "not found"}), 404
+    current = {}
+    _raw = row["meta"]
+    if _raw:
+        try:
+            _parsed = json.loads(_raw) if isinstance(_raw, str) else _raw
+            if isinstance(_parsed, dict):
+                current = _parsed
+        except Exception:
+            current = {}
+    current.update(new_meta)
+    db.execute("UPDATE own_bets SET meta = ? WHERE id = ?",
+               (json.dumps(current, ensure_ascii=False), bet_id))
+    db.commit()
+    return jsonify({"ok": True, "id": bet_id, "meta": current})
 
 
 @app.route("/admin/api/own-bets/email-digests", methods=["POST"])

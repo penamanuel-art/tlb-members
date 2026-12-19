@@ -633,7 +633,7 @@
         {% if r.origen %}<span class="tkc-kind" style="color:#81D4FA">{{ r.origen }}</span>{% endif %}
       </div>
       <p class="tkc-pick">{{ r.pick }}</p>
-      <p class="tkc-match">{% if r.juego %}{{ r.juego }} &middot; {% endif %}{{ r.fecha_corta }} &middot; {{ r.cuota_txt }}</p>
+      <p class="tkc-match">{% if r.juego %}{{ r.juego }} &middot; {% endif %}{{ r.fecha_corta }}{% if r.hora %} &middot; {{ r.hora }}{% endif %} &middot; {{ r.cuota_txt }}</p>
       <p class="tkc-sub">Stake ${{ '%.0f' % r.stake_monto }}{% if r.casa %} &middot; {{ r.casa }}{% endif %}</p>
     </div>
     <div class="tkc-res">
