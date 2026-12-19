@@ -16617,9 +16617,25 @@ def _my_bets_center(user):
                         "period": _grow["period"] or "month"}
     except Exception:
         _tk_goal = None
+    # Sección PERSONAL de Alex (orden 2026-12-19): sus apuestas propias
+    # (own_bets — incluidas las jugadas Wise Guy que él sigue en
+    # personal) se ven OTRA VEZ en su tracker como sección aparte, SOLO
+    # en su sesión. NO entran a all_rows: los stats, desgloses y Coach
+    # de esta vista siguen siendo SOLO del programa (la orden del
+    # 2026-12-17 queda intacta). La sección se alimenta en vivo de
+    # own_bets en cada carga — la misma tabla que registran la captura
+    # diaria Wise Guy y My Own Bet, y que liquida settle-own-bets —
+    # así que se actualiza sola, sin tocar el tracker del programa ni
+    # la vista de ningún otro miembro.
+    personal_rows = []
+    personal_stats = None
+    if _es_alex:
+        personal_rows = list(ctx.get("own_rows") or [])
+        personal_stats = _stats_from_rows(personal_rows)
     ctx.update(
         rows=rows_f, all_rows=all_rows, filters=f,
         solo_programa=_es_alex,
+        personal_rows=personal_rows, personal_stats=personal_stats,
         stats_f=_stats_from_rows(rows_f),
         breakdowns=_mybets_breakdowns(all_rows),
         coach=_coach_insights(
@@ -16785,17 +16801,25 @@ def _own_row(b, settings=None):
         fecha_corta = f
     stake = float(b.get("stake_monto") or 0)
     sharp = None
+    origen = ""
     _raw_meta = b.get("meta")
     if _raw_meta:
         try:
             _mj = json.loads(_raw_meta) if isinstance(_raw_meta, str) \
                 else _raw_meta
-            if isinstance(_mj, dict) and _mj.get("kind") == "sharp_money":
-                sharp = _mj
+            if isinstance(_mj, dict):
+                if _mj.get("kind") == "sharp_money":
+                    sharp = _mj
+                # Origen declarado al registrar (2026-12-19: la captura
+                # diaria Wise Guy guarda «Wise Guy (personal)» en el
+                # meta; la sección personal del tracker lo enseña tal
+                # cual, sin inventar origen pa' las filas que no traen).
+                origen = (_mj.get("origen") or "").strip()
         except Exception:
             sharp = None
+            origen = ""
     return {
-        "id": b["id"], "source": "own", "sharp": sharp,
+        "id": b["id"], "source": "own", "sharp": sharp, "origen": origen,
         "fecha": f, "fecha_corta": fecha_corta,
         "pick": b.get("pick") or "", "juego": b.get("juego") or "",
         "liga": b.get("liga") or "", "mercado": b.get("mercado") or "Moneyline",
