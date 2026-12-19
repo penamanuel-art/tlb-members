@@ -17838,6 +17838,38 @@ def api_own_bets_meta():
     return jsonify({"ok": True, "id": bet_id, "meta": current})
 
 
+@app.route("/admin/api/own-bets/foto", methods=["POST"])
+def api_own_bets_foto():
+    """Pone/reemplaza la foto del ticket (data-URI base64, la columna
+    foto de own_bets) de una apuesta propia YA creada, SIN tocar
+    ningún otro campo (2026-12-19: la fila 42 de la captura Wise Guy
+    nació sin foto y Alex mandó después su ticket real de Novig; la
+    foto solo se podía poner al insertar vía /admin/api/own-bets/add).
+    Misma validación que el add: data:image/...;base64, y tope de
+    ~2.2 MB de caracteres. Auth: sesión admin o X-Admin-Key."""
+    if not _admin_api_autorizado():
+        return jsonify({"ok": False}), 403
+    data = request.get_json(silent=True) or {}
+    try:
+        bet_id = int(data.get("id") or 0)
+    except (TypeError, ValueError):
+        bet_id = 0
+    foto = data.get("foto")
+    if not bet_id or not isinstance(foto, str) \
+            or not foto.startswith("data:image/") \
+            or ";base64," not in foto[:64] or len(foto) > 2200000:
+        return jsonify({"ok": False, "error": "datos"}), 400
+    db = get_db()
+    row = db.execute("SELECT id FROM own_bets WHERE id = ?",
+                     (bet_id,)).fetchone()
+    if not row:
+        return jsonify({"ok": False, "error": "not found"}), 404
+    db.execute("UPDATE own_bets SET foto = ? WHERE id = ?",
+               (foto, bet_id))
+    db.commit()
+    return jsonify({"ok": True, "id": bet_id, "foto_len": len(foto)})
+
+
 @app.route("/admin/api/own-bets/email-digests", methods=["POST"])
 def api_own_bets_digests():
     """Resumen diario de liquidación de My Bets (lo dispara el cron HF).
