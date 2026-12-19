@@ -367,6 +367,42 @@
     <div class="sub" id="tkRiskSub">0 open &middot; to win <span class="g">$0</span></div>
   </div>
 </div>
+{% if personal_rows %}
+<div class="mb-card" data-tabs="overview" id="tkPersonal">
+  <div class="tk-secttl"><h3 style="margin:0">&#128100; My personal plays</h3><span class="tot {% if personal_stats.net_dollars > 0 %}pos{% elif personal_stats.net_dollars < 0 %}neg{% endif %}">{{ fmt_money(personal_stats.net_dollars) }}</span></div>
+  <p class="note">Your own bets outside the program &mdash; tracked apart, never part of the official record. Record <b style="color:#fff">{{ personal_stats.record }}{% if personal_stats.pushes %} &middot; {{ personal_stats.pushes }}P{% endif %}</b> &middot; <b style="color:#fff">{{ personal_stats.pending }}</b> pending &middot; <b style="color:#fff">{{ fmt_money(personal_stats.risked) }}</b> risked.</p>
+  {% for r in personal_rows %}
+  <div class="tkc-top" style="padding:10px 0;{% if not loop.first %} border-top:1px solid #2A2E3A;{% endif %}">
+    {% if r.foto %}
+    <button type="button" class="tkc-thumbbtn" data-full="{{ r.foto }}" title="View ticket"><img class="tkc-thumb" src="{{ r.foto }}" alt="Ticket"></button>
+    {% else %}
+    <span class="tkc-fallback">{{ r.sport_icon or '🎯' }}</span>
+    {% endif %}
+    <div class="tkc-main">
+      <div class="tkc-meta">
+        <span class="wgt-nivel own">PERSONAL</span><span class="tkc-kind">{{ r.mercado }}{% if r.liga %} &middot; {{ r.liga }}{% endif %}</span>
+        {% if r.origen %}<span class="tkc-kind" style="color:#81D4FA">{{ r.origen }}</span>{% endif %}
+      </div>
+      <p class="tkc-pick">{{ r.pick }}</p>
+      <p class="tkc-match">{% if r.juego %}{{ r.juego }} &middot; {% endif %}{{ r.fecha_corta }}{% if r.hora %} &middot; {{ r.hora }}{% endif %} &middot; {{ r.cuota_txt }}</p>
+      <p class="tkc-sub">Stake ${{ '%.0f' % r.stake_monto }}{% if r.casa %} &middot; {{ r.casa }}{% endif %}</p>
+    </div>
+    <div class="tkc-res">
+      {% if r.resultado == 'W' %}
+      <span class="st tkc-won">WON</span><span class="u tkc-won">{{ fmt_money(r.profit) }}</span>
+      {% elif r.resultado == 'L' %}
+      <span class="st tkc-lost">LOST</span><span class="u tkc-lost">{{ fmt_money(r.profit) }}</span>
+      {% elif r.resultado == 'P' %}
+      <span class="st tkc-push">PUSH</span><span class="u tkc-push">$0</span>
+      {% else %}
+      <span class="st tkc-pend">PENDING</span><span class="u tkc-pend">{{ r.cuota_txt }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 
 <div data-tabs="overview performance">
   <p class="note" style="margin:0 0 7px"><b style="color:#fff">PROFIT OVER TIME</b> &middot; your settled bets in the order they settled</p>
@@ -616,41 +652,6 @@
 </div>
 {% endif %}
 
-{% if personal_rows %}
-<div class="mb-card" data-tabs="overview" id="tkPersonal">
-  <div class="tk-secttl"><h3 style="margin:0">&#128100; My personal plays</h3><span class="tot {% if personal_stats.net_dollars > 0 %}pos{% elif personal_stats.net_dollars < 0 %}neg{% endif %}">{{ fmt_money(personal_stats.net_dollars) }}</span></div>
-  <p class="note">Your own bets outside the program &mdash; tracked apart, never part of the official record. Record <b style="color:#fff">{{ personal_stats.record }}{% if personal_stats.pushes %} &middot; {{ personal_stats.pushes }}P{% endif %}</b> &middot; <b style="color:#fff">{{ personal_stats.pending }}</b> pending &middot; <b style="color:#fff">{{ fmt_money(personal_stats.risked) }}</b> risked.</p>
-  {% for r in personal_rows %}
-  <div class="tkc-top" style="padding:10px 0;{% if not loop.first %} border-top:1px solid #2A2E3A;{% endif %}">
-    {% if r.foto %}
-    <button type="button" class="tkc-thumbbtn" data-full="{{ r.foto }}" title="View ticket"><img class="tkc-thumb" src="{{ r.foto }}" alt="Ticket"></button>
-    {% else %}
-    <span class="tkc-fallback">{{ r.sport_icon or '🎯' }}</span>
-    {% endif %}
-    <div class="tkc-main">
-      <div class="tkc-meta">
-        <span class="wgt-nivel own">PERSONAL</span><span class="tkc-kind">{{ r.mercado }}{% if r.liga %} &middot; {{ r.liga }}{% endif %}</span>
-        {% if r.origen %}<span class="tkc-kind" style="color:#81D4FA">{{ r.origen }}</span>{% endif %}
-      </div>
-      <p class="tkc-pick">{{ r.pick }}</p>
-      <p class="tkc-match">{% if r.juego %}{{ r.juego }} &middot; {% endif %}{{ r.fecha_corta }}{% if r.hora %} &middot; {{ r.hora }}{% endif %} &middot; {{ r.cuota_txt }}</p>
-      <p class="tkc-sub">Stake ${{ '%.0f' % r.stake_monto }}{% if r.casa %} &middot; {{ r.casa }}{% endif %}</p>
-    </div>
-    <div class="tkc-res">
-      {% if r.resultado == 'W' %}
-      <span class="st tkc-won">WON</span><span class="u tkc-won">{{ fmt_money(r.profit) }}</span>
-      {% elif r.resultado == 'L' %}
-      <span class="st tkc-lost">LOST</span><span class="u tkc-lost">{{ fmt_money(r.profit) }}</span>
-      {% elif r.resultado == 'P' %}
-      <span class="st tkc-push">PUSH</span><span class="u tkc-push">$0</span>
-      {% else %}
-      <span class="st tkc-pend">PENDING</span><span class="u tkc-pend">{{ r.cuota_txt }}</span>
-      {% endif %}
-    </div>
-  </div>
-  {% endfor %}
-</div>
-{% endif %}
 
 <div id="tkModal" class="tk-modal" hidden>
   <button type="button" class="tk-modal-x" id="tkModalX" aria-label="Close">&#10005;</button>
