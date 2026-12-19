@@ -16656,6 +16656,26 @@ def _my_bets_center(user):
     ctx["official_rows"] = _off_rows
     ctx["stats_all"] = _stats_from_rows(_off_rows)
     ctx["curve_all"] = _curve_from_rows(_off_rows)
+    # Fuente «My personal plays» en el filtro SOURCE (orden de Alex
+    # 2026-12-19 ~6:02 PM ET, con su captura: la sección personal va
+    # AL LADO/DESPUÉS de «Program plays» en el filtro SOURCE, no como
+    # tarjeta enterrada en el Overview). Las filas personales entran
+    # a la lista con source="personal" SOLO en la sesión de Alex y
+    # DESPUÉS de calculados stats, desgloses y Coach — esos siguen
+    # siendo 100% del programa (órdenes del 2026-12-17 intactas). La
+    # vista por defecto sigue siendo «Program plays»; la píldora
+    # personal solo filtra estas filas en el cliente. La tarjeta
+    # personal del Overview no se mueve de donde quedó (b3bfeeb).
+    if _es_alex and personal_rows:
+        _pers_rows = []
+        for _r in personal_rows:
+            _p = dict(_r, source="personal")
+            _p.setdefault("matchup", "")
+            if not _p.get("mercado_base"):
+                _p["mercado_base"] = _mercado_base(_p.get("mercado"))
+            _pers_rows.append(_p)
+        ctx["rows"] = list(ctx["rows"]) + _pers_rows
+        ctx["all_rows"] = list(ctx["all_rows"]) + _pers_rows
     return render_template("tracker_plays.html", **ctx)
 
 
