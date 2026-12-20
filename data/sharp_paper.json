@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-19T21:26:52.624516-05:00",
+ "updated_et": "2026-12-19T21:55:14.398238-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
-   "w": 17,
+   "w": 19,
    "l": 21,
-   "n": 38,
-   "neto": -608.83,
-   "roi_pct": -16.0
+   "n": 40,
+   "neto": -404.76,
+   "roi_pct": -10.1
   },
   "no_recomendadas": {
    "w": 0,
@@ -18,18 +18,18 @@
    "roi_pct": null
   },
   "total": {
-   "w": 17,
+   "w": 19,
    "l": 21,
-   "n": 38,
-   "neto": -608.83,
-   "roi_pct": -16.0
+   "n": 40,
+   "neto": -404.76,
+   "roi_pct": -10.1
   },
-  "pendientes": 12
+  "pendientes": 10
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 38,
+  "recomendadas_liquidadas": 40,
   "meta": 200,
-  "faltan": 162
+  "faltan": 160
  },
  "jugadas": [
   {
@@ -123,7 +123,17 @@
      -109
     ],
     "precio_alerta": -109
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": 49.8,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": "sin_captura",
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
   },
   {
    "id": "NBA|401910153|Miami Heat|spread:-13.5|-110|modelo",
@@ -503,11 +513,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35215117",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Winnipeg Jets 4-2 Dallas Stars",
+   "profit": 130.0,
+   "liquidada": "2026-12-19T21:55:02.103453-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-19T13:56:21.789254-05:00",
@@ -600,11 +610,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35214961",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Tampa Bay Lightning 5-1 Toronto Maple Leafs",
+   "profit": 74.07,
+   "liquidada": "2026-12-19T21:54:55.501070-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-18T11:26:19.391798-05:00",
@@ -2394,19 +2404,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-19T21:26:52.640702-05:00",
+  "actualizado_et": "2026-12-19T21:55:14.398812-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 38,
-   "w": 17,
+   "n": 40,
+   "w": 19,
    "l": 21,
-   "neto": -608.83,
-   "roi_pct": -16.0,
-   "brier": 0.2514,
+   "neto": -404.76,
+   "roi_pct": -10.1,
+   "brier": 0.2503,
    "clv": {
-    "n_con_cierre": 26,
-    "clv_promedio_pts": -1.68,
-    "beat_close_pct": 34.6
+    "n_con_cierre": 28,
+    "clv_promedio_pts": -1.52,
+    "beat_close_pct": 39.3
    },
    "buckets": {
     "30-40": {
@@ -2415,9 +2425,9 @@
      "acierto_real_pct": null
     },
     "40-50": {
-     "n": 5,
-     "prob_predicha_pct": 45.7,
-     "acierto_real_pct": 20.0
+     "n": 6,
+     "prob_predicha_pct": 45.6,
+     "acierto_real_pct": 33.3
     },
     "50-60": {
      "n": 22,
@@ -2425,9 +2435,9 @@
      "acierto_real_pct": 36.4
     },
     "60-70": {
-     "n": 11,
-     "prob_predicha_pct": 64.2,
-     "acierto_real_pct": 72.7
+     "n": 12,
+     "prob_predicha_pct": 63.9,
+     "acierto_real_pct": 75.0
     },
     "70-80": {
      "n": 0,
@@ -2578,16 +2588,16 @@
     }
    },
    "NHL": {
-    "n": 13,
-    "w": 6,
+    "n": 15,
+    "w": 8,
     "l": 7,
-    "neto": -114.39,
-    "roi_pct": -8.8,
-    "brier": 0.2573,
+    "neto": 89.68,
+    "roi_pct": 6.0,
+    "brier": 0.2537,
     "clv": {
-     "n_con_cierre": 11,
-     "clv_promedio_pts": -0.41,
-     "beat_close_pct": 27.3
+     "n_con_cierre": 13,
+     "clv_promedio_pts": -0.26,
+     "beat_close_pct": 38.5
     },
     "buckets": {
      "30-40": {
@@ -2596,9 +2606,9 @@
       "acierto_real_pct": null
      },
      "40-50": {
-      "n": 3,
-      "prob_predicha_pct": 46.1,
-      "acierto_real_pct": 33.3
+      "n": 4,
+      "prob_predicha_pct": 45.9,
+      "acierto_real_pct": 50.0
      },
      "50-60": {
       "n": 8,
@@ -2606,9 +2616,9 @@
       "acierto_real_pct": 50.0
      },
      "60-70": {
-      "n": 2,
-      "prob_predicha_pct": 62.1,
-      "acierto_real_pct": 50.0
+      "n": 3,
+      "prob_predicha_pct": 61.5,
+      "acierto_real_pct": 66.7
      },
      "70-80": {
       "n": 0,
@@ -2623,7 +2633,7 @@
     }
    }
   },
-  "pendientes": 12,
+  "pendientes": 10,
   "muestra_chica": false
  }
 }
