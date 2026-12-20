@@ -30,11 +30,11 @@
 .gcx-live{background:rgba(248,113,113,.14);color:#f87171;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:2px 8px}
 .gcx-sharp{margin-left:auto;background:rgba(105,220,158,.13);border:1px solid rgba(105,220,158,.45);color:#69DC9E;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
 .gcx-match{font-size:16.5px;font-weight:800;color:#fff;line-height:1.25;margin:9px 0 4px}
-.gcx-table{width:100%;border-collapse:collapse;margin-top:8px}
+.gcx-table{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
 .gcx-table th{font-size:10px;letter-spacing:1.2px;color:#75829A;font-weight:800;text-align:right;padding:4px 0 6px}
-.gcx-table th:first-child{text-align:left}
-.gcx-table td{font-size:14px;color:#E6EAF0;font-weight:700;text-align:right;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap}
-.gcx-table td:first-child{text-align:left;color:#fff;font-size:14.5px}
+.gcx-table th:first-child{text-align:left;width:31%}
+.gcx-table td{font-size:12.5px;color:#E6EAF0;font-weight:700;text-align:right;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap}
+.gcx-table td:first-child{text-align:left;color:#fff;font-size:14px;white-space:normal;line-height:1.25;padding-right:6px}
 .gcx-go{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12.5px;color:#9AA1AE}
 .gcx-go b{color:#69DC9E;font-weight:800}
 .gcx-empty{border:2px dashed #2A2E3A;border-radius:16px;padding:26px 18px;text-align:center;color:#9AA1AE;margin-top:18px}
@@ -109,7 +109,7 @@
   <div class="gcx-empty" id="gcxNoMatch" style="display:none">No games match that filter.</div>
 </div>
 <script>
-var GCX = {bucket: {{ "'today'" if date_counts.today else "'all'" }}, league: 'ALL', q: '', sort: 'time'};
+var GCX = {bucket: {{ ('today' if date_counts.today else 'all')|tojson }}, league: 'ALL', q: '', sort: 'time'};
 function gcxBucket(btn) {
   GCX.bucket = btn.getAttribute('data-bucket');
   var bs = document.querySelectorAll('#gcxBuckets .gcx-tab');
