@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-20T15:55:17.464206-05:00",
+ "updated_et": "2026-12-20T16:25:18.294726-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
    "w": 20,
-   "l": 23,
-   "n": 43,
-   "neto": -512.17,
-   "roi_pct": -11.9
+   "l": 24,
+   "n": 44,
+   "neto": -612.17,
+   "roi_pct": -13.9
   },
   "no_recomendadas": {
    "w": 0,
@@ -19,17 +19,17 @@
   },
   "total": {
    "w": 20,
-   "l": 23,
-   "n": 43,
-   "neto": -512.17,
-   "roi_pct": -11.9
+   "l": 24,
+   "n": 44,
+   "neto": -612.17,
+   "roi_pct": -13.9
   },
-  "pendientes": 14
+  "pendientes": 13
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 43,
+  "recomendadas_liquidadas": 44,
   "meta": 200,
-  "faltan": 157
+  "faltan": 156
  },
  "jugadas": [
   {
@@ -384,15 +384,21 @@
     ],
     "precio_alerta": -130
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
-   "entrada_implicita_novig": null,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_precio": -112,
+   "cierre_precio_otro": -108,
+   "cierre_implicita_novig": 50.43,
+   "entrada_implicita_novig": 54.3,
+   "clv_pts": -3.87,
+   "beat_close": false,
+   "cierre_ts": "2026-12-20T16:25:12.980626-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "capturado",
+   "cierre_candidata": {
+    "precio_pick": -112,
+    "precio_otro": -108,
+    "casa": "DraftKings",
+    "ts": "2026-12-20T16:25:12.980626-05:00"
+   }
   },
   {
    "id": "NBA|401910151|Phoenix Suns|spread:5.5|-118|modelo",
@@ -728,11 +734,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/34118113",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Cleveland Browns 13-21 New York Giants",
+   "profit": -100.0,
+   "liquidada": "2026-12-20T16:24:57.605820-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-19T10:27:01.746104-05:00",
@@ -2768,19 +2774,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-20T15:55:17.464804-05:00",
+  "actualizado_et": "2026-12-20T16:25:18.295271-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 43,
+   "n": 44,
    "w": 20,
-   "l": 23,
-   "neto": -512.17,
-   "roi_pct": -11.9,
-   "brier": 0.2519,
+   "l": 24,
+   "neto": -612.17,
+   "roi_pct": -13.9,
+   "brier": 0.2516,
    "clv": {
-    "n_con_cierre": 30,
-    "clv_promedio_pts": -1.43,
-    "beat_close_pct": 40.0
+    "n_con_cierre": 31,
+    "clv_promedio_pts": -1.31,
+    "beat_close_pct": 41.9
    },
    "buckets": {
     "30-40": {
@@ -2789,9 +2795,9 @@
      "acierto_real_pct": null
     },
     "40-50": {
-     "n": 6,
-     "prob_predicha_pct": 45.6,
-     "acierto_real_pct": 33.3
+     "n": 7,
+     "prob_predicha_pct": 46.0,
+     "acierto_real_pct": 28.6
     },
     "50-60": {
      "n": 25,
@@ -2907,15 +2913,15 @@
     }
    },
    "NFL": {
-    "n": 1,
+    "n": 2,
     "w": 1,
-    "l": 0,
-    "neto": 68.03,
-    "roi_pct": 68.0,
-    "brier": 0.1156,
+    "l": 1,
+    "neto": -31.97,
+    "roi_pct": -16.0,
+    "brier": 0.1764,
     "clv": {
-     "n_con_cierre": 1,
-     "clv_promedio_pts": 0.56,
+     "n_con_cierre": 2,
+     "clv_promedio_pts": 1.36,
      "beat_close_pct": 100.0
     },
     "buckets": {
@@ -2925,9 +2931,9 @@
       "acierto_real_pct": null
      },
      "40-50": {
-      "n": 0,
-      "prob_predicha_pct": null,
-      "acierto_real_pct": null
+      "n": 1,
+      "prob_predicha_pct": 48.7,
+      "acierto_real_pct": 0.0
      },
      "50-60": {
       "n": 0,
@@ -2997,7 +3003,7 @@
     }
    }
   },
-  "pendientes": 14,
+  "pendientes": 13,
   "muestra_chica": false
  }
 }
