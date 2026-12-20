@@ -29333,11 +29333,118 @@ def game_center():
                     else r[0] for r in rows]
     except Exception:
         my_books = []
+    # ---- Game Center, forma completa (2026-12-20, orden de Alex:
+    # la lista como la de la referencia, con NUESTROS datos reales).
+    # Senales sharp por juego: sharp_board trae el mismo event id de
+    # ESPN y el movimiento de moneyline (primera vista -> ahora).
+    sb_map = {}
+    try:
+        for _sg in (load_sharp_board().get("games") or []):
+            if _sg.get("id"):
+                sb_map[_sg["id"]] = _sg
+    except Exception:
+        sb_map = {}
+    _now_et = datetime.now(TZ)
+    _today = _now_et.date()
+    _tomorrow = _today + timedelta(days=1)
+    _week_end = _today + timedelta(days=6)
+    date_counts = {"live": 0, "today": 0, "tomorrow": 0, "week": 0,
+                   "all": len(games)}
+    fetched_label = ""
+    try:
+        _gen = datetime.fromisoformat(board.get("generated_at", ""))
+        _secs = max(0, int((_now_et - _gen).total_seconds()))
+        if _secs < 90:
+            fetched_label = "Fetched %d sec ago" % _secs
+        elif _secs < 5400:
+            fetched_label = "Fetched %d min ago" % max(1, round(_secs / 60))
+        else:
+            fetched_label = "Fetched " + _gc_updated(board)
+    except Exception:
+        fetched_label = ""
+    signal_games = 0
+    for g in games:
+        try:
+            _cdt = datetime.fromisoformat(
+                (g.get("commence") or "").replace("Z", "+00:00"))
+            if _cdt.tzinfo is None:
+                _cdt = _cdt.replace(tzinfo=timezone.utc)
+            _cdate = _cdt.astimezone(TZ).date()
+        except Exception:
+            _cdate = None
+        g["gc_today"] = bool(_cdate == _today)
+        g["gc_tomorrow"] = bool(_cdate == _tomorrow)
+        g["gc_week"] = bool(_cdate is not None
+                            and _today <= _cdate <= _week_end)
+        if g.get("live"):
+            date_counts["live"] += 1
+        if g["gc_today"]:
+            date_counts["today"] += 1
+        if g["gc_tomorrow"]:
+            date_counts["tomorrow"] += 1
+        if g["gc_week"]:
+            date_counts["week"] += 1
+        _m = g.get("markets") or {}
+        _hb = ((_m.get("h2h") or {}).get("best")) or {}
+        _sbk = ((_m.get("spreads") or {}).get("best")) or {}
+        _tb = ((_m.get("totals") or {}).get("best")) or {}
+        _spt = (_m.get("spreads") or {}).get("point")
+        _tpt = (_m.get("totals") or {}).get("point")
+        g["gc_rows"] = [
+            {"name": g.get("away", ""),
+             "short": _po_short(g.get("away", ""), g.get("league", "")),
+             "ml": _gc_fmt((_hb.get("a") or {}).get("price")),
+             "spread": (_gc_pt_signed(_spt) + " (" + _gc_fmt((_sbk.get("a") or {}).get("price")) + ")") if _spt is not None else "—",
+             "total": ("O " + _gc_pt(_tpt) + " (" + _gc_fmt((_tb.get("a") or {}).get("price")) + ")") if _tpt is not None else "—"},
+            {"name": g.get("home", ""),
+             "short": _po_short(g.get("home", ""), g.get("league", "")),
+             "ml": _gc_fmt((_hb.get("b") or {}).get("price")),
+             "spread": (_gc_pt_signed(-_spt) + " (" + _gc_fmt((_sbk.get("b") or {}).get("price")) + ")") if _spt is not None else "—",
+             "total": ("U " + _gc_pt(_tpt) + " (" + _gc_fmt((_tb.get("b") or {}).get("price")) + ")") if _tpt is not None else "—"},
+        ]
+        _sig = 0.0
+        _label = ""
+        _sbe = sb_map.get(g.get("id"))
+        if (_sbe and isinstance(_sbe.get("pp_gain"), (int, float))
+                and _sbe["pp_gain"] >= 3):
+            _sig = float(_sbe["pp_gain"])
+            _slot = _sbe.get("sharp_slot") or ""
+            _lt = (_sbe.get("line") or {}).get(_slot) or {}
+            _label = "Sharp: %s %s" % (
+                _po_short(_sbe.get("sharp_team", ""), g.get("league", "")),
+                _gc_fmt(_lt.get("now")))
+        if not _label:
+            _be, _bside, _bmk = 0.0, None, None
+            for _mk in ("h2h", "spreads", "totals"):
+                _e = ((_m.get(_mk) or {}).get("edge")) or {}
+                for _sd in ("a", "b"):
+                    _ev = _e.get(_sd)
+                    if isinstance(_ev, (int, float)) and _ev > _be:
+                        _be, _bside, _bmk = float(_ev), _sd, _mk
+            if _bside and _be >= 2:
+                _sig = max(_sig, _be)
+                _pr = (((_m.get(_bmk) or {}).get("best") or {}).get(_bside) or {}).get("price")
+                if _bmk == "totals":
+                    _who = ("Over " if _bside == "a" else "Under ") + _gc_pt(_tpt)
+                elif _bmk == "spreads":
+                    _who = _po_short(g.get("away") if _bside == "a" else g.get("home"), g.get("league", "")) + " " + _gc_pt_signed(_spt if _bside == "a" else -(_spt or 0))
+                else:
+                    _who = _po_short(g.get("away") if _bside == "a" else g.get("home"), g.get("league", ""))
+                _label = "Value: %s %s (+%.1f%% vs fair)" % (_who, _gc_fmt(_pr), _be)
+        g["gc_sharp_label"] = _label
+        g["gc_signal"] = _sig
+        if _label:
+            signal_games += 1
+    for _lg, _gs in groups:
+        _gs.sort(key=lambda x: x.get("commence") or "")
     return render_template("odds.html", groups=groups,
                            total_games=len(games),
                            updated_label=_gc_updated(board),
                            total_books=total_books, follows=follows,
                            counts=counts, my_books=my_books, ejemplo=False,
+                           fetched_label=fetched_label,
+                           date_counts=date_counts,
+                           signal_games=signal_games,
                            show_edge=platinum_unlocked_for(current_user()))
 
 
@@ -29388,9 +29495,150 @@ def game_center_game(event_id):
     if is_alex_member(current_user()):
         is_following = any(f["event_id"] == event_id
                            for f in _mis_follows(db, session["user_id"]))
+    # ---- Detalle en la forma completa (2026-12-20, orden de Alex):
+    # Sharp reads (movimiento + edge contra el justo de Kalshi),
+    # splits reales de Kalshi SOLO si el juego coincide, steam/moves
+    # del sharp board, precios DraftKings + justo, y props honestos
+    # (sin feed de props, la seccion lo dice; nada se inventa).
+    sb_entry = {}
+    try:
+        for _sg in (load_sharp_board().get("games") or []):
+            if _sg.get("id") == event_id:
+                sb_entry = _sg
+                break
+    except Exception:
+        sb_entry = {}
+
+    def _imp2(x):
+        try:
+            x = float(x)
+        except (TypeError, ValueError):
+            return None
+        if x > 0:
+            return round(100.0 / (x + 100.0) * 100.0, 1)
+        if x < 0:
+            return round((-x) / ((-x) + 100.0) * 100.0, 1)
+        return None
+
+    _line = sb_entry.get("line") or {}
+    gc_signals = []
+    for _sd, _team in (("away", game["away"]), ("home", game["home"])):
+        _mv = _line.get(_sd) or {}
+        _pp = _mv.get("pp")
+        if isinstance(_pp, (int, float)) and abs(_pp) >= 2:
+            gc_signals.append({
+                "kind": "steam" if abs(_pp) >= 4 else "move",
+                "title": "%s moneyline %s \u2192 %s" % (
+                    _team, _gc_fmt(_mv.get("first")), _gc_fmt(_mv.get("now"))),
+                "text": "Implied win chance moved %+.1f pts since the opener (DraftKings via ESPN)." % _pp,
+            })
+    _mk_names = {"h2h": "moneyline", "spreads": "spread", "totals": "total"}
+    for _mk in ("h2h", "spreads", "totals"):
+        _blk = (game.get("markets") or {}).get(_mk) or {}
+        _e = _blk.get("edge") or {}
+        _fair = _blk.get("fair") or {}
+        for _sd in ("a", "b"):
+            _ev = _e.get(_sd)
+            if isinstance(_ev, (int, float)) and _ev >= 2:
+                if _mk == "totals":
+                    _lab = ("Over " if _sd == "a" else "Under ") + _gc_pt(_blk.get("point"))
+                elif _mk == "spreads":
+                    _pt = _blk.get("point") or 0
+                    _lab = (game["away"] + " " + _gc_pt_signed(_pt)) if _sd == "a" else (game["home"] + " " + _gc_pt_signed(-_pt))
+                else:
+                    _lab = game["away"] if _sd == "a" else game["home"]
+                _pr = (((_blk.get("best") or {}).get(_sd)) or {}).get("price")
+                gc_signals.append({
+                    "kind": "value",
+                    "title": "%s at %s" % (_lab, _gc_fmt(_pr)),
+                    "text": "Priced %.1f%% above the Kalshi fair line (%s) on the %s." % (
+                        _ev, _fair.get(_sd + "_price") or "\u2014", _mk_names[_mk]),
+                })
+    gc_moves = []
+    gc_chart = []
+    for _sd, _team in (("away", game["away"]), ("home", game["home"])):
+        _mv = _line.get(_sd) or {}
+        if _mv.get("first") is not None and _mv.get("now") is not None:
+            gc_moves.append({"team": _team,
+                             "first": _gc_fmt(_mv.get("first")),
+                             "now": _gc_fmt(_mv.get("now")),
+                             "pp": _mv.get("pp")})
+            gc_chart.append({"team": _team,
+                             "open_pct": _imp2(_mv.get("first")),
+                             "now_pct": _imp2(_mv.get("now"))})
+    if not gc_moves:
+        try:
+            _gname = "%s @ %s" % (game["away"], game["home"])
+            for _mv2 in (load_line_moves().get("moves") or []):
+                if _mv2.get("game") == _gname:
+                    gc_moves.append({"team": _mv2.get("team", ""),
+                                     "first": _mv2.get("open", "\u2014"),
+                                     "now": _mv2.get("current", "\u2014"),
+                                     "pp": None})
+        except Exception:
+            pass
+    gc_splits = None
+    try:
+        _pair = {game["away"], game["home"]}
+        for _sp in (load_splits() or {}).values():
+            _ex = (_sp or {}).get("exchange") or {}
+            _names = {t.get("full") for t in (_ex.get("teams") or [])}
+            if _names and _names == _pair:
+                gc_splits = {"market": _sp.get("market", ""),
+                             "exchange": _ex}
+                break
+    except Exception:
+        gc_splits = None
+    gc_markets = []
+    for _mk, _title in (("h2h", "Moneyline"), ("spreads", "Spread"),
+                        ("totals", "Total")):
+        _blk = (game.get("markets") or {}).get(_mk) or {}
+        if not _blk.get("books"):
+            continue
+        _fair = _blk.get("fair") or {}
+        _best = _blk.get("best") or {}
+        _rows = []
+        for _sd in ("a", "b"):
+            if _mk == "totals":
+                _lab = ("Over " if _sd == "a" else "Under ") + _gc_pt(_blk.get("point"))
+            elif _mk == "spreads":
+                _pt = _blk.get("point") or 0
+                _lab = (game["away"] + " " + _gc_pt_signed(_pt)) if _sd == "a" else (game["home"] + " " + _gc_pt_signed(-_pt))
+            else:
+                _lab = game["away"] if _sd == "a" else game["home"]
+            _e = (_blk.get("edge") or {}).get(_sd)
+            _rows.append({
+                "label": _lab,
+                "dk": _gc_fmt(((_best.get(_sd)) or {}).get("price")),
+                "fair": _fair.get(_sd + "_price") or "\u2014",
+                "fair_prob": _fair.get(_sd + "_prob"),
+                "edge_label": (("%+.1f%%" % _e) if isinstance(_e, (int, float)) else "\u2014"),
+                "edge_pos": bool(isinstance(_e, (int, float)) and _e >= 0),
+            })
+        _ttl = _title + (" \u00b7 " + _gc_pt(_blk.get("point"))
+                         if _mk in ("spreads", "totals")
+                         and _blk.get("point") is not None else "")
+        gc_markets.append({"title": _ttl, "rows": _rows,
+                           "vig": _blk.get("vig")})
+    gc_props = []
+    try:
+        for _p in (load_props_board().get("props") or []):
+            if isinstance(_p, dict):
+                gc_props.append({
+                    "label": _p.get("player") or _p.get("name") or _p.get("team") or "Player prop",
+                    "market": _p.get("market") or _p.get("type") or "",
+                    "line": _p.get("line") or _p.get("point") or "",
+                    "price": _p.get("price") or _p.get("odds") or "",
+                })
+    except Exception:
+        gc_props = []
     return render_template("gamecenter_game.html", game=game, sections=sections,
                            verdict=verdict, updated_label=_gc_updated(board),
-                           is_following=is_following)
+                           is_following=is_following,
+                           gc_signals=gc_signals, gc_moves=gc_moves,
+                           gc_chart=gc_chart, gc_splits=gc_splits,
+                           gc_markets=gc_markets, gc_props=gc_props,
+                           sb_entry=sb_entry)
 
 
 
