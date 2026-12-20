@@ -853,9 +853,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
 .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
 /* 2026-12-20 (llamada, orden de Alex): TODOS los títulos de sección del home
-   al MISMO tamaño de «Your channels» (.dn-sec-head h2 = 16px/700/Unbounded).
-   Esta clase cubre «Your plays» y «Today/Tonight Projection»: baja de 26 a 16. */
-.pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:16px;font-weight:700;margin:0;color:#FFFFFF;white-space:nowrap}
+   al MISMO tamaño de «Your channels» — el estándar vivo es var(--ds-title)
+   19px / 800 / -.01em (regla de la línea 682). Esta clase cubre
+   «Today/Tonight Projection» («Your plays» ya va a ese tamaño por #dnYourPlays). */
+.pdl-plays-head h2{font-family:'Unbounded',sans-serif;font-size:var(--ds-title);font-weight:800;letter-spacing:-.01em;margin:0;color:#FFFFFF;white-space:nowrap}
 /* Orden Alex 2026-12-11 ~3:01 PM ET: el título «Your plays» al MISMO tamaño que «Tonight's board» (var(--ds-title) 19px / 800 / -.01em, Unbounded) — solo este h2; «Today Projection» usa la misma clase y no se toca. */
 #dnYourPlays h2{font-family:var(--fdisp);font-size:var(--ds-title);font-weight:800;letter-spacing:-.01em}
 .pdl-refresh{margin-left:auto;display:inline-flex;align-items:center;gap:8px;background:#1D2028;border:1px solid #414553;border-radius:14px;padding:10px 16px;font-size:15px;color:#FFFFFF;cursor:pointer;font-family:inherit}
