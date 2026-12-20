@@ -702,8 +702,9 @@
       {% if _ci.get('lines') and _ci.lines.open and _ci.lines.now %}<div class="v5info-line">Line {{ p.team_name or p.abbr }} opened <b>{{ _ci.lines.open }}</b>, now <b>{{ _ci.lines.now }}</b></div>{% endif %}
     </div>
     {# Caja Bet (forma de la foto; texto propio, sin marca de nadie):
-       monto y unidades reales de la jugada, unidad del programa $100. #}
-    {% if p.stake_monto and p.cuota %}{% set _win = (p.stake_monto * 100 / (p.cuota|abs)) if p.cuota < 0 else (p.stake_monto * p.cuota / 100) %}<div class="v5bet"><div class="v5bet-row"><div class="v5bet-amt">Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}</div><button type="button" class="v5bet-copy" data-v5-copy="Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}" aria-label="Copy bet amount"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div><div class="v5bet-units">({{ '%g' % p.stake_unidades }} unit{% if p.stake_unidades != 1 %}s{% endif %} at your $100 unit &middot; price posted {{ fmt_odds(p.cuota) }})</div><div class="v5bet-note">Program size for this play. Bet only what you can afford to lose.</div></div>{% endif %}
+       monto y unidades reales de la jugada; la unidad sale del propio
+       monto (monto ÷ unidades), nunca un $100 fijo. #}
+    {% if p.stake_monto and p.cuota %}{% set _win = (p.stake_monto * 100 / (p.cuota|abs)) if p.cuota < 0 else (p.stake_monto * p.cuota / 100) %}{% set _unit = (p.stake_monto / p.stake_unidades) if p.stake_unidades else p.stake_monto %}<div class="v5bet"><div class="v5bet-row"><div class="v5bet-amt">Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}</div><button type="button" class="v5bet-copy" data-v5-copy="Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}" aria-label="Copy bet amount"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div><div class="v5bet-units">({{ '%g' % p.stake_unidades }} unit{% if p.stake_unidades != 1 %}s{% endif %} at your ${{ '%g' % _unit }} unit &middot; price posted {{ fmt_odds(p.cuota) }})</div><div class="v5bet-note">Program size for this play. Bet only what you can afford to lose.</div></div>{% endif %}
     {% if p.writeup %}
     <details class="v5wu">
       <summary class="v5wu-h" style="cursor:pointer;list-style:none">📊 WHY WE LIKE IT <span style="color:#9BA0AC;float:right">▾</span></summary>
@@ -1016,6 +1017,7 @@
             cuota: res.body.cuota,
             monto: res.body.stake_monto,
             cardMonto: res.body.stake_monto,
+            unidades: res.body.stake_unidades,
             game: a.dataset.game || '',
             odds: a.dataset.odds || '',
             spanEl: s,
@@ -1130,8 +1132,9 @@
     if (!tstState) return;
     closeSheet();
     var st = tstState;
-    var units = Math.round((Number(st.cardMonto) || 0) / 100 * 100) / 100;
-    var unitsTxt = '(' + units + ' ' + (units === 1 ? 'unit' : 'units') + ' at your $100 unit)';
+    var units = Number(st.unidades) || Math.round((Number(st.cardMonto) || 0) / 100 * 100) / 100;
+    var unitVal = units > 0 ? (Number(st.cardMonto) || 0) / units : 100;
+    var unitsTxt = '(' + units + ' ' + (units === 1 ? 'unit' : 'units') + ' at your $' + parseFloat(unitVal.toFixed(2)) + ' unit)';
     var sub = (st.odds || tstOdds(st.cuota)) + (st.game ? ' · ' + st.game : '');
     var ov = document.createElement('div');
     ov.className = 'tst-sheet-ov';

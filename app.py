@@ -18525,7 +18525,7 @@ def _track_ajax_payload(db, play, already=False):
         payload["already"] = True
     try:
         row = db.execute(
-            "SELECT id, stake_monto, cuota FROM tracked_plays "
+            "SELECT id, stake_monto, stake_unidades, cuota FROM tracked_plays "
             "WHERE user_id = ? AND play_id = ?",
             (session["user_id"], play["id"]),
         ).fetchone()
@@ -18537,6 +18537,10 @@ def _track_ajax_payload(db, play, already=False):
         payload["cuota"] = int(row["cuota"])
         # float(): en Postgres stake_monto puede llegar como Decimal.
         payload["stake_monto"] = float(row["stake_monto"])
+        try:
+            payload["stake_unidades"] = float(row["stake_unidades"])
+        except (TypeError, ValueError, KeyError, IndexError):
+            payload["stake_unidades"] = None
     return payload
 
 
