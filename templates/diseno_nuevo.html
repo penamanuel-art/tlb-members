@@ -447,7 +447,10 @@ fbq('track', 'PageView');
   .dn-faq{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
   .dn-q2{padding:12px 0}
   .dn-q2 + .dn-q2{border-top:1px solid var(--line)}
-  .dn-q2 b{display:block;font-size:16px}
+  /* 2026-12-20 (llamada, orden de Alex): los títulos de cada pregunta del FAQ
+     con la MISMA letra de «PLATINUM» de Membership — Unbounded 16px/700.
+     Ya compartían tamaño y peso; lo que faltaba era la fuente. */
+  .dn-q2 b{display:block;font-size:16px;font-family:var(--fdisp)}
   .dn-q2 span{display:block;font-size:15px;color:var(--mut);line-height:1.55;margin-top:3px}
   .dn-faq .dn-more{display:block;padding:12px 0;text-align:center;color:var(--acc);font-weight:700;font-size:15px;border-top:1px solid var(--line)}
 
