@@ -272,6 +272,21 @@ fbq('track', 'PageView');
   .dn-lg-profit.pos{color:var(--win)} .dn-lg-profit.neg{color:var(--neg)}
   .dn-bar{height:5px;border-radius:8px;background:rgba(237,241,247,.07);margin-top:9px;overflow:hidden}
   .dn-bar i{display:block;height:100%;background:#5EC98C;border-radius:8px}
+  /* Record by league — DISEÑO NUEVO (2026-12-20, orden de Alex en llamada:
+     «que le pongan otro diseño más bonito»): cada liga su propia tarjeta en
+     rejilla de 2, récord grande, % y dinero debajo, barra redonda menta.
+     Mismos datos reales de stats.ligas; solo cambia la forma. */
+  .dn-leagues2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dn-lgt{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px 12px}
+  .dn-lgt-top{display:flex;align-items:center;gap:8px}
+  .dn-lgt-ic{width:32px;height:32px;flex:none;border-radius:10px;background:rgba(237,241,247,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px}
+  .dn-lgt-name{font-size:15px;font-weight:700;color:var(--txt)}
+  .dn-lgt-rec{font-family:var(--fdisp);font-size:21px;font-weight:800;color:var(--txt);margin-top:9px}
+  .dn-lgt-sub{display:flex;align-items:center;justify-content:space-between;margin-top:3px;font-size:12.5px;color:var(--mut)}
+  .dn-lgt-pf{font-family:var(--fmono);font-size:13px;font-weight:700}
+  .dn-lgt-pf.pos{color:var(--win)} .dn-lgt-pf.neg{color:var(--neg)}
+  .dn-lgt-bar{height:6px;border-radius:99px;background:rgba(237,241,247,.07);margin-top:10px;overflow:hidden}
+  .dn-lgt-bar i{display:block;height:100%;border-radius:99px;background:#1AE099}
 
   /* Accesos rapidos */
   .dn-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
@@ -1361,6 +1376,15 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </section>
 
+  {# 2026-12-20 (llamada, orden de Alex): la tirita «Live scores and games»
+     SUBE a justo debajo de la sección del board («Today's Plays by Program»,
+     la de «Today's board is posted») — antes vivía tras Your channels. #}
+  <a class="dn-live" href="{{ url_for('game_center') }}">
+    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
+    <span class="dn-live-tx"><b>Live scores and games</b><span>Every price, the fair line and the edge, for every game.</span></span>
+    <span class="dn-live-ch">›</span>
+  </a>
+
   {# 2026-12-05: la cáscara del panel (encabezado «Today Projection»
      + tarjeta + script de refresco) va SIEMPRE en el DOM, oculta si
      aún no hay filas. Antes iba dentro del «if rows»: si la página
@@ -1554,11 +1578,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   </script>
 
 
-  <a class="dn-live" href="{{ url_for('game_center') }}">
-    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
-    <span class="dn-live-tx"><b>Live scores and games</b><span>Every price, the fair line and the edge, for every game.</span></span>
-    <span class="dn-live-ch">›</span>
-  </a>
 
   {% if ayer %}
   <section class="dn-yest">
@@ -1687,34 +1706,22 @@ function dnHotClose(){
         <span>Window: <b class="{{ 'pos' if stats.ultimas_u > 0 else ('neg' if stats.ultimas_u < 0 else '') }}">{{ '%+g'|format(stats.ultimas_u) }}u</b></span>
       </div>
     </div>
-    {% if stats.niveles %}
-    <div class="dn-tiers">
-      {% for nv in stats.niveles %}
-      <div class="dn-tier">
-        <span class="dn-t-name">{% if nv.nivel == 'GOLD' %}👑 Gold{% elif nv.nivel == 'PLATINUM' %}💎 Platinum{% elif nv.nivel == 'VAULT' %}🔒 Sharp Edge · history{% else %}🔒 Platinum{% endif %}</span>
-        <span class="dn-t-sub">{% if nv.nivel == 'GOLD' %}Free plays{% elif nv.nivel == 'PLATINUM' %}Top tier{% elif nv.nivel == 'VAULT' %}History{% else %}One play max{% endif %}</span>
-        <span class="dn-t-rec">{{ nv.w }}–{{ nv.l }}</span>
-        <span class="dn-t-pf {{ 'pos' if nv.profit > 0 else ('neg' if nv.profit < 0 else '') }}">{{ nv.profit_txt }}</span>
-      </div>
-      {% endfor %}
-    </div>
-    {% endif %}
+    {# 2026-12-20 (llamada, orden de Alex): FUERA las filas de niveles de
+       Performance (Gold Free plays / Platinum Top tier / Sharp Edge history).
+       La sección queda solo con las barras y la ventana de unidades. #}
   </section>
   {% endif %}
 
   {% if stats.ligas %}
   <section class="dn-sec">
     <div class="dn-sec-head"><h2>Record by league</h2><span class="dn-chip">All time</span></div>
-    <div class="dn-leagues">
+    <div class="dn-leagues2">
       {% for lg in stats.ligas %}
-      <div class="dn-lg">
-        <div class="dn-lg-top">
-          <span class="dn-lg-name">{{ lg.icono }} {{ lg.liga }}</span>
-          <span class="dn-lg-rec">{{ lg.w }}–{{ lg.l }}</span>
-          <span class="dn-lg-pct">{{ lg.pct }}%</span>
-          <span class="dn-lg-profit {{ 'pos' if lg.profit > 0 else ('neg' if lg.profit < 0 else '') }}">{{ ('+$' if lg.profit > 0 else ('-$' if lg.profit < 0 else '$')) ~ ('{:,.2f}'.format(lg.profit|abs)) }}</span>
-        </div>
-        <div class="dn-bar"><i style="width:{{ lg.pct }}%"></i></div>
+      <div class="dn-lgt">
+        <div class="dn-lgt-top"><span class="dn-lgt-ic">{{ lg.icono }}</span><span class="dn-lgt-name">{{ lg.liga }}</span></div>
+        <div class="dn-lgt-rec">{{ lg.w }}–{{ lg.l }}</div>
+        <div class="dn-lgt-sub"><span>{{ lg.pct }}% wins</span><span class="dn-lgt-pf {{ 'pos' if lg.profit > 0 else ('neg' if lg.profit < 0 else '') }}">{{ ('+$' if lg.profit > 0 else ('-$' if lg.profit < 0 else '$')) ~ ('{:,.2f}'.format(lg.profit|abs)) }}</span></div>
+        <div class="dn-lgt-bar"><i style="width:{{ lg.pct }}%"></i></div>
       </div>
       {% endfor %}
     </div>
