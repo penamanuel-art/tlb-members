@@ -14473,7 +14473,11 @@ def _datos_previa_admin():
                 "app_opens FROM users WHERE app_first_seen IS NOT NULL "
                 "AND LOWER(COALESCE(email, '')) NOT IN "
                 "('pena.manuel@myyahoo.com', 'alexpena1509@gmail.com', "
-                "'thesharpteam8@gmail.com', 'system@value.local') "
+                "'thesharpteam8@gmail.com', 'system@value.local', "
+                "'alexpenathasharp@gmail.com', 'support@thesharpteam.bet', "
+                "'muse-sharp-team@muse.ai', 'muse-sharpteam@muse.ai') "
+                "AND LOWER(COALESCE(email, '')) NOT LIKE '%tutorial%' "
+                "AND LOWER(COALESCE(email, '')) NOT LIKE '%test%' "
                 "ORDER BY app_last_seen DESC").fetchall():
             app_instalados.append({
                 "nombre": r["nombre"] or "—",
@@ -25989,7 +25993,11 @@ def _admin_contexto():
                 "app_opens FROM users WHERE app_first_seen IS NOT NULL "
                 "AND LOWER(COALESCE(email, '')) NOT IN "
                 "('pena.manuel@myyahoo.com', 'alexpena1509@gmail.com', "
-                "'thesharpteam8@gmail.com', 'system@value.local') "
+                "'thesharpteam8@gmail.com', 'system@value.local', "
+                "'alexpenathasharp@gmail.com', 'support@thesharpteam.bet', "
+                "'muse-sharp-team@muse.ai', 'muse-sharpteam@muse.ai') "
+                "AND LOWER(COALESCE(email, '')) NOT LIKE '%tutorial%' "
+                "AND LOWER(COALESCE(email, '')) NOT LIKE '%test%' "
                 "ORDER BY app_last_seen DESC").fetchall():
             app_instalados.append({
                 "nombre": r["nombre"] or "—",
