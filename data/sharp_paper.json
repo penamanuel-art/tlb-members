@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-20T14:27:27.834564-05:00",
+ "updated_et": "2026-12-20T15:55:17.464206-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
    "w": 20,
-   "l": 22,
-   "n": 42,
-   "neto": -412.17,
-   "roi_pct": -9.8
+   "l": 23,
+   "n": 43,
+   "neto": -512.17,
+   "roi_pct": -11.9
   },
   "no_recomendadas": {
    "w": 0,
@@ -19,17 +19,17 @@
   },
   "total": {
    "w": 20,
-   "l": 22,
-   "n": 42,
-   "neto": -412.17,
-   "roi_pct": -9.8
+   "l": 23,
+   "n": 43,
+   "neto": -512.17,
+   "roi_pct": -11.9
   },
-  "pendientes": 15
+  "pendientes": 14
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 42,
+  "recomendadas_liquidadas": 43,
   "meta": 200,
-  "faltan": 158
+  "faltan": 157
  },
  "jugadas": [
   {
@@ -642,7 +642,17 @@
      -102
     ],
     "precio_alerta": -102
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": 48.3,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": "sin_captura",
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
   },
   {
    "id": "NHL|401892970|Boston Bruins|ml|-112|modelo",
@@ -672,11 +682,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35215221",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Boston Bruins 1-4 Philadelphia Flyers",
+   "profit": -100.0,
+   "liquidada": "2026-12-20T15:54:56.551002-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-19T11:56:10.295097-05:00",
@@ -2758,19 +2768,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-20T14:27:27.837818-05:00",
+  "actualizado_et": "2026-12-20T15:55:17.464804-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 42,
+   "n": 43,
    "w": 20,
-   "l": 22,
-   "neto": -412.17,
-   "roi_pct": -9.8,
-   "brier": 0.2502,
+   "l": 23,
+   "neto": -512.17,
+   "roi_pct": -11.9,
+   "brier": 0.2519,
    "clv": {
-    "n_con_cierre": 29,
-    "clv_promedio_pts": -1.53,
-    "beat_close_pct": 37.9
+    "n_con_cierre": 30,
+    "clv_promedio_pts": -1.43,
+    "beat_close_pct": 40.0
    },
    "buckets": {
     "30-40": {
@@ -2784,9 +2794,9 @@
      "acierto_real_pct": 33.3
     },
     "50-60": {
-     "n": 24,
+     "n": 25,
      "prob_predicha_pct": 56.0,
-     "acierto_real_pct": 37.5
+     "acierto_real_pct": 36.0
     },
     "60-70": {
      "n": 12,
@@ -2942,16 +2952,16 @@
     }
    },
    "NHL": {
-    "n": 16,
+    "n": 17,
     "w": 9,
-    "l": 7,
-    "neto": 182.27,
-    "roi_pct": 11.4,
-    "brier": 0.2508,
+    "l": 8,
+    "neto": 82.27,
+    "roi_pct": 4.8,
+    "brier": 0.2551,
     "clv": {
-     "n_con_cierre": 14,
-     "clv_promedio_pts": -0.37,
-     "beat_close_pct": 35.7
+     "n_con_cierre": 15,
+     "clv_promedio_pts": -0.26,
+     "beat_close_pct": 40.0
     },
     "buckets": {
      "30-40": {
@@ -2965,9 +2975,9 @@
       "acierto_real_pct": 50.0
      },
      "50-60": {
-      "n": 9,
-      "prob_predicha_pct": 54.1,
-      "acierto_real_pct": 55.6
+      "n": 10,
+      "prob_predicha_pct": 54.4,
+      "acierto_real_pct": 50.0
      },
      "60-70": {
       "n": 3,
@@ -2987,7 +2997,7 @@
     }
    }
   },
-  "pendientes": 15,
+  "pendientes": 14,
   "muestra_chica": false
  }
 }
