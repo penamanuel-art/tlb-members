@@ -703,6 +703,15 @@ body .dn-live-tx b,body .dn-risk-tx b,body .dn-lg-name,body .dn-tier .dn-t-name,
    15px — un poquitico MÁS CHIQUITAS que «PLATINUM» (16px), misma Unbounded.
    (El 19px/800 del título «How it works» quedó MUY GRANDE; se revierte.) */
 body .dn-q2 b{font-size:15px}
+/* 2026-12-20 (orden de Alex ~6:17 PM ET): la zona «How it works» entera al
+   mismo tamaño/letra de las preguntas del FAQ (15px/700): el título de la
+   sección, los títulos de los 5 pasos y el título «Bankroll protocol» de la
+   sección de justo debajo. Alcance SOLO esta zona: la regla compartida
+   .dn-sec-head h2 (19px/800) NO se toca — los demás títulos de sección
+   (Membership, Today's Plays by Program, FAQ, etc.) quedan como están. */
+body #dn-how .dn-sec-head h2{font-size:15px;font-weight:700}
+body #dn-how .dn-step b{font-size:15px;font-family:var(--fdisp)}
+body #dn-how + .dn-sec .dn-sec-head h2{font-size:15px;font-weight:700}
 body .dn-board h3{font-size:19px}body .dn-notif h3{font-size:var(--ds-card-title)}
 /* Titulo grande de la tarjeta del board: 28px/700 -> 26px/800. */
 body .dn-hero-title{font-size:26px;font-weight:800}
