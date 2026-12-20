@@ -5289,9 +5289,11 @@ def official_tracker_full():
     por_nivel = {}
     for nv in ("ELITE", "GOLD", "FREE"):
         # PLATINUM = ELITE + las viejas con etiqueta PLATINUM del
-        # pre-renombre (2026-10-15): asi Platinum + Gold = el total
-        # oficial EXACTO y ningun libro deja jugadas fuera.
-        _nvs = ("ELITE", "PLATINUM") if nv == "ELITE" else (nv,)
+        # pre-renombre (2026-10-15). GOLD = GOLD + FREE (el mapeo
+        # canónico del programa, el mismo de /records y del panel:
+        # arreglo 2026-12-19 — la tarjeta Gold salía sin las FREE).
+        _nvs = (("ELITE", "PLATINUM") if nv == "ELITE"
+                else (("GOLD", "FREE") if nv == "GOLD" else (nv,)))
         por_nivel[nv] = _agg([it for it in settled
                               if (it[1].get("nivel") or "").upper() in _nvs])
     bandas = {
@@ -14702,9 +14704,11 @@ def _datos_previa_admin():
     # 🏆 RÉCORD POR PROGRAMA (2026-12-02, orden de Alex): las tres
     # tarjetitas del encabezado — PLATINUM / GOLD / SHARP EDGE (historia) — con el
     # W–L y el neto de cada nivel. Fuente: LA MISMA de siempre,
-    # _diseno_stats([]) (su lista «niveles» es la que suma el total del
-    # panel: ELITE/PLATINUM→PLATINUM, GOLD/FREE→GOLD, VAULT→PLATINUM;
-    # las tres suman el total exacto).
+    # _diseno_stats([]) (su lista «niveles» ya viene canónica:
+    # ELITE/PLATINUM→PLATINUM, GOLD/FREE→GOLD, VAULT→VAULT; aquí solo se
+    # re-etiqueta VAULT como PLATINUM, el historial viejo de Sharp Edge.
+    # Arreglo 2026-12-19: VAULT caía en PLATINUM y pisaba sus números —
+    # la tarjeta Platinum enseñaba el 2-1 del historial).
     prog_niveles = {"PLATINUM": {"w": 0, "l": 0, "profit": 0.0},
                     "GOLD": {"w": 0, "l": 0, "profit": 0.0},
                     "PLATINUM": {"w": 0, "l": 0, "profit": 0.0}}
@@ -16941,7 +16945,7 @@ def _mybets_breakdowns(rows):
         "market": _agg(lambda r: r.get("mercado") or "Moneyline"),
         "book": _agg(lambda r: r.get("casa") or ""),
         "league": _agg(lambda r: r.get("liga") or ""),
-        "level": _agg(lambda r: (nivel_display(r.get("nivel")) if r.get("source") == "official" else "")),
+        "level": _agg(lambda r: (("GOLD" if (r.get("nivel") or "").upper() == "FREE" else nivel_display(r.get("nivel"))) if r.get("source") == "official" else "")),
     }
 
 
