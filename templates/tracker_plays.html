@@ -163,6 +163,24 @@
   .tk-insight.warn .ic { background:rgba(242,139,130,.10); color:#F28B82; }
   .tk-insight b.pos { color:#69DC9E; } .tk-insight b.neg { color:#F28B82; }
   .tk-insight .dim { color:#9AA1AE; }
+  /* ===== OVERVIEW forma My Bets (estudio WGT 2026-12-19): acciones arriba,
+     5 tarjetas de stats con la UNIDAD mandando y la etiqueta DEBAJO del
+     número, curva «Profit over time» e Insights en dos tarjetas ===== */
+  .tk-statsrow { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:0 0 14px; }
+  .tk-statmain { background:#20232D; border:1px solid #2A2E3A; border-radius:14px; padding:12px 11px; min-width:0; }
+  .tk-statmain .v { font-size:21px; font-weight:800; color:#fff; line-height:1.12; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tk-statmain .v.pos { color:#69DC9E; } .tk-statmain .v.neg { color:#F28B82; } .tk-statmain .v.blue { color:#69DC9E; }
+  .tk-statmain .s { font-size:12.5px; color:#9AA1AE; font-weight:600; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tk-statmain .s.pos { color:#69DC9E; } .tk-statmain .s.neg { color:#F28B82; }
+  .tk-statmain .k { font-size:9.5px; letter-spacing:1.6px; color:#9AA1AE; font-weight:800; margin-top:6px; }
+  .tk-profit-card { background:#20232D; border:1px solid #2A2E3A; border-radius:18px; padding:14px 12px 12px; margin:0 0 14px; }
+  .tk-inscard { background:#20232D; border:1px solid #2A2E3A; border-radius:14px; padding:12px 11px; }
+  .tk-inscard .k { font-size:9.5px; letter-spacing:1.6px; font-weight:800; color:#69DC9E; }
+  .tk-inscard.warn .k { color:#F28B82; }
+  .tk-inscard .ln { font-size:14px; color:#EDF0F5; line-height:1.45; margin-top:7px; }
+  .tk-inscard .ln b.pos { color:#69DC9E; } .tk-inscard .ln b.neg { color:#F28B82; }
+  .tk-inscard .ln .dim { color:#9AA1AE; }
+  .tk-inscard .none { font-size:13.5px; color:#9AA1AE; line-height:1.5; margin-top:7px; }
   .tk-src-share { display:flex; height:10px; border-radius:99px; overflow:hidden; background:#14161D; margin:10px 0 6px; }
   .tk-src-share i { display:block; height:100%; }
   .tk-src-legend { display:flex; gap:16px; flex-wrap:wrap; color:#9AA1AE; font-size:12px; margin:0 0 6px; }
@@ -290,6 +308,8 @@
   <button type="button" class="mb-pchip" data-days="7">7D</button>
   <button type="button" class="mb-pchip" data-days="30">30D</button>
   <button type="button" class="mb-pchip" data-days="90">90D</button>
+  <button type="button" class="mb-pchip" data-days="180">180D</button>
+  <button type="button" class="mb-pchip" data-days="365">1Y</button>
 </div>
 {% endif %}
 
@@ -314,20 +334,27 @@
 </div>
 {% endif %}
 
-<div class="tk-hero" data-tabs="overview">
-  <div class="tk-hero-top">
-    <div class="tk-hero-main">
-      <div class="tk-kicker">NET PROFIT</div>
-      <div class="tk-net {% if stats_all.net_dollars > 0 %}pos{% elif stats_all.net_dollars < 0 %}neg{% endif %}" id="mbStNet">{{ fmt_money(stats_all.net_dollars) }}</div>
-      <div class="tk-hero-sub" id="tkHeroSub"><b>{{ stats_all.tracked }}</b> tracked &middot; <b>{{ stats_all.pending }}</b> pending &middot; <b>{{ fmt_money(stats_all.risked) }}</b> risked</div>
-    </div>
-    <div class="tk-ring-wrap">
-      <svg class="tk-ring" viewBox="0 0 84 84" aria-hidden="true">
-        <circle class="tk-ring-bg" cx="42" cy="42" r="34"></circle>
-        <circle class="tk-ring-fg" id="tkRingFg" cx="42" cy="42" r="34" stroke-dasharray="{{ (stats_all.win_rate * 2.1363)|round(1) }} 213.6"></circle>
-      </svg>
-      <div class="tk-ring-c"><span id="mbStWr">{{ '%.0f%%' % stats_all.win_rate }}</span><small>WIN RATE</small></div>
-    </div>
+<div class="mb-actions" data-tabs="overview open">
+  <a class="mb-btn" href="{{ url_for('mybets_add') }}">+ Add a bet</a>
+  <a class="mb-btn ghost" href="{{ url_for('mybets_export') }}">Export CSV</a>
+  <form method="post" action="{{ url_for('mybets_upload_ticket') }}" enctype="multipart/form-data" style="display:contents">
+    <label class="mb-btn ghost" for="tkTicketFile">📸 Upload a ticket</label>
+    <input id="tkTicketFile" type="file" name="ticket" accept="image/*" style="display:none" onchange="this.form.submit()">
+  </form>
+</div>
+
+<div class="tk-statsrow" data-tabs="overview">
+  <div class="tk-statmain"><div class="v {% if stats_all.net_dollars > 0 %}pos{% elif stats_all.net_dollars < 0 %}neg{% endif %}" id="mbStNetU">{{ fmt_units(stats_all.net_dollars / (mb_settings.unit_monto or 100)) }}</div><div class="s" id="mbStNet">{{ fmt_money(stats_all.net_dollars) }}</div><div class="k">NET UNITS</div></div>
+  <div class="tk-statmain"><div class="v" id="mbStRiskedU">{{ '%.2f' % (stats_all.risked / (mb_settings.unit_monto or 100)) }}u</div><div class="s" id="mbStRisked">{{ fmt_money(stats_all.risked).lstrip('+') }}</div><div class="k">TOTAL STAKED</div></div>
+  <div class="tk-statmain"><div class="v" id="tkStatAvgOdds">&mdash;</div><div class="k">AVERAGE ODDS</div></div>
+  <div class="tk-statmain"><div class="v" id="mbStWr">{{ '%.0f%%' % stats_all.win_rate }}</div><div class="k">WIN RATE</div></div>
+  <div class="tk-statmain"><div class="v {% if stats_all.clv_avg is not none and stats_all.clv_avg > 0 %}blue{% endif %}" id="mbStClv">{{ ('%+.2f pts' % stats_all.clv_avg) if stats_all.clv_avg is not none else '—' }}</div><div class="k">CLV</div></div>
+</div>
+
+<div class="tk-profit-card" data-tabs="overview">
+  <div class="tk-hero-foot" style="margin:0">
+    <span class="tk-kicker">PROFIT OVER TIME</span>
+    <span class="tk-period-name" id="tkPeriodName">ALL TIME</span>
   </div>
   <div class="tk-curve-wrap">
     {% if curve_all %}
@@ -343,9 +370,10 @@
   </div>
   <div class="tk-hero-foot">
     <span class="note-l">Cumulative profit, bet by bet, in the order your bets settled.</span>
-    <span class="tk-period-name" id="tkPeriodName">ALL TIME</span>
   </div>
 </div>
+
+<div class="tk-insights" id="tkInsights" data-tabs="overview performance" data-dyn="1" style="display:none"></div>
 
 <div class="mb-stats" data-tabs="overview">
   <div class="mb-stat"><div class="k">RECORD</div><div class="v" id="mbStRecord">{{ stats_all.record }}{% if stats_all.pushes %} · {{ stats_all.pushes }}P{% endif %}</div></div>
@@ -353,7 +381,6 @@
   <div class="mb-stat"><div class="k">STREAK</div><div class="v" id="mbStStreak">{{ stats_all.streak }}</div></div>
   <div class="mb-stat"><div class="k">TRACKED</div><div class="v" id="mbStTracked">{{ stats_all.tracked }}</div></div>
   <div class="mb-stat"><div class="k">PENDING</div><div class="v" id="mbStPending">{{ stats_all.pending }}</div></div>
-  <div class="mb-stat"><div class="k">AVG CLV</div><div class="v {% if stats_all.clv_avg is not none and stats_all.clv_avg > 0 %}blue{% endif %}" id="mbStClv">{{ ('%+.2f pts' % stats_all.clv_avg) if stats_all.clv_avg is not none else '—' }}</div></div>
 </div>
 
 <div class="tk-quad" data-tabs="overview open">
@@ -370,17 +397,15 @@
 </div>
 
 <div data-tabs="overview performance">
-  <p class="note" style="margin:0 0 7px"><b style="color:#fff">PROFIT OVER TIME</b> &middot; your settled bets in the order they settled</p>
+  <p class="note" style="margin:0 0 7px"><b style="color:#fff">PEAKS &amp; RUNS</b> &middot; the highs, drops and streaks inside your curve</p>
   <div class="tk-stats5">
     <div class="tk-stat5"><div class="k">PEAK</div><div class="v" id="tkStatPeak">&mdash;</div></div>
     <div class="tk-stat5"><div class="k">BIGGEST DROP</div><div class="v" id="tkStatDrop">&mdash;</div></div>
     <div class="tk-stat5"><div class="k">BEST WIN RUN</div><div class="v" id="tkStatBestRun">&mdash;</div></div>
     <div class="tk-stat5"><div class="k">CURRENT RUN</div><div class="v" id="tkStatCurRun">&mdash;</div></div>
-    <div class="tk-stat5"><div class="k">AVG ODDS</div><div class="v" id="tkStatAvgOdds">&mdash;</div></div>
+    <div class="tk-stat5" data-tabs="performance" style="display:none"><div class="k">AVG ODDS</div><div class="v" id="tkStatAvgOddsP">&mdash;</div></div>
   </div>
 </div>
-
-<div class="tk-insights" id="tkInsights" data-tabs="overview performance" data-dyn="1" style="display:none"></div>
 
 {% set _mg = namespace(best=0, run=0) %}
 {% for r in official_rows|reverse %}
@@ -390,15 +415,6 @@
   <span class="mb-mile">🎯 <b id="mbMileTracked">{{ official_rows|length }}</b> bets tracked</span>
   <span class="mb-mile" id="mbMileStreak"{% if not (stats_all.streak and stats_all.streak != '—') %} style="display:none"{% endif %}>🔥 Current streak <b>{{ stats_all.streak }}</b></span>
   <span class="mb-mile" id="mbMileBest"{% if _mg.best < 2 %} style="display:none"{% endif %}>🏆 Best win streak <b>{{ _mg.best }}</b></span>
-</div>
-
-<div class="mb-actions" data-tabs="overview open">
-  <a class="mb-btn" href="{{ url_for('mybets_add') }}">+ Add a bet</a>
-  <a class="mb-btn ghost" href="{{ url_for('mybets_export') }}">Export CSV</a>
-  <form method="post" action="{{ url_for('mybets_upload_ticket') }}" enctype="multipart/form-data" style="display:contents">
-    <label class="mb-btn ghost" for="tkTicketFile">📸 Upload a ticket</label>
-    <input id="tkTicketFile" type="file" name="ticket" accept="image/*" style="display:none" onchange="this.form.submit()">
-  </form>
 </div>
 
 <div class="mb-card" id="tkNeeds" data-tabs="overview open" data-dyn="1" style="display:none">
@@ -911,7 +927,7 @@
   var TKGOAL = {% if tk_goal %}{ target: {{ tk_goal.target_units|tojson }}, period: {{ tk_goal.period|tojson }} }{% else %}null{% endif %};
   var TKUNIT = {{ (mb_settings.unit_monto or 100)|tojson }};
   var CIRC=213.6;
-  var PNAMES={0:'ALL TIME',7:'LAST 7 DAYS',30:'LAST 30 DAYS',90:'LAST 90 DAYS'};
+  var PNAMES={0:'ALL TIME',7:'LAST 7 DAYS',30:'LAST 30 DAYS',90:'LAST 90 DAYS',180:'LAST 180 DAYS',365:'LAST YEAR'};
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function pad2(n){ return ('0'+n).slice(-2); }
@@ -923,6 +939,7 @@
   function fmtDay(d){ return MON[d.getMonth()]+' '+d.getDate(); }
   function isoDaysAgo(n){ return dstr(addDays(todayD(), -(n-1))); }
   function money(v){ var s=v>0?'+':(v<0?'-':''); var a=Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,','); return s+'$'+a; }
+  function unitsTxt(v){ var u=v/(TKUNIT||100); var s=u>0?'+':(u<0?'-':''); return s+Math.abs(u).toFixed(2)+'u'; }
   function moneyShort(v){ if(!v) return ''; var a=Math.abs(v), s=v<0?'-':'+'; if(a>=1000) return s+'$'+(a/1000).toFixed(1).replace(/\.0$/,'')+'k'; return s+'$'+(a%1? a.toFixed(2) : a.toFixed(0)); }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function setV(id, txt, cls, pool){ var e=document.getElementById(id); if(!e) return; e.textContent=txt; if(cls!==undefined){ (pool||['green','red','blue']).forEach(function(c){ e.classList.remove(c); }); if(cls) e.classList.add(cls); } }
@@ -1013,6 +1030,9 @@
     var tracked=view.length, pending=tracked-(W+L+P);
     setV('mbStRecord', W+'-'+L+(P?' · '+P+'P':''));
     setV('mbStNet', money(net), net>0?'pos':(net<0?'neg':''), ['pos','neg']);
+    setV('mbStNetU', unitsTxt(net), net>0?'pos':(net<0?'neg':''), ['pos','neg']);
+    setV('mbStRisked', money(risk).replace(/^\+/,''));
+    setV('mbStRiskedU', unitsTxt(risk).replace(/^\+/,''));
     var roi = risk? (net/risk*100) : 0;
     setV('mbStRoi', (roi>=0?'+':'')+roi.toFixed(1)+'%');
     var wr = (W+L)? (W/(W+L)*100) : 0;
@@ -1109,7 +1129,7 @@
     var view=viewRows(), seq=[];
     for(var i=view.length-1;i>=0;i--){ var r=view[i]; if(isSettled(r)) seq.push({x:res(r), p:profit(r), o:parseFloat(r.getAttribute('data-odds')||'')}); }
     if(!seq.length){
-      setV('tkStatPeak','—'); setV('tkStatDrop','—'); setV('tkStatBestRun','—'); setV('tkStatCurRun','—'); setV('tkStatAvgOdds','—');
+      setV('tkStatPeak','—'); setV('tkStatDrop','—'); setV('tkStatBestRun','—'); setV('tkStatCurRun','—'); setV('tkStatAvgOdds','—'); setV('tkStatAvgOddsP','—');
       return;
     }
     var acc=0, peak=0, maxdd=0;
@@ -1126,7 +1146,7 @@
     setV('tkStatDrop', maxdd>0? money(-maxdd):'$0.00', maxdd>0?'neg':'', ['pos','neg']);
     setV('tkStatBestRun', String(best));
     setV('tkStatCurRun', cur, curCls, ['pos','neg']);
-    setV('tkStatAvgOdds', avgTxt);
+    setV('tkStatAvgOdds', avgTxt); setV('tkStatAvgOddsP', avgTxt);
   }
   function groupBy(list, keyFn){
     var m={}, order=[];
@@ -1136,18 +1156,24 @@
   function computeInsights(){
     var box=document.getElementById('tkInsights'); if(!box) return;
     var settled=viewRows().filter(isSettled);
-    var out=[];
-    var byM=groupBy(settled, function(r){ return r.getAttribute('data-market')||''; })
-      .filter(function(g){ return g.n>=10&&g.profit>0; }).sort(function(a,b){ return b.profit-a.profit; });
-    if(byM.length) out.push({warn:false, html:'You\u2019re <b class="pos">'+money(byM[0].profit)+'</b> on '+esc(byM[0].k)+' <span class="dim">('+byM[0].n+' bets)</span>'});
-    var byL=groupBy(settled, function(r){ return r.getAttribute('data-league')||''; })
-      .filter(function(g){ return g.n>=10&&g.profit>0; }).sort(function(a,b){ return b.profit-a.profit; });
-    if(byL.length) out.push({warn:false, html:'You\u2019re <b class="pos">'+money(byL[0].profit)+'</b> on '+esc(byL[0].k)+' <span class="dim">('+byL[0].n+' bets)</span>'});
-    var worst=groupBy(settled, function(r){ var lg=r.getAttribute('data-league')||''; var mk=r.getAttribute('data-market')||''; return (lg? lg+' ':'')+mk; })
-      .filter(function(g){ return g.n>=10&&g.profit<0; }).sort(function(a,b){ return a.profit-b.profit; });
-    if(worst.length) out.push({warn:true, html:'<b>'+esc(worst[0].k)+'</b>: <b class="neg">'+money(worst[0].profit)+'</b> over '+worst[0].n+' bets \u2014 your coldest spot'});
-    box.innerHTML=out.map(function(o){ return '<div class="tk-insight'+(o.warn?' warn':'')+'"><span class="ic">'+(o.warn?'\u26A0':'\u2197')+'</span><span>'+o.html+'</span></div>'; }).join('');
-    TK.insHas=out.length>0;
+    if(!settled.length){ box.innerHTML=''; TK.insHas=false; return; }
+    function pick(list, pred, cmp){ var f=list.filter(pred); f.sort(cmp); return f.length? f[0] : null; }
+    var wM=pick(groupBy(settled, function(r){ return r.getAttribute('data-market')||''; }), function(g){ return g.n>=10&&g.profit>0; }, function(a,b){ return b.profit-a.profit; });
+    var wL=pick(groupBy(settled, function(r){ return r.getAttribute('data-league')||''; }), function(g){ return g.n>=10&&g.profit>0; }, function(a,b){ return b.profit-a.profit; });
+    var wins=[];
+    if(wM) wins.push('You\u2019re <b class="pos">'+money(wM.profit)+'</b> on '+esc(wM.k)+' <span class="dim">('+wM.n+' bets)</span>');
+    if(wL) wins.push('You\u2019re <b class="pos">'+money(wL.profit)+'</b> on '+esc(wL.k)+' <span class="dim">('+wL.n+' bets)</span>');
+    var lLM=pick(groupBy(settled, function(r){ var lg=r.getAttribute('data-league')||''; var mk=r.getAttribute('data-market')||''; return (lg? lg+' ':'')+mk; }), function(g){ return g.n>=10&&g.profit<0; }, function(a,b){ return a.profit-b.profit; });
+    var lL=pick(groupBy(settled, function(r){ return r.getAttribute('data-league')||''; }), function(g){ return g.n>=10&&g.profit<0; }, function(a,b){ return a.profit-b.profit; });
+    var losses=[];
+    if(lLM) losses.push('<b>'+esc(lLM.k)+'</b>: <b class="neg">'+money(lLM.profit)+'</b> over '+lLM.n+' bets \u2014 your coldest spot');
+    if(lL && (!lLM || lL.k!==lLM.k)) losses.push('<b>'+esc(lL.k)+'</b>: <b class="neg">'+money(lL.profit)+'</b> over '+lL.n+' bets');
+    box.innerHTML='<div class="tk-inscard"><div class="k">\u2197 WHERE YOU MAKE MONEY</div>'
+      +(wins.length? wins.map(function(s){ return '<div class="ln">'+s+'</div>'; }).join('') : '<div class="none">No spot with 10+ settled bets is in profit in this view yet.</div>')
+      +'</div><div class="tk-inscard warn"><div class="k">\u26A0 WHERE YOU LOSE MONEY</div>'
+      +(losses.length? losses.map(function(s){ return '<div class="ln">'+s+'</div>'; }).join('') : '<div class="none">No spot with 10+ settled bets is in the red in this view.</div>')
+      +'</div>';
+    TK.insHas=true;
   }
   function computeSources(){
     var box=document.getElementById('tkSources'); if(!box) return;
