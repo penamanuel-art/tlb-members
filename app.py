@@ -11536,6 +11536,33 @@ def _notify_login_telegram(user, via="home"):
         _log_alerta_entrada(
             f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=duplicado-misma-entrada")
         return False
+    # Ventana de entrada real (2026-12-20, orden de Alex): cuenta
+    # como entrada solo el regreso tras >=30 min sin actividad. Las
+    # recargas, los toques adentro (boton Today) y las reaperturas de
+    # la app con la sesion viva ya NO suenan como entradas falsas —
+    # Alex reporto que sonaba «sin yo entrar». La actividad se anota
+    # en CADA disparo que llega aqui (tabla entry_activity), suene o
+    # no; fail-soft total: si algo falla, la alerta sigue su curso.
+    try:
+        _db_act = get_db()
+        _db_act.execute(
+            "CREATE TABLE IF NOT EXISTS entry_activity "
+            "(user_id INTEGER PRIMARY KEY, last_seen REAL)")
+        _row_act = _db_act.execute(
+            "SELECT last_seen FROM entry_activity WHERE user_id = ?",
+            (_uget(user, "id"),)).fetchone()
+        _prev_seen = _row_act[0] if _row_act else None
+        _db_act.execute(
+            "INSERT INTO entry_activity (user_id, last_seen) VALUES (?, ?) "
+            "ON CONFLICT(user_id) DO UPDATE SET last_seen = excluded.last_seen",
+            (_uget(user, "id"), now))
+        _db_act.commit()
+        if _prev_seen is not None and (now - _prev_seen) < 1800:
+            _log_alerta_entrada(
+                f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=misma-sesion-menos-30min")
+            return False
+    except Exception:
+        pass
     # 2026-10-26 (orden de Alex, diseño 2): solo "Miembro {nombre} entró
     # al Dashboard" — sin email, sin nivel (Free/Platinum) y sin hora.
     # 2026-12-15 (orden de Alex): el muñequito 👤 SUBE al título (donde
@@ -26711,6 +26738,8 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
                     data=payload,
                     vapid_private_key=VAPID_PRIVATE_KEY,
                     vapid_claims={"sub": VAPID_CLAIM_EMAIL},
+                    ttl=3600,
+                    headers={"Urgency": "high"},
                 )
                 enviados += 1
             except WebPushException as ex:
