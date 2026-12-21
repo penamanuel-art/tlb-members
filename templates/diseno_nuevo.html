@@ -926,7 +926,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .tst-tb-sub{color:#9BA0AC;font-size:15px;line-height:1.5;margin:6px 0 13px}
 .tst-tb-card{background-color:#151922;background-image:linear-gradient(90deg,#37311B 0%,#241F16 20%,#1B1B1B 35%,#151922 55%,#151922 100%);border:1px solid #5C4C2B;border-radius:20px;padding:18px 19px 17px;margin:0 0 12px}
 .tst-tb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.tst-tb-title{color:#FFFFFF;font-size:16px;font-weight:700;line-height:1.3}
+.tst-tb-title{color:#FFFFFF;font-size:18px;font-weight:700;line-height:1.3}
 /* Orden Alex 2026-12-11 ~3:03 PM ET: conteo en vivo al ladito del título de cada tarjeta resumen — Gold «1 play», Platinum «0 plays today» hoy; el número sale de _tb_gold/_tb_plat (jugadas publicadas hoy por nivel), nunca fijo. */
 .tst-tb-count{font-size:13px;font-weight:600;color:#9BA0AC;margin-left:6px;white-space:nowrap}
 .tst-tb-lock{flex:0 0 auto;width:40px;height:40px;border-radius:10px;background:#37311B;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
@@ -3835,8 +3835,17 @@ body .tst-tb-card{background:#20232D !important;background-color:#20232D !import
    capas del fondo de las 2:23 PM (shorthand con origen/recorte
    por capa): las dos capas del resplandor y el relleno plano
    #151E2E van en padding-box, y el degradado del marco va en la
-   capa de abajo en border-box, respetando el radio de 20px. */
-body .tst-tb-card{border:1px solid transparent !important;border-left:3px solid transparent !important;background:radial-gradient(120% 90% at 0 0,rgba(16,204,135,.22),rgba(16,204,135,0) 60%) padding-box,linear-gradient(100deg,rgba(16,204,135,.12),rgba(16,204,135,0) 70%) padding-box,linear-gradient(#20232D,#20232D) padding-box,linear-gradient(90deg,#10CC87 0%,#175646 28%,#263348 62%,#263348 100%) border-box !important;background-color:#20232D !important}
+   capa de abajo en border-box, respetando el radio de 20px.
+   REFUERZO 2026-12-21 (orden de Alex ~10:14 AM ET): el resplandor
+   interior de arriba se veia demasiado debil («no lo tienen») —
+   el interior pasa a un DESVANECIDO IZQUIERDA->DERECHA pleno,
+   como el de Wise Guy: nace en el verde oscuro de la paleta
+   (#132523) pegado a la izquierda y se apaga hasta el color
+   normal de la tarjeta (#20232D) al 74%. El marco desvanecido
+   de fuera (border-box) y los bordes quedan IGUALES; los
+   titulos de las dos tarjetas suben un chin (16px -> 18px en
+   .tst-tb-title). SOLO estas dos tarjetas. */
+body .tst-tb-card{border:1px solid transparent !important;border-left:3px solid transparent !important;background:linear-gradient(90deg,#132523 0%,#1A2B28 26%,#1E2C2C 48%,#20232D 74%,#20232D 100%) padding-box,linear-gradient(#20232D,#20232D) padding-box,linear-gradient(90deg,#10CC87 0%,#175646 28%,#263348 62%,#263348 100%) border-box !important;background-color:#20232D !important}
 body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
 /* «You're already a member» SIN la linea cuadrada alrededor
    (orden de Alex 2026-12-16: «tiene una línea como cuadrada que
