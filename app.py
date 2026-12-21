@@ -2685,27 +2685,50 @@ WELCOME_SUBJECT = "Welcome to The Sharp Team \U0001F988"
 
 WELCOME_TEXT = """Hi __NOMBRE__,
 
-Welcome to The Sharp Team
-Your account is ready. Everything lives in your member Dashboard \u2014 your plays, your tracker and your tools, all in one place.
+Welcome to The Sharp Team. Your account is ready. Everything lives
+in your member Dashboard — your plays, your tracker and your tools,
+all in one place.
 
-Right now you have access to our Gold plays \u2014 free, for life. And if one day you want to step up to something with even more value, we have our Platinum subscription: The Sharp Edge Play \u2014 our main play of the day, inside Platinum \u2014 plus every Gold play, all in one place \u2014 starting at $1 for your first week, then $15.99/week.
+Open my Dashboard: https://www.thesharpteam.bet/home
 
-ACCESS YOUR DASHBOARD:
-https://www.thesharpteam.bet/home
+YOUR SIGN-IN
+Sign in: https://www.thesharpteam.bet/login — with the email
+address you registered with and the password you just created.
+Forgot your password? Request a reset from the sign-in page and
+we'll email you a link to create a new one.
 
 HOW IT WORKS
-1. We post the day's card on your Dashboard before game time \u2014 weekdays 2:00 PM ET, weekends 11:00 AM ET.
-2. Every play carries its original bet ticket \u2014 the real ticket, never a screenshot of odds.
+1. We post the day's card on your Dashboard before game time —
+   weekdays 2:00 PM ET, weekends 11:00 AM ET.
+2. Every play carries its original bet ticket — the real ticket,
+   never a screenshot of odds.
 3. Track the plays in My Bets and follow the results as they settle.
 
 INSIDE YOUR DASHBOARD
-- The Daily Card \u2014 Gold plays, each with its original bet ticket, posted before game time.
-- My Bets \u2014 your personal tracker: log your bets in one tap and follow your own record.
-- Tools \u2014 Game Center, line moves and price comparison in one place.
+- The Daily Card — Gold plays plus the Elite play, each with its
+  original bet ticket, posted before game time.
+- My Bets — your personal tracker: log your bets in one tap and
+  follow your own record.
+- Tools — Game Center, line moves and price comparison in one place.
+- +EV Board — the day's best prices across books, Platinum only.
+
+THE LEVELS
+FREE — free forever: the free plays, every day, on your Dashboard.
+PLATINUM — everything: Gold plays + the Elite play, the +EV Board
+and the full toolbox.
+
+YOUR PLAN
+First week $1.00 - Then $15.99/week - Cancel anytime.
+
+OFFICIAL STAKES
+Platinum plays are $100 (1 unit). Gold and Free plays are $60.
+Your tracker runs the same card with your own bankroll.
 
 NEVER MISS A CARD
-Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard.
-One quick favor: add plays@thesharpteam.bet to your contacts so your plays reach you every day and never land in spam.
+Turn on Dashboard notifications after you log in, and join the
+Telegram channels from your Dashboard.
+One quick favor: add us to your contacts so your plays reach you
+every day and never land in spam.
 
 QUESTIONS?
 Just reply to this email and we'll take care of you.
@@ -2713,15 +2736,292 @@ Just reply to this email and we'll take care of you.
 Stay sharp. Stay disciplined. Play the long game.
 THE SHARP TEAM
 Data-Driven Sports Betting Picks
-
-The Sharp Team \u00b7 Wallington, NJ
-You are receiving this email because you created an account with The Sharp Team.
-If you have any questions or need anything at all, please text us at (862) 307-0404 \u2014 put us to the test. We're here to help you.
+The Sharp Team - Wallington, NJ
+You are receiving this email because you created an account with
+The Sharp Team.
 
 Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
-WELCOME_HTML = '<!DOCTYPE html>\n<html lang="en" xmlns="http://www.w3.org/1999/xhtml">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<meta name="color-scheme" content="dark">\n<title>Welcome to The Sharp Team</title>\n</head>\n<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">\n<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">\n<tr>\n<td align="center" style="padding:30.8px 13.2px 39.6px 13.2px;">\n\n<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:594px;background-color:#10141D;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;overflow:hidden;">\n\n  <!-- HEADER BANNER -->\n  <tr>\n    <td style="padding:0;line-height:0;">\n      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:594px;height:auto;border:0;">\n    </td>\n  </tr>\n\n  <!-- TITLE BLOCK -->\n  <tr>\n    <td style="padding:29.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:22.8px;line-height:29.3px;font-weight:700;color:#ffffff;letter-spacing:.2.7px;">Welcome to The Sharp Team</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#e8eaf2;margin-top:17.8px;">Hi __NOMBRE__,</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#c3c9e0;margin-top:7.9px;">Your account is ready. Everything lives in your member Dashboard &mdash; your plays, your tracker and your tools, all in one place.</div>\n      <div style="font-size:13.9px;line-height:23.8px;color:#c3c9e0;margin-top:7.9px;">Right now you have access to our Gold plays &mdash; free, for life. And if one day you want to step up to something with even more value, we have our Platinum subscription: The Sharp Edge Play &mdash; our main play of the day, inside Platinum &mdash; plus every Gold play, all in one place &mdash; starting at $1 for your first week, then $15.99/week.</div>\n    </td>\n  </tr>\n\n  <!-- CTA BUTTON -->\n  <tr>\n    <td align="center" style="padding:23.8px 23.8px 5.9px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0">\n        <tr>\n          <td align="center">\n            <a href="https://www.thesharpteam.bet/home" style="display:inline-block;background-color:#e8c766;border-radius:989px;padding:12px 28px;font-family:Arial,Helvetica,sans-serif;font-size:13.9px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.7px;white-space:nowrap;">ACCESS YOUR DASHBOARD</a>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- HOW IT WORKS -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>HOW IT WORKS</div>\n\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">1.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">We post the day\'s card on your Dashboard before game time &mdash; weekdays 2:00 PM ET, weekends 11:00 AM ET.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">2.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Every play carries its original bet ticket &mdash; the real ticket, never a screenshot of odds.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="26" style="font-size:13.4px;line-height:19.8px;font-weight:700;color:#e8c766;">3.</td>\n                <td style="font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Track the plays in My Bets and follow the results as they settle.</td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- INSIDE YOUR DASHBOARD -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>INSIDE YOUR DASHBOARD</div>\n\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#9733;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">The Daily Card</span> &mdash; Gold plays, each with its original bet ticket, posted before game time.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#10003;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">My Bets</span> &mdash; your personal tracker: log your bets in one tap and follow your own record.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        <tr><td style="height:13.9px;line-height:13.9px;font-size:0;">&nbsp;</td></tr>\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;">\n            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">\n              <tr>\n                <td valign="top" width="24" style="font-size:12.3px;line-height:15.8px;color:#e8c766;">&#9874;</td>\n                <td style="font-size:11.4px;line-height:15.8px;color:#c3c9e0;">\n                  <span style="color:#ffffff;font-weight:700;">Tools</span> &mdash; Game Center, line moves and price comparison in one place.\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n        \n      </table>\n    </td>\n  </tr>\n\n  <!-- NEVER MISS A CARD -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>NEVER MISS A CARD</div>\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard. <span style="color:#e8c766;font-weight:700;">One quick favor: add plays@thesharpteam.bet to your contacts so your plays reach you every day and never land in spam.</span></td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- QUESTIONS -->\n  <tr>\n    <td style="padding:25.7px 23.8px 4px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:10.5px;line-height:13.9px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:13.9px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:8.9px;font-size:0;line-height:0;">&nbsp;</span>QUESTIONS?</div>\n      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:15.8px;">\n        <tr>\n          <td style="background-color:#12161F;border:1.1px solid rgba(255,255,255,.06);border-radius:15.8px;padding:15.8px 17.8px;font-size:13.4px;line-height:19.8px;color:#c3c9e0;">Just reply to this email and we\'ll take care of you.</td>\n        </tr>\n      </table>\n    </td>\n  </tr>\n\n  <!-- SIGNING -->\n  <tr>\n    <td style="padding:25.7px 23.8px 29.7px 23.8px;font-family:Arial,Helvetica,sans-serif;">\n      <div style="font-size:13.4px;line-height:19.8px;color:#e8eaf2;">Stay sharp. Stay disciplined. Play the long game.</div>\n      <div style="font-size:12.3px;line-height:16.8px;color:#e8c766;font-weight:700;letter-spacing:1.2px;margin-top:13.9px;">THE SHARP TEAM</div>\n      <div style="font-size:11.4px;line-height:14.9px;color:#8b93a9;margin-top:2px;">Data-Driven Sports Betting Picks</div>\n    </td>\n  </tr>\n\n  <!-- FOOTER -->\n  <tr>\n    <td style="padding:25.7px 23.8px 31.7px 23.8px;border-top:1.1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">\n      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:217.8px;max-width:217.8px;height:auto;border:0;margin:0 auto;">\n\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:19.8px auto 5.9px auto;">\n        <tr>\n          <td style="padding:0 5.9px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n          <td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td>\n        </tr>\n      </table>\n\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:15.8px;">The Sharp Team &middot; Wallington, NJ</div>\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:5.9px;">You are receiving this email because you created an account with The Sharp Team.</div>\n      <div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>\n      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>\n      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>\n    </td>\n  </tr>\n\n</table>\n\n</td>\n</tr>\n</table>\n</body>\n</html>\n'
+WELCOME_HTML = """<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Welcome to The Sharp Team</title>
+</head>
+<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">
+<tr>
+<td align="center" style="padding:28px 12px 36px 12px;">
+
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#10141D;border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;">
+
+  <!-- HEADER BANNER -->
+  <tr>
+    <td style="padding:0;line-height:0;">
+      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
+    </td>
+  </tr>
+
+  <!-- TITLE BLOCK -->
+  <tr>
+    <td style="padding:30px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:23px;line-height:29.5px;font-weight:700;color:#ffffff;letter-spacing:.3px;">Welcome to The Sharp Team</div>
+      <div style="font-size:14px;line-height:24px;color:#e8eaf2;margin-top:18px;">Hi __NOMBRE__,</div>
+      <div style="font-size:14px;line-height:24px;color:#c3c9e0;margin-top:8px;">Your account is ready. Everything lives in your member Dashboard &mdash; your plays, your tracker and your tools, all in one place.</div>
+    </td>
+  </tr>
+
+  <!-- CTA BUTTON -->
+  <tr>
+    <td align="center" style="padding:24px 24px 6px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td align="center" style="background-color:#e8c766;border-radius:999px;">
+            <a href="https://www.thesharpteam.bet/home" style="display:inline-block;padding:14px 36px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#0B0E13;text-decoration:none;letter-spacing:.8px;">OPEN MY DASHBOARD</a>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- YOUR SIGN-IN -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>YOUR SIGN-IN</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;"><span style="color:#ffffff;font-weight:700;">Sign in:</span> <a href="https://www.thesharpteam.bet/login" style="color:#e8c766;text-decoration:underline;">thesharpteam.bet/login</a> &mdash; with the email address you registered with and the password you just created.<br><br><span style="color:#ffffff;font-weight:700;">Forgot your password?</span> Request a reset from the sign-in page and we&rsquo;ll email you a link to create a new one.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- HOW IT WORKS -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>HOW IT WORKS</div>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#e8c766;">1.</td>
+                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;">We post the day's card on your Dashboard before game time &mdash; weekdays 2:00 PM ET, weekends 11:00 AM ET.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#e8c766;">2.</td>
+                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;">Every play carries its original bet ticket &mdash; the real ticket, never a screenshot of odds.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#e8c766;">3.</td>
+                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;">Track the plays in My Bets and follow the results as they settle.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- INSIDE YOUR DASHBOARD -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>INSIDE YOUR DASHBOARD</div>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#9733;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
+                  <span style="color:#ffffff;font-weight:700;">The Daily Card</span> &mdash; Gold plays plus the &#9733; Elite play, each with its original bet ticket, posted before game time.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#10003;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
+                  <span style="color:#ffffff;font-weight:700;">My Bets</span> &mdash; your personal tracker: log your bets in one tap and follow your own record.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#9874;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
+                  <span style="color:#ffffff;font-weight:700;">Tools</span> &mdash; Game Center, line moves and price comparison in one place.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#8599;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
+                  <span style="color:#ffffff;font-weight:700;">+EV Board</span> &mdash; the day's best prices across books, Platinum only.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- THE LEVELS -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>THE LEVELS</div>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;"><span style="color:#ffffff;font-weight:700;">FREE</span> &mdash; free forever: the free plays, every day, on your Dashboard.</td>
+        </tr>
+        <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;"><span style="color:#e8c766;font-weight:700;">PLATINUM</span> &mdash; everything: Gold plays + the &#9733; Elite play, the +EV Board and the full toolbox.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- YOUR PLAN -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#12161F;border:1px solid rgba(232,199,102,.40);border-radius:16px;">
+        <tr>
+          <td style="padding:18px 20px 4px 20px;">
+            <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>YOUR PLAN</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:4px 20px 18px 20px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;padding:7px 0;">First week</td>
+                <td align="right" style="font-size:13.5px;line-height:20px;color:#ffffff;font-weight:700;padding:7px 0;">$1.00</td>
+              </tr>
+              <tr>
+                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;padding:7px 0;border-top:1px solid rgba(255,255,255,.10);">Then</td>
+                <td align="right" style="font-size:13.5px;line-height:20px;color:#ffffff;font-weight:700;padding:7px 0;border-top:1px solid rgba(255,255,255,.10);">$15.99/week</td>
+              </tr>
+              <tr>
+                <td colspan="2" style="font-size:12.5px;line-height:18px;color:#8b93a9;padding:9px 0 0 0;border-top:1px solid rgba(255,255,255,.10);">Cancel anytime.</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- OFFICIAL STAKES -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>OFFICIAL STAKES</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;">Platinum plays are $100 (1 unit). Gold and Free plays are $60. Your tracker runs the same card with your own bankroll.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- NEVER MISS A CARD -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>NEVER MISS A CARD</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;">Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard.<div style="font-size:13.5px;line-height:20px;color:#e8c766;font-weight:700;margin-top:12px;">One quick favor: add us to your contacts so your plays reach you every day and never land in spam.</div></td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- QUESTIONS -->
+  <tr>
+    <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>QUESTIONS?</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
+        <tr>
+          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;">Just reply to this email and we'll take care of you.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+
+  <!-- SIGNING -->
+  <tr>
+    <td style="padding:26px 24px 30px 24px;font-family:Arial,Helvetica,sans-serif;">
+      <div style="font-size:13.5px;line-height:20px;color:#e8eaf2;">Stay sharp. Stay disciplined. Play the long game.</div>
+      <div style="font-size:12.5px;line-height:17px;color:#e8c766;font-weight:700;letter-spacing:1.2px;margin-top:14px;">THE SHARP TEAM</div>
+      <div style="font-size:11.5px;line-height:15px;color:#8b93a9;margin-top:2px;">Data-Driven Sports Betting Picks</div>
+    </td>
+  </tr>
+
+  <!-- FOOTER -->
+  <tr>
+    <td style="padding:26px 24px 32px 24px;border-top:1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">
+      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:220px;max-width:220px;height:auto;border:0;margin:0 auto;">
+
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;">
+        <tr>
+          <td style="padding:0 6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
+          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
+        </tr>
+      </table>
+
+      <div style="font-size:10.5px;line-height:15px;color:#8b93a9;margin-top:16px;">The Sharp Team &middot; Wallington, NJ</div>
+      <div style="font-size:10.5px;line-height:15px;color:#8b93a9;margin-top:6px;">You are receiving this email because you created an account with The Sharp Team.</div>
+      <div style="font-size:10.5px;line-height:15px;margin-top:8px;"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#8b93a9;text-decoration:underline;">Unsubscribe</a></div>
+    </td>
+  </tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+</body>
+</html>
+"""
 
 
 def _welcome_stats():
