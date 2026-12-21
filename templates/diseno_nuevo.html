@@ -1145,6 +1145,17 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </section>
 
+  {# 2026-12-21 (orden de Alex): la tirita «Live scores and games» va
+     JUSTO debajo de la tarjeta del board (el encabezado / primera
+     tarjeta de arriba) y ENCIMA de las jugadas («Your plays») —
+     orden: encabezado → tirita → jugadas. Antes vivía debajo de la
+     sección de niveles (Tonight's board). ===== #}
+  <a class="dn-live" href="{{ url_for('game_center') }}">
+    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
+    <span class="dn-live-tx"><b>Live scores and games</b><span>Every price, the fair line and the edge, for every game.</span></span>
+    <span class="dn-live-ch">›</span>
+  </a>
+
   <div class="pdl-plays-head" id="dnYourPlays">
     <h2>Your plays</h2>
   </div>
@@ -1391,15 +1402,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% if miembro_platinum %}<a class="tst-tb-btn" href="#dnYourPlays">View plays</a>{% else %}<a class="tst-tb-btn" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock for $1 →</a>{% endif %}
     </div>
   </section>
-
-  {# 2026-12-20 (llamada, orden de Alex): la tirita «Live scores and games»
-     SUBE a justo debajo de la sección del board («Today's Plays by Program»,
-     la de «Today's board is posted») — antes vivía tras Your channels. #}
-  <a class="dn-live" href="{{ url_for('game_center') }}">
-    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
-    <span class="dn-live-tx"><b>Live scores and games</b><span>Every price, the fair line and the edge, for every game.</span></span>
-    <span class="dn-live-ch">›</span>
-  </a>
 
   {# 2026-12-05: la cáscara del panel (encabezado «Today Projection»
      + tarjeta + script de refresco) va SIEMPRE en el DOM, oculta si
