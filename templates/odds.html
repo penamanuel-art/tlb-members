@@ -21,22 +21,28 @@
 .gcx-tab b{color:#69DC9E;font-weight:800}
 .gcx-tab.on{background:rgba(94,201,140,.13);border-color:rgba(105,220,158,.55);color:#fff}
 .gcx-tab .lv{color:#f87171}
-.gcx-sec-h{display:flex;align-items:baseline;gap:9px;margin:20px 2px 10px}
-.gcx-sec-h b{font-size:13px;font-weight:800;letter-spacing:1.6px;color:#E6EAF0}
-.gcx-sec-h span{font-size:12px;color:#75829A;letter-spacing:1.2px;font-weight:700}
-.gcx-card{display:block;background:#20232D;border:1px solid #2A2E3A;border-radius:18px;padding:14px 16px 12px;margin:0 0 12px;text-decoration:none;color:inherit}
+.gcx-sec-h{display:flex;align-items:baseline;gap:9px;margin:22px 2px 10px}
+.gcx-sec-h b{font-size:21px;font-weight:800;letter-spacing:.3px;color:#fff}
+.gcx-sec-h span{font-size:13.5px;color:#9AA1AE;font-weight:600}
+.gcx-card{display:block;background:#20232D;border:1px solid #2A2E3A;border-radius:18px;padding:14px 14px 12px;margin:0 0 12px;text-decoration:none;color:inherit}
 .gcx-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.gcx-when{font-size:12px;color:#9AA1AE;font-weight:700;letter-spacing:.4px}
-.gcx-live{background:rgba(248,113,113,.14);color:#f87171;font-size:10px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:2px 8px}
-.gcx-sharp{margin-left:auto;background:rgba(105,220,158,.13);border:1px solid rgba(105,220,158,.45);color:#69DC9E;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.gcx-when{font-size:14.5px;color:#E6EAF0;font-weight:700;letter-spacing:.2px}
+.gcx-live{display:inline-flex;align-items:center;gap:5px;background:rgba(248,113,113,.14);color:#f87171;font-size:10.5px;font-weight:800;letter-spacing:1px;border-radius:7px;padding:3px 8px}
+.gcx-live i{width:6px;height:6px;border-radius:50%;background:#f87171;flex:0 0 auto}
+.gcx-sharp{display:inline-flex;align-items:center;gap:5px;margin-left:auto;background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.55);color:#7FB8FF;font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 10px;white-space:nowrap}
+.gcx-sharp svg{flex:0 0 auto}
 .gcx-match{font-size:16.5px;font-weight:800;color:#fff;line-height:1.25;margin:9px 0 4px}
-.gcx-table{width:100%;border-collapse:collapse;margin-top:8px;table-layout:fixed}
-.gcx-table th{font-size:10px;letter-spacing:1.2px;color:#75829A;font-weight:800;text-align:right;padding:4px 0 6px}
-.gcx-table th:first-child{text-align:left;width:31%}
-.gcx-table td{font-size:12px;color:#E6EAF0;font-weight:700;text-align:right;padding:7px 0 7px 5px;border-top:1px solid rgba(255,255,255,.06);white-space:nowrap}
-.gcx-table th{padding-left:5px}
-.gcx-table th:first-child,.gcx-table td:first-child{padding-left:0}
-.gcx-table td:first-child{text-align:left;color:#fff;font-size:14px;white-space:normal;line-height:1.25;padding-right:6px}
+.gcx-grid{display:grid;grid-template-columns:minmax(0,1fr) 60px 60px 60px;column-gap:6px;margin-top:10px}
+.gcx-gh{font-size:11px;letter-spacing:1.4px;color:#9AA1AE;font-weight:800;text-align:center;padding:0 0 2px}
+.gcx-team{display:flex;align-items:center;gap:9px;min-height:41px;margin:2px 0;padding-right:2px}
+.gcx-logo{width:31px;height:31px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.gcx-logo img{width:25px;height:25px;object-fit:contain}
+.gcx-logo span{font-size:10px;font-weight:800;color:#69DC9E}
+.gcx-tname{font-size:15.5px;font-weight:700;color:#fff;line-height:1.15}
+.gcx-box{background:#0D0F15;border:1px solid #232733;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:41px;margin:2px 0;padding:3px 1px}
+.gcx-box .pt{font-size:11px;color:#9AA1AE;font-weight:700;line-height:1.1}
+.gcx-box .pr{font-size:15.5px;color:#69DC9E;font-weight:800;line-height:1.15}
+.gcx-box .na{font-size:14px;color:#75829A;font-weight:700}
 .gcx-go{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12.5px;color:#9AA1AE}
 .gcx-go b{color:#69DC9E;font-weight:800}
 .gcx-empty{border:2px dashed #2A2E3A;border-radius:16px;padding:26px 18px;text-align:center;color:#9AA1AE;margin-top:18px}
@@ -81,7 +87,7 @@
 
   {% for league, games in groups %}
   <div class="gcx-sec" data-sec="{{ league }}">
-    <div class="gcx-sec-h"><b>{{ league }}</b><span>{{ counts[league] }} GAME{{ 'S' if counts[league] != 1 else '' }}</span></div>
+    <div class="gcx-sec-h"><b>{{ league }}</b><span>{{ counts[league] }} game{{ 's' if counts[league] != 1 else '' }}</span></div>
     {% for g in games %}
     <a class="gcx-card gcx-game" href="{{ url_for('game_center_game', event_id=g.id) }}"
        data-league="{{ league }}" data-live="{{ 1 if g.live else 0 }}" data-today="{{ 1 if g.gc_today else 0 }}"
@@ -89,18 +95,29 @@
        data-signal="{{ g.gc_signal or 0 }}"
        data-search="{{ (g.away ~ ' ' ~ g.home ~ ' ' ~ league)|lower }}">
       <div class="gcx-top">
-        {% if g.live %}<span class="gcx-live">IN PLAY</span><span class="gcx-when">Started {{ g.time_et }}</span>
+        {% if g.live %}<span class="gcx-live"><i></i>IN PLAY</span><span class="gcx-when">Started {{ g.time_et }}</span>
+        {% elif g.gc_today %}<span class="gcx-when">Today &middot; {{ g.time_et }}</span>
+        {% elif g.gc_tomorrow %}<span class="gcx-when">Tomorrow &middot; {{ g.time_et }}</span>
         {% else %}<span class="gcx-when">{{ g.date_et }} &middot; {{ g.time_et }}</span>{% endif %}
-        {% if g.gc_sharp_label %}<span class="gcx-sharp">{{ g.gc_sharp_label }}</span>{% endif %}
+        {% if g.gc_sharp_label %}<span class="gcx-sharp"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>{{ g.gc_sharp_label }}</span>{% endif %}
       </div>
-      <div class="gcx-match">{{ g.away }} @ {{ g.home }}</div>
-      <table class="gcx-table">
-        <tr><th>TEAM</th><th>MONEY</th><th>SPREAD</th><th>TOTAL</th></tr>
+      <div class="gcx-grid">
+        <div></div><div class="gcx-gh">MONEY</div><div class="gcx-gh">SPREAD</div><div class="gcx-gh">TOTAL</div>
         {% for r in g.gc_rows %}
-        <tr><td>{{ r.short }}</td><td>{{ r.ml }}</td><td>{{ r.spread }}</td><td>{{ r.total }}</td></tr>
+        {% set logo = g.po_away_logo if loop.index == 1 else g.po_home_logo %}
+        <div class="gcx-team">
+          <span class="gcx-logo">{% if logo %}<img src="{{ logo }}" alt="" loading="lazy">{% else %}<span>{{ r.short[:2]|upper }}</span>{% endif %}</span>
+          <span class="gcx-tname">{{ r.short }}</span>
+        </div>
+        <div class="gcx-box">{% if r.ml == '—' %}<span class="na">—</span>{% else %}<span class="pr">{{ r.ml }}</span>{% endif %}</div>
+        {% if ' (' in r.spread %}{% set sp = r.spread.split(' (') %}
+        <div class="gcx-box"><span class="pt">{{ sp[0] }}</span><span class="pr">{{ sp[1].replace(')', '') }}</span></div>
+        {% else %}<div class="gcx-box"><span class="na">—</span></div>{% endif %}
+        {% if ' (' in r.total %}{% set tp = r.total.split(' (') %}
+        <div class="gcx-box"><span class="pt">{{ tp[0] }}</span><span class="pr">{{ tp[1].replace(')', '') }}</span></div>
+        {% else %}<div class="gcx-box"><span class="na">—</span></div>{% endif %}
         {% endfor %}
-      </table>
-      <div class="gcx-go"><span>DraftKings via ESPN</span><b>Full game page &#8250;</b></div>
+      </div>
     </a>
     {% endfor %}
   </div>
