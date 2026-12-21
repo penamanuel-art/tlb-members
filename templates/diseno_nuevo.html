@@ -3840,9 +3840,11 @@ body .tst-tb-card{border:1px solid transparent !important;border-left:3px solid 
 body .tst-tb-free{background:#F2C14E !important;border-color:#F2C14E !important;color:#0B1220 !important}
 /* «You're already a member» SIN la linea cuadrada alrededor
    (orden de Alex 2026-12-16: «tiene una línea como cuadrada que
-   se ve fea, quítale»): se quita SOLO el borde; el texto, su
-   fondo y su color quedan como estaban. */
-body .tst-tb-member{background:#0D0F15 !important;color:#69DC9E !important}
+   se ve fea, quítale»): se quita SOLO el borde.
+   2026-12-21: Alex señaló la franja negra detrás del texto —
+   era el fondo #0D0F15 del div contra el fondo de la tarjeta;
+   ahora va transparente y se ve el fondo de la tarjeta. */
+body .tst-tb-member{background:transparent !important;color:#69DC9E !important}
 body .tst-tb-btn{background:#1D2028 !important;border-color:#414553 !important;color:#FFFFFF !important}
 </style>
 </body>
