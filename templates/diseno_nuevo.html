@@ -118,6 +118,11 @@ fbq('track', 'PageView');
   .dn-yest-kind{color:var(--mut);font-size:13px;white-space:nowrap}
   .dn-yest-pick{font-size:15px;font-weight:700;color:var(--txt);line-height:1.3}
   .dn-yest-match{font-size:13px;color:var(--mut);margin-top:2px}
+  .dn-yest-mu{display:inline-flex;align-items:center;gap:5px;vertical-align:-6px;margin-right:7px}
+  .dn-yest-mulogo{position:relative;width:21px;height:21px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+  .dn-yest-mulogo img{position:absolute;inset:0;margin:auto;width:17px;height:17px;object-fit:contain}
+  .dn-yest-mui{font-size:7px;font-weight:800;color:#69DC9E;white-space:nowrap}
+  .dn-yest-muvs{font-size:10px;font-weight:600;color:#8B93A3}
   .dn-yest-res{flex:0 0 auto;text-align:right}
   .dn-yest-res b{display:block;font-size:13px;letter-spacing:.05em;color:var(--mut)}
   .dn-yest-res b.win{color:var(--win)}
@@ -1648,7 +1653,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <div class="dn-yest-main">
         <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
         <div class="dn-yest-pick">{{ j.pick }}</div>
-        {% if j.matchup %}<div class="dn-yest-match">{{ j.matchup }}</div>{% endif %}
+        {% if j.matchup %}<div class="dn-yest-match">{% if j.opp_abbr %}<span class="dn-yest-mu"><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.abbr[:3] }}</span>{% set _yl = team_logo_url(j.liga, j.abbr) %}{% if _yl %}<img src="{{ _yl }}" alt="{{ j.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span><span class="dn-yest-muvs">vs</span><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.opp_abbr[:3] }}</span>{% set _ylo = team_logo_url(j.liga, j.opp_abbr) %}{% if _ylo %}<img src="{{ _ylo }}" alt="{{ j.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span></span>{% endif %}{{ j.matchup }}</div>{% endif %}
       </div>
       <div class="dn-yest-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
     </article>
