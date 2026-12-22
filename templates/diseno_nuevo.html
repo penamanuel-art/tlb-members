@@ -1084,7 +1084,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        de la tarjeta limpia del board, como en la foto de referencia;
        la fila conserva su botón Quick Links y su clase (la guía de
        instalación se ancla antes de .dn-hello). #}
-    <button class="dn-quickbtn" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> Quick Links</button>
+    <button class="dn-quickbtn" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> {% if quick_preview %}Actions{% else %}Quick Links{% endif %}</button>
   </section>
 
 
@@ -1655,10 +1655,21 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   <div class="dn-sheet" id="dnQuickSheet" hidden>
     <div class="dn-sheet-handle"></div>
     <div class="dn-sheet-head">
-      <div><h3>Quick Tools</h3><p class="dn-sheet-sub">Track a bet, set an alert or find a price.</p></div>
+      <div><h3>{% if quick_preview %}Quick actions{% else %}Quick Tools{% endif %}</h3><p class="dn-sheet-sub">Track a bet, set an alert or find a price.</p></div>
       <button type="button" class="dn-sheet-x" id="dnQuickX" aria-label="Close">✕</button>
     </div>
     <div class="dn-qa-list">
+      {% if quick_preview %}
+      {# Previa SOLO dueño (2026-12-22): acciones rápidas en la forma
+         de la referencia, con destinos reales nuestros. «Saved views»
+         no existe en el sitio y NO se inventó: queda fuera. #}
+      <a class="dn-qa-row" href="{{ url_for('mybets_add') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="dn-qa-tx"><b>Log a bet</b><span>Add it to your tracker</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('tracker_plays') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span class="dn-qa-tx"><b>Scan a bet slip</b><span>Read a slip photo, then confirm it</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('alertas') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span class="dn-qa-tx"><b>Set an alert</b><span>Get told when a price moves</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('home') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><span class="dn-qa-tx"><b>See picks</b><span>See what members get today</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('tools') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><span class="dn-qa-tx"><b>Find a team or tool</b><span>Search everything</span></span><span class="dn-qa-ch">›</span></a>
+      <a class="dn-qa-row" href="{{ url_for('game_center') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><circle cx="7" cy="7" r="1.3" fill="currentColor" stroke="none"/></svg></span><span class="dn-qa-tx"><b>Best price for a game</b><span>The best line across books</span></span><span class="dn-qa-ch">›</span></a>
+      {% else %}
       <a class="dn-qa-row" href="{{ url_for('records') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></span><span class="dn-qa-tx"><b>Full Record</b><span>Every official play, graded win or lose</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('tracker') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></span></span><span class="dn-qa-tx"><b>Log a bet</b><span>Add it to your tracker</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('tracker') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></span></span><span class="dn-qa-tx"><b>Scan a bet slip</b><span>Read a slip photo, then confirm it</span></span><span class="dn-qa-ch">›</span></a>
@@ -1666,6 +1677,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <a class="dn-qa-row" href="{{ url_for('home') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></span></span><span class="dn-qa-tx"><b>See picks</b><span>See what members get today</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('tools') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></span></span><span class="dn-qa-tx"><b>Find a team or tool</b><span>Search everything</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('bankroll') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="2.3"/><circle cx="17" cy="17" r="2.3"/><path d="M17.5 4.5 6.5 19.5"/></svg></span><span class="dn-qa-tx"><b>Stake Sizing</b><span>Your bankroll, your unit size</span></span><span class="dn-qa-ch">›</span></a>
+      {% endif %}
     </div>
   </div>
 <script>
