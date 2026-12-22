@@ -57,7 +57,7 @@
         <div class="fu-tname">{{ r.team }}</div>
         {% if r.market %}<div class="fu-mkt">{{ r.market }}</div>{% endif %}
       </div>
-      <div class="fu-odds"><div class="ov">{% if show_edge %}{{ r.odds if r.odds is not none else '—' }}{% else %}MEMBERS{% endif %}</div><div class="ol">BEST PRICE</div></div>
+      <div class="fu-odds"><div class="ov">{% if show_edge or show_prices_preview %}{{ r.odds if r.odds is not none else '—' }}{% else %}MEMBERS{% endif %}</div><div class="ol">BEST PRICE</div></div>
     </div>
     {% endfor %}
     {% else %}
