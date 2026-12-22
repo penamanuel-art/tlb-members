@@ -15889,6 +15889,12 @@ def cuenta():
             u=user, sub_info=sub_info, payments=payments,
             bet_books_saved=bet_books_saved,
             bet_books_all=BET_BOOKS, bet_states_all=BET_STATES,
+            # Previa «My books» (2026-12-22): SOLO la cuenta del
+            # dueno ve la seccion; miembros reciben lista vacia y
+            # la plantilla no pinta nada (byte-identica pa' ellos).
+            books_preview=es_dueno_for(user),
+            my_books_all=(MY_BOOKS_COMPARATOR
+                          if es_dueno_for(user) else []),
         )
     try:
         member_since = datetime.fromisoformat(
@@ -15990,6 +15996,18 @@ def bankroll():
 BET_BOOKS = ["DraftKings", "FanDuel", "BetMGM", "Caesars", "ESPN BET",
              "Fanatics", "BetRivers", "Hard Rock Bet", "bet365", "Fliff",
              "Novig", "ProphetX", "Kalshi"]
+
+# Casas del comparador (previa «My books», 2026-12-22): SOLO casas
+# que de verdad salen en nuestros datos de The Odds API (best_books
+# del generador boards-espn-gratis y props_board.json publicados:
+# DraftKings, FanDuel, BetMGM, Caesars y BetRivers en la prueba en
+# vivo del comparador; Bovada, BetOnline.ag y theScore Bet en el
+# tablero de props; LowVig.ag en el comparador). La previa del dueno
+# las deja marcar en Cuenta y se guardan SOLO en el dispositivo
+# (localStorage tst_my_books), sin backend ni base de datos.
+MY_BOOKS_COMPARATOR = ["DraftKings", "FanDuel", "BetMGM", "Caesars",
+                       "BetRivers", "theScore Bet", "Bovada",
+                       "BetOnline.ag", "LowVig.ag"]
 
 # Página /setup (2026-11-11): libros que el miembro marca al completar
 # su cuenta — orden de la página (Novig primero: es la casa del
@@ -29760,22 +29778,36 @@ def game_center():
         # gamecenter.json (The Odds API). Sin dato, no sale nada.
         g["gc_best"] = ""
         g["gc_best_updated"] = ""
+        g["gc_best_parts"] = []
         if es_dueno_for(current_user()):
             _bb = g.get("best_books") or {}
             _segs = []
+            _bparts = []
             for _mk, _lab in (("h2h", "ML"), ("spreads", "Spread"),
                               ("totals", "Total")):
                 _mm = _bb.get(_mk) or {}
                 _parts = []
+                _sides = []
                 for _s in ("a", "b"):
                     _e = _mm.get(_s) or {}
                     if _e.get("price") is not None:
-                        _parts.append(_gc_fmt(_e.get("price"))
-                                      + " @ " + (_e.get("book") or ""))
+                        _txt = (_gc_fmt(_e.get("price"))
+                                + " @ " + (_e.get("book") or ""))
+                        _parts.append(_txt)
+                        _sides.append({"txt": _txt,
+                                       "book": _e.get("book") or ""})
                 if _parts:
                     _segs.append(_lab + " " + " · ".join(_parts))
+                    if _bparts:
+                        _bparts.append({"txt": " | "})
+                    _bparts.append({"txt": _lab + " "})
+                    for _i, _sd in enumerate(_sides):
+                        if _i:
+                            _bparts.append({"txt": " · "})
+                        _bparts.append(_sd)
             if _segs:
                 g["gc_best"] = " | ".join(_segs)
+                g["gc_best_parts"] = _bparts
                 g["gc_best_updated"] = _bb.get("updated_et") or ""
         _sig = 0.0
         _label = ""
