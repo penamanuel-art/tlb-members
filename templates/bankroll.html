@@ -20,7 +20,10 @@
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--txt);font-family:var(--fbody);-webkit-font-smoothing:antialiased}
   a{text-decoration:none;color:inherit}
-  .ss-sheet{max-width:640px;margin:0 auto;background:var(--panel);border-radius:24px 24px 0 0;min-height:100vh;padding:10px 20px 40px;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+  .ss-sheet{max-width:640px;margin:0 auto;background:var(--panel);border-radius:24px 24px 0 0;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 20px 0;box-shadow:0 -12px 40px rgba(0,0,0,.45)}
+  .ss-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:10px}
+  .ss-foot{flex:none;padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  .ss-foot .ss-save{margin-top:0}
   .ss-grab{width:44px;height:5px;border-radius:99px;background:rgba(244,247,251,.28);margin:4px auto 14px}
   .ss-head{display:flex;align-items:flex-start;gap:12px}
   h1.ss-title{font-family:var(--fdisp);font-size:27px;font-weight:800;margin:0;line-height:1.15;flex:1}
@@ -56,6 +59,7 @@
     <h1 class="ss-title">Stake sizing</h1>
     <a class="ss-x" href="{{ url_for('home') }}" aria-label="Close">✕</a>
   </div>
+  <div class="ss-scroll">
   <p class="ss-intro">Optional. With a bankroll set, your cards and your tracker suggest a stake from your bankroll and the play's edge. Leave it off to see the program's official stakes. Saved to your account.</p>
 
   {% with msgs = get_flashed_messages(with_categories=true) %}
@@ -101,8 +105,11 @@
   </div>
   <p class="ss-note">What it does: your cards and your Bet Tracker show your own stakes and profit in these units, so you can read your results the way you bet. Your unit is always 1% of your bankroll — set the bankroll above and it follows on its own. It changes no official number: The Sharp Team's published record always uses $100 = 1 unit.</p>
 
+  </div>
+  <div class="ss-foot">
   <button type="submit" class="ss-save">Save sizing</button>
   <a class="ss-cancel" href="{{ url_for('home') }}">Cancel</a>
+  </div>
 </div>
 </form>
 <script>
