@@ -46,6 +46,44 @@
   <button type="button" class="acct-tab" data-tab="profile">Profile</button>
   <button type="button" class="acct-tab" data-tab="security">Security</button>
 </div>
+{% if books_preview %}
+{# ============ MY BOOKS (previa SOLO del dueno, 2026-12-22) ============
+   El miembro marca las casas que usa; se guardan SOLO en este
+   dispositivo (localStorage tst_my_books, mismo patron que
+   tst_recents) — sin backend, sin base de datos. En /odds la
+   previa BEST ACROSS BOOKS marca «In your books» / «Not in your
+   books» contra esta lista. Miembros: este bloque no existe. #}
+<div class="acct-card" id="myBooksCard">
+  <p class="acct-k">📚 MY BOOKS</p>
+  <p class="acct-muted" style="margin:0 0 14px;">Check the sportsbooks you actually use. On the Odds screen we flag the best price when it sits at one of your books — and tell you when it doesn't. Saved on this device only.</p>
+  <div class="acct-grid2" style="margin-bottom:6px;">
+    {% for b in my_books_all %}
+    <label class="acct-check"><input type="checkbox" class="tst-mybook" value="{{ b }}"> {{ b }}</label>
+    {% endfor %}
+  </div>
+  <p class="acct-muted" id="myBooksState" style="margin:0;font-size:13px;">No books picked yet on this device.</p>
+</div>
+<script>
+(function(){
+  var KEY='tst_my_books';
+  function load(){ try{ var v=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function save(list){ try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){} }
+  var boxes=document.querySelectorAll('.tst-mybook');
+  var state=document.getElementById('myBooksState');
+  function paint(){
+    var picked=load();
+    boxes.forEach(function(bx){ bx.checked = picked.indexOf(bx.value)>=0; });
+    if(state){ state.textContent = picked.length ? ('Saved on this device: '+picked.join(', ')+'.') : 'No books picked yet on this device.'; }
+  }
+  boxes.forEach(function(bx){ bx.addEventListener('change', function(){
+    var picked=[];
+    boxes.forEach(function(b){ if(b.checked) picked.push(b.value); });
+    save(picked); paint();
+  }); });
+  paint();
+})();
+</script>
+{% endif %}
 <div style="margin:0 0 14px;"><a href="{{ url_for('app_settings') }}" style="display:inline-block;background:#20232D;border:1px solid #20232D;color:#f2f5fb;font-size:0.88rem;font-weight:600;border-radius:12px;padding:10px 16px;text-decoration:none;">⚙️ App settings — notifications, stakes, books and this device →</a></div>
 
 {# ============ OVERVIEW ============ #}
