@@ -10017,6 +10017,13 @@ def home():
         # pick. El Platinum sigue viendo sus tarjetas reales.
         teaser_platinum=True,
         previa_tarjetas=_previa_tarjetas,
+        # Previa de ORGANIZACIÓN del Dashboard SOLO pa' la cuenta de
+        # Alex (2026-12-21, orden suya: «organízame más el Dashboard,
+        # que se vea más organizado, más profesional»): la hoja de
+        # orden de diseno_nuevo.html (ritmo de secciones y alineación
+        # de la columna) se sirve SOLO si es_dueno_for(user). Ningún
+        # miembro la ve; sin su cuenta el Dashboard queda igual.
+        org_preview=es_dueno_for(user),
     )
 
 
