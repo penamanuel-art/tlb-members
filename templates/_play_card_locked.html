@@ -5,6 +5,16 @@
     <span style="font-size:11px;line-height:1.15;color:#9BA0AC;white-space:nowrap;flex:none;">{{ p.liga }}{% if p.hora %} · {{ p.hora }}{% elif p.game_time_et %} · {{ p.game_time_et }}{% endif %}</span>
     <span style="font-size:11px;font-weight:800;letter-spacing:.8px;line-height:1.15;color:#1E2536;background:#FBBF24;border-radius:8px;padding:3px 6px;white-space:nowrap;flex:none;">🔒 LOCKED</span>
   </div>
+  {# Fila de loguitos de los DOS equipos (orden de Alex 2026-12-22: TODAS las tarjetas con los logos, tambien la bloqueada — el matchup ya es publico en esta carta por su encabezado). Logos reales via team_logo_url (misma fuente ESPN del sitio); sin logo en la fuente o si la URL falla, el circulo cae a las iniciales del equipo, como las tarjetas de cuotas. #}
+  {% if p.abbr and p.opp_abbr %}
+  {% set _lk_lo = team_logo_url(p.liga, p.abbr) %}{% set _lk_lo_opp = team_logo_url(p.liga, p.opp_abbr) %}
+  <div style="display:flex;align-items:center;gap:8px;margin:10px 16px 0;background:#171B26;border:1px solid #2A3348;border-radius:12px;padding:7px 12px;">
+    <span style="position:relative;width:30px;height:30px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;"><span style="font-size:8px;font-weight:800;color:#69DC9E;white-space:nowrap;">{{ p.opp_abbr[:3] }}</span>{% if _lk_lo_opp %}<img src="{{ _lk_lo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;margin:auto;width:24px;height:24px;object-fit:contain;">{% endif %}</span>
+    <span style="font-size:11px;font-weight:600;color:#8B93A3;flex:0 0 auto;">vs</span>
+    <span style="position:relative;width:30px;height:30px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;"><span style="font-size:8px;font-weight:800;color:#69DC9E;white-space:nowrap;">{{ p.abbr[:3] }}</span>{% if _lk_lo %}<img src="{{ _lk_lo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;margin:auto;width:24px;height:24px;object-fit:contain;">{% endif %}</span>
+    <span style="font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.opp_abbr }} vs {{ p.abbr }}{% if p.hora %} · {{ p.hora }}{% elif p.game_time_et %} · {{ p.game_time_et }}{% endif %}</span>
+  </div>
+  {% endif %}
   <div style="padding:12px 16px;">
     <div style="margin-top:6px;filter:blur(6px);-webkit-filter:blur(6px);opacity:.75;pointer-events:none;user-select:none;" aria-hidden="true">
       <div style="height:16px;width:62%;background:#20232D;border-radius:6px;margin-bottom:8px;"></div>
