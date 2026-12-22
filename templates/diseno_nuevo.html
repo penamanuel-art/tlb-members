@@ -1320,15 +1320,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   <p class="dn-fineprint">Stakes are shown in units and in dollars. One unit is 1% of your bankroll, so your dollar amounts follow the bankroll you set. Track saves the play to My Bets at your own size, and it grades on its own. <a href="{{ url_for('bankroll') }}">Change your unit</a></p>
   {% endif %}
 
-  {# 2026-12-22 (orden de Alex): la tirita «Live scores and games» va
-     DEBAJO de las jugadas de hoy («Your plays») — orden:
-     board → jugadas → tirita → resto. Revierte la posición
-     del 2026-12-21 (justo debajo del board). ===== #}
-  <a class="dn-live" href="{{ url_for('game_center') }}">
-    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
-    <span class="dn-live-tx"><b>Live scores and games</b><span>Every price, the fair line and the edge, for every game.</span></span>
-    <span class="dn-live-ch">›</span>
-  </a>
 
   {% if hot_home %}
   <section class="dn-sec">
@@ -1661,6 +1652,16 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     {% endfor %}
   </section>
   {% endif %}
+
+  {# 2026-12-22 ~11:28 AM ET (orden de Alex): la tirita «Live scores
+     and games» va AL FINAL de la columna, DESPUÉS de todas las
+     secciones de jugadas (hoy → Hot → Tonight's Plays → Yesterday
+     → tirita). Antes iba justo debajo de las jugadas de hoy. ===== #}
+  <a class="dn-live" href="{{ url_for('game_center') }}">
+    <span class="dn-live-ic"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M8.4 8.4a5.1 5.1 0 0 0 0 7.2"/><path d="M15.6 8.4a5.1 5.1 0 0 1 0 7.2"/><path d="M5.8 5.8a8.8 8.8 0 0 0 0 12.4"/><path d="M18.2 5.8a8.8 8.8 0 0 1 0 12.4"/></svg></span>
+    <span class="dn-live-tx"><b>Live scores and games</b><span>Every price, the fair line and the edge, for every game.</span></span>
+    <span class="dn-live-ch">›</span>
+  </a>
 
   <div class="dn-sheet" id="dnQuickSheet" hidden>
     <div class="dn-sheet-handle"></div>
