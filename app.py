@@ -32152,26 +32152,17 @@ def futures_page():
     """Futures board: tablero por ligas (NFL, NBA, NCAAF, CBB, NHL) con
     los mercados de temporada (campeón, totales de victorias, premios).
     Sin feed de futuros vivo, estado vacío honesto — igual que el
-    +EV Board sin precios frescos. Las cuotas, cuando existan, se
-    enmascaran con MEMBERS pa' no-Platinum (mismo show_edge de las
-    tools hermanas).
+    +EV Board sin precios frescos.
 
-    PREVIA DEL DUENO (2026-12-22, mapa gratis/pago de la referencia):
-    en la referencia los PRECIOS de Futures son gratis y solo el
-    precio justo sin vig es de miembros. Pa' alinear sin tocar lo
-    que ve un miembro, la plantilla recibe show_prices aparte de
-    show_edge: el precio sale abierto pa' todo miembro y el candado
-    queda solo sobre la capa de valor (hoy esta plantilla no trae
-    campo de precio justo: nada mas se enmascara). La alineacion va
-    SOLO en previa: show_prices_preview le muestra al dueno (con
-    ?vista=free) como quedaria la vista de un miembro free tras el
-    cambio; el flujo de miembros no recibe la marca y sigue igual
-    hasta que Alex apruebe el cambio."""
+    APLICADO A MIEMBROS (2026-12-22, orden de Alex, mapa gratis/pago
+    de la referencia): los PRECIOS de Futures son gratis pa' todo
+    miembro — la plantilla los muestra abiertos sin enmascarar. El
+    candado (show_edge) queda solo sobre la capa de valor / precio
+    justo, si la plantilla la trae en el futuro: esa capa sigue
+    siendo de miembros Platinum, como en las tools hermanas."""
     db = get_db()
     record_checkin(db, session["user_id"])
     show_edge = platinum_unlocked_for(current_user())
-    vista_free = (es_dueno_for(current_user())
-                  and request.args.get("vista") == "free")
 
     board = {}
     _loader = globals().get("load_futures")
@@ -32252,7 +32243,6 @@ def futures_page():
         n_leagues=len([lg for lg in leagues if lg["rows"]]),
         updated_at=upd_label,
         snap=snap, show_edge=show_edge,
-        show_prices_preview=vista_free,
     )
 
 # ═══════════ MONTA-TODO 2026-12-01: ai-coach ═══════════
@@ -32460,29 +32450,38 @@ def _coach_answer(question):
 @login_required
 def ai_coach_page():
     """AI Coach — Tools hub: a simple chat that answers program questions
-    from real data only (today's card + the official record). Open to every
-    logged-in member; it carries no edges or prices, so there is nothing
-    to gate.
+    from real data only (today's card + the official record).
 
-    PREVIA DEL DUENO (2026-12-22, mapa gratis/pago de la referencia):
-    en la referencia el AI Betting Coach es de pago (Platinum) y nuestro
-    /ai-assistant ya lo es; esta version del hub quedo abierta. La
-    alineacion (candado Platinum) va SOLO en previa: con ?vista=free el
-    dueno ve la pagina de candado que veria un miembro free tras el
-    cambio (la misma ai_assistant_locked.html de /ai-assistant). El
-    flujo de miembros no cambia hasta que Alex apruebe el cambio."""
+    APLICADO A MIEMBROS (2026-12-22, orden de Alex, mapa gratis/pago
+    de la referencia): en la referencia el AI Betting Coach es de pago
+    y nuestro /ai-assistant ya es Platinum; esta version del hub queda
+    igual: miembro sin Platinum ve la pagina de candado (la misma
+    ai_assistant_locked.html de /ai-assistant) y un Platinum — y el
+    dueno — entra normal."""
     db = get_db()
     record_checkin(db, session["user_id"])
-    if (es_dueno_for(current_user())
-            and request.args.get("vista") == "free"):
-        return render_template("ai_assistant_locked.html")
+    if not platinum_unlocked_for(current_user()):
+        return render_template(
+            "ai_assistant_locked.html",
+            upsell_cta_url=url_for("desbloquear_platinum"),
+        )
     return render_template("ai_coach.html")
 
 
 @app.route("/api/ai-coach", methods=["POST"])
 @login_required
 def api_ai_coach():
-    """JSON Q&A endpoint for the AI Coach. Deterministic, program data only."""
+    """JSON Q&A endpoint for the AI Coach. Deterministic, program data only.
+
+    Gate Platinum (2026-12-22, mismo candado que la pagina /ai-coach):
+    sin Platinum devuelve 403 con el aviso en "answer" — el candado de
+    la pagina no es solo cosmetico."""
+    if not platinum_unlocked_for(current_user()):
+        return jsonify({
+            "error": "platinum_required",
+            "answer": ("The AI Coach is a Platinum feature. "
+                       "Unlock Platinum to ask the Coach."),
+        }), 403
     data = request.get_json(silent=True) or {}
     question = str(data.get("question") or data.get("message") or "")[:500]
     if not question.strip():
