@@ -10048,6 +10048,15 @@ def home():
         # de la columna) se sirve SOLO si es_dueno_for(user). Ningún
         # miembro la ve; sin su cuenta el Dashboard queda igual.
         org_preview=es_dueno_for(user),
+        # Previa de ACCIONES RÁPIDAS SOLO pa' la cuenta de Alex
+        # (2026-12-22, orden suya con la foto de la referencia): el
+        # botón de arriba del Dashboard dice «Actions» y su hoja trae
+        # las acciones en la forma de la referencia (Log a bet, Scan
+        # a bet slip, Set an alert, See picks, Find a team or tool,
+        # Best price for a game), cada una a su destino real nuestro.
+        # «Saved views» no existe en el sitio y NO se inventó.
+        # Ningún miembro la ve; sin su cuenta, botón y hoja iguales.
+        quick_preview=es_dueno_for(user),
         # Mejor precio entre casas pa' las jugadas de hoy (The Odds
         # API; lo publica el generador en best_prices.json): SOLO
         # previa del dueno — la tarjeta enseña «Best: -105 at
