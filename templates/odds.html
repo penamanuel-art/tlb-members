@@ -44,6 +44,8 @@
 .gcx-box .pr{font-size:15.5px;color:#69DC9E;font-weight:800;line-height:1.15}
 .gcx-box .na{font-size:14px;color:#75829A;font-weight:700}
 .gcx-go{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12.5px;color:#9AA1AE}
+.gcx-best{border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12.5px;color:#9AA1AE;line-height:1.5}
+.gcx-best b{color:#69DC9E;font-weight:800}
 .gcx-go b{color:#69DC9E;font-weight:800}
 .gcx-empty{border:2px dashed #2A2E3A;border-radius:16px;padding:26px 18px;text-align:center;color:#9AA1AE;margin-top:18px}
 </style>
@@ -118,6 +120,7 @@
         {% else %}<div class="gcx-box"><span class="na">—</span></div>{% endif %}
         {% endfor %}
       </div>
+        {% if best_preview and g.gc_best %}<div class="gcx-best"><b>BEST ACROSS BOOKS</b> &middot; {{ g.gc_best }}{% if g.gc_best_updated %} &middot; Updated {{ g.gc_best_updated }}{% endif %}</div>{% endif %}
     </a>
     {% endfor %}
   </div>
