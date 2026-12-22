@@ -744,6 +744,34 @@ body .dn-viewpicks,body .dn-view,body .dn-cta,body .dn-risk-pill{background:var(
 body .dn-top{border-bottom:1px solid var(--border)}
 body .dn-tabs{background:var(--bg);border-top:1px solid var(--border)}
 </style>
+{% if org_preview %}
+<style>
+/* ===== ORGANIZACIÓN — PREVIA SOLO PA' LA CUENTA DE ALEX (2026-12-21,
+   orden suya: «organízame más el Dashboard, que se vea más organizado,
+   más profesional»). SOLO orden y presentación: ni colores, ni textos,
+   ni datos, ni las tarjetas del programa se tocan. La puerta es el flag
+   org_preview de app.py (es_dueno_for): sin su cuenta, esta hoja no
+   existe y el Dashboard de los miembros queda EXACTAMENTE como está.
+   Qué unifica: (1) el encabezado vuelve a la misma columna de 20px de
+   todo el Dashboard también en pantallas <=480px (hoy cae a 12px y se
+   desalinea del resto); (2) TODAS las secciones de primer nivel quedan
+   al mismo ritmo vertical del sistema (var(--ds-gap) = 24px) — el
+   board, la tirita Live, el bloque por programa, el panel en vivo y su
+   título hoy van a 14/22/26px sueltos; (3) el espacio bajo el título de
+   «Hot right now» se iguala al de las demás secciones (14px). */
+/* (1) Encabezado alineado a la columna de 20px en todo ancho */
+@media (max-width:480px){.dn-top-in{padding:10px 20px}}
+/* (2) Ritmo vertical único de secciones de primer nivel */
+body .pdl-board{margin-top:var(--ds-gap)}
+body .dn-live{margin-top:var(--ds-gap)}
+body .tst-tb{margin-top:var(--ds-gap)}
+body .lp-panel{margin-top:var(--ds-gap)}
+body .pdl-plays-head{margin-top:var(--ds-gap)}
+/* (3) Mismo aire bajo cada título de sección */
+body .dn-hot-head{margin-bottom:14px}
+body .dn-yest-head{margin-bottom:14px}
+</style>
+{% endif %}
 <style>
 /* ===== Saludo SIN desborde (2026-11-24, foto de Alex en Android: el
    saludo «Good afternoon, Manuel» se salia por el borde derecho) =====
