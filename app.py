@@ -6820,6 +6820,30 @@ def load_gamecenter():
     return data
 
 
+BEST_PRICES_URL = (
+    "https://raw.githubusercontent.com/penamanuel-art/tlb-members"
+    "/data-board/data/best_prices.json"
+)
+_best_prices_cache = {"at": 0.0, "data": {}}
+
+
+def load_best_prices():
+    import time
+    now = time.time()
+    if now - _best_prices_cache["at"] < 300 and _best_prices_cache["data"]:
+        return _best_prices_cache["data"]
+    data = {}
+    try:
+        req = urllib.request.Request(BEST_PRICES_URL, headers={"User-Agent": "tlb-members"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.load(r)
+    except Exception:
+        data = _best_prices_cache["data"] or {}
+    _best_prices_cache["at"] = now
+    _best_prices_cache["data"] = data
+    return data
+
+
 _GC_SHORT = {"DraftKings": "DK", "FanDuel": "FD", "BetMGM": "MGM",
              "Caesars": "CAES", "BetRivers": "BR", "Fanatics": "FAN",
              "Bovada": "BOV", "BetOnline.ag": "BOL", "LowVig.ag": "LOWV",
@@ -10024,6 +10048,13 @@ def home():
         # de la columna) se sirve SOLO si es_dueno_for(user). Ningún
         # miembro la ve; sin su cuenta el Dashboard queda igual.
         org_preview=es_dueno_for(user),
+        # Mejor precio entre casas pa' las jugadas de hoy (The Odds
+        # API; lo publica el generador en best_prices.json): SOLO
+        # previa del dueno — la tarjeta enseña «Best: -105 at
+        # FanDuel» como dato informativo; el precio publicado de la
+        # jugada NO cambia. Miembros: dict vacio, no ven nada.
+        best_prices=((load_best_prices().get("plays") or {})
+                     if es_dueno_for(user) else {}),
     )
 
 
@@ -29713,6 +29744,28 @@ def game_center():
              "spread": (_gc_pt_signed(-_spt) + " (" + _gc_fmt((_sbk.get("b") or {}).get("price")) + ")") if _spt is not None else "—",
              "total": ("U " + _gc_pt(_tpt) + " (" + _gc_fmt((_tb.get("b") or {}).get("price")) + ")") if _tpt is not None else "—"},
         ]
+        # Mejor precio entre casas (comparador, SOLO previa del
+        # dueno): sale del best_books que publica el generador en
+        # gamecenter.json (The Odds API). Sin dato, no sale nada.
+        g["gc_best"] = ""
+        g["gc_best_updated"] = ""
+        if es_dueno_for(current_user()):
+            _bb = g.get("best_books") or {}
+            _segs = []
+            for _mk, _lab in (("h2h", "ML"), ("spreads", "Spread"),
+                              ("totals", "Total")):
+                _mm = _bb.get(_mk) or {}
+                _parts = []
+                for _s in ("a", "b"):
+                    _e = _mm.get(_s) or {}
+                    if _e.get("price") is not None:
+                        _parts.append(_gc_fmt(_e.get("price"))
+                                      + " @ " + (_e.get("book") or ""))
+                if _parts:
+                    _segs.append(_lab + " " + " · ".join(_parts))
+            if _segs:
+                g["gc_best"] = " | ".join(_segs)
+                g["gc_best_updated"] = _bb.get("updated_et") or ""
         _sig = 0.0
         _label = ""
         _sbe = sb_map.get(g.get("id"))
@@ -29756,7 +29809,8 @@ def game_center():
                            fetched_label=fetched_label,
                            date_counts=date_counts,
                            signal_games=signal_games,
-                           show_edge=platinum_unlocked_for(current_user()))
+                           show_edge=platinum_unlocked_for(current_user()),
+                           best_preview=es_dueno_for(current_user()))
 
 
 @app.route("/game-center")
