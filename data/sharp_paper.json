@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-22T00:26:20.030592-05:00",
+ "updated_et": "2026-12-22T00:54:59.310638-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
    "w": 34,
-   "l": 33,
-   "n": 67,
-   "neto": -266.0,
-   "roi_pct": -4.0
+   "l": 34,
+   "n": 68,
+   "neto": -366.0,
+   "roi_pct": -5.4
   },
   "no_recomendadas": {
    "w": 0,
@@ -19,17 +19,17 @@
   },
   "total": {
    "w": 34,
-   "l": 33,
-   "n": 67,
-   "neto": -266.0,
-   "roi_pct": -4.0
+   "l": 34,
+   "n": 68,
+   "neto": -366.0,
+   "roi_pct": -5.4
   },
-  "pendientes": 4
+  "pendientes": 3
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 67,
+  "recomendadas_liquidadas": 68,
   "meta": 200,
-  "faltan": 133
+  "faltan": 132
  },
  "jugadas": [
   {
@@ -72,7 +72,17 @@
      -112
     ],
     "precio_alerta": -112
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": 50.4,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": "sin_captura",
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
   },
   {
    "id": "NBA|401910171|Dallas Mavericks|ml|123|modelo",
@@ -114,7 +124,16 @@
      123
     ],
     "precio_alerta": 123
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": null,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": null
   },
   {
    "id": "NHL|401892987|Columbus Blue Jackets|ml|130|modelo",
@@ -195,11 +214,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35223367",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Los Angeles Lakers 109-108 Indiana Pacers",
+   "profit": -100.0,
+   "liquidada": "2026-12-22T00:54:51.160473-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-21T10:26:20.270766-05:00",
@@ -312,16 +331,16 @@
     ],
     "precio_alerta": -111
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 50.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.3,
+   "beat_close": false,
+   "cierre_ts": "2026-12-22T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910163|Miami Heat|spread:-7.5|-106|modelo",
@@ -364,16 +383,16 @@
     ],
     "precio_alerta": -106
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -107,
+   "cierre_precio_otro": -103,
+   "cierre_implicita_novig": 50.46,
    "entrada_implicita_novig": 49.1,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 1.36,
+   "beat_close": true,
+   "cierre_ts": "2026-12-22T00:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910162|Portland Trail Blazers|spread:-6.5|-103|modelo",
@@ -468,16 +487,16 @@
     ],
     "precio_alerta": -114
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -106,
+   "cierre_precio_otro": -104,
+   "cierre_implicita_novig": 50.23,
    "entrada_implicita_novig": 50.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.67,
+   "beat_close": false,
+   "cierre_ts": "2026-12-22T00:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910161|Orlando Magic|spread:-10.5|-110|modelo",
@@ -572,16 +591,16 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 51.1,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -1.1,
+   "beat_close": false,
+   "cierre_ts": "2026-12-21T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910159|Charlotte Hornets|ml|104|modelo",
@@ -779,16 +798,16 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -109,
+   "cierre_precio_otro": -101,
+   "cierre_implicita_novig": 50.93,
    "entrada_implicita_novig": 51.1,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.17,
+   "beat_close": false,
+   "cierre_ts": "2026-12-21T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NHL|401892976|Edmonton Oilers|ml|-148|modelo",
@@ -1141,16 +1160,16 @@
     ],
     "precio_alerta": -118
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -110,
+   "cierre_precio_otro": 100,
+   "cierre_implicita_novig": 51.16,
    "entrada_implicita_novig": 51.7,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.54,
+   "beat_close": false,
+   "cierre_ts": "2026-12-20T20:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910151|Phoenix Suns|spread:4.5|-107|modelo",
@@ -1245,16 +1264,16 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -101,
+   "cierre_precio_otro": -109,
+   "cierre_implicita_novig": 49.07,
    "entrada_implicita_novig": 51.1,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -2.03,
+   "beat_close": false,
+   "cierre_ts": "2026-12-20T20:20:37Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910150|Toronto Raptors|spread:7.5|-114|modelo",
@@ -2860,16 +2879,16 @@
     ],
     "precio_alerta": -148
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -153,
+   "cierre_precio_otro": 138,
+   "cierre_implicita_novig": 59.0,
    "entrada_implicita_novig": 57.2,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": 1.8,
+   "beat_close": true,
+   "cierre_ts": "2026-12-15T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910112|Atlanta Hawks|101|modelo",
@@ -2907,16 +2926,16 @@
     ],
     "precio_alerta": 101
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 103,
+   "cierre_precio_otro": -112,
+   "cierre_implicita_novig": 48.25,
    "entrada_implicita_novig": 47.7,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": 0.55,
+   "beat_close": true,
+   "cierre_ts": "2026-12-15T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "CBB|401925945|Utah Tech Trailblazers|-139|modelo",
@@ -2954,16 +2973,16 @@
     ],
     "precio_alerta": -139
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -134,
+   "cierre_precio_otro": 114,
+   "cierre_implicita_novig": 55.07,
    "entrada_implicita_novig": 55.6,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -0.53,
+   "beat_close": false,
+   "cierre_ts": "2026-12-15T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "CBB|401911527|UC Davis Aggies|-150|modelo",
@@ -3001,16 +3020,16 @@
     ],
     "precio_alerta": -150
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -140,
+   "cierre_precio_otro": 120,
+   "cierre_implicita_novig": 56.2,
    "entrada_implicita_novig": 57.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -1.1,
+   "beat_close": false,
+   "cierre_ts": "2026-12-15T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910110|Memphis Grizzlies|-105|modelo",
@@ -3048,16 +3067,16 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -103,
+   "cierre_implicita_novig": 50.24,
    "entrada_implicita_novig": 49.1,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": 1.14,
+   "beat_close": true,
+   "cierre_ts": "2026-12-15T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NHL|401892928|Edmonton Oilers|102|modelo",
@@ -3095,16 +3114,16 @@
     ],
     "precio_alerta": 102
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 106,
+   "cierre_precio_otro": -117,
+   "cierre_implicita_novig": 47.38,
    "entrada_implicita_novig": 47.4,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -0.02,
+   "beat_close": false,
+   "cierre_ts": "2026-12-15T00:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "CBB|401920764|Belmont Bruins|-112|modelo",
@@ -3143,16 +3162,16 @@
     "precio_alerta": -106
    },
    "nota_precio": "Precio verificado en vivo al registrar: -112 (la alerta salió a -106; la línea se movió).",
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -111,
+   "cierre_implicita_novig": 49.33,
    "entrada_implicita_novig": 50.5,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -1.17,
+   "beat_close": false,
+   "cierre_ts": "2026-12-15T00:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910106|Orlando Magic|124|modelo",
@@ -3190,16 +3209,16 @@
     ],
     "precio_alerta": 124
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 111,
+   "cierre_precio_otro": -120,
+   "cierre_implicita_novig": 46.49,
    "entrada_implicita_novig": 42.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": 3.59,
+   "beat_close": true,
+   "cierre_ts": "2026-12-14T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910104|Toronto Raptors|-121|modelo",
@@ -3237,16 +3256,16 @@
     ],
     "precio_alerta": -121
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -106,
+   "cierre_precio_otro": -102,
+   "cierre_implicita_novig": 50.47,
    "entrada_implicita_novig": 52.5,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -2.03,
+   "beat_close": false,
+   "cierre_ts": "2026-12-14T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "CBB|401926860|Howard Bison|-105|modelo",
@@ -3284,16 +3303,16 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -107,
+   "cierre_precio_otro": -109,
+   "cierre_implicita_novig": 49.78,
    "entrada_implicita_novig": 48.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": 0.88,
+   "beat_close": true,
+   "cierre_ts": "2026-12-14T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
   },
   {
    "id": "NBA|401910103|Sacramento Kings|140|modelo",
@@ -3474,19 +3493,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-22T00:26:20.033743-05:00",
+  "actualizado_et": "2026-12-22T00:54:59.313387-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 67,
+   "n": 68,
    "w": 34,
-   "l": 33,
-   "neto": -266.0,
-   "roi_pct": -4.0,
-   "brier": 0.2465,
+   "l": 34,
+   "neto": -366.0,
+   "roi_pct": -5.4,
+   "brier": 0.2473,
    "clv": {
-    "n_con_cierre": 35,
-    "clv_promedio_pts": -1.37,
-    "beat_close_pct": 40.0
+    "n_con_cierre": 52,
+    "clv_promedio_pts": -0.93,
+    "beat_close_pct": 38.5
    },
    "buckets": {
     "30-40": {
@@ -3500,9 +3519,9 @@
      "acierto_real_pct": 28.6
     },
     "50-60": {
-     "n": 43,
+     "n": 44,
      "prob_predicha_pct": 55.8,
-     "acierto_real_pct": 44.2
+     "acierto_real_pct": 43.2
     },
     "60-70": {
      "n": 17,
@@ -3530,9 +3549,9 @@
     "roi_pct": 39.2,
     "brier": 0.1705,
     "clv": {
-     "n_con_cierre": 1,
-     "clv_promedio_pts": -8.54,
-     "beat_close_pct": 0.0
+     "n_con_cierre": 5,
+     "clv_promedio_pts": -2.09,
+     "beat_close_pct": 20.0
     },
     "buckets": {
      "30-40": {
@@ -3568,16 +3587,16 @@
     }
    },
    "NBA": {
-    "n": 40,
+    "n": 41,
     "w": 19,
-    "l": 21,
-    "neto": -379.8,
-    "roi_pct": -9.5,
-    "brier": 0.2524,
+    "l": 22,
+    "neto": -479.8,
+    "roi_pct": -11.7,
+    "brier": 0.2536,
     "clv": {
-     "n_con_cierre": 14,
-     "clv_promedio_pts": -2.23,
-     "beat_close_pct": 35.7
+     "n_con_cierre": 25,
+     "clv_promedio_pts": -1.25,
+     "beat_close_pct": 36.0
     },
     "buckets": {
      "30-40": {
@@ -3591,9 +3610,9 @@
       "acierto_real_pct": 0.0
      },
      "50-60": {
-      "n": 30,
-      "prob_predicha_pct": 56.0,
-      "acierto_real_pct": 43.3
+      "n": 31,
+      "prob_predicha_pct": 55.9,
+      "acierto_real_pct": 41.9
      },
      "60-70": {
       "n": 8,
@@ -3665,9 +3684,9 @@
     "roi_pct": 2.6,
     "brier": 0.2535,
     "clv": {
-     "n_con_cierre": 17,
-     "clv_promedio_pts": -0.66,
-     "beat_close_pct": 35.3
+     "n_con_cierre": 19,
+     "clv_promedio_pts": -0.5,
+     "beat_close_pct": 36.8
     },
     "buckets": {
      "30-40": {
@@ -3703,7 +3722,7 @@
     }
    }
   },
-  "pendientes": 4,
+  "pendientes": 3,
   "muestra_chica": false
  }
 }
