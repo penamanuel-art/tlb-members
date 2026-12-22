@@ -469,6 +469,13 @@
 .tstf-nivel{color:#9BA0AC;font-weight:500;font-size:16px}
 .tstf-liga{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:1px;color:#E5B83B}
 .tstf-ligalogo{height:20px;width:auto;max-width:38px;object-fit:contain}
+.tstf-mu{display:flex;align-items:center;gap:9px;background:#171B26;border:1px solid #2A3348;border-radius:12px;padding:8px 14px;margin:-4px 0 20px}
+.tstf-mulogo{position:relative;width:34px;height:34px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.tstf-mulogo img{position:absolute;inset:0;margin:auto;width:27px;height:27px;object-fit:contain}
+.tstf-mui{font-size:9px;font-weight:800;color:#69DC9E;letter-spacing:.2px;white-space:nowrap}
+.tstf-muvs{font-size:12px;font-weight:600;color:#8B93A3;flex:0 0 auto}
+.tstf-mutxt{font-size:15px;font-weight:700;color:#FFFFFF;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.tstf-mu{padding:7px 12px}.tstf-mutxt{font-size:14px}}
 .tstf-bloque{border-left:4px solid #69DC9E;padding-left:18px;margin-bottom:22px}
 .tstf-titulo{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
 .tstf-cruce{color:#9BA0AC;font-size:16px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
@@ -531,6 +538,26 @@
     <span class="tstf-nivel">{{ _nivel_txt }} play</span>
     {% if p.liga %}<span class="tstf-liga">{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
   </div>
+  {# Fila de loguitos de los DOS equipos (orden de Alex 2026-12-22
+     ~1:06 AM ET: «que traigan los loguitos de los equipos» en TODAS
+     las tarjetas, en la forma de su foto de la Charlotte: barra bajo
+     el encabezado con [logo rival] vs [logo equipo] y el cruce con
+     la hora). Logos REALES de la misma cadena ESPN de arriba (_logo /
+     _logo_opp); sin logo en la fuente, el circulo cae a las iniciales
+     del equipo (como las tarjetas de cuotas) y si la URL falla el
+     onerror quita el img y quedan las iniciales. El separador del
+     texto es «vs» (el mismo de entre los logos en su foto): la
+     tarjeta no guarda quien es local/visitante y un «@» fijo
+     saldria falso en las jugadas de visitante (p. ej. Phoenix @
+     Minnesota del 2026-12-21 saldria «MIN @ PHX»). #}
+  {% if p.abbr and p.opp_abbr %}
+  <div class="tstf-mu">
+    <span class="tstf-mulogo"><span class="tstf-mui">{{ p.opp_abbr[:3] }}</span>{% if _logo_opp %}<img src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span>
+    <span class="tstf-muvs">vs</span>
+    <span class="tstf-mulogo"><span class="tstf-mui">{{ p.abbr[:3] }}</span>{% if _logo %}<img src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span>
+    <span class="tstf-mutxt">{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }}{% if 'ET' not in _gt12 %} ET{% endif %}</span>
+  </div>
+  {% endif %}
   <div class="tstf-bloque">
     <div class="tstf-titulo" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _titulo_cara }}</div>
     <div class="tstf-cruce"><span>{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }} ET</span>{% if _sp.t is not none %}<button type="button" class="tstf-spill" data-tstf-pop="splits-{{ p.id }}" title="Betting splits ({{ _sp.src }}): {{ _sp.t|round|int }}% of trades, {{ _sp.m|round|int }}% of money on {{ p.abbr }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>{{ _sp.t|round|int }}% / {{ _sp.m|round|int }}%</button>{% endif %}{% if _steam %}<button type="button" class="tstf-spill steam" data-tstf-pop="line-{{ p.id }}" title="Line moved {{ _steam }} ago">&#9889; {{ _steam }}</button>{% endif %}</div>
@@ -693,7 +720,7 @@
        members / Placed at y la linea opened/now. Solo datos reales:
        Posted to members SIEMPRE (regla de Alex 2026-12-07: los 4 cuadritos se pintan siempre; si el servidor no trae la hora, sale '—' y la celda NO se esconde — la celda desapareció en vivo el 2026-12-07 porque la publicación manual (commit d1fa683, 3:40 PM ET) no creó fila en publish_requests y _posted_de_registro devolvió vacío). Placed at solo si p.casa existe. #}
     <div class="v5info">
-      <div class="v5info-top">{% if _logo %}<img class="v5info-logo" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}<div><div class="v5info-game">{{ p.abbr }} vs {{ p.opp_abbr }}</div>
+      <div class="v5info-top">{% if _logo %}<img class="v5info-logo" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}{% if _logo_opp %}<img class="v5info-logo" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}<div><div class="v5info-game">{{ p.abbr }} vs {{ p.opp_abbr }}</div>
       <div class="v5info-starts">Starts {{ p.hora or _gt12 }}{% if (p.hora or _gt12) and 'ET' not in (p.hora or _gt12) %} ET{% endif %}</div></div></div>
       <div class="v5info-grid">
         <div class="v5info-cell"><div class="v5info-k">Price posted</div><div class="v5info-v">{{ fmt_odds(p.cuota) }}</div></div>
