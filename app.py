@@ -9882,6 +9882,7 @@ def home():
                                      + f"{abs(_u):.2f}u"),
                     "comprobante": _j.get("comprobante") or "",
                     "abbr": _j.get("abbr") or "",
+                    "opp_abbr": _j.get("opp_abbr") or "",
                 })
             _barras_y = []
             for _nv in _ORDEN_NIVEL_Y:
@@ -14693,6 +14694,7 @@ def previa_dashboard_limpio():
                                      + f"{abs(_u):.2f}u"),
                     "comprobante": _j.get("comprobante") or "",
                     "abbr": _j.get("abbr") or "",
+                    "opp_abbr": _j.get("opp_abbr") or "",
                 })
             _barras_y = []
             for _nv in _ORDEN_NIVEL_Y:
