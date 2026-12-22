@@ -46,6 +46,9 @@
 .gcx-go{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12.5px;color:#9AA1AE}
 .gcx-best{border-top:1px solid rgba(255,255,255,.06);margin-top:10px;padding-top:9px;font-size:12.5px;color:#9AA1AE;line-height:1.5}
 .gcx-best b{color:#69DC9E;font-weight:800}
+{% if best_preview %}.gcx-bk .bk-tag{font-weight:700;white-space:nowrap}
+.gcx-bk .bk-in{color:#69DC9E}
+.gcx-bk .bk-out{color:#9AA1AE}{% endif %}
 .gcx-go b{color:#69DC9E;font-weight:800}
 .gcx-empty{border:2px dashed #2A2E3A;border-radius:16px;padding:26px 18px;text-align:center;color:#9AA1AE;margin-top:18px}
 </style>
@@ -120,7 +123,7 @@
         {% else %}<div class="gcx-box"><span class="na">—</span></div>{% endif %}
         {% endfor %}
       </div>
-        {% if best_preview and g.gc_best %}<div class="gcx-best"><b>BEST ACROSS BOOKS</b> &middot; {{ g.gc_best }}{% if g.gc_best_updated %} &middot; Updated {{ g.gc_best_updated }}{% endif %}</div>{% endif %}
+        {% if best_preview and g.gc_best %}<div class="gcx-best"><b>BEST ACROSS BOOKS</b> &middot; {% if g.gc_best_parts %}{% for it in g.gc_best_parts %}{% if it.book %}<span class="gcx-bk" data-book="{{ it.book }}">{{ it.txt }}</span>{% else %}{{ it.txt }}{% endif %}{% endfor %}{% else %}{{ g.gc_best }}{% endif %}{% if g.gc_best_updated %} &middot; Updated {{ g.gc_best_updated }}{% endif %}</div>{% endif %}
     </a>
     {% endfor %}
   </div>
@@ -199,4 +202,25 @@ document.getElementById('gcxSearch').addEventListener('input', function() {
   gcxApply();
 })();
 </script>
+{% if best_preview %}
+<script>
+/* Previa «My books» (SOLO dueno, 2026-12-22): marca cada mejor
+   precio del bloque BEST ACROSS BOOKS contra la lista guardada en
+   este dispositivo (localStorage tst_my_books, puesta en Cuenta).
+   Sin libros guardados, el bloque queda exactamente como esta. El
+   precio y la casa reales del dato NO se tocan. */
+(function(){
+  var picked=[];
+  try{ var v=JSON.parse(localStorage.getItem('tst_my_books')||'[]'); if(Array.isArray(v)) picked=v; }catch(e){}
+  if(!picked.length) return;
+  document.querySelectorAll('.gcx-bk').forEach(function(el){
+    var book=el.getAttribute('data-book')||'';
+    var tag=document.createElement('span');
+    if(picked.indexOf(book)>=0){ tag.className='bk-tag bk-in'; tag.textContent=' \u2713 In your books'; }
+    else { tag.className='bk-tag bk-out'; tag.textContent=' \u00b7 Not in your books'; }
+    el.appendChild(tag);
+  });
+})();
+</script>
+{% endif %}
 {% endblock %}
