@@ -469,13 +469,13 @@
 .tstf-nivel{color:#9BA0AC;font-weight:500;font-size:16px}
 .tstf-liga{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:1px;color:#E5B83B}
 .tstf-ligalogo{height:20px;width:auto;max-width:38px;object-fit:contain}
-.tstf-mu{display:flex;align-items:center;gap:9px;background:#171B26;border:1px solid #2A3348;border-radius:12px;padding:8px 14px;margin:-4px 0 20px}
-.tstf-mulogo{position:relative;width:34px;height:34px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
-.tstf-mulogo img{position:absolute;inset:0;margin:auto;width:27px;height:27px;object-fit:contain}
-.tstf-mui{font-size:9px;font-weight:800;color:#69DC9E;letter-spacing:.2px;white-space:nowrap}
-.tstf-muvs{font-size:12px;font-weight:600;color:#8B93A3;flex:0 0 auto}
-.tstf-mutxt{font-size:15px;font-weight:700;color:#FFFFFF;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:560px){.tstf-mu{padding:7px 12px}.tstf-mutxt{font-size:14px}}
+.tstf-mhead{display:flex;align-items:center;gap:12px;margin:-4px 0 20px}
+.tstf-mhead-txt{flex:1 1 auto;min-width:0}
+.tstf-mhead-t{font-size:22px;font-weight:800;color:#fff;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tstf-mhead-f{font-size:15px;font-weight:500;color:#9BA0AC;line-height:1.3;margin-top:3px;white-space:nowrap}
+.tstf-mhead-logos{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.tstf-mhead-logo{width:48px;height:48px;object-fit:contain;display:block}
+@media (max-width:560px){.tstf-mhead-logo{width:44px;height:44px}}
 .tstf-bloque{border-left:4px solid #69DC9E;padding-left:18px;margin-bottom:22px}
 .tstf-titulo{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
 .tstf-cruce{color:#9BA0AC;font-size:16px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
@@ -538,24 +538,26 @@
     <span class="tstf-nivel">{{ _nivel_txt }} play</span>
     {% if p.liga %}<span class="tstf-liga">{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
   </div>
-  {# Fila de loguitos de los DOS equipos (orden de Alex 2026-12-22
-     ~1:06 AM ET: «que traigan los loguitos de los equipos» en TODAS
-     las tarjetas, en la forma de su foto de la Charlotte: barra bajo
-     el encabezado con [logo rival] vs [logo equipo] y el cruce con
-     la hora). Logos REALES de la misma cadena ESPN de arriba (_logo /
-     _logo_opp); sin logo en la fuente, el circulo cae a las iniciales
-     del equipo (como las tarjetas de cuotas) y si la URL falla el
-     onerror quita el img y quedan las iniciales. El separador del
-     texto es «vs» (el mismo de entre los logos en su foto): la
-     tarjeta no guarda quien es local/visitante y un «@» fijo
-     saldria falso en las jugadas de visitante (p. ej. Phoenix @
-     Minnesota del 2026-12-21 saldria «MIN @ PHX»). #}
+  {# Tope del cruce, forma de la foto de Alex (2026-12-23 ~12:23 AM
+     ET, su captura «Packers @ Bears»): a la izquierda el cruce en
+     letras grandes — los mismos nombres cortos de la ficha
+     (_mu_h @ _mu_a) — con la fecha/hora debajo en gris (M/D desde el
+     id de la jugada + hora 12h sin «ET», como la foto), y a la derecha
+     los DOS logos de los equipos grandes y PELADOS: sin caja, sin
+     fondo, sin borde, sin «vs» y sin circulo de iniciales. Sustituye
+     la barra .tstf-mu del 2026-12-22 (la caja #171B26 con los circulos
+     de loguitos), que Alex mando quitar dejando los logos en esta
+     forma («esa tirita arriba... dejame los dos logos arriba»). #}
   {% if p.abbr and p.opp_abbr %}
-  <div class="tstf-mu">
-    <span class="tstf-mulogo"><span class="tstf-mui">{{ p.opp_abbr[:3] }}</span>{% if _logo_opp %}<img src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span>
-    <span class="tstf-muvs">vs</span>
-    <span class="tstf-mulogo"><span class="tstf-mui">{{ p.abbr[:3] }}</span>{% if _logo %}<img src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span>
-    <span class="tstf-mutxt">{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }}{% if 'ET' not in _gt12 %} ET{% endif %}</span>
+  <div class="tstf-mhead">
+    <div class="tstf-mhead-txt">
+      <div class="tstf-mhead-t">{{ _mu_h }} @ {{ _mu_a }}</div>
+      {% if _fecha_md or _gt12 %}<div class="tstf-mhead-f">{% if _fecha_md %}{{ _fecha_md }} {% endif %}{{ (_gt12 or '')|replace(' ET', '') }}</div>{% endif %}
+    </div>
+    <div class="tstf-mhead-logos">
+      {% if _logo %}<img class="tstf-mhead-logo" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}
+      {% if _logo_opp %}<img class="tstf-mhead-logo" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}
+    </div>
   </div>
   {% endif %}
   <div class="tstf-bloque">
