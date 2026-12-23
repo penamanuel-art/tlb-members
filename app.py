@@ -12208,6 +12208,44 @@ def previa_splits():
     return render_template("previa_splits.html")
 
 
+@app.route("/previa-tarjeta-franja")
+def previa_tarjeta_franja():
+    """VISTA PREVIA pa' Alex del diseno NUEVO de la tarjeta de jugada
+    (2026-12-23, la foto que el mando: franja dividida en diagonal con
+    el color oficial de cada equipo — API de equipos de ESPN —, los
+    logos GRANDES con el mismo alto optico entre si (el logo de los
+    Pacers como medida) y «VS» blanco al centro; debajo, la placa
+    oscura solapada con el pick, el cruce y las pastillas de siempre,
+    incluida la de splits con su icono de barras; datos y botones de
+    abajo intactos, con su boton Slip cuando hay comprobante). La
+    previa vive en el propio sitio porque los links de archivos no le
+    abren en su telefono. Candado: admin real o la cuenta de miembro
+    de Alex (_admin_o_cuenta_alex, el mismo helper de las demas
+    previas); cualquier otro recibe 404, como si la ruta no existiera.
+    Rinde las jugadas REALES de la card vigente con personalizar_plays
+    (los mismos splits/posted/stake del Dashboard) y la vista
+    bloqueada sanitizada de _locked_play_view, usando las plantillas
+    _play_card_franja.html y _play_card_locked_franja.html. NO toca
+    las plantillas de produccion ni el Dashboard: el diseno entra en
+    vivo solo cuando Alex apruebe esta previa."""
+    from flask import abort
+    if not _admin_o_cuenta_alex(current_user()):
+        abort(404)
+    _program, _plays = load_data()
+    _hoy = (datetime.now(TZ) - timedelta(hours=5)).strftime("%Y-%m-%d")
+    _card = [p for p in _plays if _fecha_de_play(p) == _hoy] or list(_plays)
+    _card = personalizar_plays(_card, current_user())
+    _locked = []
+    for _p in _card:
+        if _p.get("nivel") in ("ELITE", "GOLD", "VAULT"):
+            _tk = (locked_ticket_url_for(_p, _hoy)
+                   if _p.get("comprobante") else None)
+            _locked.append(_locked_play_view(_p, _tk))
+    return render_template(
+        "previa_tarjeta_franja.html", plays=_card, locked_plays=_locked,
+        tracked_ids=set(), best_prices={}, force_pre=False)
+
+
 @app.route("/previa-desbloquear")
 def previa_desbloquear():
     """VISTA PREVIA pa' Alex de la pagina de desbloquear Platinum con
