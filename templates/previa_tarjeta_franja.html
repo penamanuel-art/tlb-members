@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preview — new play card design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0D0F15;font-family:'Inter',-apple-system,sans-serif;padding:20px 12px 44px}
+  .pv-note{max-width:560px;margin:0 auto 16px;color:#9BA0AC;font-size:13.5px;line-height:1.55}
+  .pv-note b{color:#69DC9E;font-weight:700;letter-spacing:.4px}
+  .pv-sec{max-width:560px;margin:26px auto 14px;color:#fff;font-size:17px;font-weight:700}
+  .pv-wrap{max-width:560px;margin:0 auto}
+</style>
+</head>
+<body>
+  <div class="pv-note"><b>PREVIEW</b> · New play card design — team-color band, big logos, VS in the middle, dark plate with the pick. Only you can see this page; the live Dashboard is untouched.</div>
+  <div class="pv-wrap">
+    {% for p in plays %}{% include "_play_card_franja.html" %}{% endfor %}
+  </div>
+  <div class="pv-sec">Locked view — what free members see</div>
+  <div class="pv-wrap">
+    {% for p in locked_plays %}{% include "_play_card_locked_franja.html" %}{% endfor %}
+  </div>
+</body>
+</html>
