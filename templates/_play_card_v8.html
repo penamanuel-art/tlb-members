@@ -562,7 +562,7 @@
   <div class="tstf-top">
     <span class="tstf-pill">OFFICIALS</span>
     <span class="tstf-nivel">{{ _nivel_txt }} play</span>
-    {% if p.liga %}<span class="tstf-liga">{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
+    {% if p.liga %}<span class="tstf-liga">{% if _liga_logo %}<img class="tstf-ligalogo"{% if (p.liga or '')|upper == 'NBA' %} style="transform:translateY(-4px)"{% endif %} src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
   </div>
   {# Tope del cruce, forma de la foto de Alex (2026-12-23 ~12:23 AM
      ET, su captura «Packers @ Bears»): a la izquierda el cruce en
