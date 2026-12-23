@@ -5,14 +5,30 @@
     <span style="font-size:11px;line-height:1.15;color:#9BA0AC;white-space:nowrap;flex:none;">{{ p.liga }}{% if p.hora %} · {{ p.hora }}{% elif p.game_time_et %} · {{ p.game_time_et }}{% endif %}</span>
     <span style="font-size:11px;font-weight:800;letter-spacing:.8px;line-height:1.15;color:#1E2536;background:#FBBF24;border-radius:8px;padding:3px 6px;white-space:nowrap;flex:none;">🔒 LOCKED</span>
   </div>
-  {# Fila de loguitos de los DOS equipos (orden de Alex 2026-12-22: TODAS las tarjetas con los logos, tambien la bloqueada — el matchup ya es publico en esta carta por su encabezado). Logos reales via team_logo_url (misma fuente ESPN del sitio); sin logo en la fuente o si la URL falla, el circulo cae a las iniciales del equipo, como las tarjetas de cuotas. #}
+  {# Tope del cruce, forma de la foto de Alex (2026-12-23, su captura
+     «Packers @ Bears», mismo criterio que la tarjeta normal): a la
+     izquierda el cruce en letras grandes (nombres cortos, la misma
+     regla de _sn de la tarjeta normal) con la hora debajo en gris, y
+     a la derecha los DOS logos grandes y PELADOS: sin caja, sin
+     fondo, sin borde, sin «vs» y sin circulo de iniciales. Sustituye
+     la barra de loguitos del 2026-12-22 (caja #171B26). La vista
+     sanitizada no trae fecha (solo hora), por eso la linea gris lleva
+     solo la hora en 12h sin «ET», como la foto. #}
   {% if p.abbr and p.opp_abbr %}
   {% set _lk_lo = team_logo_url(p.liga, p.abbr) %}{% set _lk_lo_opp = team_logo_url(p.liga, p.opp_abbr) %}
-  <div style="display:flex;align-items:center;gap:8px;margin:10px 16px 0;background:#171B26;border:1px solid #2A3348;border-radius:12px;padding:7px 12px;">
-    <span style="position:relative;width:30px;height:30px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;"><span style="font-size:8px;font-weight:800;color:#69DC9E;white-space:nowrap;">{{ p.opp_abbr[:3] }}</span>{% if _lk_lo_opp %}<img src="{{ _lk_lo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;margin:auto;width:24px;height:24px;object-fit:contain;">{% endif %}</span>
-    <span style="font-size:11px;font-weight:600;color:#8B93A3;flex:0 0 auto;">vs</span>
-    <span style="position:relative;width:30px;height:30px;border-radius:50%;background:#12151D;border:1px solid #262B36;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto;"><span style="font-size:8px;font-weight:800;color:#69DC9E;white-space:nowrap;">{{ p.abbr[:3] }}</span>{% if _lk_lo %}<img src="{{ _lk_lo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()" style="position:absolute;inset:0;margin:auto;width:24px;height:24px;object-fit:contain;">{% endif %}</span>
-    <span style="font-size:13px;font-weight:700;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.opp_abbr }} vs {{ p.abbr }}{% if p.hora %} · {{ p.hora }}{% elif p.game_time_et %} · {{ p.game_time_et }}{% endif %}</span>
+  {% set _lk_h = team_short(p.team_name or p.abbr) %}{% if _lk_h == (p.team_name or '') and _lk_h.split()|length >= 2 %}{% set _lk_h = _lk_h.split()[:-1]|join(' ') %}{% endif %}
+  {% set _lk_a = team_short(p.opp_name or p.opp_abbr) %}{% if _lk_a == (p.opp_name or '') and _lk_a.split()|length >= 2 %}{% set _lk_a = _lk_a.split()[:-1]|join(' ') %}{% endif %}
+  {% if _lk_h|length > 10 and p.abbr and (p.abbr|length) < (_lk_h|length) %}{% set _lk_h = p.abbr %}{% endif %}
+  {% if _lk_a|length > 10 and p.opp_abbr and (p.opp_abbr|length) < (_lk_a|length) %}{% set _lk_a = p.opp_abbr %}{% endif %}
+  <div style="display:flex;align-items:center;gap:12px;margin:8px 16px 0;">
+    <div style="flex:1 1 auto;min-width:0;">
+      <div style="font-size:22px;font-weight:800;color:#FFFFFF;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ _lk_h }} @ {{ _lk_a }}</div>
+      {% if p.hora or p.game_time_et %}<div style="font-size:15px;font-weight:500;color:#9BA0AC;line-height:1.3;margin-top:3px;white-space:nowrap;">{{ ((p.hora or p.game_time_et) or '')|replace(' ET', '') }}</div>{% endif %}
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;flex:0 0 auto;">
+      {% if _lk_lo %}<img src="{{ _lk_lo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()" style="width:44px;height:44px;object-fit:contain;display:block;">{% endif %}
+      {% if _lk_lo_opp %}<img src="{{ _lk_lo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()" style="width:44px;height:44px;object-fit:contain;display:block;">{% endif %}
+    </div>
   </div>
   {% endif %}
   <div style="padding:12px 16px;">
