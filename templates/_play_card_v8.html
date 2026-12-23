@@ -559,11 +559,19 @@
 </style>
 <div class="tstf-wrap">
 <div class="tstf-card">
+  {# Marca de liga NBA (2026-12-23 PM, orden de Alex: «el logo y la
+     letra que dice NBA... el bloque entero más para arriba, y el texto
+     en el centro del logo, no más para abajo»): la subida anterior de
+     4px iba SOLO en el <img> y dejaba el texto 4px por debajo del
+     centro del loguito (medido en render 402px: logo centro 33, texto
+     37, pastilla OFFICIALS 37). Ahora el translateY(-8px) va en el
+     span .tstf-liga completo y SOLO pa' NBA: loguito y texto suben
+     como un solo bloque, con el mismo centro (29), y las demás ligas
+     no se tocan. #}
   <div class="tstf-top">
     <span class="tstf-pill">OFFICIALS</span>
     <span class="tstf-nivel">{{ _nivel_txt }} play</span>
-    {# Alineacion logo+texto de liga (2026-12-23, orden de Alex con su captura: el texto «NBA» quedaba colgando DEBAJO del logo): el translateY(-4px) que sube el logo NBA va en el CONTENEDOR .tstf-liga, no solo en el img — asi el texto sube con el logo y queda centrado a la mitad del logo, no 4px por debajo. #}
-    {% if p.liga %}<span class="tstf-liga"{% if (p.liga or '')|upper == 'NBA' %} style="transform:translateY(-4px)"{% endif %}>{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
+    {% if p.liga %}<span class="tstf-liga"{% if (p.liga or '')|upper == 'NBA' %} style="transform:translateY(-8px)"{% endif %}>{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
   </div>
   {# Tope del cruce, forma de la foto de Alex (2026-12-23 ~12:23 AM
      ET, su captura «Packers @ Bears»): a la izquierda el cruce en
