@@ -90,14 +90,14 @@
 <div class="acct-pane" id="pane-overview">
   <div class="acct-card">
     <p class="acct-k">YOUR PLAN</p>
-    {% if past_due %}<span class="acct-badge" style="background:rgba(248,113,113,.18);color:#f87171;">PAST DUE</span>{% elif platinum %}<span class="acct-badge">PLATINUM</span>{% else %}<span class="acct-badge-gold">SHARP FREE</span>{% endif %}
+    {% if past_due %}<span class="acct-badge" style="background:rgba(248,113,113,.18);color:#f87171;">PAST DUE</span>{% elif platinum %}<span class="acct-badge">PLATINUM</span>{% else %}<span class="acct-badge-gold">GOLD</span>{% endif %}
     <p class="acct-k" style="margin-top:18px;">WHAT YOU HAVE ACCESS TO</p>
     {% if platinum %}
     <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; The Sharp Edge Play — our main play of the day, inside Platinum — and every official play, every day</p>
     <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; EV Board, Parlay Builder &amp; Brain</p>
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; Sharp Free Plays &amp; full record</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; Gold plays &amp; full record</p>
     {% else %}
-    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; Sharp Free Plays — free picks every day</p>
+    <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; Gold plays — free picks every day</p>
     <p style="font-size:15px;color:#9AA1AE;margin:4px 0;"><span style="color:#69DC9E;">●</span>&nbsp; Full record &amp; Academy</p>
     {% endif %}
     {% if member_since %}<p class="acct-muted" style="margin-top:12px;">Member since {{ member_since }}</p>{% endif %}
@@ -167,7 +167,7 @@
     {% endif %}
     <a href="{{ url_for('cuenta_cancelar') }}" class="acct-btn-danger">Cancel membership</a>
     {% else %}
-    <span class="acct-badge-gold">SHARP FREE</span>
+    <span class="acct-badge-gold">GOLD</span>
     <p style="font-size:15px;color:#9AA1AE;margin:12px 0 14px;">You're on the free plan. Unlock Platinum — $15.99/week.</p>
     <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" class="acct-btn acct-btn-block">Unlock Platinum →</a>
     {% endif %}
