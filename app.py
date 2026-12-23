@@ -9988,6 +9988,32 @@ def home():
                    else "Today's")
     _live_panel = live_panel_payload(
         platinum_unlocked_for(user) and not preview_locked)
+    # Indicador de frescura del board (2026-12-23, orden de Alex:
+    # la forma de la referencia — punto verde + «Updated X min ago»
+    # + botón Refresh junto al encabezado del board). La hora es la
+    # REAL de la última generación de la data del board
+    # (gamecenter.json, el ciclo del generador de boards que
+    # refresca cada 30 min), jamás una hora fija ni inventada.
+    # Sin dato no se pasa texto y la plantilla no pinta nada.
+    board_fresh_txt = ""
+    board_fresh_ts = 0
+    try:
+        _gc_f = load_gamecenter() or {}
+        _gf = _gc_f.get("generated_at") or _gc_f.get("updated_at") or ""
+        _gdt = datetime.fromisoformat(str(_gf))
+        if _gdt.tzinfo is None:
+            _gdt = _gdt.replace(tzinfo=TZ)
+        board_fresh_ts = int(_gdt.timestamp())
+        _fmins = int((time.time() - board_fresh_ts) // 60)
+        if _fmins <= 0:
+            board_fresh_txt = "Updated just now"
+        elif _fmins == 1:
+            board_fresh_txt = "Updated 1 min ago"
+        else:
+            board_fresh_txt = f"Updated {_fmins} min ago"
+    except Exception:
+        board_fresh_txt = ""
+        board_fresh_ts = 0
     return render_template(
         "diseno_nuevo.html",
         plays=plays,
@@ -9996,6 +10022,8 @@ def home():
         miembro_platinum=(platinum_unlocked_for(user)
                           and not preview_locked),
         live_panel=_live_panel,
+        board_fresh_txt=board_fresh_txt,
+        board_fresh_ts=board_fresh_ts,
         saludo=saludo_hoy(),
         fecha=fecha_larga(),
         dn_nombre=_nombre,
