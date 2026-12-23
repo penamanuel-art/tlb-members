@@ -1,0 +1,1281 @@
+{# Card v8 — TARJETA OFICIAL NUEVA (2026-12-05, orden de Alex ~7:04 PM
+   ET: «Sí, ponla como la tarjeta oficial pa' todos»): la previa
+   aprobada en vivo por Alex en el Dashboard (bloque .v6prev, commits
+   06a141de/3fa647c/1cf9b2b) pasa a ser la cara de la tarjeta pa'
+   todos los miembros en el home (diseno_nuevo.html). Este parcial es
+   _play_card_v5.html con SOLO la cara cambiada: mismas variables,
+   mismas condiciones, hoja de detalle, popup de chips y scripts que
+   v5 (la cara vieja .v5m se retiró de este parcial; v5 sigue intacto
+   pa'l Admin y las previas). Los CSS .v8-* y las fuentes Oxanium /
+   IBM Plex Sans viven en diseno_nuevo.html, donde iba la previa. #}
+{% set is_vip = p.nivel in ['PLATINUM', 'ELITE'] %}
+{# Place SOLO en las 11 casas de Alex (2026-10-26, pedido de Alex): prioridad 1) p.place_casa (mejor entre sus 11, calculada al publicar); 2) p.casa si esta en sus 11; 3) Novig (su casa de tickets). Nunca una casa fuera de sus 11. #}
+{% set _alex_books = ['theScore Bet', 'Polymarket', 'DraftKings', 'bet365', 'Hard Rock Bet', 'Fanatics', 'Fanatics Sportsbook', 'BetMGM', 'BetRivers', 'FanDuel', 'Bally Bet', 'Kalshi'] %}
+{% set _book_urls = {'DraftKings': 'https://sportsbook.draftkings.com', 'FanDuel': 'https://sportsbook.fanduel.com', 'BetMGM': 'https://sports.betmgm.com', 'Caesars': 'https://www.caesars.com/sportsbook', 'ESPN BET': 'https://espnbet.com', 'Fanatics': 'https://sportsbook.fanatics.com', 'Fanatics Sportsbook': 'https://sportsbook.fanatics.com', 'BetRivers': 'https://www.betrivers.com', 'Hard Rock Bet': 'https://hardrock.bet', 'bet365': 'https://www.bet365.com', 'Fliff': 'https://fliff.com', 'Bovada': 'https://www.bovada.lv', 'BetOnline.ag': 'https://www.betonline.ag', 'BetOnline': 'https://www.betonline.ag', 'LowVig.ag': 'https://lowvig.ag', 'LowVig': 'https://lowvig.ag', 'BetUS': 'https://www.betus.com.pa', 'MyBookie.ag': 'https://mybookie.ag', 'MyBookie': 'https://mybookie.ag', 'Pinnacle': 'https://www.pinnacle.com', 'Novig': 'https://novig.com', 'theScore Bet': 'https://www.thescore.bet', 'Bally Bet': 'https://www.ballybet.com', 'Kalshi': 'https://kalshi.com', 'Polymarket': 'https://polymarket.com'} %}
+{% if p.place_casa is defined and p.place_casa %}{% set _casa = p.place_casa %}{% elif p.casa is defined and p.casa in _alex_books %}{% set _casa = p.casa %}{% else %}{% set _casa = '' %}{% endif %}
+{% set _book_url = _book_urls.get(_casa) or 'https://novig.com' %}
+{% set _place_label = 'Place at ' ~ _casa if _casa else 'Place at Novig' %}
+{% set is_value = p.nivel == 'VALUE' %}
+{% set is_free = p.nivel == 'FREE' %}
+{% set is_vault = p.nivel == 'VAULT' %}
+{% set _res = p.resultado if p.resultado is defined else None %}
+{% set _ncaa = {'KSU':2306,'KU':2305,'IU':84,'OSU':194,'CIN':2132,'WVU':277,'AF':2005,'UNLV':2439,'ALA':333,'UGA':61,'TEX':251,'MICH':130,'ND':87,'LSU':99,'TENN':2633,'PSU':213,'ORE':2483,'CLEM':228,'FLA':57,'AUB':2,'TAMU':245,'OU':201,'USC':30,'UCLA':26,'MIA':2390,'FSU':52,'UNC':153,'DUKE':150,'VT':259,'LOU':97,'NCST':152,'SYR':183,'BC':103,'PITT':221,'BAY':239,'TCU':2628,'TTU':2641,'OKST':197,'ISU':66,'UTAH':254,'BYU':252,'ARIZ':12,'ASU':9,'COL':38,'HOU':248,'UCF':2116,'MEM':235,'BSU':68,'SDSU':21,'FRES':278,'ARMY':349,'NAVY':2426,'MRSH':276,'LIB':2335,'JMU':256,'APP':2026,'CCU':324,'GASO':290,'TROY':2653,'ULL':309,'TULN':2655,'AKR':2006,'ARK':8,'BALL':2050,'BGSU':189,'BUFF':2084,'CAL':25,'CMU':2117,'CSU':36,'ECU':151,'EMU':2199,'FAU':2226,'FIU':2229,'GT':59,'HAW':62,'IOWA':2294,'KENT':2309,'MINN':135,'MISS':145,'MOH':193,'MSST':344,'MTSU':2393,'NEB':158,'NEV':2440,'NIU':2459,'OHIO':195,'RICE':242,'SJSU':23,'SMU':2567,'TEM':218,'TOL':2649,'TULSA':202,'TXST':326,'UAB':5,'UMASS':113,'UNM':167,'USF':58,'USU':328,'UTEP':2638,'UTSA':2636,'UVA':258,'WKU':98,'WMU':2711,'WYO':2751} %}
+{# Normalizacion de tamano VISUAL de los logos del tope (orden de Alex
+   2026-12-23: todos los loguitos del mismo tamano, el del logo de los
+   Pacers, siempre, en toda tarjeta). Los PNG de ESPN traen distinto
+   relleno transparente: a igual caja CSS el logo se ve mas chico o mas
+   grande segun su area util. _mls trae, por liga|equipo, el factor de
+   escala que iguala el AREA util (bbox alfa medido de cada PNG real de
+   ESPN) a la del logo de Indiana Pacers (nba/500/ind.png, util
+   460x428 de 500). Factor = sqrt(area_IND / area_logo), tope 0.80-1.65.
+   Los logos anchos y bajitos (ej. Pelicans, util 460x178) no pueden
+   igualar la ALTURA de Pacers sin salirse a ~97px de ancho y tapar el
+   cruce; el area igual es el tamano visual igual sin romper la fila.
+   Si los DOS factores suman mas de 2.2, ambos bajan en la misma
+   proporcion (la fila no le roba ancho al cruce y los dos quedan del
+   mismo tamano entre si). #}
+{% set _mls = {'MLB|ARI':1.04,'MLB|ATH':1.03,'MLB|ATL':0.99,'MLB|BAL':0.99,'MLB|BOS':1.14,'MLB|CHC':0.96,'MLB|CHW':1.09,'MLB|CIN':1.15,'MLB|CLE':1.2,'MLB|COL':1.06,'MLB|DET':1.15,'MLB|HOU':0.96,'MLB|KC':0.98,'MLB|LAA':1.15,'MLB|LAD':1.14,'MLB|MIA':0.99,'MLB|MIL':1.01,'MLB|MIN':0.99,'MLB|NYM':1.15,'MLB|NYY':1.02,'MLB|PHI':1.12,'MLB|PIT':1.15,'MLB|SD':1.1,'MLB|SEA':1.2,'MLB|SF':1.15,'MLB|STL':1.08,'MLB|TB':1.03,'MLB|TEX':1.03,'MLB|TOR':1.04,'MLB|WSH':0.94,'NBA|ATL':0.96,'NBA|BKN':0.96,'NBA|BOS':0.96,'NBA|CHA':0.95,'NBA|CHI':1.02,'NBA|CLE':1.04,'NBA|DAL':0.96,'NBA|DEN':0.96,'NBA|DET':0.96,'NBA|GSW':0.98,'NBA|HOU':1.11,'NBA|IND':1.0,'NBA|LAC':0.96,'NBA|LAL':1.23,'NBA|MEM':0.99,'NBA|MIA':0.99,'NBA|MIL':1.11,'NBA|MIN':0.96,'NBA|NOP':1.55,'NBA|NYK':1.03,'NBA|OKC':1.27,'NBA|ORL':1.13,'NBA|PHI':1.06,'NBA|PHX':1.05,'NBA|POR':1.01,'NBA|SAC':1.03,'NBA|SAS':1.26,'NBA|TOR':0.96,'NBA|UTA':1.17,'NBA|WAS':0.97,'NCAA|AAMU':1.03,'NCAA|ACU':1.11,'NCAA|AF':0.96,'NCAA|AKR':1.31,'NCAA|ALA':0.94,'NCAA|ALCN':0.8,'NCAA|ALST':1.33,'NCAA|AMCC':1.32,'NCAA|AMER':0.95,'NCAA|APP':1.03,'NCAA|APSU':0.99,'NCAA|ARIZ':1.0,'NCAA|ARK':1.46,'NCAA|ARMY':1.04,'NCAA|ARST':0.93,'NCAA|ASU':1.35,'NCAA|AUB':1.03,'NCAA|BALL':1.14,'NCAA|BAY':1.06,'NCAA|BC':1.01,'NCAA|BCU':0.98,'NCAA|BEL':0.92,'NCAA|BELL':1.13,'NCAA|BGSU':1.0,'NCAA|BING':1.02,'NCAA|BOIS':1.06,'NCAA|BRAD':1.06,'NCAA|BRWN':1.06,'NCAA|BRY':0.99,'NCAA|BSU':1.06,'NCAA|BTLR':0.99,'NCAA|BU':1.08,'NCAA|BUCK':1.1,'NCAA|BUF':0.98,'NCAA|BUFF':0.98,'NCAA|BYU':1.23,'NCAA|CAL':1.08,'NCAA|CAM':1.27,'NCAA|CAN':0.95,'NCAA|CARK':1.18,'NCAA|CBU':1.53,'NCAA|CCSU':0.95,'NCAA|CCU':1.02,'NCAA|CHSO':1.13,'NCAA|CHST':0.99,'NCAA|CIN':1.21,'NCAA|CIT':1.03,'NCAA|CLE':0.92,'NCAA|CLEM':0.99,'NCAA|CLT':1.08,'NCAA|CMU':1.14,'NCAA|COFC':1.06,'NCAA|COL':1.13,'NCAA|COLG':1.0,'NCAA|COLO':1.13,'NCAA|COLU':1.04,'NCAA|CONN':1.08,'NCAA|COPP':1.21,'NCAA|COR':1.1,'NCAA|CP':0.9,'NCAA|CREI':0.97,'NCAA|CSU':0.96,'NCAA|CSUB':1.14,'NCAA|CSUF':1.18,'NCAA|CSUN':1.2,'NCAA|DART':1.07,'NCAA|DAV':0.8,'NCAA|DAY':1.19,'NCAA|DEL':1.16,'NCAA|DEN':1.65,'NCAA|DEP':0.98,'NCAA|DETM':1.12,'NCAA|DREX':1.05,'NCAA|DRKE':1.0,'NCAA|DSU':1.02,'NCAA|DUKE':1.02,'NCAA|DUQ':1.41,'NCAA|ECU':0.99,'NCAA|EIU':1.05,'NCAA|EKU':1.65,'NCAA|ELON':1.01,'NCAA|EMU':1.02,'NCAA|ETAM':0.96,'NCAA|ETSU':0.97,'NCAA|EVAN':1.06,'NCAA|EWU':0.93,'NCAA|FAIR':1.02,'NCAA|FAMU':1.12,'NCAA|FAU':1.28,'NCAA|FDU':1.01,'NCAA|FGCU':1.06,'NCAA|FIU':1.02,'NCAA|FLA':1.22,'NCAA|FOR':0.96,'NCAA|FRES':1.14,'NCAA|FSU':0.97,'NCAA|FUR':0.95,'NCAA|GASO':1.26,'NCAA|GAST':1.07,'NCAA|GB':1.13,'NCAA|GCU':1.6,'NCAA|GMU':1.09,'NCAA|GONZ':1.09,'NCAA|GRAM':1.2,'NCAA|GT':1.22,'NCAA|GTWN':1.01,'NCAA|GW':1.17,'NCAA|GWEB':1.01,'NCAA|HALL':0.9,'NCAA|HAMP':1.08,'NCAA|HARV':1.07,'NCAA|HAW':1.11,'NCAA|HC':1.05,'NCAA|HCU':0.98,'NCAA|HOF':1.08,'NCAA|HOU':0.99,'NCAA|HOW':1.04,'NCAA|HPU':1.26,'NCAA|IDHO':1.01,'NCAA|IDST':0.97,'NCAA|ILL':1.16,'NCAA|ILST':1.23,'NCAA|INST':1.03,'NCAA|IONA':1.1,'NCAA|IOWA':1.21,'NCAA|ISU':1.16,'NCAA|IU':1.08,'NCAA|IUIN':0.99,'NCAA|JAX':1.26,'NCAA|JKST':1.22,'NCAA|JMU':1.65,'NCAA|JOES':1.15,'NCAA|JXST':1.16,'NCAA|KC':0.99,'NCAA|KENN':0.99,'NCAA|KENT':1.27,'NCAA|KSU':1.12,'NCAA|KU':1.03,'NCAA|L-MD':1.01,'NCAA|LAF':1.0,'NCAA|LAM':0.99,'NCAA|LAS':0.98,'NCAA|LBSU':1.08,'NCAA|LEH':1.08,'NCAA|LEM':1.31,'NCAA|LIB':1.02,'NCAA|LIN':1.11,'NCAA|LIP':1.03,'NCAA|LIU':1.02,'NCAA|LMU':1.44,'NCAA|LONG':1.25,'NCAA|LOU':1.02,'NCAA|LR':1.01,'NCAA|LSU':1.65,'NCAA|LT':1.02,'NCAA|LUC':1.08,'NCAA|M-OH':1.11,'NCAA|MAN':0.98,'NCAA|MARQ':1.03,'NCAA|MASS':1.07,'NCAA|MCN':1.0,'NCAA|MD':1.01,'NCAA|ME':1.09,'NCAA|MEM':1.04,'NCAA|MER':1.11,'NCAA|MERC':1.0,'NCAA|MIA':1.23,'NCAA|MICH':1.14,'NCAA|MILW':1.55,'NCAA|MINN':1.25,'NCAA|MISS':1.01,'NCAA|MIZ':1.28,'NCAA|MOH':1.11,'NCAA|MONM':1.06,'NCAA|MONT':1.13,'NCAA|MORE':0.9,'NCAA|MORG':0.99,'NCAA|MOST':1.03,'NCAA|MRMK':1.11,'NCAA|MRSH':1.19,'NCAA|MRST':0.99,'NCAA|MSM':1.31,'NCAA|MSST':1.3,'NCAA|MSU':1.04,'NCAA|MTST':1.11,'NCAA|MTSU':1.28,'NCAA|MUR':1.02,'NCAA|MVSU':0.93,'NCAA|NAU':1.24,'NCAA|NAVY':1.07,'NCAA|NCAT':1.03,'NCAA|NCCU':1.42,'NCAA|NCST':1.13,'NCAA|NCSU':1.13,'NCAA|ND':1.02,'NCAA|NDSU':1.36,'NCAA|NE':1.1,'NCAA|NEB':0.97,'NCAA|NEV':1.21,'NCAA|NHVN':1.06,'NCAA|NIA':1.41,'NCAA|NICH':1.28,'NCAA|NIU':0.98,'NCAA|NJIT':1.03,'NCAA|NKU':1.24,'NCAA|NMSU':1.13,'NCAA|NOLA':0.96,'NCAA|NORF':0.99,'NCAA|NU':1.2,'NCAA|NWST':1.19,'NCAA|OAK':1.05,'NCAA|ODU':1.07,'NCAA|OHIO':1.36,'NCAA|OKST':1.34,'NCAA|OMA':0.96,'NCAA|ORE':1.06,'NCAA|ORST':1.29,'NCAA|ORU':1.25,'NCAA|OSU':0.97,'NCAA|OU':1.1,'NCAA|PAC':1.16,'NCAA|PENN':1.06,'NCAA|PEPP':0.99,'NCAA|PFW':1.0,'NCAA|PITT':1.29,'NCAA|PORT':0.98,'NCAA|PRES':0.97,'NCAA|PRIN':1.09,'NCAA|PROV':1.16,'NCAA|PRST':1.1,'NCAA|PSU':1.17,'NCAA|PUR':1.32,'NCAA|PV':0.98,'NCAA|QUC':1.0,'NCAA|QUIN':1.03,'NCAA|RAD':0.97,'NCAA|RGV':1.08,'NCAA|RICE':1.06,'NCAA|RICH':1.12,'NCAA|RID':1.22,'NCAA|RMU':1.4,'NCAA|RUTG':1.03,'NCAA|SAC':0.95,'NCAA|SAM':0.99,'NCAA|SBU':0.98,'NCAA|SC':1.01,'NCAA|SCST':1.06,'NCAA|SCU':1.09,'NCAA|SDAK':1.06,'NCAA|SDST':1.11,'NCAA|SDSU':1.16,'NCAA|SEA':1.02,'NCAA|SELA':1.06,'NCAA|SEMO':1.08,'NCAA|SF':1.01,'NCAA|SFA':0.99,'NCAA|SHSU':1.07,'NCAA|SHU':1.48,'NCAA|SIE':1.01,'NCAA|SIU':1.26,'NCAA|SIUE':1.11,'NCAA|SJSU':1.0,'NCAA|SJU':1.06,'NCAA|SLU':0.99,'NCAA|SMC':1.19,'NCAA|SMU':1.35,'NCAA|SOU':1.21,'NCAA|SPU':1.1,'NCAA|STAN':1.18,'NCAA|STBK':1.14,'NCAA|STET':0.98,'NCAA|STMN':1.02,'NCAA|STO':1.13,'NCAA|SUU':1.23,'NCAA|SYR':1.12,'NCAA|TA&M':1.06,'NCAA|TAMU':1.06,'NCAA|TAR':0.99,'NCAA|TCU':1.39,'NCAA|TEM':1.07,'NCAA|TENN':0.96,'NCAA|TEX':1.36,'NCAA|TLSA':1.08,'NCAA|TNST':0.99,'NCAA|TNTC':1.04,'NCAA|TOL':1.26,'NCAA|TOW':1.2,'NCAA|TROY':1.03,'NCAA|TTU':1.02,'NCAA|TULN':1.14,'NCAA|TULSA':1.08,'NCAA|TXSO':0.98,'NCAA|TXST':1.04,'NCAA|UAB':1.05,'NCAA|UALB':1.31,'NCAA|UAPB':1.06,'NCAA|UCD':1.13,'NCAA|UCF':1.11,'NCAA|UCI':1.0,'NCAA|UCLA':1.39,'NCAA|UCR':0.98,'NCAA|UCSB':1.09,'NCAA|UCSD':0.97,'NCAA|UGA':1.21,'NCAA|UIC':1.47,'NCAA|UIW':1.28,'NCAA|UK':1.07,'NCAA|UL':1.36,'NCAA|ULL':1.36,'NCAA|ULM':1.15,'NCAA|UMASS':1.07,'NCAA|UMBC':0.93,'NCAA|UMES':1.33,'NCAA|UML':1.35,'NCAA|UNA':1.13,'NCAA|UNC':1.09,'NCAA|UNCA':0.96,'NCAA|UNCG':1.09,'NCAA|UNCO':0.97,'NCAA|UNCW':0.98,'NCAA|UND':1.4,'NCAA|UNF':1.21,'NCAA|UNH':1.05,'NCAA|UNI':1.16,'NCAA|UNLV':1.28,'NCAA|UNM':1.07,'NCAA|UNT':1.01,'NCAA|UPST':1.16,'NCAA|URI':1.1,'NCAA|USA':1.14,'NCAA|USC':1.18,'NCAA|USD':0.98,'NCAA|USF':1.08,'NCAA|USI':1.2,'NCAA|USM':1.34,'NCAA|USU':1.1,'NCAA|UTA':1.12,'NCAA|UTAH':1.0,'NCAA|UTC':1.03,'NCAA|UTEP':1.12,'NCAA|UTM':1.0,'NCAA|UTSA':1.4,'NCAA|UTU':1.38,'NCAA|UVA':1.09,'NCAA|UVM':0.97,'NCAA|UVU':1.17,'NCAA|UWF':1.12,'NCAA|VAL':0.98,'NCAA|VAN':1.15,'NCAA|VCU':1.49,'NCAA|VILL':1.02,'NCAA|VMI':0.99,'NCAA|VT':1.4,'NCAA|W&M':1.07,'NCAA|WAG':1.28,'NCAA|WAKE':1.15,'NCAA|WASH':1.16,'NCAA|WCU':1.13,'NCAA|WEB':1.14,'NCAA|WGA':1.15,'NCAA|WICH':1.06,'NCAA|WIN':0.95,'NCAA|WIS':0.97,'NCAA|WIU':1.03,'NCAA|WKU':1.13,'NCAA|WMU':1.48,'NCAA|WOF':1.02,'NCAA|WRST':1.02,'NCAA|WSU':0.97,'NCAA|WVU':1.0,'NCAA|WYO':1.25,'NCAA|XAV':1.08,'NCAA|YALE':1.0,'NCAA|YSU':1.18,'NFL|ARI':0.99,'NFL|ATL':0.99,'NFL|BAL':1.39,'NFL|BUF':1.18,'NFL|CAR':1.31,'NFL|CHI':0.97,'NFL|CIN':1.15,'NFL|CLE':1.1,'NFL|DAL':0.99,'NFL|DEN':1.25,'NFL|DET':1.1,'NFL|GB':1.19,'NFL|HOU':1.01,'NFL|IND':0.99,'NFL|JAX':1.12,'NFL|KC':1.19,'NFL|LAC':1.44,'NFL|LAR':1.13,'NFL|LV':0.98,'NFL|MIA':1.08,'NFL|MIN':1.09,'NFL|NE':1.39,'NFL|NO':1.07,'NFL|NYG':1.09,'NFL|NYJ':0.8,'NFL|PHI':1.16,'NFL|PIT':0.96,'NFL|SEA':1.44,'NFL|SF':1.25,'NFL|TB':1.02,'NFL|TEN':0.96,'NFL|WAS':1.3,'NHL|ANA':1.02,'NHL|BOS':0.96,'NHL|BUF':0.96,'NHL|CAR':1.23,'NHL|CBJ':1.03,'NHL|CGY':1.04,'NHL|CHI':1.03,'NHL|COL':1.06,'NHL|DAL':1.07,'NHL|DET':1.12,'NHL|EDM':0.96,'NHL|FLA':1.02,'NHL|LA':1.2,'NHL|MIN':1.19,'NHL|MTL':1.16,'NHL|NJ':0.97,'NHL|NSH':1.27,'NHL|NYI':0.98,'NHL|NYR':0.98,'NHL|OTT':1.08,'NHL|PHI':1.15,'NHL|PIT':0.98,'NHL|SEA':1.08,'NHL|SJ':1.05,'NHL|STL':1.08,'NHL|TB':1.0,'NHL|TOR':1.02,'NHL|UTA':1.12,'NHL|VAN':0.98,'NHL|VGK':1.12,'NHL|WPG':0.96,'NHL|WSH':1.22} %}
+{% set _mlb_slug = {'CHW':'cws','WSH':'was'} %}
+{% set _nhl_slug = {'TBL':'tb'} %}
+{% set _nba_slug = {'NOP':'no','UTA':'utah'} %}
+{# CBB (2026-11-26, queja de Alex: dos tarjetas sin logo): ESPN sirve el baloncesto universitario con los mismos logos ncaa/500/<id>; mapa abbr->id de la API oficial de ESPN (365 equipos). Sin la rama CBB de abajo, _logo quedaba vacio y la cara no pintaba logo (Jacksonville State y Baylor). #}
+{% set _cbb = {"AAMU":2010,"ACU":2000,"AF":2005,"AKR":2006,"ALA":333,"ALCN":2016,"ALST":2011,"AMCC":357,"AMER":44,"APP":2026,"APSU":2046,"ARIZ":12,"ARK":8,"ARMY":349,"ARST":2032,"ASU":9,"AUB":2,"BALL":2050,"BAY":239,"BC":103,"BCU":2065,"BEL":2057,"BELL":91,"BGSU":189,"BING":2066,"BOIS":68,"BRAD":71,"BRWN":225,"BRY":2803,"BTLR":2086,"BU":104,"BUCK":2083,"BUF":2084,"BYU":252,"CAL":25,"CAM":2097,"CAN":2099,"CARK":2110,"CBU":2856,"CCSU":2115,"CCU":324,"CHSO":2127,"CHST":2130,"CIN":2132,"CIT":2643,"CLE":325,"CLEM":228,"CLT":2429,"CMU":2117,"COFC":232,"COLG":2142,"COLO":38,"COLU":171,"CONN":41,"COPP":2154,"COR":172,"CP":13,"CREI":156,"CSU":36,"CSUB":2934,"CSUF":2239,"CSUN":2463,"DART":159,"DAV":2166,"DAY":2168,"DEL":48,"DEN":2172,"DEP":305,"DETM":2174,"DREX":2182,"DRKE":2181,"DSU":2169,"DUKE":150,"DUQ":2184,"ECU":151,"EIU":2197,"EKU":2198,"ELON":2210,"EMU":2199,"ETAM":2837,"ETSU":2193,"EVAN":339,"EWU":331,"FAIR":2217,"FAMU":50,"FAU":2226,"FDU":161,"FGCU":526,"FIU":2229,"FLA":57,"FOR":2230,"FRES":278,"FSU":52,"FUR":231,"GASO":290,"GAST":2247,"GB":2739,"GCU":2253,"GMU":2244,"GONZ":2250,"GRAM":2755,"GT":59,"GTWN":46,"GW":45,"GWEB":2241,"HALL":2550,"HAMP":2261,"HARV":108,"HAW":62,"HC":107,"HCU":2277,"HOF":2275,"HOU":248,"HOW":47,"HPU":2272,"IDHO":70,"IDST":304,"ILL":356,"ILST":2287,"INST":282,"IONA":314,"IOWA":2294,"ISU":66,"IU":84,"IUIN":85,"JAX":294,"JKST":2296,"JMU":256,"JOES":2603,"JXST":55,"KC":140,"KENN":338,"KENT":2309,"KSU":2306,"KU":2305,"L-MD":2352,"LAF":322,"LAM":2320,"LAS":2325,"LBSU":299,"LEH":2329,"LEM":2330,"LIB":2335,"LIN":2815,"LIP":288,"LIU":112358,"LMU":2351,"LONG":2344,"LOU":97,"LR":2031,"LSU":99,"LT":2348,"LUC":2350,"M-OH":193,"MAN":2363,"MARQ":269,"MASS":113,"MCN":2377,"MD":120,"ME":311,"MEM":235,"MER":2382,"MERC":2385,"MIA":2390,"MICH":130,"MILW":270,"MINN":135,"MISS":145,"MIZ":142,"MONM":2405,"MONT":149,"MORE":2413,"MORG":2415,"MOST":2623,"MRMK":2771,"MRSH":276,"MRST":2368,"MSM":116,"MSST":344,"MSU":127,"MTST":147,"MTSU":2393,"MUR":93,"MVSU":2400,"NAU":2464,"NAVY":2426,"NCAT":2448,"NCCU":2428,"NCSU":152,"ND":87,"NDSU":2449,"NE":111,"NEB":158,"NEV":2440,"NHVN":2441,"NIA":315,"NICH":2447,"NIU":2459,"NJIT":2885,"NKU":94,"NMSU":166,"NOLA":2443,"NORF":2450,"NU":77,"NWST":2466,"OAK":2473,"ODU":295,"OHIO":195,"OKST":197,"OMA":2437,"ORE":2483,"ORST":204,"ORU":198,"OSU":194,"OU":201,"PAC":279,"PENN":219,"PEPP":2492,"PFW":2870,"PITT":221,"PORT":2501,"PRES":2506,"PRIN":163,"PROV":2507,"PRST":2502,"PSU":213,"PUR":2509,"PV":2504,"QUC":2511,"QUIN":2514,"RAD":2515,"RGV":292,"RICE":242,"RICH":257,"RID":2520,"RMU":2523,"RUTG":164,"SAC":16,"SAM":2535,"SBU":179,"SC":2579,"SCST":2569,"SCU":2541,"SDAK":233,"SDST":2571,"SDSU":21,"SEA":2547,"SELA":2545,"SEMO":2546,"SF":2539,"SFA":2617,"SHSU":2534,"SHU":2529,"SIE":2561,"SIU":79,"SIUE":2565,"SJSU":23,"SJU":2599,"SLU":139,"SMC":2608,"SMU":2567,"SOU":2582,"SPU":2612,"STAN":24,"STBK":2619,"STET":56,"STMN":2900,"STO":284,"SUU":253,"SYR":183,"TA&M":245,"TAR":2627,"TCU":2628,"TEM":218,"TENN":2633,"TEX":251,"TLSA":202,"TNST":2634,"TNTC":2635,"TOL":2649,"TOW":119,"TROY":2653,"TTU":2641,"TULN":2655,"TXSO":2640,"TXST":326,"UAB":5,"UALB":399,"UAPB":2029,"UCD":302,"UCF":2116,"UCI":300,"UCLA":26,"UCR":27,"UCSB":2540,"UCSD":28,"UGA":61,"UIC":82,"UIW":2916,"UK":96,"UL":309,"ULM":2433,"UMBC":2378,"UMES":2379,"UML":2349,"UNA":2453,"UNC":153,"UNCA":2427,"UNCG":2430,"UNCO":2458,"UNCW":350,"UND":155,"UNF":2454,"UNH":160,"UNI":2460,"UNLV":2439,"UNM":167,"UNT":249,"UPST":2908,"URI":227,"USA":6,"USC":30,"USD":301,"USF":58,"USI":88,"USM":2572,"USU":328,"UTA":250,"UTAH":254,"UTC":236,"UTEP":2638,"UTM":2630,"UTSA":2636,"UTU":3101,"UVA":258,"UVM":261,"UVU":3084,"UWF":2697,"VAL":2674,"VAN":238,"VCU":2670,"VILL":222,"VMI":2678,"VT":259,"W&M":2729,"WAG":2681,"WAKE":154,"WASH":264,"WCU":2717,"WEB":2692,"WGA":2698,"WICH":2724,"WIN":2737,"WIS":275,"WIU":2710,"WKU":98,"WMU":2711,"WOF":2747,"WRST":2750,"WSU":265,"WVU":277,"WYO":2751,"XAV":2752,"YALE":43,"YSU":2754} %}
+{% set _logo = p.logo_url if (p.logo_url is defined and p.logo_url) else '' %}
+{% if not _logo %}
+  {% if p.liga == 'NCAAF' and _ncaa.get(p.abbr) %}{% set _logo = 'https://a.espncdn.com/i/teamlogos/ncaa/500/' ~ _ncaa[p.abbr] ~ '.png' %}
+  {% elif p.liga == 'MLB' %}{% set _logo = 'https://a.espncdn.com/i/teamlogos/mlb/500/' ~ (_mlb_slug.get(p.abbr) or (p.abbr|lower)) ~ '.png' %}
+  {% elif p.liga == 'NFL' %}{% set _logo = 'https://a.espncdn.com/i/teamlogos/nfl/500/' ~ (p.abbr|lower) ~ '.png' %}
+  {% elif p.liga == 'NHL' %}{% set _logo = 'https://a.espncdn.com/i/teamlogos/nhl/500/' ~ (_nhl_slug.get(p.abbr) or (p.abbr|lower)) ~ '.png' %}
+  {% elif p.liga == 'NBA' %}{% set _logo = 'https://a.espncdn.com/i/teamlogos/nba/500/' ~ (_nba_slug.get(p.abbr) or (p.abbr|lower)) ~ '.png' %}
+  {% elif p.liga == 'CBB' and (_cbb.get(p.abbr) or _ncaa.get(p.abbr)) %}{% set _logo = 'https://a.espncdn.com/i/teamlogos/ncaa/500/' ~ (_cbb.get(p.abbr) or _ncaa.get(p.abbr)) ~ '.png' %}
+  {% endif %}
+{% set _ci = p.card_info if p.card_info is defined and p.card_info else {} %}
+{% set _gt = p.game_time_et or p.hora or '' %}
+{% set _gt12 = _gt %}
+{% if _gt and ':' in _gt and 'M' not in _gt %}
+  {% set _hh = _gt.split(':')[0]|int %}
+  {% set _mm = _gt.split(':')[1][:2] %}
+  {% set _ap = 'AM' if _hh < 12 else 'PM' %}
+  {% set _h12 = _hh % 12 %}{% if _h12 == 0 %}{% set _h12 = 12 %}{% endif %}
+  {% set _gt12 = _h12 ~ ':' ~ _mm ~ ' ' ~ _ap %}
+{% endif %}
+{% endif %}
+{# Titular con la linea en Spread/Total (2026-11-03, queja de Alex: la cara decia solo «Spread» y el +14.5 no salia).
+   La linea se compone del dato guardado: mercado primero, con respaldo en pick. Moneyline NO cambia. #}
+{% set _bt = (p.bettype or '')|upper %}
+{% set _bt_label = '' if _bt == 'MONEYLINE' else p.bettype %}
+{% if _bt in ['SPREAD', 'TOTAL'] %}
+{% set _ns = namespace(label='', prev='') %}
+{% for _tok in ((p.mercado or '') ~ ' ' ~ (p.pick or '')).split() %}
+{% if not _ns.label %}
+{% if _bt == 'SPREAD' and _tok|length > 1 and _tok[0] in '+-' and _tok[1:].replace('.', '', 1).isdigit() %}{% set _ns.label = _tok %}
+{% elif _bt == 'TOTAL' and _tok.replace('.', '', 1).isdigit() and _ns.prev in ['Over', 'Under'] %}{% set _ns.label = _ns.prev ~ ' ' ~ _tok %}
+{% elif _bt == 'TOTAL' and _tok.replace('.', '', 1).isdigit() %}{% set _ns.label = _tok %}{% endif %}
+{% endif %}
+{% set _ns.prev = _tok %}
+{% endfor %}
+{% if _ns.label %}{% set _bt_label = _ns.label %}{% endif %}
+{% endif %}
+{# Título grande (arreglo raíz 2026-11-26): bettype llega en MAYÚSCULAS («SPREAD») y las
+   comparaciones de arriba eran con 'Spread'/'Total' → la extracción de la línea nunca corría
+   y el título salía «Baylor Bears SPREAD», sin la línea (foto de Alex). Ya normalizado con
+   |upper: la palabra del mercado NUNCA va en el título — va la LÍNEA (+4.5 / -3.5 / Over 46.5).
+   En totales el título es el pick completo, que ya trae su forma («TCU @ Texas Tech Over 46.5»). #}
+{% set _title = p.pick if (_bt == 'TOTAL' and p.pick) else ((p.team_name or p.abbr) ~ (' ' ~ _bt_label if _bt_label else '')) %}
+{# Titulo de la CARA con nombres CORTOS (2026-11-27, orden de Alex con
+   foto: «Pon los nombres más cortos» — el titulo salia cortado con «…»:
+   «Oregon Ducks @ Maryland Terrapins Ov…»): la escuela sin mascota en
+   universitarios y el apodo en profesionales, via team_short /
+   pick_short de app.py (mapa verificado + respaldo seguro; SOLO
+   display, los datos no se tocan). La hoja de detalle sigue usando
+   _title con el nombre completo. #}
+{% set _title_face = pick_short(p.pick, p.team_name, p.opp_name) if (_bt == 'TOTAL' and p.pick) else (team_short(p.team_name or p.abbr) ~ (' ' ~ _bt_label if _bt_label else '')) %}
+{# Explicación en palabras normales (2026-11-26, orden de Alex: la palabra del
+   mercado NO sale en NINGUNA parte visible y la jugada se explica como la
+   entiende cualquiera): una línea fina generada de la línea de la jugada. #}
+{% set _explain = '' %}
+{% if _bt == 'SPREAD' and _bt_label %}
+{% set _lv = _bt_label|float(0) %}
+{% set _la = _lv|abs %}
+{% if _lv < 0 %}
+{% if (_la % 1) == 0 %}{% set _explain = (p.team_name or p.abbr) ~ ' must win by more than ' ~ (_la|int) %}{% else %}{% set _explain = (p.team_name or p.abbr) ~ ' must win by ' ~ ((_la|int) + 1) ~ ' or more' %}{% endif %}
+{% elif _lv > 0 %}
+{% if (_la % 1) == 0 %}{% set _explain = (p.team_name or p.abbr) ~ ' can lose by up to ' ~ ((_la|int) - 1) ~ ' and this still wins' %}{% else %}{% set _explain = (p.team_name or p.abbr) ~ ' can lose by up to ' ~ (_la|int) ~ ' and this still wins' %}{% endif %}
+{% endif %}
+{% elif _bt == 'TOTAL' and _bt_label %}
+{% set _tn = _bt_label.split()[-1]|float(0) %}
+{% if 'Under' in _bt_label %}{% set _explain = 'Both teams combined must score ' ~ ((_tn|int) - (1 if (_tn % 1) == 0 else 0)) ~ ' or fewer points' %}{% else %}{% set _explain = 'Both teams combined must score ' ~ ((_tn|int) + 1) ~ ' or more points' %}{% endif %}
+{% elif _bt == 'MONEYLINE' %}
+{% set _explain = (p.team_name or p.abbr) ~ ' must win the game' %}
+{% endif %}
+
+<style>
+.v5c-matched{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:1px;color:#000000;background:#5EC98C;padding:4px 9px;border-radius:8px}
+.v5c-btn{flex:1 1 0;min-width:0;text-align:center;font-size:13px;overflow:hidden;font-weight:400;white-space:nowrap;color:#9BA0AC;background:#1D2028;border:1px solid #414553;border-radius:14px;padding:9px 4px;text-decoration:none}
+.v5c-tracked{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;white-space:nowrap;color:#9BA0AC;background:#20232D;border:1px solid #2A3348;border-radius:14px;padding:10px 4px;box-sizing:border-box}
+.v5pop{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:99998;display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+.v5pop[hidden]{display:none}
+.v5pop-in{background:#20232D;border:1px solid #2A3348;border-radius:14px;max-width:400px;width:100%;max-height:75vh;overflow-y:auto;padding:14px 16px;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.v5pop-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.v5pop-t{font-size:15px;font-weight:600;color:#fff;line-height:1.35}
+.v5pop-x{flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#FFFFFF;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.v5pop-row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px}
+.v5pop-k{color:#9BA0AC;flex:none}
+.v5pop-v{color:#fff;font-weight:500;text-align:right}
+.v5pop-v.for{color:#69DC9E}
+.v5pop-v.against{color:#f87171}
+.v5pop-pl{padding:7px 0;border-top:1px solid rgba(255,255,255,.07)}
+.v5pop-nm{font-size:15px;font-weight:600;color:#fff}
+.v5pop-meta{font-size:13px;color:#9BA0AC;margin-top:1px}
+.v5pop-st{color:#f87171;font-weight:600}
+.v5pop-note{font-size:13px;color:#9BA0AC;line-height:1.5;margin-top:8px}
+.v5sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99999;align-items:stretch;justify-content:center;box-sizing:border-box;padding:0}
+.v5sheet-in{background:#20232D;border-radius:0;max-width:520px;width:100%;height:100vh;height:100dvh;overflow:hidden;padding:0;position:relative;color:#FFFFFF;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;flex-direction:column;box-sizing:border-box}
+/* Scroll iOS + barra fija (2026-11-22): el SCROLLER es .v5sheet-scroll,
+   un bloque normal con overflow-y:auto — NUNCA un item flex con alto
+   flexible, porque el layout flex resolvia el alto encogiendo el ticket
+   en vez de desbordar y Safari iOS no scrolleaba (hoja frisada, ticket
+   inalcanzable). .v5sheet-in solo es la columna flex que separa la zona
+   scrolleable de la barra fija inferior (.v5sheet-foot, fuera del
+   scroll, siempre visible — orden de Alex 18:39 ET: «todo se mueve,
+   pero esa ventanita se queda fija»). */
+.v5grab{display:none;width:44px;height:5px;border-radius:8px;background:rgba(255,255,255,.18);margin:0 auto 10px}
+.v5shead{position:static;margin:-12px -16px 2px;padding:12px 16px 6px;background:#20232D;display:flex;gap:10px;align-items:flex-start}
+.v5x{position:static;flex:none;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#FFFFFF;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.v5kick{font-size:11px;font-weight:700;letter-spacing:2px;color:#69DC9E}
+.v5kick.gold{color:#69DC9E}
+.v5stitle{font-size:20px;font-weight:600;color:#fff;margin-top:5px;letter-spacing:-.3px}
+.v5ssub{font-size:13px;color:#9BA0AC;margin-top:3px}
+.v5sexplain{font-size:13px;font-weight:400;color:#9BA0AC;margin-top:3px;line-height:1.4}
+.v5row{display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-top:1px solid rgba(255,255,255,.07)}
+.v5row-k{font-size:15px;font-weight:400;color:#9BA0AC;flex:none}
+.v5row-v{font-size:15px;font-weight:500;color:#fff;text-align:right}
+.v5row-v b{font-weight:600}
+.v5prog{font-size:11px;font-weight:700;letter-spacing:1.3px;color:#69DC9E;border:1px solid rgba(94,201,140,.5);padding:5px 10px;border-radius:8px}
+.v5wu{margin-top:9px;border:1px solid rgba(251,191,36,.3);border-radius:14px;padding:9px 12px}
+.v5wu-h{font-size:11px;font-weight:700;letter-spacing:1.6px;color:#69DC9E;margin-bottom:6px}
+.v5wu-row{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;color:#9BA0AC}
+.v5wu-row b{color:#fff;font-weight:600}
+.v5wu-p{font-size:13px;color:#9BA0AC;line-height:1.55;margin:6px 0 0}
+.v5wu-p b{color:#69DC9E;font-weight:600}
+.v5sheet-scroll>.v5timg{margin-top:10px;border-radius:14px;overflow:hidden;position:relative;background:#20232D}
+.v5timg a{display:block}
+.v5timg img{width:100%;height:auto;display:block}
+.v5big-track{display:block;text-align:center;font-size:15px;font-weight:600;color:#9BA0AC;background:#1D2028;border:1px solid #414553;border-radius:14px;padding:11px 12px;margin-top:0;text-decoration:none;cursor:pointer}
+.v5big-tracked{display:block;text-align:center;font-size:15px;font-weight:600;color:#9BA0AC;background:#1D2028;border:1px solid #414553;border-radius:14px;padding:11px 12px;margin-top:0}
+.v5actions{background:#20232D;padding:8px 0 0;margin-top:8px;position:static}
+.v5sbtns{display:flex;gap:9px;margin-top:9px}
+.tstc-bubble{position:fixed;z-index:100000;background:#20232D;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 11px;font-size:13px;font-weight:300;line-height:1.45;color:#FFFFFF;text-align:center;width:max-content;max-width:260px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.tstc-bubble:after{content:'';position:absolute;top:100%;left:var(--tstc-tail,50%);transform:translateX(-50%);border:6px solid transparent;border-top-color:#2A3348}
+.tstc-bubble.below:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#2A3348}
+/* Tira inferior de track (2026-10-31): confirmación con Change stake / My Bets (sin Undo desde el candado del 2026-11-01) */
+.tst-strip{position:fixed;left:10px;right:10px;bottom:86px;z-index:100001;background:linear-gradient(120deg,#0A1120,#16294D);border:1px solid #2A3F66;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);padding:10px 12px;display:flex;flex-direction:column;gap:8px;color:#FFFFFF;font-size:15px;box-sizing:border-box}
+.tst-strip-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tst-strip-txt b{color:#69DC9E}
+.tst-strip-btns{display:flex;gap:8px;align-items:center}
+.tst-strip-btn{flex:1;text-align:center;font-size:13px;font-weight:600;border-radius:10px;padding:8px 4px;cursor:pointer;text-decoration:none;border:1px solid #414553;background:#1D2028;color:#FFFFFF;box-sizing:border-box}
+.tst-strip-btn.gold{background:#5EC98C;border-color:#5EC98C;color:#000000}
+.tst-strip-x{flex:0 0 auto;width:34px;font-weight:400;color:#FFFFFF}
+.tst-sheet-ov{position:fixed;inset:0;z-index:100002;background:rgba(0,0,0,.66);display:flex;align-items:flex-start;justify-content:center;padding:12dvh 8px 8px;box-sizing:border-box;overflow-y:auto}
+.tst-sheet{background:#20232D;border:1px solid rgba(255,255,255,.14);border-radius:20px;width:100%;max-width:430px;padding:24px 20px 26px;color:#FFFFFF;box-sizing:border-box}
+.tst-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tst-sheet h3{margin:0;font-size:20px;font-weight:800}
+.tst-modal-x{flex:none;background:none;border:none;color:#9BA0AC;font-size:20px;line-height:1;cursor:pointer;padding:2px 4px}
+.tst-modal-pick{font-size:20px;font-weight:800;margin:20px 0 0}
+.tst-modal-sub{font-size:15px;font-weight:300;color:#9BA0AC;margin:5px 0 0}
+.tst-modal-info{margin-top:18px;background:rgba(94,201,140,.09);border:1.5px solid #5EC98C;border-radius:14px;padding:15px 17px}
+.tst-modal-bet{font-size:20px;font-weight:800;color:#69DC9E}
+.tst-modal-units{font-size:15px;font-weight:300;color:#FFFFFF;margin-top:5px}
+.tst-modal-note{font-size:13px;font-weight:300;color:#9BA0AC;margin-top:5px;line-height:1.45}
+.tst-modal-label{font-size:15px;font-weight:400;color:#9BA0AC;margin:20px 0 8px}
+.tst-sheet-field{display:flex;align-items:center;background:#1D2028;border:1px solid #414553;border-radius:14px;padding:0 16px}
+.tst-sheet-field span{font-size:20px;color:#9BA0AC;margin-right:8px}
+.tst-sheet-field input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:20px;font-weight:700;padding:16px 0;min-width:0}
+.tst-modal-btns{display:flex;align-items:center;gap:10px;margin-top:18px}
+.tst-modal-update{flex:1.35;text-align:center;font-size:15px;font-weight:700;border-radius:14px;padding:16px 10px;cursor:pointer;border:none;background:#5EC98C;color:#000000}
+.tst-modal-cancel{flex:1;text-align:center;font-size:15px;font-weight:500;border-radius:14px;padding:16px 10px;cursor:pointer;border:none;background:transparent;color:#9BA0AC}
+.tst-modal-foot{font-size:13px;font-weight:300;color:#9BA0AC;margin:16px 0 0}
+</style>
+<style>
+/* ===== DISENO MINIMAL (2026-11-08; publicado para todos el 2026-11-09) =====
+   Cara nueva de la tarjeta: fondo plano #03141B, borde #051B24, lineas de 1px
+   (sin divisor de muescas ni barra lateral), banda dorada superior con el
+   nivel (grada #14C8B4 -> #14C8B4 -> #14C8B4, texto oscuro #03141B) y
+   tipografia fina de Alex: 800 SOLO en el nombre del equipo; todo lo demas
+   en 300-600. Los demas miembros no reciben ninguna de estas reglas. */
+.v5m-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:14px;padding:9px 12px;border:1px solid rgba(94,201,140,0.28);border-radius:10px;background:none;cursor:pointer;font-family:inherit;text-align:left}
+.v5m-strip-t{font-size:13px;font-weight:500;letter-spacing:.8px;color:#9BA0AC;white-space:nowrap}
+.v5m-strip-n{font-size:15px;font-weight:400;color:#9BA0AC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5m-strip-hint{font-size:13px;font-weight:400;color:#9BA0AC;white-space:nowrap}
+.v5m{position:relative;background:#20232D;border:1px solid #2A3348;border-top:3px solid #5EC98C;border-radius:20px;padding:15px 16px 13px;box-sizing:border-box;width:100%;max-width:100%;margin:0 0 22px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#FFFFFF}
+.v5m::before{content:none !important}
+.v5m-r1{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.v5m-lvl{font-size:11px;font-weight:700;letter-spacing:.14em;color:#9BA0AC;white-space:nowrap}
+.v5m-lvl.plat,.v5m-lvl.vault{color:#FBBF24}
+.v5m-lvl.free,.v5m-lvl.gold{color:#69DC9E}
+.v5m-liga{font-size:11px;font-weight:500;letter-spacing:1.4px;color:#9BA0AC;white-space:nowrap}
+.v5m-head{display:flex;gap:11px;align-items:flex-start}
+.v5m-logo{width:38px;height:38px;object-fit:contain;flex:none;margin-top:1px}
+.v5m-title{font-size:19px;font-weight:650;color:#FFFFFF;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v5m-explain{font-size:13px;font-weight:400;color:#9BA0AC;margin-top:3px;line-height:1.4}
+.v5m-pills{display:inline-flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.v5pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:#9BA0AC;background:#24272F;border:1px solid #414553;border-radius:8px;padding:3px 8px;cursor:pointer;font-family:inherit;white-space:nowrap;line-height:1.25}
+.v5pill-steam{color:#69DC9E;border-color:rgba(94,201,140,.55)}
+.v5m-res{display:inline-block;font-size:11px;font-weight:500;letter-spacing:1.4px;padding:4px 10px;border-radius:8px;margin-top:10px}
+.v5m-live{display:inline-flex;align-items:center;gap:4px;color:#F87171;font-size:11px;font-weight:600;letter-spacing:.12em;margin-top:10px;animation:v5mBlink 1.1s linear infinite}
+.v5m-live-dot{width:6px;height:6px;border-radius:50%;background:#F87171;flex:none}
+@keyframes v5mBlink{0%,100%{opacity:1}50%{opacity:.25}}
+.v5m-res.won{color:#69DC9E;background:rgba(94,201,140,.12)}
+.v5m-res.lost{color:#f87171;background:rgba(248,113,113,.1)}
+.v5m-rows{border-top:1px solid #2A3348;margin-top:11px}
+.v5m-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #2A3348;font-size:13px}
+.v5m-row:last-child{border-bottom:none}
+.v5m-k{color:#9BA0AC;flex:none;font-weight:400}
+.v5m-v{color:#FFFFFF;font-weight:500;text-align:right}
+.v5m-v b{font-weight:650}
+.v5m-green{color:#69DC9E}
+.v5m-tok{display:block;font-size:11px;font-weight:500;color:#69DC9E;margin-top:1px}
+.v5m-tpend{display:block;font-size:11px;font-weight:500;color:#9BA0AC;margin-top:1px}
+.v5m-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:400;color:#9BA0AC;background:none;border:none;padding:2px 0;cursor:pointer;font-family:inherit}
+.v5m-chip-inj{color:#f87171}
+.v5m-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.v5m-btn{flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#FFFFFF;background:#1D2028;border:1px solid #414553;border-radius:10px;padding:10px 2px;text-decoration:none;box-sizing:border-box;cursor:pointer;font-family:inherit}
+.v5m-place{flex:1.3 1 0;background:#5EC98C;border:none;color:#000000;font-weight:700;overflow:visible}
+.v5m-receipt{flex:1 1 0;overflow:visible}
+.v5m-share{flex:0 0 38px;font-size:15px;padding:10px 0}
+.v5m-track{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#FFFFFF;background:#1D2028;border:1px solid #414553;border-radius:10px;padding:10px 2px;text-decoration:none;box-sizing:border-box;cursor:pointer}
+.v5m-tracked{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#9BA0AC;background:#1D2028;border:1px solid #414553;border-radius:10px;padding:10px 2px;box-sizing:border-box}
+/* Hoja de detalle y popup en la misma familia Minimal, SOLO en la vista de
+   Alex: titulo de la hoja = nombre del equipo en 800, resto fino (<=500),
+   fondos #03141B. Sin cambios de estructura, ids ni clases JS. */
+.v5stitle{font-weight:800}
+/* «ML»/«Moneyline» de la hoja un poco más grande que el título (orden de Alex 2026-12-06 ~2:22 PM ET: el ML más grande en todas partes, parejo en todas las tarjetas). */
+.v5stitle .v5s-type{font-size:26px}
+.v5kick{font-weight:500}
+.v5prog{font-weight:500}
+.v5row-v b{font-weight:500}
+.v5wu-h{font-weight:500}
+.v5wu-row b{font-weight:500}
+.v5wu-p b{font-weight:500}
+.v5big-track{font-weight:400}
+.v5big-tracked{font-weight:400}
+.v5pop-t{font-weight:500}
+.v5pop-nm{font-weight:500}
+.v5pop-st{font-weight:500}
+.v5c-matched{font-weight:500}
+.v5c-tracked{font-weight:400;font-size:13px;border-radius:10px}
+.v5sheet-in{background:#20232D}/* FORMA WGT 2026-12-07 (orden de Alex): fondo del panel #20232b medido en vivo en su pantalla de detalle; antes #03141B. */
+.v5shead{background:#20232D}
+.v5actions{background:#20232D}
+/* Barra de botones FIJA al fondo de la hoja (Alex 2026-11-22 18:39 ET):
+   .v5sheet-scroll es la zona que scrollea (mismo fix iOS: bloque +
+   overflow-y:auto + -webkit-overflow-scrolling); .v5sheet-foot vive
+   FUERA del scroll, siempre visible, con fondo propio y borde superior
+   pa' que el contenido no se vea a traves. El ticket es el ultimo
+   elemento DENTRO del scroll y la barra ocupa su propio espacio en la
+   columna flex: el ticket NUNCA queda tapado por la barra. */
+.v5sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 16px;box-sizing:border-box}
+.v5sheet-foot{flex:none;background:#20232D;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
+.v5foot-note{font-size:13px;color:#9BA0AC;line-height:1.5;margin:0}
+.v5sheet-foot .v5actions{background:transparent;padding:8px 0 0;margin-top:0;position:static}
+.v5timg{background:#20232D}
+.v5pop-in{background:#20232D;border-color:#000000}
+/* Bloque BETTING SPLITS del detalle (2026-11-22, aprobado por Alex tras la
+   previa /previa-splits; correccion de forma del mismo dia: UN SOLO fondo
+   plano continuo pa' splits + exchange — nada de cajas dentro de cajas ni
+   bordes internos; las fuentes se separan solo con espacio y tipografia).
+   Datos: p.splits (overlay data-board, splits-board.py). */
+.v5sp{margin-top:14px;background:#20232D;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:13px 14px 11px}
+.v5sp-head{display:flex;align-items:baseline;gap:9px}
+.v5sp-title{font-size:15px;font-weight:700;color:#FFFFFF}
+.v5sp-market{font-size:13px;color:#9BA0AC}
+.v5sp-pill{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:11px;font-weight:600;color:#69DC9E;background:rgba(94,201,140,.10);border:1px solid rgba(94,201,140,.38);border-radius:8px;padding:5px 10px}
+.v5sp-src{display:flex;align-items:baseline;gap:8px;margin-top:15px;flex-wrap:wrap}
+.v5sp-src-name{font-size:15px;font-weight:700;color:#FFFFFF}
+.v5sp-src-note{font-size:13px;color:#9BA0AC}
+.v5sp-team{display:grid;grid-template-columns:86px 1fr;column-gap:10px;margin-top:9px}
+.v5sp-team-name{font-size:13px;font-weight:600;color:#FFFFFF;align-self:center;line-height:1.25}
+.v5sp-rows{display:flex;flex-direction:column;gap:5px}
+.v5sp-row{display:grid;grid-template-columns:48px 1fr 46px;align-items:center;column-gap:9px}
+.v5sp-lab{font-size:13px;color:#9BA0AC}
+.v5sp-track{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.v5sp-fill{height:100%;border-radius:99px;background:#9BA0AC}
+.v5sp-fill.money{background:#5EC98C}
+.v5sp-pct{font-size:13px;font-weight:700;color:#FFFFFF;text-align:right;font-variant-numeric:tabular-nums}
+/* Detalle reordenado como las fotos de Alex (2026-11-22): info de la jugada
+   ARRIBA (panel con rejilla 2x2 y linea opened/now), caja Bet, splits,
+   Line and signals, Game context y el TICKET DE ULTIMO. Tema azul octubre. */
+/* FORMA WGT 2026-12-07 (orden de Alex, «para que terminemos de una vez con esta película»): tarjeta #232730, cuadritos #2A2E3A, verde acento #14C8B4, grises #9AA0A6 — medidos en vivo en su pantalla de detalle (panel #20232b). Orden de los 4 cuadritos igual al de ellos (Price posted, Stake, Posted to members, Placed at) y los 4 DEL MISMO TAMAÑO (regla de Alex); la hora del ticket sigue en su celda junto a Novig. */
+.v5info{margin-top:12px;background:#20232D;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px 14px 12px}
+.v5info-game{font-size:16px;font-weight:600;letter-spacing:-.2px;color:#fff;line-height:1.2}
+.v5info-starts{font-size:13px;font-weight:400;color:#9BA0AC;margin-top:4px}
+.v5info-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:88px 88px;gap:9px;margin-top:12px}/* 2026-12-11 VUELTA 8: filas FIJAS e iguales (88px). Medido en la foto de Alex: arriba 247px, abajo 406px en vivo — grid-auto-rows:1fr NO iguala filas en un grid de alto indefinido (las filas fr se dimensionan por contenido). Con filas explicitas las 4 celdas quedan iguales en vivo y en local. */
+.v5info-cell{background:#2A2E3A;border-radius:8px;padding:10px 12px;text-align:center;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}/* 2026-12-11: contenido centrado vertical en cada cuadrito — antes iba pegado arriba y quedaba un hueco vacío abajo (sobre todo en la fila de abajo), lo que se veía descuadrado. */
+/* 2026-12-11 VUELTA 9: SIN cruz — las divisorias compartidas (border-right/bottom) son las que se descuadraban en vivo; con tarjetas separadas y gap 9px no hay cruz que se pueda correr. El borde EXTERIOR de .v5info sigue casi invisible (rgba(255,255,255,.06)). */
+.v5info-k{font-size:13px;font-weight:400;color:#9BA0AC}
+.v5info-v{font-size:16px;font-weight:500;color:#fff;margin-top:3px;line-height:1.2;min-height:44px}
+.v5info-v .v5info-usd{display:block;font-size:13px;font-weight:500;color:#69DC9E;margin-top:2px}
+.v5info-book{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;justify-content:center}/* 2026-12-11, orden de Alex: «Placed at» y Novig muy despegados — el flex centraba el contenido verticalmente en la caja de 44px (min-height) y el Novig quedaba ~12px más abajo que el valor de la celda vecina; con flex-start queda pegado a la etiqueta como las demás celdas. */
+.v5info-placed{display:block;color:#fff;font-weight:600;font-size:13px;white-space:nowrap;line-height:1.2}
+.v5book-ico{width:20px;height:20px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.v5book-ico img{width:13px;height:13px;border-radius:3px;display:block}
+.v5info-line{margin-top:12px;text-align:center;font-size:13px;color:#9BA0AC}
+.v5info-line b{color:#fff;font-weight:600}
+.v5bet{margin-top:10px;border:1px solid rgba(94,201,140,.55);background:#20232D;border-radius:14px;padding:12px 14px}
+.v5bet-row{display:flex;align-items:center;gap:10px}
+.v5bet-amt{flex:1;min-width:0;font-size:16px !important;font-weight:700 !important;color:#69DC9E !important}
+.v5bet-copy{flex:none;display:inline-flex;align-items:center;gap:6px;background:#1D2028;border:1px solid rgba(94,201,140,.45);color:#69DC9E;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer}
+.v5info-logo{height:30px;width:30px;object-fit:contain;flex:none}
+.v5info-top{display:flex;align-items:center;gap:11px}
+.v5inj-cross{color:#F87171;font-weight:800;flex:none}
+.v5about p{font-size:13px;color:#9BA0AC;line-height:1.55;margin:8px 0 0}
+.v5about p b{color:#FFFFFF;font-weight:600}
+.v5bet-amt{font-size:15px;font-weight:500;color:#69DC9E}
+.v5bet-units{font-size:13px;font-weight:400;color:#FFFFFF;margin-top:3px}
+.v5bet-note{font-size:13px;color:#9BA0AC;margin-top:3px;line-height:1.45}
+.v5sec{margin-top:14px;background:#20232D;border:1px solid rgba(94,201,140,.16);border-radius:14px;padding:13px 14px 11px}
+.v5sec-head{display:flex;align-items:baseline;gap:9px}
+.v5sec-title{font-size:15px;font-weight:700;color:#FFFFFF}
+.v5sec-market{font-size:13px;color:#9BA0AC}
+.v5sec-k{font-size:13px;color:#9BA0AC;margin-top:13px}
+.v5sec-v{font-size:15px;color:#FFFFFF;margin-top:3px;line-height:1.45}
+.v5sec-v b{font-weight:700;color:#fff}
+.v5sec-v .v5sec-note{color:#9BA0AC;font-size:13px}
+.v5inj{display:flex;align-items:baseline;gap:8px;padding:5px 0}
+.v5inj-team{flex:none;width:44px;font-size:13px;font-weight:700;color:#9BA0AC}
+.v5inj-name{flex:1;min-width:0;font-size:15px;color:#FFFFFF}
+.v5inj-pos{color:#9BA0AC;font-size:13px;font-weight:400}
+.v5inj-st{flex:none;font-size:13px;font-weight:700;color:#f87171}
+.v5showall{font-size:13px;font-weight:600;color:#69DC9E;cursor:pointer;list-style:none;margin-top:6px}
+</style>
+{# ===== CARA OFICIAL v8 (2026-12-05, orden de Alex ~7:04 PM ET:
+   «Sí, ponla como la tarjeta oficial pa' todos»): la previa aprobada
+   en vivo por Alex (.v6prev del Dashboard) pasa a ser LA cara de la
+   tarjeta pa' todos los miembros. Misma lógica Jinja, hoja de
+   detalle, popup de chips, scripts y url_for que _play_card_v5.html
+   — SOLO cambia la cara. Los CSS .v8-* viven en diseno_nuevo.html
+   (bloque único donde iba la previa) y las fuentes Oxanium /
+   IBM Plex Sans se cargan ahí mismo.
+   MAPEO DE CAMPOS (todo dato real de la jugada, nada inventado):
+   - Cruce: team_short(equipo) @ team_short(rival), 22px FIJO pa' todas
+     las tarjetas (orden de Alex 2026-12-06 ~2:19 PM ET: el mismo tamaño
+     en todas, sin escalones de achique), una línea.
+   - Fecha/hora: M/D desde el id de la jugada + hora 12h (_gt12);
+     cruz de lesionados SOLO si card_info.injuries existe y el icono
+     de clima SOLO si card_info.weather existe (como la cara actual).
+   - Logos: el del equipo (_logo, misma cadena de mapas de arriba) y
+     el del rival (_logo_opp, espejo con opp_abbr).
+   - Pick: nombre corto de DOS nombres del equipo elegido (team_name
+     si trae ≤2 palabras; si no, team_short) + tipo DELETREADO
+     (Moneyline / Spread con su línea / Over-Under completo en
+     totales) + precio fmt_odds. Jamás «ML»/«O»/«U».
+   - Panel OUR MODEL: WIN% = prob_modelo (rival = 100 − prob), EDGE =
+     p.edge, EV = p.ev, STAKE = stake_monto. Sin prob_modelo no hay
+     panel (como la cara actual sin writeup no enseña numeritos).
+   - Nota derecha: TODAY'S PLAY; WON/LOST con profit si la jugada ya
+     se liquidó (p.resultado) y LIVE NOW si p.live_now — igual que la
+     cara actual.
+   - Botones FUNCIONALES como los de siempre: Place at {casa} con su
+     link (place_url o la casa), Receipt abre la hoja (data-v5-open,
+     solo con comprobante), Track = el trackeo real (tstc-track /
+     ✓ Tracked) y Share = el compartir de siempre. ===== #}
+{% set _logo_opp = '' %}
+{% if p.liga == 'NCAAF' and _ncaa.get(p.opp_abbr) %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/ncaa/500/' ~ _ncaa[p.opp_abbr] ~ '.png' %}
+{% elif p.liga == 'MLB' %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/mlb/500/' ~ (_mlb_slug.get(p.opp_abbr) or ((p.opp_abbr or '')|lower)) ~ '.png' %}
+{% elif p.liga == 'NFL' %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/nfl/500/' ~ ((p.opp_abbr or '')|lower) ~ '.png' %}
+{% elif p.liga == 'NHL' %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/nhl/500/' ~ (_nhl_slug.get(p.opp_abbr) or ((p.opp_abbr or '')|lower)) ~ '.png' %}
+{% elif p.liga == 'NBA' %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/nba/500/' ~ (_nba_slug.get(p.opp_abbr) or ((p.opp_abbr or '')|lower)) ~ '.png' %}
+{% elif p.liga == 'CBB' and (_cbb.get(p.opp_abbr) or _ncaa.get(p.opp_abbr)) %}{% set _logo_opp = 'https://a.espncdn.com/i/teamlogos/ncaa/500/' ~ (_cbb.get(p.opp_abbr) or _ncaa.get(p.opp_abbr)) ~ '.png' %}
+{% endif %}
+{# Loguito de la LIGA junto al cruce, tras el nombre del home (orden de
+   Alex 2026-12-05 ~7:24 PM ET: «donde dice UCLA @ Gonzaga, que ahí al
+   lado donde termina Gonzaga lleve el loguito — si es NBA, NBA; si NHL,
+   NHL»). Fuentes verificadas cargando el 2026-12-05: ligas pro = ESPN
+   CDN (teamlogos/leagues/500); NCAA (CBB y NCAAF) = Wikimedia Commons.
+   Si una URL falla, el onerror del <img> lo quita sin dejar hueco. #}
+{# Colores oficiales de cada equipo pa' la franja (API de equipos
+   de ESPN, bajados el 2026-12-23): pareja (exterior, interior) del
+   degradado de cada mitad — exterior es el color vivo del borde de
+   afuera como en la foto, interior el que muere hacia el centro.
+   Clave LIGA|ABBR con NUESTRA abreviatura; NCAA se resolvio con la
+   misma prioridad de los logos (_cbb y si no _ncaa). Equipo sin
+   color en ESPN (Le Moyne, Southern Indiana): sin entrada, y su
+   mitad cae al fondo oscuro de la franja — jamas un color inventado. #}
+{% set _team_colors = {'CBB|AAMU': ('790000','790000'), 'CBB|ACU': ('592d82','b1b3b3'), 'CBB|AF': ('003594','003594'), 'CBB|AKR': ('c5b783','041e42'), 'CBB|ALA': ('9e1b32','9e1b32'), 'CBB|ALCN': ('46166a','4b0058'), 'CBB|ALST': ('e9a900','0a0a0a'), 'CBB|AMCC': ('007f3e','0067c5'), 'CBB|AMER': ('c41130','c8102e'), 'CBB|APP': ('ffcd00','000000'), 'CBB|APSU': ('8e0b0b','8e0b0b'), 'CBB|ARIZ': ('cc0033','003366'), 'CBB|ARK': ('a32136','a32136'), 'CBB|ARMY': ('d3bc8d','000000'), 'CBB|ARST': ('cc092f','000000'), 'CBB|ASU': ('ffc627','8c1d40'), 'CBB|AUB': ('f26522','002b5c'), 'CBB|BALL': ('ba0c2f','ba0c2f'), 'CBB|BAY': ('ffb81c','154734'), 'CBB|BC': ('dbcca6','8c2232'), 'CBB|BCU': ('e9aa12','7b1831'), 'CBB|BEL': ('c9262d','182142'), 'CBB|BELL': ('000000','000000'), 'CBB|BGSU': ('fd5000','4f2c1d'), 'CBB|BING': ('00614a','00614a'), 'CBB|BOIS': ('d64309','0033a0'), 'CBB|BRAD': ('b70002','c0c0c0'), 'CBB|BRWN': ('949300','411e09'), 'CBB|BRY': ('9f8343','000000'), 'CBB|BSU': ('d64309','0033a0'), 'CBB|BTLR': ('00a3e0','0d1361'), 'CBB|BU': ('cc0000','cc0000'), 'CBB|BUCK': ('00316e','000060'), 'CBB|BUF': ('005bbb','005bbb'), 'CBB|BUFF': ('005bbb','005bbb'), 'CBB|BYU': ('0047ba','002e5d'), 'CBB|CAL': ('ffc72c','041e42'), 'CBB|CAM': ('000000','000000'), 'CBB|CAN': ('dda50f','004a81'), 'CBB|CARK': ('8e959a','a7a9ac'), 'CBB|CBU': ('000080','000080'), 'CBB|CCSU': ('1b49a2','d1d5d8'), 'CBB|CCU': ('a27752','006f71'), 'CBB|CHSO': ('ded090','2e3192'), 'CBB|CHST': ('006700','006700'), 'CBB|CIN': ('e00122','000000'), 'CBB|CIT': ('7badd3','002856'), 'CBB|CLE': ('006633','231f20'), 'CBB|CLEM': ('f56600','f56600'), 'CBB|CLT': ('a49665','005035'), 'CBB|CMU': ('fbab18','4c0027'), 'CBB|COFC': ('9e8959','7a2531'), 'CBB|COL': ('cfb87c','000000'), 'CBB|COLG': ('821019','821019'), 'CBB|COLO': ('cfb87c','000000'), 'CBB|COLU': ('7ba4db','183863'), 'CBB|CONN': ('0c2340','a2aaad'), 'CBB|COPP': ('ffd204','2e3192'), 'CBB|COR': ('b31b1b','b31b1b'), 'CBB|CP': ('eed897','1e4d2b'), 'CBB|CREI': ('6cadde','005ca9'), 'CBB|CSU': ('c8c372','004c23'), 'CBB|CSUB': ('003bab','003bab'), 'CBB|CSUF': ('ff8300','003767'), 'CBB|CSUN': ('b50000','b50000'), 'CBB|DART': ('005730','000000'), 'CBB|DAV': ('e51837','000000'), 'CBB|DAY': ('004b8d','004b8d'), 'CBB|DEL': ('ffd200','00539f'), 'CBB|DEN': ('a8996e','98002e'), 'CBB|DEP': ('2d649c','ce1125'), 'CBB|DETM': ('165b9e','d31733'), 'CBB|DREX': ('ffd65a','020260'), 'CBB|DRKE': ('005596','bec0c2'), 'CBB|DSU': ('009cdb','d51c28'), 'CBB|DUKE': ('00539b','00539b'), 'CBB|DUQ': ('b90b2e','002d62'), 'CBB|ECU': ('ffc72c','582c83'), 'CBB|EIU': ('000000','bebab9'), 'CBB|EKU': ('660819','660819'), 'CBB|ELON': ('b59a57','020303'), 'CBB|EMU': ('006938','006938'), 'CBB|ETAM': ('000000','000000'), 'CBB|ETSU': ('ffc423','002d61'), 'CBB|EVAN': ('ef6f00','663399'), 'CBB|EWU': ('abb4bc','a10022'), 'CBB|FAIR': ('000000','ebebeb'), 'CBB|FAMU': ('f89728','00843d'), 'CBB|FAU': ('003366','cc0000'), 'CBB|FDU': ('72293c','28334a'), 'CBB|FGCU': ('00885a','076c3b'), 'CBB|FIU': ('c3993f','091f3f'), 'CBB|FLA': ('fa4616','0021a5'), 'CBB|FOR': ('830032','909090'), 'CBB|FRES': ('b1102b','13284c'), 'CBB|FSU': ('ceb888','782f40'), 'CBB|FUR': ('582c83','582c83'), 'CBB|GASO': ('041e42','a3aaae'), 'CBB|GAST': ('0039a6','0039a6'), 'CBB|GB': ('006633','006633'), 'CBB|GCU': ('522398','522398'), 'CBB|GMU': ('ecb010','016600'), 'CBB|GONZ': ('c8102e','041e42'), 'CBB|GRAM': ('ffd10a','ee8601'), 'CBB|GT': ('b3a369','b3a369'), 'CBB|GTWN': ('001c58','110e42'), 'CBB|GW': ('e8d2a1','002843'), 'CBB|GWEB': ('c12535','909090'), 'CBB|HALL': ('0857b1','8a8d8f'), 'CBB|HAMP': ('0067ac','0067ac'), 'CBB|HARV': ('990000','dbdbdb'), 'CBB|HAW': ('005737','000000'), 'CBB|HC': ('582c83','582c83'), 'CBB|HCU': ('00539c','00539c'), 'CBB|HOF': ('ffc72c','003594'), 'CBB|HOU': ('c8102e','c8102e'), 'CBB|HOW': ('e51937','003a63'), 'CBB|HPU': ('330072','330072'), 'CBB|IDHO': ('8c6e4a','000000'), 'CBB|IDST': ('e9a126','ef8c00'), 'CBB|ILL': ('ff5f05','13294b'), 'CBB|ILST': ('ffe716','ce1126'), 'CBB|INST': ('00669a','00669a'), 'CBB|IONA': ('f0ab00','6f2c3e'), 'CBB|IOWA': ('fcd116','231f20'), 'CBB|ISU': ('ffc72a','ae192d'), 'CBB|IU': ('970310','970310'), 'CBB|IUIN': ('d59f0f','a81f30'), 'CBB|JAX': ('00523e','00523e'), 'CBB|JKST': ('123297','b5b7ba'), 'CBB|JMU': ('cbb677','450084'), 'CBB|JOES': ('9e1b32','6c6f70'), 'CBB|JXST': ('cc0000','000000'), 'CBB|KC': ('ffc72c','004b87'), 'CBB|KENN': ('fdbb30','0b1315'), 'CBB|KENT': ('eaab00','002664'), 'CBB|KSU': ('330a57','e2e3e4'), 'CBB|KU': ('0051ba','e8000d'), 'CBB|L-MD': ('76a7a0','c9cbca'), 'CBB|LAF': ('a59474','790000'), 'CBB|LAM': ('000000','ebebeb'), 'CBB|LAS': ('ffce00','003356'), 'CBB|LBSU': ('000000','000000'), 'CBB|LEH': ('b69e70','6c2b2a'), 'CBB|LIB': ('b72025','0a254e'), 'CBB|LIN': ('000000','000000'), 'CBB|LIP': ('f6b734','20366c'), 'CBB|LIU': ('ffbf00','50c9f7'), 'CBB|LMU': ('00345b','880029'), 'CBB|LONG': ('003273','9ea2a3'), 'CBB|LOU': ('c9001f','c9001f'), 'CBB|LR': ('ad0000','898d8f'), 'CBB|LSU': ('fdd023','461d76'), 'CBB|LT': ('cb333b','003087'), 'CBB|LUC': ('9d1244','9d1244'), 'CBB|M-OH': ('c41230','c41230'), 'CBB|MAN': ('4f8537','b5b7ba'), 'CBB|MARQ': ('ffcc00','003366'), 'CBB|MASS': ('881c1c','881c1c'), 'CBB|MCN': ('ffd204','00529c'), 'CBB|MD': ('ce1126','ce1126'), 'CBB|ME': ('127dbe','127dbe'), 'CBB|MEM': ('004991','8e908f'), 'CBB|MER': ('ff7f29','080808'), 'CBB|MERC': ('000000','000000'), 'CBB|MIA': ('f47423','035131'), 'CBB|MICH': ('ffcb05','00274c'), 'CBB|MILW': ('ffc20e','000000'), 'CBB|MINN': ('fab41c','5e0a2f'), 'CBB|MISS': ('cf142b','13294b'), 'CBB|MIZ': ('f1b82d','000000'), 'CBB|MOH': ('c41230','c41230'), 'CBB|MONM': ('051844','051844'), 'CBB|MONT': ('751d4a','666666'), 'CBB|MORE': ('fed91a','094fa3'), 'CBB|MORG': ('f47937','014786'), 'CBB|MOST': ('5e0009','5e0009'), 'CBB|MRMK': ('e8c535','2f4f93'), 'CBB|MRSH': ('00b140','000000'), 'CBB|MRST': ('e53730','e53730'), 'CBB|MSM': ('005596','ebebeb'), 'CBB|MSST': ('5d1725','c1c6c8'), 'CBB|MSU': ('173f35','173f35'), 'CBB|MTST': ('bc955c','00205c'), 'CBB|MTSU': ('036eb7','036eb7'), 'CBB|MUR': ('002148','000e00'), 'CBB|MVSU': ('cf2d34','005328'), 'CBB|NAU': ('003976','1b3069'), 'CBB|NAVY': ('b5a67c','00225b'), 'CBB|NCAT': ('004684','0505aa'), 'CBB|NCCU': ('880023','c2c3c0'), 'CBB|NCST': ('cc0000','cc0000'), 'CBB|NCSU': ('cc0000','cc0000'), 'CBB|ND': ('c99700','062340'), 'CBB|NDSU': ('01402a','01402a'), 'CBB|NE': ('cc0001','c2c3c0'), 'CBB|NEB': ('e31937','e31937'), 'CBB|NEV': ('041e42','8a8d8f'), 'CBB|NHVN': ('ffc425','041e42'), 'CBB|NIA': ('69207e','69207e'), 'CBB|NICH': ('c41230','c41230'), 'CBB|NIU': ('c8102e','000000'), 'CBB|NJIT': ('df3e2e','ee3024'), 'CBB|NKU': ('ffc82e','000000'), 'CBB|NMSU': ('7e141b','231f20'), 'CBB|NOLA': ('fdd023','461d7c'), 'CBB|NORF': ('fdb813','0c8968'), 'CBB|NU': ('492f92','492f92'), 'CBB|NWST': ('ed6118','492f91'), 'CBB|OAK': ('bc955c','04091c'), 'CBB|ODU': ('a1d2f1','003768'), 'CBB|OHIO': ('154734','154734'), 'CBB|OKST': ('fe5c00','000000'), 'CBB|OMA': ('e3193e','474648'), 'CBB|ORE': ('fff41b','00934b'), 'CBB|ORST': ('dc4405','000000'), 'CBB|ORU': ('dac792','002462'), 'CBB|OSU': ('ba0c2f','a8adb4'), 'CBB|OU': ('990000','990000'), 'CBB|PAC': ('f47820','c2c3c0'), 'CBB|PENN': ('a6163d','082a74'), 'CBB|PEPP': ('dc762f','003a72'), 'CBB|PFW': ('cfb991','000000'), 'CBB|PITT': ('ffb81c','003594'), 'CBB|PORT': ('a8b3ba','330072'), 'CBB|PRES': ('194896','990134'), 'CBB|PRIN': ('ff6000','000000'), 'CBB|PROV': ('000000','a3a19e'), 'CBB|PRST': ('00311e','ebebeb'), 'CBB|PSU': ('061440','061440'), 'CBB|PUR': ('ceb888','000000'), 'CBB|PV': ('eaaa00','582c83'), 'CBB|QUC': ('857040','192c66'), 'CBB|QUIN': ('041b43','041b43'), 'CBB|RAD': ('bc1515','c2c3c0'), 'CBB|RGV': ('e1732d','dc6000'), 'CBB|RICE': ('00205b','c1c6c8'), 'CBB|RICH': ('b90b2e','9e0712'), 'CBB|RID': ('a80532','ebebeb'), 'CBB|RMU': ('a21d2b','00214d'), 'CBB|RUTG': ('ce0e2d','ce0e2d'), 'CBB|SAC': ('cdb97d','00573c'), 'CBB|SAM': ('005485','bc0023'), 'CBB|SBU': ('70261d','70261d'), 'CBB|SC': ('73000a','000000'), 'CBB|SCST': ('104897','7d1315'), 'CBB|SCU': ('690b0b','101010'), 'CBB|SDAK': ('cd1241','cd1241'), 'CBB|SDST': ('ffd100','0033a0'), 'CBB|SDSU': ('a6192e','000000'), 'CBB|SEA': ('bf2e1a','c2c3c0'), 'CBB|SELA': ('ffc72c','215732'), 'CBB|SEMO': ('c8102e','000000'), 'CBB|SF': ('005a36','005a36'), 'CBB|SFA': ('393996','bec0c2'), 'CBB|SHSU': ('f56423','f56423'), 'CBB|SHU': ('c29472','a40012'), 'CBB|SIE': ('eea60f','037961'), 'CBB|SIU': ('85283d','c2c3c0'), 'CBB|SIUE': ('eb1c23','080808'), 'CBB|SJSU': ('ffb81a','0038a8'), 'CBB|SJU': ('d10000','101010'), 'CBB|SLU': ('00539c','ebebeb'), 'CBB|SMC': ('d80024','003057'), 'CBB|SMU': ('0033a1','a80000'), 'CBB|SOU': ('ffc82d','004b97'), 'CBB|SPU': ('004cc2','004cc2'), 'CBB|STAN': ('8c1515','8c1515'), 'CBB|STBK': ('990000','990000'), 'CBB|STET': ('56854e','0a5640'), 'CBB|STMN': ('000000','000000'), 'CBB|STO': ('000000','000000'), 'CBB|SUU': ('c72026','000000'), 'CBB|SYR': ('ff431b','000e54'), 'CBB|TA&M': ('500000','500000'), 'CBB|TAMU': ('500000','500000'), 'CBB|TAR': ('000000','000000'), 'CBB|TCU': ('4d1979','4d1979'), 'CBB|TEM': ('a41e35','a41e35'), 'CBB|TENN': ('ff8200','ff8200'), 'CBB|TEX': ('af5c37','af5c37'), 'CBB|TLSA': ('d0b787','003595'), 'CBB|TNST': ('171796','171796'), 'CBB|TNTC': ('ffde00','5a4099'), 'CBB|TOL': ('ffcd00','0b2240'), 'CBB|TOW': ('ffc229','ffc229'), 'CBB|TROY': ('862633','b1b1b1'), 'CBB|TTU': ('da291c','000000'), 'CBB|TULN': ('418fde','006747'), 'CBB|TULSA': ('d0b787','003595'), 'CBB|TXSO': ('860038','860038'), 'CBB|TXST': ('6a5638','501214'), 'CBB|UAB': ('fdb913','1a5632'), 'CBB|UALB': ('3d2777','3d2777'), 'CBB|UAPB': ('eaaa00','e0aa0f'), 'CBB|UCD': ('002855','c3c4c6'), 'CBB|UCF': ('b4a169','000000'), 'CBB|UCI': ('fec52e','002b5c'), 'CBB|UCLA': ('f2a900','2774ae'), 'CBB|UCR': ('14234f','14234f'), 'CBB|UCSB': ('febc11','1e1840'), 'CBB|UCSD': ('ffcd00','000000'), 'CBB|UGA': ('ba0c2f','2c2a29'), 'CBB|UIC': ('d50032','001e62'), 'CBB|UIW': ('000000','080808'), 'CBB|UK': ('0033a0','0033a0'), 'CBB|UL': ('ce181e','000000'), 'CBB|ULL': ('ce181e','000000'), 'CBB|ULM': ('fdb913','840029'), 'CBB|UMASS': ('881c1c','881c1c'), 'CBB|UMBC': ('ad860a','000000'), 'CBB|UMES': ('5c2301','b5b7ba'), 'CBB|UML': ('00529c','cf1f2f'), 'CBB|UNA': ('663399','663399'), 'CBB|UNC': ('7bafd4','13294b'), 'CBB|UNCA': ('003da5','003da5'), 'CBB|UNCG': ('ffd90a','003559'), 'CBB|UNCO': ('ffc533','13558d'), 'CBB|UNCW': ('ffda00','00665e'), 'CBB|UND': ('00a26b','c2c3c0'), 'CBB|UNF': ('004b8d','babcbe'), 'CBB|UNH': ('004990','c3c4c6'), 'CBB|UNI': ('473282','473282'), 'CBB|UNLV': ('cf0a2c','cac8c8'), 'CBB|UNM': ('ba0c2f','a7a8aa'), 'CBB|UNT': ('068f33','068f33'), 'CBB|UPST': ('008545','000000'), 'CBB|URI': ('5ab3e8','091f3f'), 'CBB|USA': ('bf0d3e','00205b'), 'CBB|USC': ('ffc72c','9d2235'), 'CBB|USD': ('2f99d4','2f99d4'), 'CBB|USF': ('cfc493','006747'), 'CBB|USM': ('ffc72c','231f20'), 'CBB|USU': ('0f2439','0f2439'), 'CBB|UTA': ('f58024','004b7c'), 'CBB|UTAH': ('be0000','be0000'), 'CBB|UTC': ('dca71d','00386b'), 'CBB|UTEP': ('ff8200','041e42'), 'CBB|UTM': ('ff6700','102a5c'), 'CBB|UTSA': ('f15a22','0c2340'), 'CBB|UTU': ('000000','000000'), 'CBB|UVA': ('f84c1e','232d4b'), 'CBB|UVM': ('ffc72c','154734'), 'CBB|UVU': ('e1c736','004812'), 'CBB|UWF': ('03b186','087dc2'), 'CBB|VAL': ('794500','794500'), 'CBB|VAN': ('cfae70','000000'), 'CBB|VCU': ('ffaf00','000000'), 'CBB|VILL': ('13b5ea','00205b'), 'CBB|VMI': ('ae122a','000000'), 'CBB|VT': ('cf4520','6a2c3e'), 'CBB|W&M': ('f0b323','115740'), 'CBB|WAG': ('00483a','00483a'), 'CBB|WAKE': ('ceb888','2c2a29'), 'CBB|WASH': ('e8d3a2','33006f'), 'CBB|WCU': ('bf9e70','492f91'), 'CBB|WEB': ('18005a','ebebeb'), 'CBB|WGA': ('db1a21','0033a1'), 'CBB|WICH': ('ffcd00','27251f'), 'CBB|WIN': ('fdb41e','9e0b0e'), 'CBB|WIS': ('a00000','a00000'), 'CBB|WIU': ('ffc90a','4e1e8a'), 'CBB|WKU': ('e13a3e','e13a3e'), 'CBB|WMU': ('f1c500','532e1f'), 'CBB|WOF': ('533b22','533b22'), 'CBB|WRST': ('cba052','cba052'), 'CBB|WSU': ('a60f2d','4d4d4d'), 'CBB|WVU': ('eaaa00','002855'), 'CBB|WYO': ('ffc425','492f24'), 'CBB|XAV': ('21304e','a5a7a8'), 'CBB|YALE': ('286dc0','004a81'), 'CBB|YSU': ('e51935','690717'), 'MLB|ARI': ('aa182c','000000'), 'MLB|ATH': ('efb21e','003831'), 'MLB|ATL': ('ba0c2f','0c2340'), 'MLB|BAL': ('df4601','000000'), 'MLB|BOS': ('bd3039','0d2b56'), 'MLB|CHC': ('cc3433','0e3386'), 'MLB|CHW': ('c4ced4','000000'), 'MLB|CIN': ('c6011f','c6011f'), 'MLB|CLE': ('e31937','002b5c'), 'MLB|COL': ('33006f','000000'), 'MLB|DET': ('ff4713','0a2240'), 'MLB|HOU': ('eb6e1f','002d62'), 'MLB|KC': ('7ab2dd','004687'), 'MLB|LAA': ('c4ced4','ba0021'), 'MLB|LAD': ('005a9c','005a9c'), 'MLB|MIA': ('00a3e0','000000'), 'MLB|MIL': ('ffc72c','13294b'), 'MLB|MIN': ('e20e32','031f40'), 'MLB|NYM': ('ff5910','002d72'), 'MLB|NYY': ('c4ced4','132448'), 'MLB|PHI': ('e81828','003278'), 'MLB|PIT': ('fdb827','000000'), 'MLB|SD': ('ffc425','2f241d'), 'MLB|SEA': ('005c5c','0c2c56'), 'MLB|SF': ('fd5a1e','000000'), 'MLB|STL': ('be0a14','001541'), 'MLB|TB': ('8fbce6','092c5c'), 'MLB|TEX': ('c0111f','003278'), 'MLB|TOR': ('6cace5','134a8e'), 'MLB|WSH': ('ab0003','11225b'), 'NBA|ATL': ('fdb927','c8102e'), 'NBA|BKN': ('000000','000000'), 'NBA|BOS': ('008348','008348'), 'NBA|CHA': ('008ca8','1d1060'), 'NBA|CHI': ('ce1141','000000'), 'NBA|CLE': ('bc945c','860038'), 'NBA|DAL': ('bbc4ca','0064b1'), 'NBA|DEN': ('fec524','0e2240'), 'NBA|DET': ('1d428a','c8102e'), 'NBA|GSW': ('fdb927','1d428a'), 'NBA|HOU': ('ce0e2d','000000'), 'NBA|IND': ('ffd520','0c2340'), 'NBA|LAC': ('c8102e','12173f'), 'NBA|LAL': ('fdb927','552583'), 'NBA|MEM': ('5d76a9','12173f'), 'NBA|MIA': ('98002e','000000'), 'NBA|MIL': ('eee1c6','00471b'), 'NBA|MIN': ('79bc43','266092'), 'NBA|NOP': ('b4975a','0a2240'), 'NBA|NYK': ('f58426','1d428a'), 'NBA|OKC': ('007ac1','ef3b24'), 'NBA|ORL': ('0150b5','9ca0a3'), 'NBA|PHI': ('e01234','1d428a'), 'NBA|PHX': ('e56020','29127a'), 'NBA|POR': ('e03a3e','000000'), 'NBA|SAC': ('6a7a82','5a2d81'), 'NBA|SAS': ('c4ced4','000000'), 'NBA|TOR': ('d91244','000000'), 'NBA|UTA': ('79a3dc','4e008e'), 'NBA|WAS': ('e31837','002b5c'), 'NCAAF|AF': ('003594','003594'), 'NCAAF|AKR': ('c5b783','041e42'), 'NCAAF|ALA': ('9e1b32','9e1b32'), 'NCAAF|APP': ('ffcd00','000000'), 'NCAAF|ARIZ': ('cc0033','003366'), 'NCAAF|ARK': ('a32136','a32136'), 'NCAAF|ARMY': ('d3bc8d','000000'), 'NCAAF|ASU': ('ffc627','8c1d40'), 'NCAAF|AUB': ('f26522','002b5c'), 'NCAAF|BALL': ('ba0c2f','ba0c2f'), 'NCAAF|BAY': ('ffb81c','154734'), 'NCAAF|BC': ('dbcca6','8c2232'), 'NCAAF|BGSU': ('fd5000','4f2c1d'), 'NCAAF|BSU': ('d64309','0033a0'), 'NCAAF|BUFF': ('005bbb','005bbb'), 'NCAAF|BYU': ('0047ba','002e5d'), 'NCAAF|CAL': ('ffc72c','041e42'), 'NCAAF|CCU': ('a27752','006f71'), 'NCAAF|CIN': ('e00122','000000'), 'NCAAF|CLEM': ('f56600','f56600'), 'NCAAF|CMU': ('fbab18','4c0027'), 'NCAAF|COL': ('cfb87c','000000'), 'NCAAF|CSU': ('c8c372','004c23'), 'NCAAF|DUKE': ('00539b','00539b'), 'NCAAF|ECU': ('ffc72c','582c83'), 'NCAAF|EMU': ('006938','006938'), 'NCAAF|FAU': ('003366','cc0000'), 'NCAAF|FIU': ('c3993f','091f3f'), 'NCAAF|FLA': ('fa4616','0021a5'), 'NCAAF|FRES': ('b1102b','13284c'), 'NCAAF|FSU': ('ceb888','782f40'), 'NCAAF|GASO': ('041e42','a3aaae'), 'NCAAF|GT': ('b3a369','b3a369'), 'NCAAF|HAW': ('005737','000000'), 'NCAAF|HOU': ('c8102e','c8102e'), 'NCAAF|IOWA': ('fcd116','231f20'), 'NCAAF|ISU': ('ffc72a','ae192d'), 'NCAAF|IU': ('970310','970310'), 'NCAAF|JMU': ('cbb677','450084'), 'NCAAF|KENT': ('eaab00','002664'), 'NCAAF|KSU': ('330a57','e2e3e4'), 'NCAAF|KU': ('0051ba','e8000d'), 'NCAAF|LIB': ('b72025','0a254e'), 'NCAAF|LOU': ('c9001f','c9001f'), 'NCAAF|LSU': ('fdd023','461d76'), 'NCAAF|MEM': ('004991','8e908f'), 'NCAAF|MIA': ('f47423','035131'), 'NCAAF|MICH': ('ffcb05','00274c'), 'NCAAF|MINN': ('fab41c','5e0a2f'), 'NCAAF|MISS': ('cf142b','13294b'), 'NCAAF|MOH': ('c41230','c41230'), 'NCAAF|MRSH': ('00b140','000000'), 'NCAAF|MSST': ('5d1725','c1c6c8'), 'NCAAF|MTSU': ('036eb7','036eb7'), 'NCAAF|NAVY': ('b5a67c','00225b'), 'NCAAF|NCST': ('cc0000','cc0000'), 'NCAAF|ND': ('c99700','062340'), 'NCAAF|NEB': ('e31937','e31937'), 'NCAAF|NEV': ('041e42','8a8d8f'), 'NCAAF|NIU': ('c8102e','000000'), 'NCAAF|OHIO': ('154734','154734'), 'NCAAF|OKST': ('fe5c00','000000'), 'NCAAF|ORE': ('fff41b','00934b'), 'NCAAF|OSU': ('ba0c2f','a8adb4'), 'NCAAF|OU': ('990000','990000'), 'NCAAF|PITT': ('ffb81c','003594'), 'NCAAF|PSU': ('061440','061440'), 'NCAAF|RICE': ('00205b','c1c6c8'), 'NCAAF|SDSU': ('a6192e','000000'), 'NCAAF|SJSU': ('ffb81a','0038a8'), 'NCAAF|SMU': ('0033a1','a80000'), 'NCAAF|SYR': ('ff431b','000e54'), 'NCAAF|TAMU': ('500000','500000'), 'NCAAF|TCU': ('4d1979','4d1979'), 'NCAAF|TEM': ('a41e35','a41e35'), 'NCAAF|TENN': ('ff8200','ff8200'), 'NCAAF|TEX': ('af5c37','af5c37'), 'NCAAF|TOL': ('ffcd00','0b2240'), 'NCAAF|TROY': ('862633','b1b1b1'), 'NCAAF|TTU': ('da291c','000000'), 'NCAAF|TULN': ('418fde','006747'), 'NCAAF|TULSA': ('d0b787','003595'), 'NCAAF|TXST': ('6a5638','501214'), 'NCAAF|UAB': ('fdb913','1a5632'), 'NCAAF|UCF': ('b4a169','000000'), 'NCAAF|UCLA': ('f2a900','2774ae'), 'NCAAF|UGA': ('ba0c2f','2c2a29'), 'NCAAF|ULL': ('ce181e','000000'), 'NCAAF|UMASS': ('881c1c','881c1c'), 'NCAAF|UNC': ('7bafd4','13294b'), 'NCAAF|UNLV': ('cf0a2c','cac8c8'), 'NCAAF|UNM': ('ba0c2f','a7a8aa'), 'NCAAF|USC': ('ffc72c','9d2235'), 'NCAAF|USF': ('cfc493','006747'), 'NCAAF|USU': ('0f2439','0f2439'), 'NCAAF|UTAH': ('be0000','be0000'), 'NCAAF|UTEP': ('ff8200','041e42'), 'NCAAF|UTSA': ('f15a22','0c2340'), 'NCAAF|UVA': ('f84c1e','232d4b'), 'NCAAF|VT': ('cf4520','6a2c3e'), 'NCAAF|WKU': ('e13a3e','e13a3e'), 'NCAAF|WMU': ('f1c500','532e1f'), 'NCAAF|WVU': ('eaaa00','002855'), 'NCAAF|WYO': ('ffc425','492f24'), 'NFL|ARI': ('a40227','a40227'), 'NFL|ATL': ('a71930','000000'), 'NFL|BAL': ('29126f','000000'), 'NFL|BUF': ('d50a0a','00338d'), 'NFL|CAR': ('0085ca','000000'), 'NFL|CHI': ('e64100','0b1c3a'), 'NFL|CIN': ('fb4f14','000000'), 'NFL|CLE': ('ff3c00','472a08'), 'NFL|DAL': ('002a5c','b0b7bc'), 'NFL|DEN': ('fc4c02','0a2343'), 'NFL|DET': ('0076b6','bbbbbb'), 'NFL|GB': ('ffb612','204e32'), 'NFL|HOU': ('eb0028','021018'), 'NFL|IND': ('003b75','003b75'), 'NFL|JAX': ('d7a22a','007487'), 'NFL|KC': ('ffb612','e31837'), 'NFL|LAC': ('ffc20e','0080c6'), 'NFL|LAR': ('ffd100','003594'), 'NFL|LV': ('000000','a5acaf'), 'NFL|MIA': ('008e97','fc4c02'), 'NFL|MIN': ('ffc62f','4f2683'), 'NFL|NE': ('c60c30','002a5c'), 'NFL|NO': ('d3bc8d','000000'), 'NFL|NYG': ('c9243f','003c7f'), 'NFL|NYJ': ('115740','115740'), 'NFL|PHI': ('06424d','000000'), 'NFL|PIT': ('ffb612','000000'), 'NFL|SEA': ('69be28','002a5c'), 'NFL|SF': ('b3995d','aa0000'), 'NFL|TB': ('bd1c36','3e3a35'), 'NFL|TEN': ('4495d2','001532'), 'NFL|WAS': ('ffb612','5a1414'), 'NHL|ANA': ('fc4c02','000000'), 'NHL|BOS': ('fdb71a','231f20'), 'NHL|BUF': ('fdb71a','00468b'), 'NHL|CAR': ('e30426','000000'), 'NHL|CBJ': ('e31937','002d62'), 'NHL|CGY': ('dd1a32','000000'), 'NHL|CHI': ('e31937','000000'), 'NHL|COL': ('005ea3','860038'), 'NHL|DAL': ('20864c','000000'), 'NHL|DET': ('e30526','e30526'), 'NHL|EDM': ('ff4c00','00205b'), 'NHL|FLA': ('e51937','002d62'), 'NHL|LA': ('121212','a2aaad'), 'NHL|MIN': ('124734','ae122a'), 'NHL|MTL': ('c41230','013a81'), 'NHL|NJ': ('e30b2b','000000'), 'NHL|NSH': ('fdba31','002d62'), 'NHL|NYI': ('f47d31','00529b'), 'NHL|NYR': ('0056ae','e51937'), 'NHL|OTT': ('b79257','dd1a32'), 'NHL|PHI': ('fe5823','000000'), 'NHL|PIT': ('fdb71a','000000'), 'NHL|SEA': ('a3dce4','000d33'), 'NHL|SJ': ('00788a','070707'), 'NHL|STL': ('fdb71a','0070b9'), 'NHL|TB': ('003e7e','003e7e'), 'NHL|TOR': ('003e7e','003e7e'), 'NHL|UTA': ('7ab2e1','000000'), 'NHL|VAN': ('008752','003e7e'), 'NHL|VGK': ('b4975a','344043'), 'NHL|WPG': ('c41230','002d62'), 'NHL|WSH': ('d71830','0b1f41'), 'WNBA|ATL': ('5091cc','e31837'), 'WNBA|CHI': ('ffd520','5091cd'), 'WNBA|DAL': ('c4d600','002b5c'), 'WNBA|GS': ('b38fcf','000000'), 'WNBA|HOU': ('ce0e2d','0c2340'), 'WNBA|IND': ('e03a3e','002d62'), 'WNBA|LA': ('fdb927','552583'), 'WNBA|LV': ('000000','a7a8aa'), 'WNBA|MIN': ('79bc43','266092'), 'WNBA|NY': ('86cebc','000000'), 'WNBA|PHX': ('fa4b0a','3c286e'), 'WNBA|POR': ('cee5eb','000000'), 'WNBA|SEA': ('fee11a','2c5235'), 'WNBA|TOR': ('33476d','7b1b38'), 'WNBA|WSH': ('e03a3e','002b5c')} %}
+{# Factores de ALTO OPTICO de la franja (medidos el 2026-12-23 de los
+   PNG reales de ESPN): factor = alto util del logo de los Pacers /
+   alto util del equipo, pa' que TODOS los logos de la franja salgan
+   con el mismo alto optico (la medida de los Pacers que pidio Alex);
+   sin factor medido manda el _mls de siempre. #}
+{% set _fh = {'CBB|AAMU': 0.93, 'CBB|ACU': 1.24, 'CBB|AF': 0.93, 'CBB|AKR': 1.71, 'CBB|ALA': 0.93, 'CBB|ALCN': 1.01, 'CBB|ALST': 1.91, 'CBB|AMCC': 0.94, 'CBB|AMER': 0.98, 'CBB|APP': 0.93, 'CBB|APSU': 0.91, 'CBB|ARIZ': 1.0, 'CBB|ARK': 2.13, 'CBB|ARMY': 0.93, 'CBB|ARST': 0.87, 'CBB|ASU': 0.93, 'CBB|AUB': 1.06, 'CBB|BALL': 0.93, 'CBB|BAY': 0.93, 'CBB|BC': 1.03, 'CBB|BCU': 0.93, 'CBB|BEL': 0.9, 'CBB|BELL': 0.93, 'CBB|BGSU': 1.0, 'CBB|BING': 1.04, 'CBB|BOIS': 1.12, 'CBB|BRAD': 0.93, 'CBB|BRWN': 0.93, 'CBB|BRY': 1.06, 'CBB|BSU': 1.12, 'CBB|BTLR': 0.97, 'CBB|BU': 1.16, 'CBB|BUCK': 1.3, 'CBB|BUF': 0.96, 'CBB|BUFF': 0.96, 'CBB|BYU': 1.5, 'CBB|CAL': 1.17, 'CBB|CAM': 1.62, 'CBB|CAN': 0.9, 'CBB|CARK': 1.29, 'CBB|CBU': 2.36, 'CBB|CCSU': 0.86, 'CBB|CCU': 0.93, 'CBB|CHSO': 1.29, 'CBB|CHST': 0.97, 'CBB|CIN': 0.93, 'CBB|CIT': 1.05, 'CBB|CLE': 0.86, 'CBB|CLEM': 0.97, 'CBB|CLT': 0.93, 'CBB|CMU': 1.3, 'CBB|COFC': 0.93, 'CBB|COL': 1.27, 'CBB|COLG': 1.0, 'CBB|COLO': 1.27, 'CBB|COLU': 0.93, 'CBB|CONN': 0.93, 'CBB|COPP': 1.46, 'CBB|COR': 0.93, 'CBB|CP': 0.88, 'CBB|CREI': 0.93, 'CBB|CSU': 0.93, 'CBB|CSUB': 1.31, 'CBB|CSUF': 0.93, 'CBB|CSUN': 0.93, 'CBB|DART': 0.93, 'CBB|DAV': 0.93, 'CBB|DAY': 1.45, 'CBB|DEL': 1.34, 'CBB|DEN': 2.6, 'CBB|DEP': 0.93, 'CBB|DETM': 1.24, 'CBB|DREX': 1.19, 'CBB|DRKE': 0.93, 'CBB|DSU': 1.04, 'CBB|DUKE': 1.05, 'CBB|DUQ': 0.93, 'CBB|ECU': 0.93, 'CBB|EIU': 1.1, 'CBB|EKU': 2.6, 'CBB|ELON': 0.93, 'CBB|EMU': 0.93, 'CBB|ETAM': 0.93, 'CBB|ETSU': 0.94, 'CBB|EVAN': 1.13, 'CBB|EWU': 0.92, 'CBB|FAIR': 1.05, 'CBB|FAMU': 1.25, 'CBB|FAU': 1.63, 'CBB|FDU': 1.01, 'CBB|FGCU': 1.21, 'CBB|FIU': 0.93, 'CBB|FLA': 1.49, 'CBB|FOR': 0.93, 'CBB|FRES': 1.3, 'CBB|FSU': 0.93, 'CBB|FUR': 0.93, 'CBB|GASO': 1.58, 'CBB|GAST': 1.15, 'CBB|GB': 1.23, 'CBB|GCU': 2.58, 'CBB|GMU': 1.2, 'CBB|GONZ': 1.17, 'CBB|GRAM': 1.44, 'CBB|GT': 1.48, 'CBB|GTWN': 1.02, 'CBB|GW': 1.36, 'CBB|GWEB': 1.02, 'CBB|HALL': 0.86, 'CBB|HAMP': 1.16, 'CBB|HARV': 0.93, 'CBB|HAW': 1.23, 'CBB|HC': 0.93, 'CBB|HCU': 0.93, 'CBB|HOF': 1.16, 'CBB|HOU': 0.98, 'CBB|HOW': 1.08, 'CBB|HPU': 1.58, 'CBB|IDHO': 0.93, 'CBB|IDST': 0.95, 'CBB|ILL': 0.93, 'CBB|ILST': 1.52, 'CBB|INST': 1.06, 'CBB|IONA': 1.21, 'CBB|IOWA': 1.47, 'CBB|ISU': 1.35, 'CBB|IU': 0.93, 'CBB|IUIN': 0.97, 'CBB|JAX': 1.54, 'CBB|JKST': 1.47, 'CBB|JMU': 2.6, 'CBB|JOES': 1.31, 'CBB|JXST': 1.35, 'CBB|KC': 0.98, 'CBB|KENN': 0.99, 'CBB|KENT': 1.61, 'CBB|KSU': 1.25, 'CBB|KU': 1.06, 'CBB|L-MD': 0.93, 'CBB|LAF': 1.0, 'CBB|LAM': 0.97, 'CBB|LAS': 0.96, 'CBB|LBSU': 0.94, 'CBB|LEH': 1.05, 'CBB|LEM': 1.74, 'CBB|LIB': 1.03, 'CBB|LIN': 1.26, 'CBB|LIP': 0.92, 'CBB|LIU': 0.93, 'CBB|LMU': 2.06, 'CBB|LONG': 1.57, 'CBB|LOU': 0.93, 'CBB|LR': 0.93, 'CBB|LSU': 2.6, 'CBB|LT': 1.03, 'CBB|LUC': 1.16, 'CBB|M-OH': 1.23, 'CBB|MAN': 1.03, 'CBB|MARQ': 1.07, 'CBB|MASS': 1.14, 'CBB|MCN': 0.93, 'CBB|MD': 0.93, 'CBB|ME': 1.21, 'CBB|MEM': 1.07, 'CBB|MER': 1.23, 'CBB|MERC': 0.98, 'CBB|MIA': 1.51, 'CBB|MICH': 1.29, 'CBB|MILW': 2.42, 'CBB|MINN': 1.56, 'CBB|MISS': 1.02, 'CBB|MIZ': 1.64, 'CBB|MOH': 1.23, 'CBB|MONM': 1.17, 'CBB|MONT': 1.27, 'CBB|MORE': 0.88, 'CBB|MORG': 0.97, 'CBB|MOST': 1.06, 'CBB|MRMK': 1.23, 'CBB|MRSH': 1.43, 'CBB|MRST': 0.98, 'CBB|MSM': 1.73, 'CBB|MSST': 1.69, 'CBB|MSU': 0.93, 'CBB|MTST': 1.24, 'CBB|MTSU': 1.63, 'CBB|MUR': 0.93, 'CBB|MVSU': 0.93, 'CBB|NAU': 1.54, 'CBB|NAVY': 0.93, 'CBB|NCAT': 0.9, 'CBB|NCCU': 1.96, 'CBB|NCST': 0.93, 'CBB|NCSU': 0.93, 'CBB|ND': 1.03, 'CBB|NDSU': 1.87, 'CBB|NE': 0.93, 'CBB|NEB': 0.93, 'CBB|NEV': 1.46, 'CBB|NHVN': 1.12, 'CBB|NIA': 2.14, 'CBB|NICH': 1.78, 'CBB|NIU': 0.96, 'CBB|NJIT': 1.08, 'CBB|NKU': 1.53, 'CBB|NMSU': 1.27, 'CBB|NOLA': 0.93, 'CBB|NORF': 0.93, 'CBB|NU': 0.93, 'CBB|NWST': 0.86, 'CBB|OAK': 1.1, 'CBB|ODU': 1.14, 'CBB|OHIO': 1.84, 'CBB|OKST': 1.8, 'CBB|OMA': 0.94, 'CBB|ORE': 1.13, 'CBB|ORST': 1.66, 'CBB|ORU': 1.57, 'CBB|OSU': 0.94, 'CBB|OU': 0.93, 'CBB|PAC': 1.34, 'CBB|PENN': 0.93, 'CBB|PEPP': 0.93, 'CBB|PFW': 0.93, 'CBB|PITT': 1.65, 'CBB|PORT': 0.97, 'CBB|PRES': 0.93, 'CBB|PRIN': 0.93, 'CBB|PROV': 1.35, 'CBB|PRST': 0.93, 'CBB|PSU': 1.37, 'CBB|PUR': 1.74, 'CBB|PV': 0.96, 'CBB|QUC': 1.0, 'CBB|QUIN': 0.93, 'CBB|RAD': 0.95, 'CBB|RGV': 1.17, 'CBB|RICE': 0.93, 'CBB|RICH': 0.93, 'CBB|RID': 1.55, 'CBB|RMU': 1.96, 'CBB|RUTG': 1.05, 'CBB|SAC': 0.98, 'CBB|SAM': 0.93, 'CBB|SBU': 0.93, 'CBB|SC': 0.93, 'CBB|SCST': 0.92, 'CBB|SCU': 0.93, 'CBB|SDAK': 0.93, 'CBB|SDST': 1.23, 'CBB|SDSU': 1.35, 'CBB|SEA': 0.93, 'CBB|SELA': 0.95, 'CBB|SEMO': 1.16, 'CBB|SF': 1.03, 'CBB|SFA': 0.98, 'CBB|SHSU': 1.14, 'CBB|SHU': 2.19, 'CBB|SIE': 0.92, 'CBB|SIU': 1.6, 'CBB|SIUE': 1.22, 'CBB|SJSU': 0.93, 'CBB|SJU': 0.86, 'CBB|SLU': 0.96, 'CBB|SMC': 1.41, 'CBB|SMU': 1.81, 'CBB|SOU': 1.48, 'CBB|SPU': 0.92, 'CBB|STAN': 0.93, 'CBB|STBK': 1.3, 'CBB|STET': 0.92, 'CBB|STMN': 0.93, 'CBB|STO': 1.29, 'CBB|SUU': 1.5, 'CBB|SYR': 0.93, 'CBB|TA&M': 1.13, 'CBB|TAMU': 1.13, 'CBB|TAR': 0.99, 'CBB|TCU': 1.93, 'CBB|TEM': 0.93, 'CBB|TENN': 0.93, 'CBB|TEX': 1.84, 'CBB|TLSA': 1.17, 'CBB|TNST': 1.0, 'CBB|TNTC': 1.07, 'CBB|TOL': 1.59, 'CBB|TOW': 1.56, 'CBB|TROY': 0.93, 'CBB|TTU': 0.93, 'CBB|TULN': 1.29, 'CBB|TULSA': 1.17, 'CBB|TXSO': 0.97, 'CBB|TXST': 0.93, 'CBB|UAB': 1.11, 'CBB|UALB': 0.93, 'CBB|UAPB': 1.12, 'CBB|UCD': 1.29, 'CBB|UCF': 1.22, 'CBB|UCI': 0.93, 'CBB|UCLA': 1.94, 'CBB|UCR': 0.96, 'CBB|UCSB': 1.29, 'CBB|UCSD': 0.93, 'CBB|UGA': 1.47, 'CBB|UIC': 2.18, 'CBB|UIW': 1.66, 'CBB|UK': 1.14, 'CBB|UL': 1.84, 'CBB|ULL': 1.84, 'CBB|ULM': 1.33, 'CBB|UMASS': 1.14, 'CBB|UMBC': 0.93, 'CBB|UMES': 1.78, 'CBB|UML': 1.95, 'CBB|UNA': 1.29, 'CBB|UNC': 1.19, 'CBB|UNCA': 0.93, 'CBB|UNCG': 1.21, 'CBB|UNCO': 0.93, 'CBB|UNCW': 0.96, 'CBB|UND': 1.95, 'CBB|UNF': 1.48, 'CBB|UNH': 1.2, 'CBB|UNI': 1.35, 'CBB|UNLV': 1.63, 'CBB|UNM': 0.93, 'CBB|UNT': 0.93, 'CBB|UPST': 1.35, 'CBB|URI': 0.93, 'CBB|USA': 1.29, 'CBB|USC': 0.93, 'CBB|USD': 0.96, 'CBB|USF': 1.16, 'CBB|USI': 1.45, 'CBB|USM': 1.78, 'CBB|USU': 1.21, 'CBB|UTA': 1.24, 'CBB|UTAH': 1.0, 'CBB|UTC': 1.06, 'CBB|UTEP': 1.26, 'CBB|UTM': 1.09, 'CBB|UTSA': 1.96, 'CBB|UTU': 1.91, 'CBB|UVA': 1.18, 'CBB|UVM': 0.95, 'CBB|UVU': 1.31, 'CBB|UWF': 0.93, 'CBB|VAL': 0.93, 'CBB|VAN': 1.33, 'CBB|VCU': 2.17, 'CBB|VILL': 1.04, 'CBB|VMI': 0.93, 'CBB|VT': 1.97, 'CBB|W&M': 1.14, 'CBB|WAG': 1.76, 'CBB|WAKE': 1.33, 'CBB|WASH': 1.35, 'CBB|WCU': 1.29, 'CBB|WEB': 1.3, 'CBB|WGA': 1.34, 'CBB|WICH': 1.12, 'CBB|WIN': 0.98, 'CBB|WIS': 0.93, 'CBB|WIU': 0.93, 'CBB|WKU': 1.27, 'CBB|WMU': 2.18, 'CBB|WOF': 0.93, 'CBB|WRST': 1.13, 'CBB|WSU': 0.94, 'CBB|WVU': 0.99, 'CBB|WYO': 0.93, 'CBB|XAV': 1.17, 'CBB|YALE': 1.01, 'CBB|YSU': 1.44, 'MLB|ARI': 1.09, 'MLB|ATH': 1.09, 'MLB|ATL': 0.99, 'MLB|BAL': 0.98, 'MLB|BOS': 0.93, 'MLB|CHC': 0.93, 'MLB|CHW': 0.9, 'MLB|CIN': 1.31, 'MLB|CLE': 0.93, 'MLB|COL': 0.93, 'MLB|DET': 0.93, 'MLB|HOU': 0.93, 'MLB|KC': 0.93, 'MLB|LAA': 0.93, 'MLB|LAD': 0.93, 'MLB|MIA': 0.99, 'MLB|MIL': 0.93, 'MLB|MIN': 0.93, 'MLB|NYM': 0.93, 'MLB|NYY': 0.93, 'MLB|PHI': 0.93, 'MLB|PIT': 0.93, 'MLB|SD': 0.93, 'MLB|SEA': 0.93, 'MLB|SF': 0.93, 'MLB|STL': 0.93, 'MLB|TB': 1.06, 'MLB|TEX': 0.93, 'MLB|TOR': 1.09, 'MLB|WSH': 0.92, 'NBA|ATL': 0.93, 'NBA|BKN': 0.93, 'NBA|BOS': 0.93, 'NBA|CHA': 0.93, 'NBA|CHI': 1.05, 'NBA|CLE': 1.09, 'NBA|DAL': 0.93, 'NBA|DEN': 0.93, 'NBA|DET': 0.93, 'NBA|GSW': 0.94, 'NBA|HOU': 0.93, 'NBA|IND': 1.0, 'NBA|LAC': 0.93, 'NBA|LAL': 1.52, 'NBA|MEM': 0.98, 'NBA|MIA': 0.93, 'NBA|MIL': 0.93, 'NBA|MIN': 0.93, 'NBA|NOP': 2.4, 'NBA|NYK': 1.1, 'NBA|OKC': 1.61, 'NBA|ORL': 1.28, 'NBA|PHI': 0.93, 'NBA|PHX': 1.11, 'NBA|POR': 0.93, 'NBA|SAC': 0.93, 'NBA|SAS': 1.67, 'NBA|TOR': 0.93, 'NBA|UTA': 1.37, 'NBA|WAS': 0.94, 'NCAAF|AF': 0.93, 'NCAAF|AKR': 1.71, 'NCAAF|ALA': 0.93, 'NCAAF|APP': 0.93, 'NCAAF|ARIZ': 1.0, 'NCAAF|ARK': 2.13, 'NCAAF|ARMY': 0.93, 'NCAAF|ASU': 0.93, 'NCAAF|AUB': 1.06, 'NCAAF|BALL': 0.93, 'NCAAF|BAY': 0.93, 'NCAAF|BC': 1.03, 'NCAAF|BGSU': 1.0, 'NCAAF|BSU': 1.12, 'NCAAF|BUFF': 0.96, 'NCAAF|BYU': 1.5, 'NCAAF|CAL': 1.17, 'NCAAF|CCU': 0.93, 'NCAAF|CIN': 0.93, 'NCAAF|CLEM': 0.97, 'NCAAF|CMU': 1.3, 'NCAAF|COL': 1.27, 'NCAAF|CSU': 0.93, 'NCAAF|DUKE': 1.05, 'NCAAF|ECU': 0.93, 'NCAAF|EMU': 0.93, 'NCAAF|FAU': 1.63, 'NCAAF|FIU': 0.93, 'NCAAF|FLA': 1.49, 'NCAAF|FRES': 1.3, 'NCAAF|FSU': 0.93, 'NCAAF|GASO': 1.58, 'NCAAF|GT': 1.48, 'NCAAF|HAW': 1.23, 'NCAAF|HOU': 0.98, 'NCAAF|IOWA': 1.47, 'NCAAF|ISU': 1.35, 'NCAAF|IU': 0.93, 'NCAAF|JMU': 2.6, 'NCAAF|KENT': 1.61, 'NCAAF|KSU': 1.25, 'NCAAF|KU': 1.06, 'NCAAF|LIB': 1.03, 'NCAAF|LOU': 0.93, 'NCAAF|LSU': 2.6, 'NCAAF|MEM': 1.07, 'NCAAF|MIA': 1.51, 'NCAAF|MICH': 1.29, 'NCAAF|MINN': 1.56, 'NCAAF|MISS': 1.02, 'NCAAF|MOH': 1.23, 'NCAAF|MRSH': 1.43, 'NCAAF|MSST': 1.69, 'NCAAF|MTSU': 1.63, 'NCAAF|NAVY': 0.93, 'NCAAF|NCST': 0.93, 'NCAAF|ND': 1.03, 'NCAAF|NEB': 0.93, 'NCAAF|NEV': 1.46, 'NCAAF|NIU': 0.96, 'NCAAF|OHIO': 1.84, 'NCAAF|OKST': 1.8, 'NCAAF|ORE': 1.13, 'NCAAF|OSU': 0.94, 'NCAAF|OU': 0.93, 'NCAAF|PITT': 1.65, 'NCAAF|PSU': 1.37, 'NCAAF|RICE': 0.93, 'NCAAF|SDSU': 1.35, 'NCAAF|SJSU': 0.93, 'NCAAF|SMU': 1.81, 'NCAAF|SYR': 0.93, 'NCAAF|TAMU': 1.13, 'NCAAF|TCU': 1.93, 'NCAAF|TEM': 0.93, 'NCAAF|TENN': 0.93, 'NCAAF|TEX': 1.84, 'NCAAF|TOL': 1.59, 'NCAAF|TROY': 0.93, 'NCAAF|TTU': 0.93, 'NCAAF|TULN': 1.29, 'NCAAF|TULSA': 1.17, 'NCAAF|TXST': 0.93, 'NCAAF|UAB': 1.11, 'NCAAF|UCF': 1.22, 'NCAAF|UCLA': 1.94, 'NCAAF|UGA': 1.47, 'NCAAF|ULL': 1.84, 'NCAAF|UMASS': 1.14, 'NCAAF|UNC': 1.19, 'NCAAF|UNLV': 1.63, 'NCAAF|UNM': 0.93, 'NCAAF|USC': 0.93, 'NCAAF|USF': 1.16, 'NCAAF|USU': 1.21, 'NCAAF|UTAH': 1.0, 'NCAAF|UTEP': 1.26, 'NCAAF|UTSA': 1.96, 'NCAAF|UVA': 1.18, 'NCAAF|VT': 1.97, 'NCAAF|WKU': 1.27, 'NCAAF|WMU': 2.18, 'NCAAF|WVU': 0.99, 'NCAAF|WYO': 0.93, 'NFL|ARI': 0.98, 'NFL|ATL': 0.98, 'NFL|BAL': 1.93, 'NFL|BUF': 1.39, 'NFL|CAR': 1.73, 'NFL|CHI': 0.95, 'NFL|CIN': 1.32, 'NFL|CLE': 1.2, 'NFL|DAL': 0.98, 'NFL|DEN': 1.56, 'NFL|DET': 1.22, 'NFL|GB': 1.43, 'NFL|HOU': 1.02, 'NFL|IND': 0.93, 'NFL|JAX': 1.25, 'NFL|KC': 1.43, 'NFL|LAC': 2.08, 'NFL|LAR': 1.29, 'NFL|LV': 0.93, 'NFL|MIA': 1.17, 'NFL|MIN': 0.94, 'NFL|NE': 1.93, 'NFL|NO': 0.93, 'NFL|NYG': 1.2, 'NFL|NYJ': 2.6, 'NFL|PHI': 1.35, 'NFL|PIT': 0.93, 'NFL|SEA': 2.08, 'NFL|SF': 1.56, 'NFL|TB': 1.04, 'NFL|TEN': 0.93, 'NFL|WAS': 1.7, 'NHL|ANA': 1.04, 'NHL|BOS': 0.93, 'NHL|BUF': 0.93, 'NHL|CAR': 1.52, 'NHL|CBJ': 1.06, 'NHL|CGY': 1.09, 'NHL|CHI': 1.06, 'NHL|COL': 1.11, 'NHL|DAL': 1.14, 'NHL|DET': 1.25, 'NHL|EDM': 0.93, 'NHL|FLA': 0.93, 'NHL|LA': 1.43, 'NHL|MIN': 1.43, 'NHL|MTL': 1.35, 'NHL|NJ': 0.93, 'NHL|NSH': 1.61, 'NHL|NYI': 0.96, 'NHL|NYR': 0.96, 'NHL|OTT': 1.16, 'NHL|PHI': 1.32, 'NHL|PIT': 0.96, 'NHL|SEA': 0.93, 'NHL|SJ': 1.11, 'NHL|STL': 1.18, 'NHL|TB': 1.0, 'NHL|TOR': 0.93, 'NHL|UTA': 1.26, 'NHL|VAN': 0.96, 'NHL|VGK': 0.93, 'NHL|WPG': 0.93, 'NHL|WSH': 1.49} %}
+{% set _ck = (p.liga or '')|upper ~ '|' ~ (p.abbr or '') %}
+{% set _cko = (p.liga or '')|upper ~ '|' ~ (p.opp_abbr or '') %}
+{% set _col = _team_colors.get(_ck) %}{% set _col_opp = _team_colors.get(_cko) %}
+{% set _liga_logo = {'CBB': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NCAAF': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'NFL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png', 'NHL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png', 'MLB': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png', 'WNBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png'}.get((p.liga or '')|upper, '') %}
+{# Nombre corto robusto: team_short manda; si devuelve el nombre
+   intacto (mascota fuera de su mapa, p. ej. «Old Dominion Monarchs»,
+   «Richmond Spiders»), se cae la última palabra (la mascota) una vez. #}
+{% set _sn = team_short(p.team_name or p.abbr) %}
+{% if _sn == (p.team_name or '') and _sn.split()|length >= 2 %}{% set _sn = _sn.split()[:-1]|join(' ') %}{% endif %}
+{% set _sn_opp = team_short(p.opp_name or p.opp_abbr) %}
+{% if _sn_opp == (p.opp_name or '') and _sn_opp.split()|length >= 2 %}{% set _sn_opp = _sn_opp.split()[:-1]|join(' ') %}{% endif %}
+{# Cruce en UNA SOLA LÍNEA siempre (orden de Alex 2026-12-05 ~7:16 PM ET,
+   tras su captura en vivo: «Old Dominion @ Richmond» se partió en dos
+   líneas y eso no puede pasar — iniciales o nombres cortos que no pasen
+   de una línea): si el nombre corto de un lado pasa de 10 letras se usa
+   su abreviatura oficial (p.abbr: Old Dominion → ODU); si el cruce
+   completo aun así pasa de 24 caracteres se abrevia el lado más largo
+   y, si todavía no cabe, ambos. La letra del cruce es FIJA: 22px en
+   el CSS pa' TODAS las tarjetas (orden de Alex 2026-12-06 ~2:19 PM
+   ET: «que sea el mismo tamaño para todos» — los escalones
+   v8-mu-long / v8-mu-xlong se eliminaron porque «Charleston @
+   Davidson» salía más chiquito que «Cavaliers @ Magic»); lo único
+   que se ajusta por tarjeta es el CONTENIDO (esta abreviatura),
+   nunca el tamaño. SOLO cambia el cruce del encabezado: _sn/_sn_opp
+   (panel del modelo y línea del pick) quedan como estaban.
+   2026-12-06 ~2:37 PM ET: los logos de equipo bajaron a 52px en el CSS
+   (.v8-tlogo en diseno_nuevo.html) pa' dar aire arriba; el cruce se
+   queda en 22px fijo — subirlo a 23px se midió a 402px y el cruce real
+   más largo («Charleston @ Davidson») se pasa por 3-6px. #}
+{% set _mu_h = _sn %}{% set _mu_a = _sn_opp %}
+{% if _mu_h|length > 10 and p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}
+{% if _mu_a|length > 10 and p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
+{% if (_mu_h|length + _mu_a|length + 3) > 24 %}
+{% if _mu_h|length >= _mu_a|length %}{% if p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}{% elif p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
+{% endif %}
+{% if (_mu_h|length + _mu_a|length + 3) > 24 %}
+{% if p.abbr and (p.abbr|length) < (_mu_h|length) %}{% set _mu_h = p.abbr %}{% endif %}{% if p.opp_abbr and (p.opp_abbr|length) < (_mu_a|length) %}{% set _mu_a = p.opp_abbr %}{% endif %}
+{% endif %}
+{% set _idp = (p.id or '').split('-') %}
+{% set _fecha_md = '' %}
+{% if _idp|length >= 4 and _idp[0] == 'play' and (_idp[2]|int) and (_idp[3]|int) %}{% set _fecha_md = (_idp[2]|int) ~ '/' ~ (_idp[3]|int) %}{% endif %}
+{% if _bt == 'TOTAL' %}{% set _pick_name = _bt_label %}
+{% elif (p.team_name or '').split()|length <= 2 and (p.team_name or '') %}{% set _pick_name = p.team_name %}
+{% else %}{% set _pick_name = _sn %}{% endif %}
+{% if _bt in ['ML', 'MONEYLINE'] %}{% set _type_label = 'ML' %}{# «ML» en vez de «Moneyline» deletreado (orden de Alex 2026-12-06 ~1:43 PM ET: pa' ganar espacio en la tarjeta). SOLO el moneyline se abrevia; los totales siguen con Over/Under completo (regla global). #}
+{% elif _bt == 'SPREAD' %}{% set _type_label = 'Spread' ~ (' ' ~ _bt_label if _bt_label else '') %}
+{% else %}{% set _type_label = '' %}{% endif %}
+{% set _prob = p.prob_modelo if (p.prob_modelo is defined and p.prob_modelo is number) else none %}
+{% set _m_href = p.place_url if (p.place_url is defined and p.place_url) else _book_url %}
+{# Cara NUEVA (2026-12-09, orden de Alex ~1:34 AM ET: «Ponle en vivo en
+   el Dashboard»): forma de su foto — esquinas verdes/doradas, pastilla
+   OFFICIALS, barra dorada, caja PRICE POSTED/STAKE con VERIFIED y
+   botones Place/compartir/recibo/+ Track. Textos finos (Inter).
+   Botones funcionales de siempre: Place (_m_href), Receipt abre la
+   hoja (data-v5-open, solo con comprobante), Track real (tstc-track /
+   ✓ Tracked), Share. WON/LOST/LIVE ocupan el lugar del VERIFIED. #}
+{# Título con el nombre más completo que quepa en UNA línea a 402px
+   (orden de Alex 2026-12-10: Washington/Denver/Delaware enteros si
+   da el espacio; abreviatura solo si no cabe nada más largo).
+   titulo_cara() en app.py mide el ancho real (Inter 800 23px). #}
+{% if _bt == 'TOTAL' %}{% set _titulo_cara = _title_face %}
+{% elif _bt in ['ML', 'MONEYLINE'] %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, ' (ML)') %}
+{% elif _bt == 'SPREAD' %}{% set _titulo_cara = titulo_cara(p.team_name, p.abbr, (' ' ~ _bt_label if _bt_label else '') ~ ' (Spread)') %}
+{% else %}{% set _titulo_cara = _title_face %}{% endif %}
+{% set _nivel_txt = 'Platinum' if is_vip else ('Value' if is_value else ('Free' if is_free else ('Platinum' if is_vault else 'Gold'))) %}
+{% set _posted_txt = '' %}
+{% if p.datos_fecha is defined and p.datos_fecha and p.posted is defined and p.posted %}
+{% set _meses = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] %}
+{% set _fp = p.datos_fecha.split('-') %}
+{% if _fp|length == 3 %}{% set _posted_txt = _meses[(_fp[1]|int) - 1] ~ ' ' ~ (_fp[2]|int) ~ ', ' ~ p.posted %}{% endif %}
+{% elif p.posted is defined and p.posted %}{% set _posted_txt = p.posted %}{% endif %}
+{# Pastillas cara (orden Alex 2026-12-09): splits X% / Y% del lado
+   jugado (tickets/trades y money, misma fuente real del Slip:
+   p.splits books o exchange Kalshi) y steam Nh solo si card_info
+   trae movimiento real con hora (lines.moved + lines.ago). Sin dato
+   real, la pastilla no sale. #}
+{% set _sp = namespace(t=None, m=None, src='') %}
+{% if p.splits is defined and p.splits %}
+  {% if p.splits.books and p.splits.books[0].teams %}
+    {% set _sp.t = p.splits.books[0].teams[0].tickets %}{% set _sp.m = p.splits.books[0].teams[0].money %}{% set _sp.src = p.splits.books[0].name %}
+  {% elif p.splits.exchange and p.splits.exchange.teams %}
+    {% set _sp.t = p.splits.exchange.teams[0].trades %}{% set _sp.m = p.splits.exchange.teams[0].money %}{% set _sp.src = p.splits.exchange.name %}
+  {% endif %}
+{% endif %}
+{% set _steam = _ci.lines.ago if (_ci.get('lines') and _ci.lines.moved and _ci.lines.ago) else '' %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+.tstf-card{position:relative;background:linear-gradient(160deg,#232732,#1C1F28);border:1px solid #2A3348;border-left:3px solid #69DC9E;border-radius:20px;padding:24px 22px 22px;font-family:'Inter',-apple-system,sans-serif;color:#FFFFFF;-webkit-font-smoothing:antialiased;margin-bottom:28px}
+.tstf-top{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.tstf-pill{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:1.5px;color:#69DC9E;background:#0C2E26;border-radius:8px;padding:7px 14px}
+.tstf-nivel{color:#9BA0AC;font-weight:500;font-size:16px}
+.tstf-liga{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:15px;letter-spacing:1px;color:#E5B83B}
+.tstf-ligalogo{height:20px;width:auto;max-width:38px;object-fit:contain}
+.tstf-franja{position:relative;height:112px;margin:0 -22px 0;overflow:hidden;background:#11182A}
+.tstf-fp{position:absolute;top:0;bottom:0;width:57%;background:#232733}
+.tstf-fp-l{left:0;background:linear-gradient(90deg,var(--ca,#232733) 0%,var(--cb,#232733) 92%);clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,0 100%)}
+.tstf-fp-r{right:0;background:linear-gradient(270deg,var(--ca,#232733) 0%,var(--cb,#232733) 92%);clip-path:polygon(34px 0,100% 0,100% 100%,0 100%)}
+.tstf-flogo{position:absolute;top:50%;transform:translate(-50%,-50%);object-fit:contain;z-index:2;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.tstf-vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;font-weight:800;font-size:25px;letter-spacing:.5px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+@media (max-width:560px){.tstf-franja{margin:0 -16px 0}}
+.tstf-bloque{position:relative;z-index:4;background:#171C29;border:1px solid #2A3348;border-left:4px solid #69DC9E;border-radius:14px;padding:14px 16px 13px;margin:0 2px 20px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.tstf-titulo{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
+.tstf-cruce{color:#9BA0AC;font-size:16px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
+.tstf-posted{color:#9BA0AC;font-size:15px;display:flex;align-items:center;gap:8px}
+.tstf-spill{display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:11px;font-weight:500;color:#D1D5DB;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:2px 8px;white-space:nowrap;cursor:pointer;line-height:1.5}.tstf-spill svg{flex:none}.tstf-spill.steam{color:#F094A6;background:#5B3F4C;border-color:rgba(240,148,166,.55)}
+.tstf-pop{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:100000;display:flex;align-items:flex-end;justify-content:center;padding:14px;box-sizing:border-box}
+.tstf-pop[hidden]{display:none}
+.tstf-pop-in{background:#20232D;border:1px solid rgba(94,201,140,.25);border-radius:20px;max-width:460px;width:100%;max-height:78vh;overflow-y:auto;padding:20px 20px 16px;color:#FFFFFF;font-family:'Inter',-apple-system,sans-serif;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.tstf-pop-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.tstf-pop-t{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.tstf-pop-x{flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#FFFFFF;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.tstf-pop-table{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px 10px;align-items:baseline}
+.tstf-pop-th{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8B93A3;text-transform:uppercase;text-align:right;line-height:1.35}
+.tstf-pop-th:first-child{text-align:left}
+.tstf-pop-book{font-size:15px;font-weight:600;color:#fff}
+.tstf-pop-num{font-size:15px;color:#fff;text-align:right;white-space:nowrap}
+.tstf-pop-num span{color:#8B93A3}
+.tstf-pop-note{font-size:13px;color:#9BA0AC;margin:12px 0 0;line-height:1.5}
+.tstf-pop-row{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15px}
+.tstf-pop-row-stack{flex-direction:column;align-items:flex-start;gap:6px}.tstf-pop-row-stack .tstf-pop-v{text-align:left}/* VUELTA 8: la fila Exchange buyers apilada — lado a lado no cabe sin exprimir la clave ni partir el valor. */
+.tstf-pop-k{color:#D1D5DB}
+.tstf-pop-v{color:#fff;text-align:right;line-height:1.45}
+.tstf-pop-v .for{color:#69DC9E}.tstf-pop-v .against{color:#F87171}
+.tstf-pop-v span{color:#8B93A3}
+.tstf-perfo{position:relative;border-top:1px dashed #69DC9E;margin:0 -22px 0}.tstf-perfo::before,.tstf-perfo::after{content:"";position:absolute;top:-7px;width:7px;height:14px;background:#0D0F15;border:1px solid #2A3348;box-sizing:border-box}.tstf-perfo::before{left:-3px;width:10px;border-left:none;border-radius:0 7px 7px 0}.tstf-perfo::after{right:-3px;width:10px;border-right:none;border-radius:7px 0 0 7px}
+.tstf-abajo{margin:0 -22px -22px;padding:20px 22px 22px;background:#14171F;border-radius:0 0 20px 20px}
+.tstf-datos{background:#20232D;border:1px solid rgba(105,220,158,.3);border-radius:14px;display:flex;align-items:center;padding:18px 20px;margin-bottom:14px}
+.tstf-lab{font-family:'JetBrains Mono',monospace;color:#8B93A3;font-size:11px;letter-spacing:2.5px;margin-bottom:8px}
+.tstf-val{font-size:26px;font-weight:800;color:#fff;line-height:1}
+.tstf-val .usd{color:#69DC9E;font-size:19px;font-weight:700;margin-left:7px}
+.tstf-div{width:1px;align-self:stretch;background:#69DC9E;margin:4px 22px}
+.tstf-badge{margin-left:auto;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:13px;letter-spacing:1.5px;color:#E5B83B;border:1px solid #8A6D1F;background:rgba(229,184,59,.10);border-radius:6px;padding:6px 10px;white-space:nowrap}/* 2026-12-11, orden de Alex: VERIFIED «muy grandotote» — estaba a 27px, igual que los números −129/0.45u; ahora etiqueta chiquita (13px), claramente más chica que los números. WON/LOST/LIVE NOW usan la misma pastilla, mismo tamaño. */
+.tstf-badge.won{color:#69DC9E;border-color:#223334;background:rgba(94,201,140,.10)}
+.tstf-badge.lost{color:#F87171;border-color:#8A2F2F;background:rgba(248,113,113,.10)}
+.tstf-btns{display:flex;gap:10px}
+.tstf-best{font-size:12px;color:#9BA0AC;margin-top:8px}
+/* Score en vivo pegado a la tarjeta: QUITADO por orden de Alex
+   2026-12-15 ~10:43 PM ET («Quítale el score a las tarjetas»).
+   La tirita .tstf-livestrip que iba fuera/debajo de cada tarjeta
+   ya no se pinta; la tarjeta queda sin score visible. El panel
+   Today Projection es otro bloque y no se tocó. */
+.tstf-wrap{margin-bottom:28px}
+.tstf-wrap .tstf-card{margin-bottom:0}
+.tstf-btn{background:#1D2028;border:1px solid #414553;border-radius:14px;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;font-weight:500;padding:10px 8px;text-decoration:none;cursor:pointer;font-family:'Inter',sans-serif}
+.tstf-place{flex:2.2}
+.tstf-icon{flex:1.15}
+/* Track (orden de Alex 2026-12-09): sin trackear = fondo menta
+   turquesa con letra oscura visible; trackeado = normal, igual que
+   Place/Share/Slip. Especificidad alta + !important pa' que ningún
+   bloque de tema (el grupo .tstf-btn oscuro) le pise el fondo y la
+   letra quede invisible. Mismo tamaño que los otros tres botones. */
+.tstf-btns .tstf-btn.tstf-track{flex:1.3;background:#5EC98C !important;border-color:#5EC98C !important;color:#000000 !important;font-weight:600;white-space:nowrap}
+.tstf-btns .tstf-btn.tstf-tracked{flex:1.3;color:#fff !important;font-weight:500;white-space:nowrap}
+@media (max-width:560px){.tstf-perfo{margin:0 -16px 0}.tstf-abajo{margin:0 -16px -18px;padding:18px 16px 18px}.tstf-card{padding:20px 16px 18px}.tstf-titulo{font-size:20px}.tstf-nivel{font-size:16px}.tstf-cruce{font-size:15px}.tstf-posted{font-size:15px}.tstf-datos{padding:15px 14px}.tstf-val{font-size:20px}.tstf-div{margin:4px 12px}.tstf-badge{font-size:11px;padding:5px 8px}.tstf-btn{font-size:13px;padding:10px 4px;gap:5px}}
+</style>
+<div class="tstf-wrap">
+<div class="tstf-card">
+  <div class="tstf-top">
+    <span class="tstf-pill">OFFICIALS</span>
+    <span class="tstf-nivel">{{ _nivel_txt }} play</span>
+    {% if p.liga %}<span class="tstf-liga">{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
+  </div>
+  {# Tope NUEVO de la PREVIA /previa-tarjeta-franja (foto de Alex
+     2026-12-23 ~2:17 PM ET, aprobada por el tras recomendacion):
+     franja de colores dividida en diagonal — a la izquierda el color
+     oficial del equipo del pick con su logo GRANDE, a la derecha el
+     del rival, «VS» blanco al centro sobre la cuña oscura. Los logos
+     van con el MISMO alto optico entre si: caja de 62px por el
+     factor _fh medido de cada equipo (alto util del logo de los
+     Pacers como medida, factor 1.0), pa' que los logos anchos
+     (OKC, Pelicans) no salgan chicos. La placa
+     oscura de abajo (.tstf-bloque) solapa la franja con el pick, el
+     cruce y las pastillas de siempre — la de splits con su icono de
+     barras, que es el equivalente nuestro del iconito de la foto. #}
+  {% if p.abbr and p.opp_abbr %}
+  <div class="tstf-franja">
+    <div class="tstf-fp tstf-fp-l"{% if _col %} style="--ca:#{{ _col[0] }};--cb:#{{ _col[1] }}"{% endif %}></div>
+    <div class="tstf-fp tstf-fp-r"{% if _col_opp %} style="--ca:#{{ _col_opp[0] }};--cb:#{{ _col_opp[1] }}"{% endif %}></div>
+    {% set _f1 = _fh.get(_ck) or _mls.get((p.liga or '') ~ '|' ~ (p.abbr or '')) or _mls.get('NCAA|' ~ (p.abbr or '')) or 1 %}
+    {% set _f2 = _fh.get(_cko) or _mls.get((p.liga or '') ~ '|' ~ (p.opp_abbr or '')) or _mls.get('NCAA|' ~ (p.opp_abbr or '')) or 1 %}
+    {% if _logo %}<img class="tstf-flogo" style="left:26.5%;width:calc(62px * {{ _f1 }});height:calc(62px * {{ _f1 }});max-width:165px" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}
+    {% if _logo_opp %}<img class="tstf-flogo" style="left:73.5%;width:calc(62px * {{ _f2 }});height:calc(62px * {{ _f2 }});max-width:165px" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}
+    <div class="tstf-vs">VS</div>
+  </div>
+  {% endif %}
+  <div class="tstf-bloque"{% if p.abbr and p.opp_abbr %} style="margin-top:-30px"{% endif %}>
+    <div class="tstf-titulo" data-v5-open="{{ p.id }}" style="cursor:pointer">{{ _titulo_cara }}</div>
+    <div class="tstf-cruce"><span>{{ p.opp_abbr }} vs {{ p.abbr }} &middot; {{ _gt12 }} ET</span>{% if _sp.t is not none %}<button type="button" class="tstf-spill" data-tstf-pop="splits-{{ p.id }}" title="Betting splits ({{ _sp.src }}): {{ _sp.t|round|int }}% of trades, {{ _sp.m|round|int }}% of money on {{ p.abbr }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-6M12 20V9M19 20V4"/></svg>{{ _sp.t|round|int }}% / {{ _sp.m|round|int }}%</button>{% endif %}{% if _steam %}<button type="button" class="tstf-spill steam" data-tstf-pop="line-{{ p.id }}" title="Line moved {{ _steam }} ago">&#9889; {{ _steam }}</button>{% endif %}</div>
+    {% if _posted_txt %}<div class="tstf-posted">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9BA0AC" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Posted {{ _posted_txt }}
+    </div>{% endif %}
+  </div>
+  <div class="tstf-perfo"></div>
+  <div class="tstf-abajo">
+  <div class="tstf-datos">
+    <div>
+      <div class="tstf-lab">PRICE POSTED</div>
+      <div class="tstf-val">{{ fmt_odds(p.cuota) }}</div>
+    </div>
+    <div class="tstf-div"></div>
+    <div>
+      <div class="tstf-lab">STAKE</div>
+      <div class="tstf-val">{% if p.stake_monto %}{{ '%g' % (p.stake_monto / 100) }}u<span class="usd">(${{ '%g' % p.stake_monto }})</span>{% else %}—{% endif %}</div>
+    </div>
+    {% if _res == 'W' %}<span class="tstf-badge won">WON{% if p.profit is defined and p.profit is not none %} +${{ '%.2f'|format(p.profit) }}{% endif %}</span>
+    {% elif _res == 'L' %}<span class="tstf-badge lost">LOST{% if p.profit is defined and p.profit is not none %} -${{ '%.2f'|format(p.profit|abs) }}{% endif %}</span>
+    {% elif p.live_now %}<span class="tstf-badge won">LIVE NOW</span>
+    {% else %}<span class="tstf-badge">VERIFIED</span>{% endif %}
+  </div>
+  {% if best_prices and best_prices.get(p.id) %}{% set _bp = best_prices.get(p.id) %}<div class="tstf-best">Best: {{ fmt_odds(_bp.price) }} at {{ _bp.book }}</div>{% endif %}
+  <div class="tstf-btns">
+    <a class="tstf-btn tstf-place" href="{{ _m_href }}" target="_blank" rel="noopener">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>
+      {{ _place_label }}
+    </a>
+    <button class="tstf-btn tstf-icon" type="button" aria-label="Share" onclick="(function(){var u=window.location.origin+'/home';if(navigator.share){navigator.share({title:'The Sharp Team',text:'{{ _title }}',url:u}).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(u);}})()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M14 4h6v6M20 4L10 14M9 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-4"/></svg>Share
+    </button>
+    {% if p.comprobante and not force_pre %}
+    <a class="tstf-btn tstf-icon" href="javascript:void(0)" data-v5-open="{{ p.id }}" aria-label="Receipt">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8z"/><path d="M13 6v2M13 11v2M13 16v2" stroke-dasharray="2 2"/></svg>Slip
+    </a>
+    {% endif %}
+    {% if p.nivel != 'VALUE' %}
+      {% if p.id in tracked_ids %}
+      <span class="tstf-btn tstf-tracked">✓ Tracked</span>
+      {% else %}
+      <a class="tstf-btn tstf-track tstc-track" href="{{ url_for('track', play_id=p.id) }}" data-track-url="{{ url_for('track', play_id=p.id) }}" data-game="{{ p.abbr }} vs {{ p.opp_abbr }}" data-odds="{{ fmt_odds(p.cuota) }}">+ Track</a>
+      {% endif %}
+    {% endif %}
+  </div>
+  </div>
+</div>
+</div>
+
+{# Ventanitas de las pastillas (orden Alex 2026-12-09 ~4:05 PM ET, sus
+   fotos): se despliegan SOBRE la tarjeta, no en el Slip. Solo datos
+   reales nuestros: splits de p.splits (books reales si existen; si no,
+   exchange Kalshi con su nombre, nunca DraftKings inventado) y linea
+   open->now de card_info (ESPN pickcenter). Sin movimiento con hora no
+   se inventan filas steam. #}
+{% set _mkt = 'moneyline' if (p.bettype or '')|upper in ['ML','MONEYLINE'] else (p.bettype or '')|lower %}
+{% if _sp.t is not none %}
+<div class="tstf-pop" id="tstf-pop-splits-{{ p.id }}" data-tstf-popbox hidden>
+  <div class="tstf-pop-in" role="dialog" aria-label="Bets and money">
+    <div class="tstf-pop-h"><div class="tstf-pop-t">Bets and money &middot; {{ _mkt }}</div><button type="button" class="tstf-pop-x" data-tstf-popclose aria-label="Close">&times;</button></div>
+    <div class="tstf-pop-table">
+      <div class="tstf-pop-th">Book</div>
+      <div class="tstf-pop-th">{{ ((p.team_name or p.abbr) or '').split(' ')[-1] }}</div>{# VUELTA 8: nombre CORTO (Spurs, no San Antonio Spurs) — el nombre completo se partia en 2 lineas y la fila de encabezados quedaba dispareja contra «Book» (1 linea). #}
+      <div class="tstf-pop-th">{{ ((p.opp_name or p.opp_abbr) or '').split(' ')[-1] }}</div>
+      {% for b in p.splits.books or [] %}
+      <div class="tstf-pop-book">{{ b.name }}</div>
+      <div class="tstf-pop-num">{{ b.teams[0].tickets|round|int }}% <span>/ {{ b.teams[0].money|round|int }}%</span></div>
+      <div class="tstf-pop-num">{{ b.teams[1].tickets|round|int }}% <span>/ {{ b.teams[1].money|round|int }}%</span></div>
+      {% endfor %}
+      {% if not p.splits.books and p.splits.exchange %}
+      <div class="tstf-pop-book">{{ p.splits.exchange.name }}</div>
+      <div class="tstf-pop-num">{{ p.splits.exchange.teams[0].trades|round|int }}% <span>/ {{ p.splits.exchange.teams[0].money|round|int }}%</span></div>
+      <div class="tstf-pop-num">{{ p.splits.exchange.teams[1].trades|round|int }}% <span>/ {{ p.splits.exchange.teams[1].money|round|int }}%</span></div>
+      {% endif %}
+    </div>
+    {% if p.splits.books %}<p class="tstf-pop-note">Bets / money share at each sportsbook.</p>{% else %}<p class="tstf-pop-note">Trades / money share on {{ _sp.src }}, read {{ p.splits.exchange.read_et }}.</p>{% endif %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Your side</span><span class="tstf-pop-v">{{ _sp.t|round|int }}% {% if p.splits.books %}bets{% else %}trades{% endif %} &middot; {{ _sp.m|round|int }}% money</span></div>
+    {% if p.splits.exchange %}
+    <div class="tstf-pop-row tstf-pop-row-stack"><span class="tstf-pop-k">Exchange buyers<br><span style="color:#8B93A3;font-size:13px">{{ p.splits.exchange.name }} &middot; ${{ p.splits.exchange.dollars_txt }} traded, since tracking</span></span><span class="tstf-pop-v">{{ p.splits.exchange.teams[0].name or p.splits.exchange.teams[0].full }} {{ p.splits.exchange.teams[0].money|round|int }}% &middot; {{ p.splits.exchange.teams[1].name or p.splits.exchange.teams[1].full }} {{ p.splits.exchange.teams[1].money|round|int }}% <span>of the money</span></span></div>{# VUELTA 8: fila APILADA con nombres cortos. Antes (medido a 402px): la clave quedaba exprimida (sub «Kalshi, since tracking» en 46px y 3 lineas) y el valor con los nombres completos se partia en 4+ lineas; el monto pasa al sub, donde cabe en 1 linea. #}
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% if _ci.get('lines') and _ci.lines.open and _ci.lines.now %}
+<div class="tstf-pop" id="tstf-pop-line-{{ p.id }}" data-tstf-popbox hidden>
+  <div class="tstf-pop-in" role="dialog" aria-label="Line moves">
+    <div class="tstf-pop-h"><div class="tstf-pop-t">Line moves &middot; {{ _mkt }}</div><button type="button" class="tstf-pop-x" data-tstf-popclose aria-label="Close">&times;</button></div>
+    <div class="tstf-pop-row" style="border-top:none;padding-top:0"><span class="tstf-pop-k">Open {{ p.team_name or p.abbr }}{% if _ci.lines.src %} <span style="color:#8B93A3">({{ _ci.lines.src }})</span>{% endif %}</span><span class="tstf-pop-v">{{ _ci.lines.open }} <span>now</span> {{ _ci.lines.now }}</span></div>
+    {% if _ci.lines.moved and _ci.lines.ago %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Steam {{ _ci.lines.ago }} ago</span><span class="tstf-pop-v"><span class="{% if _ci.lines.dir == 'for' %}for{% else %}against{% endif %}">{{ p.team_name or p.abbr }} {{ _ci.lines.open }} to {{ _ci.lines.now }}</span>{% if _ci.lines.books %} <span>{{ _ci.lines.books }} books</span>{% endif %}</span></div>
+    {% elif _ci.lines.dir == 'for' %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Movement</span><span class="tstf-pop-v"><span class="for">Toward this side</span></span></div>
+    {% elif _ci.lines.dir == 'against' %}
+    <div class="tstf-pop-row"><span class="tstf-pop-k">Movement</span><span class="tstf-pop-v"><span class="against">Against this side</span></span></div>
+    {% endif %}
+    <p class="tstf-pop-note">Open: first price we captured today. Now: latest read{% if _ci.lines.src %} from {{ _ci.lines.src }}{% endif %}. Steam rows appear only when we detect a real move with its time.</p>
+  </div>
+</div>
+{% endif %}
+<script>
+(function(){
+  if (window.__tstfPopInit) return;
+  window.__tstfPopInit = true;
+  document.addEventListener('click', function(e){
+    var pill = e.target.closest('[data-tstf-pop]');
+    if (pill) {
+      var box = document.getElementById('tstf-pop-' + pill.getAttribute('data-tstf-pop'));
+      if (box) {
+        if (box.parentNode !== document.body) document.body.appendChild(box);
+        box.hidden = false;
+        document.body.classList.add('v5-sheet-open');
+      }
+      return;
+    }
+    var closer = e.target.closest('[data-tstf-popclose]');
+    if (closer) {
+      var b1 = closer.closest('[data-tstf-popbox]');
+      if (b1) b1.hidden = true;
+      document.body.classList.remove('v5-sheet-open');
+      return;
+    }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-tstf-popbox')) {
+      e.target.hidden = true;
+      document.body.classList.remove('v5-sheet-open');
+    }
+  });
+})();
+</script>
+
+{# Popup de chips (lesionados / clima / línea) — datos del overlay card_info #}
+{% if _ci %}
+<div class="v5pop" id="v5-pop-{{ p.id }}" data-v5-pop hidden>
+  <div class="v5pop-in">
+    <div class="v5pop-h"><div class="v5pop-t" data-v5-pop-title></div><button type="button" class="v5pop-x" data-v5-pop-close aria-label="Close">&times;</button></div>
+    <div data-v5-pop-body></div>
+  </div>
+</div>
+<script type="application/json" id="v5-ci-{{ p.id }}">{{ _ci|tojson }}</script>
+{% if p.writeup %}<script type="application/json" id="v5-wu-{{ p.id }}">{{ p.writeup|tojson }}</script>{% endif %}
+{% endif %}
+
+{# Hoja de detalle (bottom sheet) #}
+<div class="v5sheet" id="v5-sheet-{{ p.id }}" data-v5-sheet>
+  <div class="v5sheet-in">
+   <div class="v5sheet-scroll">
+    <div class="v5grab"></div>
+    <div class="v5shead">
+      <div style="flex:1;min-width:0">
+        <div class="v5kick{% if not is_vip and not is_vault %} gold{% endif %}">{{ '💎 THE SHARP EDGE PLAY' if is_vip else ('🔒 THE SHARP EDGE PLAY' if is_vault else ('💎 VALUE PLAY' if is_value else ('FREE PICK' if is_free else 'GOLD'))) }}</div>
+        <div class="v5stitle">{% if _bt in ['ML', 'MONEYLINE'] %}{{ p.team_name or p.abbr }} <span class="v5s-type">{{ _bt_label or 'Moneyline' }}</span>{% else %}{{ _title }}{% endif %}</div>{# En ML la etiqueta del tipo va en su propio span (.v5s-type, 28px) pa' que se vea un poco más grande que el resto del título (orden de Alex 2026-12-06 ~2:22 PM ET); con bettype «ML» el texto visible no cambia («… ML»), con «MONEYLINE» sale deletreado. Spread/Total siguen con _title intacto. #}
+        <div class="v5ssub">{{ 'Sharp Edge play' if is_vip else ('Sharp Edge play' if is_vault else ('Value play' if is_value else ('Free Pick play' if is_free else 'Gold play'))) }} &middot; {{ p.liga or '' }}</div>
+        {% if _explain %}<div class="v5sexplain">{{ _explain }}</div>{% endif %}
+      </div>
+      <button class="v5x" data-v5-close aria-label="Cerrar">&times;</button>
+    </div>
+    {# 1) INFO DE LA JUGADA ARRIBA (forma de la foto de Alex 2026-11-22):
+       panel con juego + hora, rejilla Price posted / Stake / Posted to
+       members / Placed at y la linea opened/now. Solo datos reales:
+       Posted to members SIEMPRE (regla de Alex 2026-12-07: los 4 cuadritos se pintan siempre; si el servidor no trae la hora, sale '—' y la celda NO se esconde — la celda desapareció en vivo el 2026-12-07 porque la publicación manual (commit d1fa683, 3:40 PM ET) no creó fila en publish_requests y _posted_de_registro devolvió vacío). Placed at solo si p.casa existe. #}
+    <div class="v5info">
+      <div class="v5info-top">{% if _logo %}<img class="v5info-logo" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}{% if _logo_opp %}<img class="v5info-logo" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}<div><div class="v5info-game">{{ p.abbr }} vs {{ p.opp_abbr }}</div>
+      <div class="v5info-starts">Starts {{ p.hora or _gt12 }}{% if (p.hora or _gt12) and 'ET' not in (p.hora or _gt12) %} ET{% endif %}</div></div></div>
+      <div class="v5info-grid">
+        <div class="v5info-cell"><div class="v5info-k">Price posted</div><div class="v5info-v">{{ fmt_odds(p.cuota) }}</div></div>
+        <div class="v5info-cell"><div class="v5info-k">Stake</div><div class="v5info-v">{{ '%g' % p.stake_unidades }}u<span class="v5info-usd">${{ '%g' % p.stake_monto }}</span></div></div>
+        <div class="v5info-cell"><div class="v5info-k">Posted to members</div><div class="v5info-v">{% if p.hora_ticket is defined and p.hora_ticket %}<span class="v5info-placed">Placed {{ p.hora_ticket }}{% if 'ET' not in p.hora_ticket %} ET{% endif %}</span>{% elif p.posted is defined and p.posted %}{{ p.posted }}{% else %}—{% endif %}</div></div>
+        {% if p.casa is defined and p.casa %}<div class="v5info-cell"><div class="v5info-k">Placed at</div><div class="v5info-v v5info-book">{% if p.casa == 'Novig' %}<span class="v5book-ico"><img src="{{ url_for('static', filename='img/books/novig.png') }}" alt=""></span>{% endif %}{{ p.casa }}</div></div>{% endif %}{# ORDEN de Alex 2026-12-07 ~6:41 PM ET: la hora del ticket va en la celda Posted to members, NO bajo Novig. REGLA: Posted to members lleva SIEMPRE la misma hora del ticket (hora_ticket); si la jugada se hace a las 2 PM, Posted dice 2 PM. Placed at lleva solo la casa. No se usan los numeros de ellos ni la hora del commit de publicacion. #}
+      </div>
+      {% if _ci.get('lines') and _ci.lines.open and _ci.lines.now %}<div class="v5info-line">Line {{ p.team_name or p.abbr }} opened <b>{{ _ci.lines.open }}</b>, now <b>{{ _ci.lines.now }}</b></div>{% endif %}
+    </div>
+    {# Caja Bet (forma de la foto; texto propio, sin marca de nadie):
+       monto y unidades reales de la jugada; la unidad sale del propio
+       monto (monto ÷ unidades), nunca un $100 fijo. #}
+    {% if p.stake_monto and p.cuota %}{% set _win = (p.stake_monto * 100 / (p.cuota|abs)) if p.cuota < 0 else (p.stake_monto * p.cuota / 100) %}{% set _unit = (p.stake_monto / p.stake_unidades) if p.stake_unidades else p.stake_monto %}<div class="v5bet"><div class="v5bet-row"><div class="v5bet-amt">Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}</div><button type="button" class="v5bet-copy" data-v5-copy="Bet ${{ '%g' % p.stake_monto }} to win ${{ '%.2f'|format(_win) }}" aria-label="Copy bet amount"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div><div class="v5bet-units">({{ '%g' % p.stake_unidades }} unit{% if p.stake_unidades != 1 %}s{% endif %} at your ${{ '%g' % _unit }} unit &middot; price posted {{ fmt_odds(p.cuota) }})</div><div class="v5bet-note">Program size for this play. Bet only what you can afford to lose.</div></div>{% endif %}
+    {% if p.writeup %}
+    <details class="v5wu">
+      <summary class="v5wu-h" style="cursor:pointer;list-style:none">📊 WHY WE LIKE IT <span style="color:#9BA0AC;float:right">▾</span></summary>
+      <div class="v5wu-row"><span>Model win probability</span><b>{% if p.writeup.model_prob is number %}{{ '%.1f%%'|format(p.writeup.model_prob * 100) }}{% else %}{{ p.writeup.model_prob }}{% endif %}</b></div>
+      <div class="v5wu-row"><span>Implied by the price</span><b>{% if p.writeup.implied_prob is number %}{{ '%.1f%%'|format(p.writeup.implied_prob * 100) }}{% else %}{{ p.writeup.implied_prob }}{% endif %}</b></div>
+      <div class="v5wu-row"><span>Fair price (model)</span><b>{{ p.writeup.fair_price }}</b></div>
+      <div class="v5wu-row"><span>Edge</span><b style="color:#69DC9E">{{ p.writeup.edge }}</b></div>
+      {% if p.writeup.ev is defined and p.writeup.ev is not none and p.writeup.ev != '' %}<div class="v5wu-row"><span>EV</span><b style="color:#69DC9E">{% if p.writeup.ev is number %}{{ '%+.1f%%'|format(p.writeup.ev * 100) }}{% else %}{{ p.writeup.ev }}{% endif %}</b></div>{% endif %}
+      {% if p.writeup.key_factor %}<p class="v5wu-p"><b>Key factor:</b> {{ p.writeup.key_factor }}</p>{% endif %}
+      {% if p.writeup.risk %}<p class="v5wu-p"><b>The risk:</b> {{ p.writeup.risk }}</p>{% endif %}
+    </details>
+    {% endif %}
+    {% if p.splits %}
+    <div class="v5sp" data-v5-sec="splits">
+      <div class="v5sp-head"><span class="v5sp-title">Betting splits by source</span></div>
+      {% if p.splits.sharp %}<span class="v5sp-pill">Sharp signal: {{ p.splits.sharp.team }} &middot; {{ p.splits.sharp.books_label }}</span>{% endif %}
+      {% for b in p.splits.books or [] %}
+      <div class="v5sp-src"><span class="v5sp-src-name">{{ b.name }}</span><span class="v5sp-src-note">{{ b.note }}{% if b.read_et %} &middot; read {{ b.read_et }}{% endif %}</span></div>
+      {% for t in b.teams %}
+      <div class="v5sp-team">
+        <div class="v5sp-team-name">{{ t.name }}</div>
+        <div class="v5sp-rows">
+          <div class="v5sp-row"><span class="v5sp-lab">Tickets</span><div class="v5sp-track"><div class="v5sp-fill" style="width:{{ t.tickets }}%"></div></div><span class="v5sp-pct">{{ '%g'|format(t.tickets) }}%</span></div>
+          <div class="v5sp-row"><span class="v5sp-lab">Money</span><div class="v5sp-track"><div class="v5sp-fill money" style="width:{{ t.money }}%"></div></div><span class="v5sp-pct">{{ '%g'|format(t.money) }}%</span></div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endfor %}
+      {% if p.splits.exchange %}
+      <div class="v5sp-head" style="margin-top:19px"><span class="v5sp-title">Exchange buyers</span></div>
+      <div class="v5sp-src"><span class="v5sp-src-name">{{ p.splits.exchange.name }}</span><span class="v5sp-src-note">${{ p.splits.exchange.dollars_txt }} traded on this market in the trades we read &middot; {{ p.splits.exchange.trades_txt }} trades &middot; read {{ p.splits.exchange.read_et }}</span></div>
+      {% for t in p.splits.exchange.teams %}
+      <div class="v5sp-team">
+        <div class="v5sp-team-name">{{ t.name }}</div>
+        <div class="v5sp-rows">
+          <div class="v5sp-row"><span class="v5sp-lab">Trades</span><div class="v5sp-track"><div class="v5sp-fill" style="width:{{ t.trades }}%"></div></div><span class="v5sp-pct">{{ '%g'|format(t.trades) }}%</span></div>
+          <div class="v5sp-row"><span class="v5sp-lab">Money</span><div class="v5sp-track"><div class="v5sp-fill money" style="width:{{ t.money }}%"></div></div><span class="v5sp-pct">{{ '%g'|format(t.money) }}%</span></div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+    {% endif %}
+    {# 4) LINE AND SIGNALS (forma de la foto): solo Open/Now reales de
+       card_info.lines. Steam y How it has done NO se montan: no hay
+       fuente real pa' ellos y no se inventa nada. #}
+    {% if _ci.get('lines') and _ci.lines.open and _ci.lines.now %}
+    <div class="v5sec" data-v5-sec="line">
+      <div class="v5sec-head"><span class="v5sec-title">Line and signals</span></div>
+      <div class="v5sec-k">Open</div>
+      <div class="v5sec-v">{{ p.team_name or p.abbr }} <b>{{ _ci.lines.open }}</b>, now <b>{{ _ci.lines.now }}</b>{% if _ci.lines.books %} <span class="v5sec-note">{% if _ci.lines.src %}{{ _ci.lines.src }}{% else %}across {{ _ci.lines.books }} books (Game Center){% endif %}</span>{% endif %}</div>
+      {% if _ci.lines.dir == 'for' %}<div class="v5sec-k">Movement</div><div class="v5sec-v">The market has moved toward this side{% if _ci.lines.ago %} &middot; last move {{ _ci.lines.ago }} ago{% endif %}.</div>{% elif _ci.lines.dir == 'against' %}<div class="v5sec-k">Movement</div><div class="v5sec-v">The market has moved against this side{% if _ci.lines.ago %} &middot; last move {{ _ci.lines.ago }} ago{% endif %}.</div>{% endif %}
+    </div>
+    {% endif %}
+    {# 5) GAME CONTEXT (forma de la foto): clima y lesionados de
+       card_info, movidos aqui (en la hoja no salen en otra parte). #}
+    {% if _ci.get('weather') or _ci.get('injuries') or _ci.get('injuries_checked') %}
+    <div class="v5sec">
+      <div class="v5sec-head"><span class="v5sec-title">Game context</span></div>
+      {% if _ci.get('weather') %}
+      <div class="v5sec-k">Weather</div>
+      <div class="v5sec-v">{% if _ci.weather.temp_f is defined and _ci.weather.temp_f is not none %}{{ _ci.weather.temp_f }}°F{% if _ci.weather.wind_mph is defined and _ci.weather.wind_mph is not none %}, wind {{ _ci.weather.wind_mph }} mph{% endif %}{% if _ci.weather.rain_pct is defined and _ci.weather.rain_pct is not none %} &middot; rain {{ _ci.weather.rain_pct }}%{% endif %}{% elif _ci.weather.indoor %}Indoor{% if _ci.weather.venue %} &middot; {{ _ci.weather.venue }}{% endif %}{% elif _ci.weather.venue %}{{ _ci.weather.venue }}{% endif %}</div>
+      {% endif %}
+      {% if _ci.get('injuries') and _ci.injuries.players %}
+      <div class="v5sec-k"><span class="v5inj-cross">✚</span> Injuries</div>
+      {% for pl in _ci.injuries.players[:3] %}
+      <div class="v5inj"><span class="v5inj-cross">✚</span><span class="v5inj-team">{% if pl.team == p.team_name %}{{ p.abbr }}{% elif pl.team == p.opp_name %}{{ p.opp_abbr }}{% else %}{{ pl.team }}{% endif %}</span><span class="v5inj-name">{{ pl.name }} <span class="v5inj-pos">{{ pl.pos }}</span></span><span class="v5inj-st">{{ pl.status }}</span></div>
+      {% endfor %}
+      {% if _ci.injuries.players|length > 3 %}
+      <details>
+        <summary class="v5showall">Show all {{ _ci.injuries.players|length }}</summary>
+        {% for pl in _ci.injuries.players[3:] %}
+        <div class="v5inj"><span class="v5inj-cross">✚</span><span class="v5inj-team">{% if pl.team == p.team_name %}{{ p.abbr }}{% elif pl.team == p.opp_name %}{{ p.opp_abbr }}{% else %}{{ pl.team }}{% endif %}</span><span class="v5inj-name">{{ pl.name }} <span class="v5inj-pos">{{ pl.pos }}</span></span><span class="v5inj-st">{{ pl.status }}</span></div>
+        {% endfor %}
+      </details>
+      {% endif %}
+      {% elif _ci.get('injuries_checked') %}
+      <div class="v5sec-k"><span class="v5inj-cross">✚</span> Injuries</div>
+      <div class="v5sec-v">No injury reports listed for either team.</div>
+      {% endif %}
+    </div>
+    {% endif %}
+    {# About this data (aprobado Alex 2026-12-09): de donde sale cada
+       dato de la hoja. Solo fuentes reales nuestras; sin marca ajena. #}
+    <div class="v5sec v5about">
+      <div class="v5sec-head"><span class="v5sec-title">About this data</span></div>
+      <p><b>Price posted &amp; stake</b> — the exact price and size on our ticket, shown in the photo below. The payout in the Bet box is calculated from that posted price.</p>
+      <p><b>Posted to members</b> — the time our ticket was placed; the play goes to members with that same ticket.</p>
+      {% if _ci.get('weather') or _ci.get('injuries') or _ci.get('injuries_checked') %}<p><b>Game context</b> — venue, indoor/outdoor and injury reports come from ESPN's public game data, refreshed through the day. Outdoor temperature and wind are the forecast for game time at the venue. If a report is not listed, we say so — we never fill in a guess.</p>{% endif %}
+      {% if p.splits %}<p><b>Betting splits</b> — ticket and money percentages read from the sources named in that section, with the time they were read.</p>{% endif %}
+      <p>Prices move after posting — always compare before you bet.</p>
+    </div>
+    {# 6) EL TICKET DE ULTIMO, abajo de todo (orden de Alex 2026-11-22),
+       justo encima de la nota y los botones Track / Place / Compare. #}
+    {% if p.comprobante and not force_pre %}
+    <div class="v5timg">
+      <a href="{{ url_for('static', filename=p.comprobante) }}" target="_blank" rel="noopener"><img src="{{ url_for('static', filename=p.comprobante) }}" alt="Original ticket {{ p.abbr }} {{ p.bettype }}"></a>{# Sin loading=lazy (2026-12-08): la foto del ticket vive dentro de la hoja oculta (display:none) y el lazy podía no disparar al abrirla — Receipt en blanco. La prueba se carga siempre. #}
+      <span class="v5c-matched" style="position:absolute;top:8px;right:8px">✓ MATCHED</span>
+    </div>
+    {% endif %}
+   </div>{# /v5sheet-scroll #}
+   <div class="v5sheet-foot">
+    <p class="v5foot-note">Prices move after posting — compare before you bet.</p>
+    <div class="v5actions">
+    {% if p.nivel != 'VALUE' %}
+      {% if p.id in tracked_ids %}
+        <span class="v5big-tracked">✓ Tracked</span>
+      {% else %}
+        <a class="v5big-track tstc-track" href="{{ url_for('track', play_id=p.id) }}" data-track-url="{{ url_for('track', play_id=p.id) }}" data-game="{{ p.abbr }} vs {{ p.opp_abbr }}" data-odds="{{ fmt_odds(p.cuota) }}">+ Track</a>
+      {% endif %}
+    {% endif %}
+    <div class="v5sbtns">
+      <a class="v5c-btn" href="{{ _book_url }}" target="_blank" rel="noopener">↗ {{ _place_label }}</a>
+      <a class="v5c-btn" href="{{ url_for('ev_board') }}">⇄ Compare prices now</a>
+    </div>
+    </div>
+   </div>{# /v5sheet-foot #}
+  </div>
+</div>
+<script>
+(function(){
+  if (window.__v5SheetInit) return;
+  window.__v5SheetInit = true;
+  /* Portal de overlays (fix 2026-11-22): la hoja del ticket (.v5sheet) y el
+     popup de chips (.v5pop) son position:fixed pero su markup vive dentro de
+     .dn-wrap, que lleva zoom:.85 (zoom global del Dashboard). En Safari/iOS
+     un ancestro con zoom se vuelve el bloque contenedor de los descendientes
+     fixed: la hoja dejaba de cubrir el viewport y salia CORTADA desde arriba.
+     Al abrir, el overlay se mueve a <body> — fuera del zoom, igual que el
+     modal de stake, que siempre funciono — y al cerrar vuelve a su sitio. */
+  function v5Portal(el){
+    if (el && el.parentNode !== document.body) {
+      el.__v5home = { p: el.parentNode, n: el.nextSibling };
+      document.body.appendChild(el);
+    }
+  }
+  function v5Unportal(el){
+    if (el && el.__v5home) {
+      var h = el.__v5home; el.__v5home = null;
+      if (h.n && h.n.parentNode === h.p) { h.p.insertBefore(el, h.n); }
+      else { h.p.appendChild(el); }
+    }
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-v5-copy]') : null;
+    if (!b) return;
+    var txt = b.getAttribute('data-v5-copy') || '';
+    function done(){ var s = b.querySelector('span'); if (s) { var o = s.textContent; s.textContent = 'Copied ✓'; setTimeout(function(){ s.textContent = o; }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done).catch(function(){});
+    } else {
+      var ta = document.createElement('textarea'); ta.value = txt;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (err) {}
+      ta.remove();
+    }
+  });
+  function v5Row(body, k, v){
+    var r = document.createElement('div'); r.className = 'v5pop-row';
+    var ks = document.createElement('span'); ks.className = 'v5pop-k'; ks.textContent = k;
+    var vs = document.createElement('span'); vs.className = 'v5pop-v'; vs.textContent = v;
+    r.appendChild(ks); r.appendChild(vs); body.appendChild(r);
+    return r;
+  }
+  function v5OpenPop(chip){
+    var pid = chip.getAttribute('data-play');
+    var pop = document.getElementById('v5-pop-' + pid);
+    var dataEl = document.getElementById('v5-ci-' + pid);
+    if (!pop || !dataEl) return;
+    var ci = {};
+    try { ci = JSON.parse(dataEl.textContent); } catch (err) { return; }
+    var kind = chip.getAttribute('data-v5-chip');
+    var title = pop.querySelector('[data-v5-pop-title]');
+    var body = pop.querySelector('[data-v5-pop-body]');
+    body.innerHTML = '';
+    if (kind === 'injuries' && ci.injuries) {
+      title.textContent = 'Injury report: ' + ci.injuries.total + ' players listed, ' + ci.injuries.out_ir + ' out or on IR';
+      (ci.injuries.players || []).forEach(function(pl){
+        var d = document.createElement('div'); d.className = 'v5pop-pl';
+        var nm = document.createElement('div'); nm.className = 'v5pop-nm'; nm.textContent = pl.name;
+        var meta = document.createElement('div'); meta.className = 'v5pop-meta';
+        meta.appendChild(document.createTextNode(pl.team + ' · ' + pl.pos + ' — '));
+        var st = document.createElement('span'); st.className = 'v5pop-st'; st.textContent = pl.status;
+        meta.appendChild(st);
+        d.appendChild(nm); d.appendChild(meta); body.appendChild(d);
+      });
+    } else if (kind === 'weather' && ci.weather) {
+      var w = ci.weather;
+      title.textContent = 'Forecast at the venue' + ((w.temp_f != null && w.wind_mph != null) ? ': ' + w.temp_f + '°F, wind ' + w.wind_mph + ' mph' : '');
+      if (w.temp_f != null) v5Row(body, 'Temperature', w.temp_f + '°F');
+      if (w.wind_mph != null) v5Row(body, 'Wind', w.wind_mph + ' mph');
+      if (w.rain_pct != null) v5Row(body, 'Rain chance', w.rain_pct + '%');
+      if (w.indoor) v5Row(body, 'Roof', 'Indoor');
+      else if (w.temp_f != null) v5Row(body, 'Roof', 'Open');
+      if (w.venue) v5Row(body, 'Venue', w.venue);
+    } else if (kind === 'lines' && ci.lines) {
+      title.textContent = 'Line moves';
+      v5Row(body, 'Open', ci.lines.open);
+      var nowRow = v5Row(body, 'Now', ci.lines.now);
+      if (ci.lines.dir === 'for' || ci.lines.dir === 'against') {
+        var nv = nowRow ? nowRow.querySelector('.v5pop-v') : null;
+        if (nv) nv.classList.add(ci.lines.dir);
+        var dn = document.createElement('div'); dn.className = 'v5pop-note';
+        dn.textContent = (ci.lines.dir === 'for' ? 'The market has moved toward this side' : 'The market has moved against this side') + (ci.lines.ago ? ' · last move ' + ci.lines.ago + ' ago' : '') + ' since our first capture today.';
+        body.appendChild(dn);
+      }
+      var note = document.createElement('div'); note.className = 'v5pop-note';
+      note.textContent = 'Open: first price we captured today · Now: latest across ' + ci.lines.books + ' books (Game Center).';
+      body.appendChild(note);
+    } else if (kind === 'why') {
+      var wuEl = document.getElementById('v5-wu-' + pid);
+      if (!wuEl) return;
+      var wu = {};
+      try { wu = JSON.parse(wuEl.textContent); } catch (err) { return; }
+      title.textContent = '\uD83D\uDCCA WHY WE LIKE IT';
+      if (wu.model_prob) v5Row(body, 'Model win probability', wu.model_prob);
+      if (wu.implied_prob) v5Row(body, 'Implied by the price', wu.implied_prob);
+      if (wu.fair_price) v5Row(body, 'Fair price (model)', wu.fair_price);
+      if (wu.edge) v5Row(body, 'Edge', wu.edge);
+      if (wu.ev != null && wu.ev !== '') { var evv = (typeof wu.ev === 'number') ? ((wu.ev >= 0 ? '+' : '') + (wu.ev * 100).toFixed(1) + '%') : wu.ev; v5Row(body, 'EV', evv); }
+      if (wu.key_factor) { var kf = document.createElement('div'); kf.className = 'v5pop-note'; kf.textContent = 'Key factor: ' + wu.key_factor; body.appendChild(kf); }
+      if (wu.risk) { var rk = document.createElement('div'); rk.className = 'v5pop-note'; rk.textContent = 'The risk: ' + wu.risk; body.appendChild(rk); }
+      if (ci.injuries || ci.weather || ci.lines) { var gd = document.createElement('div'); gd.className = 'v5pop-note'; gd.textContent = '\u2014 Game data \u2014'; body.appendChild(gd); }
+      if (ci.injuries) v5Row(body, 'Injuries', ci.injuries.total + ' listed \u00B7 ' + ci.injuries.out_ir + ' out or on IR');
+      if (ci.weather) { var w2 = ci.weather; if (w2.temp_f != null) v5Row(body, 'Temperature', w2.temp_f + '\u00B0F'); if (w2.wind_mph != null) v5Row(body, 'Wind', w2.wind_mph + ' mph'); if (w2.rain_pct != null) v5Row(body, 'Rain chance', w2.rain_pct + '%'); if (w2.indoor) v5Row(body, 'Roof', 'Indoor'); if (w2.venue) v5Row(body, 'Venue', w2.venue); }
+      if (ci.lines) v5Row(body, 'Line move', ci.lines.open + ' \u2192 ' + ci.lines.now);
+    } else {
+      return;
+    }
+    v5Portal(pop);
+    pop.hidden = false;
+    document.body.classList.add('v5-sheet-open');
+  }
+  document.addEventListener('click', function(e){
+    var chip = e.target.closest('[data-v5-chip]');
+    if (chip) { v5OpenPop(chip); return; }
+    if (e.target.closest('[data-v5-pop-close]')) {
+      var popc = e.target.closest('[data-v5-pop]');
+      if (popc) { popc.hidden = true; v5Unportal(popc); }
+      document.body.classList.remove('v5-sheet-open');
+      return;
+    }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-v5-pop')) {
+      e.target.hidden = true;
+      v5Unportal(e.target);
+      document.body.classList.remove('v5-sheet-open');
+      return;
+    }
+    var opener = e.target.closest('[data-v5-open]');
+    if (opener) {
+      var sh = document.getElementById('v5-sheet-' + opener.getAttribute('data-v5-open'));
+      if (sh) { v5Portal(sh); sh.style.display = 'flex'; document.body.classList.add('v5-sheet-open'); var sc = sh.querySelector('.v5sheet-scroll') || sh.querySelector('.v5sheet-in'); if (sc) { sc.scrollTop = 0; } if (opener.getAttribute('data-v5-why')) { var wu = sh.querySelector('details.v5wu'); if (wu) { wu.open = true; } } var goto = opener.getAttribute('data-v5-goto'); if (goto && sc) { var tgt = sh.querySelector('[data-v5-sec="' + goto + '"]') || sh.querySelector('[data-v5-sec="splits"]'); if (tgt) { setTimeout(function(){ sc.scrollTop = Math.max(0, tgt.offsetTop - 12); }, 30); } } }
+      return;
+    }
+    if (e.target.closest('[data-v5-close]')) {
+      var sheet = e.target.closest('[data-v5-sheet]');
+      if (sheet) { sheet.style.display = 'none'; v5Unportal(sheet); }
+      document.body.classList.remove('v5-sheet-open');
+      return;
+    }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-v5-sheet')) {
+      e.target.style.display = 'none';
+      v5Unportal(e.target);
+      document.body.classList.remove('v5-sheet-open');
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  if (window.__tstTrackInit) return;
+  window.__tstTrackInit = true;
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a.tstc-track[data-track-url]');
+    if (!a) return;
+    e.preventDefault();
+    if (a.dataset.busy) return;
+    a.dataset.busy = '1';
+    var orig = a.textContent;
+    a.textContent = '…';
+    fetch(a.dataset.trackUrl, {
+      method: 'POST',
+      headers: {'X-Requested-With': 'XMLHttpRequest'},
+      credentials: 'same-origin'
+    }).then(function(r){
+      return r.json().then(function(j){ return {status: r.status, body: j}; });
+    }).then(function(res){
+      if (res.body && res.body.ok) {
+        var origNode = a.cloneNode(true);
+        origNode.removeAttribute('data-busy');
+        origNode.textContent = orig;
+        var s = document.createElement('span');
+        /* En la cara tstf, el estado trackeado se pinta normal como
+           los otros botones (tstf-btn + tstf-tracked); en las demás
+           caras se queda el v5c-tracked de siempre. */
+        if (a.classList.contains('tstf-track')) {
+          s.className = 'tstf-btn tstf-tracked';
+        } else {
+          s.className = 'v5c-tracked';
+          s.style.flex = '1';
+        }
+        s.innerHTML = '&check; Tracked';
+        a.replaceWith(s);
+        showTrackBubble(s);
+        if (res.body.tracked_id) {
+          showTrackStrip({
+            id: res.body.tracked_id,
+            pick: res.body.pick || '',
+            cuota: res.body.cuota,
+            monto: res.body.stake_monto,
+            cardMonto: res.body.stake_monto,
+            unidades: res.body.stake_unidades,
+            game: a.dataset.game || '',
+            odds: a.dataset.odds || '',
+            spanEl: s,
+            origNode: origNode
+          });
+        }
+      } else {
+        a.textContent = orig;
+        delete a.dataset.busy;
+        alert((res.body && res.body.error) || 'Could not track this play.');
+      }
+    }).catch(function(){
+      a.textContent = orig;
+      delete a.dataset.busy;
+      alert('Could not track this play. Please try again.');
+    });
+  });
+  function showTrackBubble(anchorEl) {
+    var old = document.querySelector('.tstc-bubble');
+    if (old) old.remove();
+    var b = document.createElement('div');
+    b.className = 'tstc-bubble';
+    b.innerHTML = 'Tracked in My Bets.<br>&check; grades on its own when the game ends.';
+    b.style.visibility = 'hidden';
+    document.body.appendChild(b);
+    var r = anchorEl.getBoundingClientRect();
+    var bw = b.offsetWidth, bh = b.offsetHeight;
+    var vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+    var below = false;
+    var top = r.top - bh - 9;
+    if (top < 8) { top = r.bottom + 9; below = true; }
+    if (top + bh > vh - 8) top = Math.max(8, vh - bh - 8);
+    var left = r.left + r.width / 2 - bw / 2;
+    if (left < 8) left = 8;
+    if (left + bw > vw - 8) left = Math.max(8, vw - bw - 8);
+    b.style.top = top + 'px';
+    b.style.left = left + 'px';
+    b.style.setProperty('--tstc-tail', (r.left + r.width / 2 - left) + 'px');
+    if (below) b.classList.add('below');
+    b.style.visibility = 'visible';
+    var done = false;
+    function dismiss() {
+      if (done) return;
+      done = true;
+      if (b.parentNode) b.parentNode.removeChild(b);
+      window.removeEventListener('scroll', dismiss, true);
+      window.removeEventListener('resize', dismiss);
+    }
+    setTimeout(dismiss, 5000);
+    window.addEventListener('scroll', dismiss, true);
+    window.addEventListener('resize', dismiss);
+  }
+  /* Tira inferior de track (2026-10-31): Change stake / My Bets — candado
+     2026-11-01: sin Undo; una jugada trackeada es final y no se revierte. */
+  var tstStrip = null, tstStripTimer = null, tstState = null, tstSheet = null;
+  var TST_STAKE_BASE = "{{ url_for('track_stake', tracked_id=0) }}".replace(/0$/, '');
+  var TST_TRACKER_URL = "{{ url_for('tracker') }}";
+  function tstMoney(n) {
+    n = Math.round(Number(n) * 100) / 100;
+    return '$' + (n % 1 === 0 ? String(n) : n.toFixed(2));
+  }
+  function tstRatio(c) {
+    c = parseInt(c, 10);
+    if (!c) return 0;
+    return c > 0 ? c / 100 : 100 / Math.abs(c);
+  }
+  function tstArmTimer() {
+    if (tstStripTimer) clearTimeout(tstStripTimer);
+    tstStripTimer = setTimeout(function(){ hideTrackStrip(); }, 15000);
+  }
+  function hideTrackStrip(keepState) {
+    if (tstStripTimer) { clearTimeout(tstStripTimer); tstStripTimer = null; }
+    if (tstStrip && tstStrip.parentNode) tstStrip.parentNode.removeChild(tstStrip);
+    tstStrip = null;
+    if (!keepState && !tstSheet) tstState = null;
+  }
+  function closeSheet() {
+    if (tstSheet && tstSheet.parentNode) tstSheet.parentNode.removeChild(tstSheet);
+    tstSheet = null;
+    if (tstStrip) tstArmTimer();
+  }
+  function showTrackStrip(st) {
+    tstState = st;
+    hideTrackStrip(true);
+    closeSheet();
+    var d = document.createElement('div');
+    d.className = 'tst-strip';
+    d.innerHTML = '<div class="tst-strip-txt">&check; Tracked &middot; <span class="tst-strip-pick"></span> &mdash; <b class="tst-strip-monto"></b></div>' +
+      '<div class="tst-strip-btns">' +
+      '<button type="button" class="tst-strip-btn gold" data-act="stake">Change stake</button>' +
+      '<a class="tst-strip-btn" href="' + TST_TRACKER_URL + '">My Bets</a>' +
+      '<button type="button" class="tst-strip-btn tst-strip-x" data-act="close" aria-label="Close">&times;</button></div>';
+    d.querySelector('.tst-strip-pick').textContent = st.pick;
+    d.querySelector('.tst-strip-monto').textContent = tstMoney(st.monto);
+    d.addEventListener('click', function(e){
+      var btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'close') hideTrackStrip();
+      else if (act === 'stake') tstOpenSheet();
+    });
+    document.body.appendChild(d);
+    tstStrip = d;
+    tstArmTimer();
+  }
+  function tstOdds(c) {
+    c = parseInt(c, 10);
+    if (!c) return '';
+    return c > 0 ? '+' + c : '−' + Math.abs(c);
+  }
+  function tstOpenSheet() {
+    if (!tstState) return;
+    closeSheet();
+    var st = tstState;
+    var units = Number(st.unidades) || Math.round((Number(st.cardMonto) || 0) / 100 * 100) / 100;
+    var unitVal = units > 0 ? (Number(st.cardMonto) || 0) / units : 100;
+    var unitsTxt = '(' + units + ' ' + (units === 1 ? 'unit' : 'units') + ' at your $' + parseFloat(unitVal.toFixed(2)) + ' unit)';
+    var sub = (st.odds || tstOdds(st.cuota)) + (st.game ? ' · ' + st.game : '');
+    var ov = document.createElement('div');
+    ov.className = 'tst-sheet-ov';
+    ov.innerHTML = '<div class="tst-sheet">' +
+      '<div class="tst-modal-head"><h3>Change your stake</h3>' +
+      '<button type="button" class="tst-modal-x" data-sact="cancel" aria-label="Close">&times;</button></div>' +
+      '<div class="tst-modal-pick"></div>' +
+      '<p class="tst-modal-sub"></p>' +
+      '<div class="tst-modal-info"><div class="tst-modal-bet"></div>' +
+      '<div class="tst-modal-units"></div>' +
+      '<div class="tst-modal-note">The official size for this play. Bet only what you can afford to lose.</div></div>' +
+      '<div class="tst-modal-label">Your stake</div>' +
+      '<div class="tst-sheet-field"><span>$</span><input type="number" inputmode="decimal" min="1" step="any"></div>' +
+      '<div class="tst-modal-btns"><button type="button" class="tst-modal-update" data-sact="save">Update stake</button>' +
+      '<button type="button" class="tst-modal-cancel" data-sact="cancel">Cancel</button></div>' +
+      '<p class="tst-modal-foot">Only a bet that has not started can change.</p></div>';
+    ov.querySelector('.tst-modal-pick').textContent = st.pick;
+    ov.querySelector('.tst-modal-sub').textContent = sub;
+    ov.querySelector('.tst-modal-bet').textContent = 'Bet ' + tstMoney(st.cardMonto);
+    ov.querySelector('.tst-modal-units').textContent = unitsTxt;
+    var input = ov.querySelector('input');
+    input.value = st.monto;
+    ov.addEventListener('click', function(e){ if (e.target === ov) closeSheet(); });
+    var cancels = ov.querySelectorAll('[data-sact="cancel"]');
+    for (var ci = 0; ci < cancels.length; ci++) cancels[ci].addEventListener('click', closeSheet);
+    ov.querySelector('[data-sact="save"]').addEventListener('click', function(){ tstSaveStake(this, input); });
+    document.body.appendChild(ov);
+    tstSheet = ov;
+    /* Sin auto-ocultado mientras la hoja está abierta: el timer de 15s
+       borraba tstState y el botón Save quedaba muerto (retorno silencioso). */
+    if (tstStripTimer) { clearTimeout(tstStripTimer); tstStripTimer = null; }
+  }
+  function tstSaveStake(btn, input) {
+    if (!tstState || btn.dataset.busy) return;
+    var v = parseFloat(input.value);
+    if (!isFinite(v) || v <= 0) { alert('Enter a valid amount.'); return; }
+    btn.dataset.busy = '1';
+    btn.textContent = 'Updating…';
+    fetch(TST_STAKE_BASE + tstState.id, {
+      method: 'POST',
+      headers: {'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json'},
+      credentials: 'same-origin',
+      body: JSON.stringify({stake_monto: v})
+    }).then(function(r){
+      return r.json().then(function(j){ return {status: r.status, body: j}; });
+    }).then(function(res){
+      if (res.body && res.body.ok) {
+        tstState.monto = res.body.stake_monto;
+        if (tstStrip) {
+          var m = tstStrip.querySelector('.tst-strip-monto');
+          if (m) m.textContent = tstMoney(res.body.stake_monto);
+        }
+        closeSheet();
+        tstArmTimer();
+      } else {
+        delete btn.dataset.busy;
+        btn.textContent = 'Update stake';
+        alert((res.body && res.body.error) || 'Could not save the new stake.');
+      }
+    }).catch(function(){
+      delete btn.dataset.busy;
+      btn.textContent = 'Update stake';
+      alert('Could not save the new stake. Please try again.');
+    });
+  }
+})();
+</script>
+<style>
+/* ===== RECOLOR WGT 2026-11-13: menta unico acento; boton menta = letra oscura ===== */
+.tst-strip-btn.gold,.v5c-matched{color:#000000 !important}
+.v5m::before{background:#5EC98C !important}
+.v5kick.gold,.v5m-band-t.gold,.v5wu-h,.v5wu-p b{color:#69DC9E !important}
+.v5m-strip{border-color:rgba(94,201,140,0.28) !important}
+.v5m-nums{background:none !important}
+</style>
+<style>
+/* ===== BOTON TRACK ANTES/DESPUES (2026-11-24, fotos de Alex): sin trackear = verde lleno que se destaca; trackeado queda oscuro/atenuado (.v5m-tracked/.v5big-tracked/.v5c-tracked no se tocan) ===== */
+.v5m-track,.v5big-track{background:#5EC98C !important;border-color:#5EC98C !important;color:#000000 !important;font-weight:600}
+</style>
