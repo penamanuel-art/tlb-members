@@ -564,14 +564,22 @@
      en el centro del logo, no más para abajo»): la subida anterior de
      4px iba SOLO en el <img> y dejaba el texto 4px por debajo del
      centro del loguito (medido en render 402px: logo centro 33, texto
-     37, pastilla OFFICIALS 37). Ahora el translateY(-8px) va en el
+     37, pastilla OFFICIALS 37). Ahora el translateY va en el
      span .tstf-liga completo y SOLO pa' NBA: loguito y texto suben
-     como un solo bloque, con el mismo centro (29), y las demás ligas
-     no se tocan. #}
+     como un solo bloque, con el mismo centro, y las demás ligas
+     no se tocan.
+     Segundo ajuste (2026-12-23 ~3:44 PM ET, Alex: «más para arriba
+     líder y más pegado... el loguito está muy despegado de donde dice
+     NBA»): el bloque sube 6px más (translateY -8px -> -14px; centro
+     del bloque 29 -> 23, pastilla OFFICIALS 37) y el loguito se pega
+     a la letra con margin-right:-9px SOLO en el <img> de NBA: el PNG
+     de la NBA trae ~5.9px de aire transparente a la derecha, así que
+     el hueco visual medido baja de 12.9px a ~3.9px (el gap CSS de
+     caja pasa de 7px a -2px). Desnivel logo/texto se mantiene en 0. #}
   <div class="tstf-top">
     <span class="tstf-pill">OFFICIALS</span>
     <span class="tstf-nivel">{{ _nivel_txt }} play</span>
-    {% if p.liga %}<span class="tstf-liga"{% if (p.liga or '')|upper == 'NBA' %} style="transform:translateY(-8px)"{% endif %}>{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()">{% endif %}{{ p.liga }}</span>{% endif %}
+    {% if p.liga %}<span class="tstf-liga"{% if (p.liga or '')|upper == 'NBA' %} style="transform:translateY(-14px)"{% endif %}>{% if _liga_logo %}<img class="tstf-ligalogo" src="{{ _liga_logo }}" alt="{{ p.liga }}" loading="lazy" onerror="this.remove()"{% if (p.liga or '')|upper == 'NBA' %} style="margin-right:-9px"{% endif %}>{% endif %}{{ p.liga }}</span>{% endif %}
   </div>
   {# Tope del cruce, forma de la foto de Alex (2026-12-23 ~12:23 AM
      ET, su captura «Packers @ Bears»): a la izquierda el cruce en
