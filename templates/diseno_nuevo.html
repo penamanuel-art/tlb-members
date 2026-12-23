@@ -920,6 +920,14 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 .pdl-check.off{background:#262B38;border:1px solid #2A2E3A}
 .pdl-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
 .pdl-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
+/* Indicador de frescura del board (2026-12-23, orden de Alex: la
+   forma de la referencia — punto verde + «Updated X min ago» +
+   botón Refresh junto al encabezado del board; la hora la calcula
+   la ruta home de la generación real de la data del board). */
+.pdl-fresh{display:flex;align-items:center;gap:7px;margin-top:14px}
+.pdl-fresh-dot{width:8px;height:8px;border-radius:50%;background:#69DC9E;flex:none}
+.pdl-fresh-txt{font-size:13px;font-weight:500;color:#9AA1AE}
+.pdl-fresh-btn{margin-left:auto;background:#1D2028;border:1px solid #414553;border-radius:9px;padding:5px 13px;font-size:13px;font-weight:600;color:#fff;cursor:pointer;font-family:inherit}
 .pdl-plays-head{display:flex;align-items:center;gap:10px;margin:26px 0 4px}
 /* 2026-12-20 (llamada, orden de Alex): TODOS los títulos de sección del home
    al MISMO tamaño de «Your channels» — el estándar vivo es var(--ds-title)
@@ -1181,6 +1189,10 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% endif %}
       </div>
     </div>
+    {% if board_fresh_txt %}
+    <div class="pdl-fresh"><span class="pdl-fresh-dot"></span><span class="pdl-fresh-txt" id="dnFreshTxt">{{ board_fresh_txt }}</span><button type="button" class="pdl-fresh-btn" onclick="location.reload()">Refresh</button></div>
+    <script>(function(){var el=document.getElementById('dnFreshTxt');if(!el)return;var ts={{ board_fresh_ts|int }}*1000;function f(){var m=Math.floor((Date.now()-ts)/60000);el.textContent=m<=0?'Updated just now':(m===1?'Updated 1 min ago':'Updated '+m+' min ago');}setInterval(f,30000);})();</script>
+    {% endif %}
   </section>
 
   <div class="pdl-plays-head" id="dnYourPlays">
