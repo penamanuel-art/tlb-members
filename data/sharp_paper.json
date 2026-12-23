@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-22T20:56:58.328858-05:00",
+ "updated_et": "2026-12-22T21:55:34.266433-05:00",
  "stake_ref": 100,
  "meta_jugadas": 200,
  "resumen": {
   "recomendadas": {
-   "w": 34,
+   "w": 35,
    "l": 34,
-   "n": 68,
-   "neto": -366.0,
-   "roi_pct": -5.4
+   "n": 69,
+   "neto": -236.0,
+   "roi_pct": -3.4
   },
   "no_recomendadas": {
    "w": 0,
@@ -18,18 +18,18 @@
    "roi_pct": null
   },
   "total": {
-   "w": 34,
+   "w": 35,
    "l": 34,
-   "n": 68,
-   "neto": -366.0,
-   "roi_pct": -5.4
+   "n": 69,
+   "neto": -236.0,
+   "roi_pct": -3.4
   },
-  "pendientes": 19
+  "pendientes": 18
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 68,
+  "recomendadas_liquidadas": 69,
   "meta": 200,
-  "faltan": 132
+  "faltan": 131
  },
  "jugadas": [
   {
@@ -176,7 +176,17 @@
      -105
     ],
     "precio_alerta": -105
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": 48.9,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": "sin_captura",
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
   },
   {
    "id": "NBA|401910183|Phoenix Suns|spread:-2.5|-114|modelo",
@@ -270,7 +280,16 @@
      -148
     ],
     "precio_alerta": -148
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": null,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": null
   },
   {
    "id": "NBA|401910181|Minnesota Timberwolves|spread:-10.5|-108|modelo",
@@ -780,15 +799,21 @@
     ],
     "precio_alerta": 123
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
-   "entrada_implicita_novig": null,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_precio": -153,
+   "cierre_precio_otro": 129,
+   "cierre_implicita_novig": 58.07,
+   "entrada_implicita_novig": 43.0,
+   "clv_pts": 15.07,
+   "beat_close": true,
+   "cierre_ts": "2026-12-22T21:55:24.423922-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "capturado",
+   "cierre_candidata": {
+    "precio_pick": -153,
+    "precio_otro": 129,
+    "casa": "DraftKings",
+    "ts": "2026-12-22T21:55:24.423922-05:00"
+   }
   },
   {
    "id": "NHL|401892989|Winnipeg Jets|ml|140|modelo",
@@ -972,11 +997,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35236804",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Columbus Blue Jackets 4-3 Montreal Canadiens",
+   "profit": 130.0,
+   "liquidada": "2026-12-22T21:54:54.559488-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-21T12:56:45.847673-05:00",
@@ -4302,19 +4327,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-22T20:56:58.329599-05:00",
+  "actualizado_et": "2026-12-22T21:55:34.267095-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 68,
-   "w": 34,
+   "n": 69,
+   "w": 35,
    "l": 34,
-   "neto": -366.0,
-   "roi_pct": -5.4,
-   "brier": 0.2473,
+   "neto": -236.0,
+   "roi_pct": -3.4,
+   "brier": 0.2475,
    "clv": {
-    "n_con_cierre": 52,
+    "n_con_cierre": 53,
     "clv_promedio_pts": -0.93,
-    "beat_close_pct": 38.5
+    "beat_close_pct": 37.7
    },
    "buckets": {
     "30-40": {
@@ -4323,9 +4348,9 @@
      "acierto_real_pct": null
     },
     "40-50": {
-     "n": 7,
-     "prob_predicha_pct": 46.0,
-     "acierto_real_pct": 28.6
+     "n": 8,
+     "prob_predicha_pct": 46.4,
+     "acierto_real_pct": 37.5
     },
     "50-60": {
      "n": 44,
@@ -4486,16 +4511,16 @@
     }
    },
    "NHL": {
-    "n": 19,
-    "w": 10,
+    "n": 20,
+    "w": 11,
     "l": 9,
-    "neto": 49.84,
-    "roi_pct": 2.6,
-    "brier": 0.2535,
+    "neto": 179.84,
+    "roi_pct": 9.0,
+    "brier": 0.2537,
     "clv": {
-     "n_con_cierre": 19,
-     "clv_promedio_pts": -0.5,
-     "beat_close_pct": 36.8
+     "n_con_cierre": 20,
+     "clv_promedio_pts": -0.53,
+     "beat_close_pct": 35.0
     },
     "buckets": {
      "30-40": {
@@ -4504,9 +4529,9 @@
       "acierto_real_pct": null
      },
      "40-50": {
-      "n": 4,
-      "prob_predicha_pct": 45.9,
-      "acierto_real_pct": 50.0
+      "n": 5,
+      "prob_predicha_pct": 46.5,
+      "acierto_real_pct": 60.0
      },
      "50-60": {
       "n": 11,
@@ -4531,7 +4556,7 @@
     }
    }
   },
-  "pendientes": 19,
+  "pendientes": 18,
   "muestra_chica": false
  }
 }
