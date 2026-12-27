@@ -1370,10 +1370,12 @@ def _baja_email_de_token(token: str):
 # miembro al tocar el boton del email (entrada directa sin clave,
 # en tracked_link); ademas identifica pa'l aviso con nombre.
 # Vencimiento del link del email (2026-12-09, orden de Alex): el token
-# dash: vence a los 7 dias de acuñado. Formato: b64(email).exp.firma,
+# dash: vence a los 30 dias de acuñado (subido de 7 a 30 el 2026-12-27,
+# orden de Alex: igual que la cookie de sesion, pa' que quien abra el
+# email tarde entre directo igual). Formato: b64(email).exp.firma,
 # firma HMAC-SHA256 con SECRET_KEY sobre "dash:{email}:{exp}" (proposito
 # especifico, distinto al token de baja). Vencido o alterado = no entra.
-_DASH_TOKEN_TTL_SEC = 7 * 24 * 3600
+_DASH_TOKEN_TTL_SEC = 30 * 24 * 3600
 
 
 def _dash_token(email: str, _exp=None) -> str:
