@@ -6775,7 +6775,29 @@ def load_splits():
         SPLITS_URL, os.path.join(BASE_DIR, "data", "splits.json"),
         ttl=60)
     if isinstance(data, dict):
-        return data.get("games") or {}
+        games = data.get("games") or {}
+        # Exchange buyers (2026-12-27): «read N min ago» se calcula al
+        # render contra read_ts de cada fuente (la foto de referencia
+        # dice «read 17 min ago», relativo a la vista, no la hora fija).
+        try:
+            import time as _time
+            _now = _time.time()
+            for _g in games.values():
+                for _x in ((_g or {}).get("exchanges") or []):
+                    _ts = _x.get("read_ts")
+                    if _ts:
+                        _mins = int(max(0, (_now - float(_ts)) // 60))
+                        if _mins < 1:
+                            _x["read_ago"] = "just now"
+                        elif _mins < 60:
+                            _x["read_ago"] = f"{_mins} min ago"
+                        else:
+                            _x["read_ago"] = (
+                                f"{_mins // 60} h "
+                                f"{_mins % 60:02d} min ago")
+        except Exception:
+            pass
+        return games
     return {}
 
 
