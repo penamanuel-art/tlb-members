@@ -331,6 +331,8 @@
 .v5sp-fill{height:100%;border-radius:99px;background:#9BA0AC}
 .v5sp-fill.money{background:#5EC98C}
 .v5sp-pct{font-size:13px;font-weight:700;color:#FFFFFF;text-align:right;font-variant-numeric:tabular-nums}
+.v5sp-ico{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;flex:none;align-self:center}
+.v5sp-team-x{grid-template-columns:118px 1fr}
 /* Detalle reordenado como las fotos de Alex (2026-11-22): info de la jugada
    ARRIBA (panel con rejilla 2x2 y linea opened/now), caja Bet, splits,
    Line and signals, Game context y el TICKET DE ULTIMO. Tema azul octubre. */
@@ -829,7 +831,21 @@
       </div>
       {% endfor %}
       {% endfor %}
-      {% if p.splits.exchange %}
+      {% if p.splits.exchanges %}
+      <div class="v5sp-head" style="margin-top:19px"><span class="v5sp-title">Exchange buyers</span><span class="v5sp-market">{{ p.splits.market or 'moneyline' }}</span></div>
+      {% for x in p.splits.exchanges %}
+      <div class="v5sp-src"><span class="v5sp-ico" style="background:{{ x.ico_bg }};color:{{ x.ico_fg }}">{{ x.ico }}</span><span class="v5sp-src-name">{{ x.name }}</span><span class="v5sp-src-note">&middot; {{ x.market_label }} &middot; ${{ x.dollars_short }} paid on this {% if x.market == 'moneyline' %}market{% else %}line{% endif %} in the trades we read &middot; read {{ x.read_ago or x.read_et }}</span></div>
+      {% for t in x.teams %}
+      <div class="v5sp-team v5sp-team-x">
+        <div class="v5sp-team-name">{{ t.label or t.name }}</div>
+        <div class="v5sp-rows">
+          <div class="v5sp-row"><span class="v5sp-lab">Trades</span><div class="v5sp-track"><div class="v5sp-fill" style="width:{{ t.trades }}%"></div></div><span class="v5sp-pct">{{ '%g'|format(t.trades) }}%</span></div>
+          <div class="v5sp-row"><span class="v5sp-lab">Money</span><div class="v5sp-track"><div class="v5sp-fill money" style="width:{{ t.money }}%"></div></div><span class="v5sp-pct">{{ '%g'|format(t.money) }}%</span></div>
+        </div>
+      </div>
+      {% endfor %}
+      {% endfor %}
+      {% elif p.splits.exchange %}
       <div class="v5sp-head" style="margin-top:19px"><span class="v5sp-title">Exchange buyers</span></div>
       <div class="v5sp-src"><span class="v5sp-src-name">{{ p.splits.exchange.name }}</span><span class="v5sp-src-note">${{ p.splits.exchange.dollars_txt }} traded on this market in the trades we read &middot; {{ p.splits.exchange.trades_txt }} trades &middot; read {{ p.splits.exchange.read_et }}</span></div>
       {% for t in p.splits.exchange.teams %}
