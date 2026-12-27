@@ -6400,6 +6400,8 @@ def live_panel_payload(platinum):
         any_started = False
         all_final = True
         for play in plays:
+            if play.get("solo_conteo"):
+                continue
             nivel = (play.get("nivel") or "").upper()
             if nivel != "GOLD" and not platinum:
                 continue
@@ -9410,6 +9412,13 @@ def home():
     _sin_acceso = _es_trial(user)
     if _sin_acceso:
         plays = []
+    # Carril A / solo conteo (orden de Alex 2026-12-18, reforzada
+    # 2026-12-27): las jugadas solo_conteo cuentan en el récord y se
+    # liquidan normal, pero NO salen en el Dashboard de ninguna cuenta
+    # de miembro (ni en la vista de miembro del dueño). Los demás
+    # flujos (watcher en vivo, liquidación por el registro, Action)
+    # leen plays.json/el registro, no esta lista filtrada.
+    plays = [p for p in plays if not p.get("solo_conteo")]
     # Resultado EN la propia tarjeta (Opción B, 2026-10-30): en cuanto un
     # juego de la card termina, su tarjeta muestra el chip WON/LOST +
     # profit sin esperar a la liquidación — mismo merge que alimenta
