@@ -1067,6 +1067,67 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
 
 <div class="dn-wrap">
 
+{% if gs_preview %}
+  <!-- Tirita «Get started» SOLO pa' Alex (2026-12-28): checklist de
+       arranque de 3 pasos; estado en localStorage (tst_getstarted);
+       con los 3 pasos hechos se esconde sola. Ningún miembro la ve. -->
+  <style>
+    .tst-gs{background:#20232D;border:1px solid #414553;border-radius:14px;padding:12px 14px;margin:14px 0 4px}
+    .tst-gs-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .tst-gs-title{font-size:15px;font-weight:600;color:#EDEFF3;letter-spacing:.2px}
+    .tst-gs-count{font-size:12.5px;color:#69DC9E;font-weight:600;white-space:nowrap}
+    .tst-gs-x{background:none;border:0;color:#9AA3B2;font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
+    .tst-gs-step{display:flex;align-items:center;gap:10px;padding:9px 2px 0;text-decoration:none;color:#EDEFF3;font-size:14px}
+    .tst-gs-dot{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1.5px solid #414553;display:flex;align-items:center;justify-content:center;font-size:12px;color:#0D0F15}
+    .tst-gs-step.done .tst-gs-dot{background:#69DC9E;border-color:#69DC9E}
+    .tst-gs-step.done .tst-gs-tx{color:#9AA3B2}
+    .tst-gs-arrow{margin-left:auto;color:#9AA3B2;font-size:14px}
+  </style>
+  <div class="tst-gs" id="tstGs" hidden>
+    <div class="tst-gs-head">
+      <span class="tst-gs-title">Get started</span>
+      <span style="display:flex;align-items:center;gap:8px">
+        <span class="tst-gs-count" id="tstGsCount">0 of 3 done</span>
+        <button class="tst-gs-x" type="button" id="tstGsClose" aria-label="Dismiss">&times;</button>
+      </span>
+    </div>
+    <a class="tst-gs-step" data-gs="install" href="{{ url_for('home', alertas=1) }}">
+      <span class="tst-gs-dot"></span><span class="tst-gs-tx">Install the app</span><span class="tst-gs-arrow">&rsaquo;</span>
+    </a>
+    <a class="tst-gs-step" data-gs="alerts" href="{{ url_for('alertas') }}">
+      <span class="tst-gs-dot"></span><span class="tst-gs-tx">Turn on play alerts</span><span class="tst-gs-arrow">&rsaquo;</span>
+    </a>
+    <a class="tst-gs-step" data-gs="watch" href="{{ url_for('tutorials_page') }}">
+      <span class="tst-gs-dot"></span><span class="tst-gs-tx">Watch: How the Dashboard works</span><span class="tst-gs-arrow">&rsaquo;</span>
+    </a>
+  </div>
+  <script>
+  (function(){
+    var KEY='tst_getstarted', box=document.getElementById('tstGs');
+    if(!box) return;
+    var st={steps:{},closed:false};
+    try{ var raw=localStorage.getItem(KEY); if(raw){ st=JSON.parse(raw)||st; } }catch(e){}
+    st.steps=st.steps||{};
+    var steps=box.querySelectorAll('.tst-gs-step');
+    function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+    function doneCount(){ var n=0; steps.forEach(function(s){ if(st.steps[s.getAttribute('data-gs')]) n++; }); return n; }
+    function paint(){
+      steps.forEach(function(s){
+        var done=!!st.steps[s.getAttribute('data-gs')];
+        s.classList.toggle('done', done);
+        s.querySelector('.tst-gs-dot').textContent=done?'\u2713':'';
+      });
+      document.getElementById('tstGsCount').textContent=doneCount()+' of 3 done';
+      box.hidden = st.closed || doneCount()>=3;
+    }
+    steps.forEach(function(s){
+      s.addEventListener('click', function(){ st.steps[s.getAttribute('data-gs')]=true; save(); paint(); });
+    });
+    document.getElementById('tstGsClose').addEventListener('click', function(){ st.closed=true; save(); paint(); });
+    paint();
+  })();
+  </script>
+{% endif %}
 
   <div class="dn-notif" id="dnNotif" hidden>
     <h3>Notifications</h3>
