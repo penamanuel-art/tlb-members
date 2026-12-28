@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-28T16:57:26.542976-05:00",
+ "updated_et": "2026-12-28T17:25:11.138773-05:00",
  "stake_ref": 100,
  "meta_jugadas": 500,
  "resumen": {
   "recomendadas": {
-   "w": 49,
-   "l": 61,
-   "n": 110,
-   "neto": -1591.17,
-   "roi_pct": -14.5
+   "w": 50,
+   "l": 62,
+   "n": 112,
+   "neto": -1606.42,
+   "roi_pct": -14.3
   },
   "no_recomendadas": {
    "w": 0,
@@ -18,18 +18,18 @@
    "roi_pct": null
   },
   "total": {
-   "w": 49,
-   "l": 61,
-   "n": 110,
-   "neto": -1591.17,
-   "roi_pct": -14.5
+   "w": 50,
+   "l": 62,
+   "n": 112,
+   "neto": -1606.42,
+   "roi_pct": -14.3
   },
-  "pendientes": 12
+  "pendientes": 10
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 110,
+  "recomendadas_liquidadas": 112,
   "meta": 500,
-  "faltan": 390
+  "faltan": 388
  },
  "jugadas": [
   {
@@ -233,7 +233,17 @@
     ],
     "precio_alerta": -117
    },
-   "nota_precio": "Al precio vivo la ventaja subió a +12.4 pts (modelo lejos del mercado): revisar antes de apostar."
+   "nota_precio": "Al precio vivo la ventaja subió a +12.4 pts (modelo lejos del mercado): revisar antes de apostar.",
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_linea": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": null,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": null
   },
   {
    "id": "NBA|401910210|Minnesota Timberwolves|spread:5.5|-119|modelo",
@@ -579,11 +589,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35159072",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Virginia Tech Hokies 18-34 Army Black Knights",
+   "profit": -100.0,
+   "liquidada": "2026-12-28T17:24:53.512922-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-27T19:56:23.273893-05:00",
@@ -631,11 +641,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35159072",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Army Black Knights 34-18 Virginia Tech Hokies",
+   "profit": 84.75,
+   "liquidada": "2026-12-28T17:24:52.158533-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-27T19:56:21.802708-05:00",
@@ -644,17 +654,18 @@
     ],
     "precio_alerta": -118
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 101,
+   "cierre_precio_otro": -113,
+   "cierre_implicita_novig": 48.39,
    "entrada_implicita_novig": 51.7,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads",
-   "cierre_linea": null
+   "cierre_ts": "2026-12-28T18:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-6.5) se movió de la tomada (-3): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -6.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910206|Los Angeles Lakers|spread:-2.5|-106|modelo",
@@ -6285,19 +6296,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-28T16:57:26.552120-05:00",
+  "actualizado_et": "2026-12-28T17:25:11.139776-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 110,
-   "w": 49,
-   "l": 61,
-   "neto": -1591.17,
-   "roi_pct": -14.5,
-   "brier": 0.2601,
+   "n": 112,
+   "w": 50,
+   "l": 62,
+   "neto": -1606.42,
+   "roi_pct": -14.3,
+   "brier": 0.2583,
    "clv": {
-    "n_con_cierre": 78,
-    "clv_promedio_pts": -0.69,
-    "beat_close_pct": 35.9
+    "n_con_cierre": 79,
+    "clv_promedio_pts": -0.78,
+    "beat_close_pct": 35.4
    },
    "buckets": {
     "30-40": {
@@ -6306,9 +6317,9 @@
      "acierto_real_pct": null
     },
     "40-50": {
-     "n": 11,
-     "prob_predicha_pct": 46.6,
-     "acierto_real_pct": 45.5
+     "n": 12,
+     "prob_predicha_pct": 46.3,
+     "acierto_real_pct": 41.7
     },
     "50-60": {
      "n": 73,
@@ -6316,9 +6327,9 @@
      "acierto_real_pct": 35.6
     },
     "60-70": {
-     "n": 26,
-     "prob_predicha_pct": 62.9,
-     "acierto_real_pct": 69.2
+     "n": 27,
+     "prob_predicha_pct": 63.0,
+     "acierto_real_pct": 70.4
     },
     "70-80": {
      "n": 0,
@@ -6424,16 +6435,16 @@
     }
    },
    "NCAAF": {
-    "n": 2,
-    "w": 1,
-    "l": 1,
-    "neto": -13.04,
-    "roi_pct": -6.5,
-    "brier": 0.2395,
+    "n": 4,
+    "w": 2,
+    "l": 2,
+    "neto": -28.29,
+    "roi_pct": -7.1,
+    "brier": 0.1999,
     "clv": {
-     "n_con_cierre": 1,
-     "clv_promedio_pts": 0.67,
-     "beat_close_pct": 100.0
+     "n_con_cierre": 2,
+     "clv_promedio_pts": -3.42,
+     "beat_close_pct": 50.0
     },
     "buckets": {
      "30-40": {
@@ -6442,9 +6453,9 @@
       "acierto_real_pct": null
      },
      "40-50": {
-      "n": 0,
-      "prob_predicha_pct": null,
-      "acierto_real_pct": null
+      "n": 1,
+      "prob_predicha_pct": 43.3,
+      "acierto_real_pct": 0.0
      },
      "50-60": {
       "n": 1,
@@ -6452,8 +6463,8 @@
       "acierto_real_pct": 0.0
      },
      "60-70": {
-      "n": 1,
-      "prob_predicha_pct": 60.9,
+      "n": 2,
+      "prob_predicha_pct": 62.2,
       "acierto_real_pct": 100.0
      },
      "70-80": {
@@ -6561,16 +6572,16 @@
   },
   "por_bloque": {
    "original": {
-    "n": 110,
-    "w": 49,
-    "l": 61,
-    "neto": -1591.17,
-    "roi_pct": -14.5,
-    "brier": 0.2601,
+    "n": 112,
+    "w": 50,
+    "l": 62,
+    "neto": -1606.42,
+    "roi_pct": -14.3,
+    "brier": 0.2583,
     "clv": {
-     "n_con_cierre": 78,
-     "clv_promedio_pts": -0.69,
-     "beat_close_pct": 35.9
+     "n_con_cierre": 79,
+     "clv_promedio_pts": -0.78,
+     "beat_close_pct": 35.4
     },
     "buckets": {
      "30-40": {
@@ -6579,9 +6590,9 @@
       "acierto_real_pct": null
      },
      "40-50": {
-      "n": 11,
-      "prob_predicha_pct": 46.6,
-      "acierto_real_pct": 45.5
+      "n": 12,
+      "prob_predicha_pct": 46.3,
+      "acierto_real_pct": 41.7
      },
      "50-60": {
       "n": 73,
@@ -6589,9 +6600,9 @@
       "acierto_real_pct": 35.6
      },
      "60-70": {
-      "n": 26,
-      "prob_predicha_pct": 62.9,
-      "acierto_real_pct": 69.2
+      "n": 27,
+      "prob_predicha_pct": 63.0,
+      "acierto_real_pct": 70.4
      },
      "70-80": {
       "n": 0,
@@ -6606,7 +6617,7 @@
     }
    }
   },
-  "pendientes": 12,
+  "pendientes": 10,
   "muestra_chica": false
  }
 }
