@@ -10119,6 +10119,12 @@ def home():
         # «Saved views» no existe en el sitio y NO se inventó.
         # Ningún miembro la ve; sin su cuenta, botón y hoja iguales.
         quick_preview=es_dueno_for(user),
+        # Tirita «Get started» (checklist de arranque de 3 pasos)
+        # SOLO pa' la cuenta de Alex (2026-12-28, orden suya:
+        # «Monta la segunda… Solo para mi. En mi Dashboard»): la
+        # puerta cubre su correo de dueño Y su Gmail actual de
+        # miembro (is_alex_member). Ningún miembro la ve.
+        gs_preview=(es_dueno_for(user) or is_alex_member(user)),
         # Mejor precio entre casas pa' las jugadas de hoy (The Odds
         # API; lo publica el generador en best_prices.json): SOLO
         # previa del dueno — la tarjeta enseña «Best: -105 at
