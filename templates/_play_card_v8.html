@@ -522,6 +522,10 @@
 .tstf-mhead-logos{display:flex;align-items:center;height:25.3px;gap:6px;flex:0 0 auto}
 .tstf-mhead-logo{width:calc(38px * var(--mls,1));height:calc(38px * var(--mls,1));object-fit:contain;display:block;flex:none}
 @media (max-width:560px){.tstf-mhead-logo{width:calc(38px * var(--mls,1));height:calc(38px * var(--mls,1))}}
+.tstf-mhead-tb{display:flex;align-items:center;gap:9px;overflow:hidden}
+.tstf-mhead-tb>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tstf-mhead-tb .tstf-mhead-at{color:#9BA0AC;font-weight:500;font-size:19px;flex:none}
+.tstf-mhead-logoB{width:calc(32px * var(--mls,1));height:calc(32px * var(--mls,1));object-fit:contain;display:block;flex:none}
 .tstf-bloque{border-left:4px solid #69DC9E;padding-left:18px;margin-bottom:22px}
 .tstf-titulo{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.2;color:#fff;margin-bottom:10px}
 .tstf-cruce{color:#9BA0AC;font-size:16px;font-weight:500;margin-bottom:7px;display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px}
@@ -612,18 +616,14 @@
      de loguitos), que Alex mando quitar dejando los logos en esta
      forma («esa tirita arriba... dejame los dos logos arriba»). #}
   {% if p.abbr and p.opp_abbr %}
+  {% set _s1 = _mls.get((p.liga or '') ~ '|' ~ (p.abbr or '')) or _mls.get('NCAA|' ~ (p.abbr or '')) or 1 %}
+  {% set _s2 = _mls.get((p.liga or '') ~ '|' ~ (p.opp_abbr or '')) or _mls.get('NCAA|' ~ (p.opp_abbr or '')) or 1 %}
+  {% set _cap = 2.85 %}
+  {% if _logo and _logo_opp and (_s1 + _s2) > _cap %}{% set _k = _cap / (_s1 + _s2) %}{% set _s1 = (_s1 * _k)|round(2) %}{% set _s2 = (_s2 * _k)|round(2) %}{% endif %}
   <div class="tstf-mhead">
     <div class="tstf-mhead-txt">
-      <div class="tstf-mhead-t">{{ _mu_h }} @ {{ _mu_a }}</div>
+      <div class="tstf-mhead-t tstf-mhead-tb">{% if _logo %}<img class="tstf-mhead-logoB" style="--mls:{{ _s1 }}" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}<span>{{ _mu_h }}</span><span class="tstf-mhead-at">@</span>{% if _logo_opp %}<img class="tstf-mhead-logoB" style="--mls:{{ _s2 }}" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}<span>{{ _mu_a }}</span></div>
       {% if _fecha_md or _gt12 %}<div class="tstf-mhead-f">{% if _fecha_md %}{{ _fecha_md }} {% endif %}{{ (_gt12 or '')|replace(' ET', '') }}</div>{% endif %}
-    </div>
-    {% set _s1 = _mls.get((p.liga or '') ~ '|' ~ (p.abbr or '')) or _mls.get('NCAA|' ~ (p.abbr or '')) or 1 %}
-    {% set _s2 = _mls.get((p.liga or '') ~ '|' ~ (p.opp_abbr or '')) or _mls.get('NCAA|' ~ (p.opp_abbr or '')) or 1 %}
-    {% set _cap = 2.85 %}
-    {% if _logo and _logo_opp and (_s1 + _s2) > _cap %}{% set _k = _cap / (_s1 + _s2) %}{% set _s1 = (_s1 * _k)|round(2) %}{% set _s2 = (_s2 * _k)|round(2) %}{% endif %}
-    <div class="tstf-mhead-logos">
-      {% if _logo %}<img class="tstf-mhead-logo" style="--mls:{{ _s1 }}" src="{{ _logo }}" alt="{{ p.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}
-      {% if _logo_opp %}<img class="tstf-mhead-logo" style="--mls:{{ _s2 }}" src="{{ _logo_opp }}" alt="{{ p.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}
     </div>
   </div>
   {% endif %}
