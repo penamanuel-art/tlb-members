@@ -1,5 +1,5 @@
 {
- "updated_et": "2026-12-28T00:26:07.325123-05:00",
+ "updated_et": "2026-12-28T10:25:17.879239-05:00",
  "stake_ref": 100,
  "meta_jugadas": 500,
  "resumen": {
@@ -72,7 +72,18 @@
      -119
     ],
     "precio_alerta": -119
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": 51.8,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": "sin_captura",
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910207|Toronto Raptors|spread:-5.5|-118|modelo",
@@ -124,7 +135,8 @@
    "cierre_ts": null,
    "cierre_fuente": null,
    "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401893015|Edmonton Oilers|ml|130|modelo",
@@ -175,7 +187,8 @@
    "beat_close": null,
    "cierre_ts": null,
    "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_estado": null,
+   "cierre_linea": null
   },
   {
    "id": "NHL|401893013|Buffalo Sabres|ml|-148|modelo",
@@ -226,7 +239,8 @@
    "beat_close": null,
    "cierre_ts": null,
    "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_estado": null,
+   "cierre_linea": null
   },
   {
    "id": "NCAAF|401874423|Virginia Tech|ml|140|modelo",
@@ -277,7 +291,8 @@
    "beat_close": null,
    "cierre_ts": null,
    "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_estado": null,
+   "cierre_linea": null
   },
   {
    "id": "NCAAF|401874423|Army|spread:-3|-118|modelo",
@@ -329,7 +344,8 @@
    "cierre_ts": null,
    "cierre_fuente": null,
    "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910206|Los Angeles Lakers|spread:-2.5|-106|modelo",
@@ -372,16 +388,18 @@
     ],
     "precio_alerta": -106
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -108,
+   "cierre_precio_otro": -102,
+   "cierre_implicita_novig": 50.7,
    "entrada_implicita_novig": 49.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-28T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-1.5) se movió de la tomada (-2.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -1.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910204|Minnesota Timberwolves|spread:-1.5|-108|modelo",
@@ -424,16 +442,18 @@
     ],
     "precio_alerta": -108
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -107,
+   "cierre_precio_otro": -103,
+   "cierre_implicita_novig": 50.46,
    "entrada_implicita_novig": 49.7,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-28T01:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+1) se movió de la tomada (-1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 1.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910203|Indiana Pacers|spread:10.5|-106|modelo",
@@ -476,16 +496,18 @@
     ],
     "precio_alerta": -106
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -106,
+   "cierre_implicita_novig": 49.77,
    "entrada_implicita_novig": 49.0,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-28T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+12) se movió de la tomada (+10.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 12.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910202|San Antonio Spurs|spread:-5.5|-104|modelo",
@@ -528,16 +550,17 @@
     ],
     "precio_alerta": -104
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -116,
+   "cierre_implicita_novig": 48.7,
    "entrada_implicita_novig": 48.7,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 0.0,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -5.5
   },
   {
    "id": "NBA|401910202|San Antonio Spurs|spread:-4.5|-118|modelo",
@@ -580,16 +603,18 @@
     ],
     "precio_alerta": -118
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 101,
+   "cierre_precio_otro": -111,
+   "cierre_implicita_novig": 48.61,
    "entrada_implicita_novig": 51.7,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-27T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-5.5) se movió de la tomada (-4.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -5.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910201|Detroit Pistons|spread:-2.5|-108|modelo",
@@ -632,16 +657,18 @@
     ],
     "precio_alerta": -108
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 101,
+   "cierre_precio_otro": -111,
+   "cierre_implicita_novig": 48.61,
    "entrada_implicita_novig": 49.6,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-27T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-2) se movió de la tomada (-2.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -2.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910201|Detroit Pistons|spread:-1.5|-113|modelo",
@@ -684,16 +711,17 @@
     ],
     "precio_alerta": -113
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -113,
+   "cierre_precio_otro": -107,
+   "cierre_implicita_novig": 50.65,
    "entrada_implicita_novig": 50.6,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 0.05,
+   "beat_close": true,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -1.5
   },
   {
    "id": "NBA|401910200|Sacramento Kings|spread:3.5|-118|modelo",
@@ -736,16 +764,17 @@
     ],
     "precio_alerta": -118
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -113,
+   "cierre_precio_otro": -107,
+   "cierre_implicita_novig": 50.65,
    "entrada_implicita_novig": 51.6,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.95,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": 3.5
   },
   {
    "id": "NBA|401910200|Sacramento Kings|ml|124|modelo",
@@ -796,7 +825,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-27T17:55:10.905530-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910199|Orlando Magic|spread:-8.5|-113|modelo",
@@ -839,16 +869,17 @@
     ],
     "precio_alerta": -113
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -113,
+   "cierre_precio_otro": -107,
+   "cierre_implicita_novig": 50.65,
    "entrada_implicita_novig": 50.6,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 0.05,
+   "beat_close": true,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -8.5
   },
   {
    "id": "NBA|401910198|New York Knicks|spread:-11.5|-112|modelo",
@@ -891,16 +922,17 @@
     ],
     "precio_alerta": -112
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -116,
+   "cierre_implicita_novig": 48.7,
    "entrada_implicita_novig": 50.4,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -1.7,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -11.5
   },
   {
    "id": "NBA|401910198|New York Knicks|spread:-10.5|-114|modelo",
@@ -943,16 +975,18 @@
     ],
     "precio_alerta": -114
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 50.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.9,
+   "beat_close": false,
+   "cierre_ts": "2026-12-27T22:50:37Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -10.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NFL|401873153|San Francisco 49ers|ml|-143|modelo",
@@ -1003,7 +1037,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-27T16:25:06.097912-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910186|LA Clippers|spread:5.5|-116|modelo",
@@ -1046,16 +1081,17 @@
     ],
     "precio_alerta": -116
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -115,
+   "cierre_implicita_novig": 48.92,
    "entrada_implicita_novig": 51.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -2.38,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": 5.5
   },
   {
    "id": "NBA|401910186|LA Clippers|spread:4.5|-110|modelo",
@@ -1098,16 +1134,18 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -115,
+   "cierre_implicita_novig": 48.92,
    "entrada_implicita_novig": 50.0,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+5.5) se movió de la tomada (+4.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 5.5,
+   "cierre_oddsapi_intentos": 2
   },
   {
    "id": "NBA|401910185|Dallas Mavericks|spread:-5.5|-112|modelo",
@@ -1150,16 +1188,18 @@
     ],
     "precio_alerta": -112
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -110,
+   "cierre_precio_otro": 100,
+   "cierre_implicita_novig": 51.16,
    "entrada_implicita_novig": 50.4,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-24T02:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-7) se movió de la tomada (-5.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -7.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910184|Los Angeles Lakers|spread:-4.5|-105|modelo",
@@ -1202,16 +1242,18 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 101,
+   "cierre_precio_otro": -111,
+   "cierre_implicita_novig": 48.61,
    "entrada_implicita_novig": 48.8,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-24T02:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-3.5) se movió de la tomada (-4.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -3.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910184|Los Angeles Lakers|spread:-3.5|-116|modelo",
@@ -1254,16 +1296,18 @@
     ],
     "precio_alerta": -116
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 101,
+   "cierre_precio_otro": -111,
+   "cierre_implicita_novig": 48.61,
    "entrada_implicita_novig": 51.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -2.69,
+   "beat_close": false,
+   "cierre_ts": "2026-12-24T02:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -3.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NCAAF|401874414|New Mexico|spread:3.5|-115|modelo",
@@ -1306,16 +1350,18 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -114,
+   "cierre_precio_otro": 101,
+   "cierre_implicita_novig": 51.71,
    "entrada_implicita_novig": 51.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-24T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+3) se movió de la tomada (+3.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 3.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910183|Phoenix Suns|spread:-3.5|-105|modelo",
@@ -1358,16 +1404,18 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -106,
+   "cierre_precio_otro": -104,
+   "cierre_implicita_novig": 50.23,
    "entrada_implicita_novig": 48.9,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-24T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-2) se movió de la tomada (-3.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -2.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910183|Phoenix Suns|spread:-2.5|-114|modelo",
@@ -1410,16 +1458,17 @@
     ],
     "precio_alerta": -114
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -117,
+   "cierre_implicita_novig": 48.6,
    "entrada_implicita_novig": 50.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -2.3,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -2.5
   },
   {
    "id": "NBA|401910183|Phoenix Suns|spread:-1.5|-117|modelo",
@@ -1462,16 +1511,18 @@
     ],
     "precio_alerta": -117
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -106,
+   "cierre_precio_otro": -104,
+   "cierre_implicita_novig": 50.23,
    "entrada_implicita_novig": 51.5,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-24T01:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-2) se movió de la tomada (-1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -2.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910183|Phoenix Suns|ml|-148|modelo",
@@ -1514,16 +1565,17 @@
     ],
     "precio_alerta": -148
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -134,
+   "cierre_precio_otro": 113,
+   "cierre_implicita_novig": 54.95,
    "entrada_implicita_novig": 57.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -2.35,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910181|Minnesota Timberwolves|spread:-10.5|-108|modelo",
@@ -1566,16 +1618,18 @@
     ],
     "precio_alerta": -108
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -112,
+   "cierre_precio_otro": 101,
+   "cierre_implicita_novig": 51.5,
    "entrada_implicita_novig": 49.6,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-24T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-11.5) se movió de la tomada (-10.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -11.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NCAAF|401915245|Oregon St|spread:-1.5|-105|modelo",
@@ -1618,16 +1672,17 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -108,
+   "cierre_precio_otro": -112,
+   "cierre_implicita_novig": 49.57,
    "entrada_implicita_novig": 48.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 0.67,
+   "beat_close": true,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -1.5
   },
   {
    "id": "NBA|401910179|Philadelphia 76ers|spread:6.5|-113|modelo",
@@ -1670,16 +1725,17 @@
     ],
     "precio_alerta": -113
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -108,
+   "cierre_precio_otro": -112,
+   "cierre_implicita_novig": 49.57,
    "entrada_implicita_novig": 50.6,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -1.03,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": 6.5
   },
   {
    "id": "NBA|401910176|San Antonio Spurs|spread:-11.5|-110|modelo",
@@ -1722,16 +1778,17 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -107,
+   "cierre_precio_otro": -113,
+   "cierre_implicita_novig": 49.35,
    "entrada_implicita_novig": 50.0,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.65,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -11.5
   },
   {
    "id": "NBA|401910174|Washington Wizards|spread:9.5|-116|modelo",
@@ -1774,16 +1831,18 @@
     ],
     "precio_alerta": -116
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -103,
+   "cierre_precio_otro": -107,
+   "cierre_implicita_novig": 49.54,
    "entrada_implicita_novig": 51.3,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+10) se movió de la tomada (+9.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 10.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910173|Orlando Magic|spread:-2.5|-110|modelo",
@@ -1826,16 +1885,18 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 103,
+   "cierre_precio_otro": -113,
+   "cierre_implicita_novig": 48.15,
    "entrada_implicita_novig": 50.0,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-4) se movió de la tomada (-2.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -4.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910173|Orlando Magic|ml|-136|modelo",
@@ -1878,16 +1939,17 @@
     ],
     "precio_alerta": -136
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -166,
+   "cierre_precio_otro": 140,
+   "cierre_implicita_novig": 59.96,
    "entrada_implicita_novig": 55.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": 4.66,
+   "beat_close": true,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910172|Detroit Pistons|spread:2.5|-112|modelo",
@@ -1930,16 +1992,17 @@
     ],
     "precio_alerta": -112
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -111,
+   "cierre_precio_otro": -109,
+   "cierre_implicita_novig": 50.22,
    "entrada_implicita_novig": 50.4,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.18,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": 2.5
   },
   {
    "id": "NBA|401910172|Detroit Pistons|spread:1.5|-110|modelo",
@@ -1982,16 +2045,18 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -102,
+   "cierre_precio_otro": -109,
+   "cierre_implicita_novig": 49.19,
    "entrada_implicita_novig": 50.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+2.5) se movió de la tomada (+1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 2.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910172|Detroit Pistons|ml|102|modelo",
@@ -2034,16 +2099,17 @@
     ],
     "precio_alerta": 102
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": 116,
+   "cierre_precio_otro": -138,
+   "cierre_implicita_novig": 44.4,
    "entrada_implicita_novig": 47.6,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "clv_pts": -3.2,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910171|Golden State Warriors|spread:2.5|-117|modelo",
@@ -2086,16 +2152,18 @@
     ],
     "precio_alerta": -117
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -106,
+   "cierre_implicita_novig": 49.77,
    "entrada_implicita_novig": 51.5,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T03:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+3) se movió de la tomada (+2.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 3.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910171|Golden State Warriors|spread:1.5|-115|modelo",
@@ -2138,16 +2206,18 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -106,
+   "cierre_implicita_novig": 49.77,
    "entrada_implicita_novig": 51.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T03:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+3) se movió de la tomada (+1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 3.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910171|Dallas Mavericks|spread:3.5|-112|modelo",
@@ -2190,16 +2260,18 @@
     ],
     "precio_alerta": -112
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -106,
+   "cierre_precio_otro": -104,
+   "cierre_implicita_novig": 50.23,
    "entrada_implicita_novig": 50.4,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T03:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-3) se movió de la tomada (+3.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -3.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910171|Dallas Mavericks|spread:2.5|-106|modelo",
@@ -2242,16 +2314,18 @@
     ],
     "precio_alerta": -106
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -106,
+   "cierre_precio_otro": -104,
+   "cierre_implicita_novig": 50.23,
    "entrada_implicita_novig": 49.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T03:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-3) se movió de la tomada (+2.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -3.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910171|Dallas Mavericks|ml|123|modelo",
@@ -2302,7 +2376,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-22T22:25:28.146597-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892989|Winnipeg Jets|ml|140|modelo",
@@ -2353,7 +2428,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-22T19:55:10.020576-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910170|Oklahoma City Thunder|spread:-1.5|-102|modelo",
@@ -2396,16 +2472,18 @@
     ],
     "precio_alerta": -102
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -111,
+   "cierre_precio_otro": 101,
+   "cierre_implicita_novig": 51.39,
    "entrada_implicita_novig": 48.3,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-23T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+1.5) se movió de la tomada (-1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 1.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910170|Oklahoma City Thunder|ml|-122|modelo",
@@ -2456,7 +2534,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-22T19:55:10.020576-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892987|Columbus Blue Jackets|ml|130|modelo",
@@ -2507,7 +2586,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-22T18:55:16.902177-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910167|Los Angeles Lakers|spread:-9.5|-114|modelo",
@@ -2550,16 +2630,18 @@
     ],
     "precio_alerta": -114
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -107,
+   "cierre_precio_otro": -103,
+   "cierre_implicita_novig": 50.46,
    "entrada_implicita_novig": 50.9,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-22T02:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-10) se movió de la tomada (-9.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -10.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910164|Phoenix Suns|spread:9.5|-112|modelo",
@@ -2602,16 +2684,18 @@
     ],
     "precio_alerta": -112
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 50.4,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-22T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+8.5) se movió de la tomada (+9.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 8.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910164|Phoenix Suns|spread:8.5|-111|modelo",
@@ -2663,7 +2747,8 @@
    "cierre_ts": "2026-12-22T00:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910163|Miami Heat|spread:-7.5|-106|modelo",
@@ -2715,7 +2800,8 @@
    "cierre_ts": "2026-12-22T00:20:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910162|Portland Trail Blazers|spread:-6.5|-103|modelo",
@@ -2758,16 +2844,18 @@
     ],
     "precio_alerta": -103
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -104,
+   "cierre_precio_otro": -106,
+   "cierre_implicita_novig": 49.77,
    "entrada_implicita_novig": 48.4,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-22T00:20:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-9.5) se movió de la tomada (-6.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -9.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910162|Brooklyn Nets|spread:9.5|-114|modelo",
@@ -2819,7 +2907,8 @@
    "cierre_ts": "2026-12-22T00:20:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910161|Orlando Magic|spread:-10.5|-110|modelo",
@@ -2862,16 +2951,18 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -103,
+   "cierre_precio_otro": -107,
+   "cierre_implicita_novig": 49.54,
    "entrada_implicita_novig": 50.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-21T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-12) se movió de la tomada (-10.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -12.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910159|Charlotte Hornets|spread:1.5|-115|modelo",
@@ -2923,7 +3014,8 @@
    "cierre_ts": "2026-12-21T23:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910159|Charlotte Hornets|ml|104|modelo",
@@ -2974,7 +3066,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-21T18:55:09.495220-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910157|Milwaukee Bucks|spread:8.5|-109|modelo",
@@ -3017,16 +3110,17 @@
     ],
     "precio_alerta": -109
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -117,
+   "cierre_precio_otro": -103,
+   "cierre_implicita_novig": 51.52,
    "entrada_implicita_novig": 49.9,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 1.62,
+   "beat_close": true,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": 8.5
   },
   {
    "id": "NBA|401910157|Milwaukee Bucks|spread:7.5|-116|modelo",
@@ -3069,16 +3163,18 @@
     ],
     "precio_alerta": -116
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -103,
+   "cierre_precio_otro": -107,
+   "cierre_implicita_novig": 49.54,
    "entrada_implicita_novig": 51.3,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-21T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+8) se movió de la tomada (+7.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 8.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910156|Detroit Pistons|spread:8.5|-115|modelo",
@@ -3130,7 +3226,8 @@
    "cierre_ts": "2026-12-21T00:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892976|Edmonton Oilers|ml|-148|modelo",
@@ -3181,7 +3278,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-20T18:55:01.437037-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910155|San Antonio Spurs|spread:-10.5|-109|modelo",
@@ -3224,16 +3322,17 @@
     ],
     "precio_alerta": -109
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -108,
+   "cierre_precio_otro": -112,
+   "cierre_implicita_novig": 49.57,
    "entrada_implicita_novig": 49.8,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.23,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -10.5
   },
   {
    "id": "NBA|401910154|Atlanta Hawks|spread:1.5|-105|modelo",
@@ -3276,16 +3375,18 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -110,
+   "cierre_precio_otro": 100,
+   "cierre_implicita_novig": 51.16,
    "entrada_implicita_novig": 48.9,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-20T23:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+1) se movió de la tomada (+1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 1.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910153|Miami Heat|spread:-13.5|-110|modelo",
@@ -3328,16 +3429,18 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 50.0,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-20T22:50:37Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-14.5) se movió de la tomada (-13.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -14.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910152|Cleveland Cavaliers|spread:-7.5|-116|modelo",
@@ -3380,16 +3483,18 @@
     ],
     "precio_alerta": -116
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -101,
+   "cierre_precio_otro": -110,
+   "cierre_implicita_novig": 48.96,
    "entrada_implicita_novig": 51.3,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-20T22:50:37Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-8.5) se movió de la tomada (-7.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": -8.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NHL|401892971|Tampa Bay Lightning|ml|-130|modelo",
@@ -3440,7 +3545,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-20T16:55:10.357818-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910151|Phoenix Suns|spread:5.5|-118|modelo",
@@ -3492,7 +3598,8 @@
    "cierre_ts": "2026-12-20T20:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910151|Phoenix Suns|spread:4.5|-107|modelo",
@@ -3535,16 +3642,18 @@
     ],
     "precio_alerta": -107
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -110,
+   "cierre_precio_otro": 100,
+   "cierre_implicita_novig": 51.16,
    "entrada_implicita_novig": 49.4,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-20T20:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+5.5) se movió de la tomada (+4.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 5.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910150|Toronto Raptors|spread:8.5|-115|modelo",
@@ -3596,7 +3705,8 @@
    "cierre_ts": "2026-12-20T20:20:37Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910150|Toronto Raptors|spread:7.5|-114|modelo",
@@ -3639,16 +3749,18 @@
     ],
     "precio_alerta": -114
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -101,
+   "cierre_precio_otro": -109,
+   "cierre_implicita_novig": 49.07,
    "entrada_implicita_novig": 50.9,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-20T20:20:37Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+8.5) se movió de la tomada (+7.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 8.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910149|Brooklyn Nets|spread:-1.5|-102|modelo",
@@ -3691,16 +3803,17 @@
     ],
     "precio_alerta": -102
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -102,
+   "cierre_precio_otro": -118,
+   "cierre_implicita_novig": 48.26,
    "entrada_implicita_novig": 48.3,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": -0.04,
+   "beat_close": false,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": -1.5
   },
   {
    "id": "NHL|401892970|Boston Bruins|ml|-112|modelo",
@@ -3751,7 +3864,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-20T12:55:17.735491-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NFL|401873130|Cleveland Browns|127|modelo",
@@ -3797,7 +3911,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-20T12:55:17.735491-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NFL|401873128|Pittsburgh Steelers|-141|modelo",
@@ -3843,7 +3958,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-20T12:55:17.735491-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910147|Chicago Bulls|spread:6.5|-110|modelo",
@@ -3886,16 +4002,18 @@
     ],
     "precio_alerta": -110
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 50.0,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-20T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+5.5) se movió de la tomada (+6.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 5.5,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NHL|401892968|Winnipeg Jets|ml|130|modelo",
@@ -3946,7 +4064,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-19T18:55:10.622698-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892966|Columbus Blue Jackets|ml|-108|modelo",
@@ -3997,7 +4116,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-19T18:55:10.622698-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892964|Tampa Bay Lightning|-135|modelo",
@@ -4043,7 +4163,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-19T18:55:10.622698-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910145|Charlotte Hornets|spread:4.5|-106|modelo",
@@ -4086,16 +4207,18 @@
     ],
     "precio_alerta": -106
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 49.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "cierre_ts": "2026-12-19T22:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+4) se movió de la tomada (+4.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_linea": 4.0,
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910145|Charlotte Hornets|spread:3.5|-106|modelo",
@@ -4138,16 +4261,17 @@
     ],
     "precio_alerta": -106
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -109,
+   "cierre_precio_otro": -111,
+   "cierre_implicita_novig": 49.78,
    "entrada_implicita_novig": 49.0,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "jugada spread: la captura de cierre del tracker es moneyline; no se captura cierre pa' spreads"
+   "clv_pts": 0.78,
+   "beat_close": true,
+   "cierre_ts": "2026-12-28T01:37:00.874480-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "backfill_post",
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": 3.5
   },
   {
    "id": "NBA|401910145|Charlotte Hornets|ml|136|modelo",
@@ -4198,7 +4322,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-19T17:55:27.755246-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "CBB|401921675|Michigan State Spartans|-147|modelo",
@@ -4244,7 +4369,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-19T16:55:10.302097-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892963|Edmonton Oilers|-125|modelo",
@@ -4290,7 +4416,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-19T15:25:05.410115-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910142|Minnesota Timberwolves|-110|modelo",
@@ -4336,7 +4463,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-18T19:54:59.966005-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892954|Buffalo Sabres|-102|modelo",
@@ -4382,7 +4510,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-18T19:25:01.400195-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892956|Detroit Red Wings|140|modelo+sharp",
@@ -4428,7 +4557,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-18T18:55:11.575252-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892955|New York Rangers|-102|modelo",
@@ -4474,7 +4604,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-18T18:55:11.575252-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910139|Toronto Raptors|-117|modelo",
@@ -4520,7 +4651,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-18T18:55:11.575252-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910133|Oklahoma City Thunder|-148|modelo",
@@ -4566,7 +4698,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-18T18:55:11.575252-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892946|St. Louis Blues|130|modelo",
@@ -4612,7 +4745,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-17T18:55:11.323519-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910130|Portland Trail Blazers|-112|modelo",
@@ -4658,7 +4792,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-17T18:55:11.323519-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910129|Minnesota Timberwolves|-127|modelo",
@@ -4704,7 +4839,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-16T21:25:05.472050-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910124|Chicago Bulls|-135|modelo",
@@ -4750,7 +4886,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-16T19:55:08.699327-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892942|New York Rangers|124|modelo",
@@ -4796,7 +4933,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-16T19:25:24.679757-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910121|Orlando Magic|-142|modelo",
@@ -4842,7 +4980,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-16T18:55:08.847762-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910120|Golden State Warriors|-106|modelo",
@@ -4888,7 +5027,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-16T18:55:08.847762-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910118|Charlotte Hornets|-136|modelo",
@@ -4934,7 +5074,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-16T18:55:08.847762-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910116|Portland Trail Blazers|109|modelo",
@@ -4980,7 +5121,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-15T22:55:11.781776-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892941|Dallas Stars|-120|modelo",
@@ -5026,7 +5168,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-15T21:25:18.349308-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892940|Utah Mammoth|-115|modelo",
@@ -5072,7 +5215,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-15T20:55:14.023792-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892932|Buffalo Sabres|-148|modelo",
@@ -5118,7 +5262,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-15T18:55:17.931629-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892931|Boston Bruins|100|modelo",
@@ -5164,7 +5309,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-15T18:55:17.931629-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892929|Colorado Avalanche|-148|modelo",
@@ -5211,7 +5357,8 @@
    "cierre_ts": "2026-12-15T01:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910112|Atlanta Hawks|101|modelo",
@@ -5258,7 +5405,8 @@
    "cierre_ts": "2026-12-15T01:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "CBB|401925945|Utah Tech Trailblazers|-139|modelo",
@@ -5305,7 +5453,8 @@
    "cierre_ts": "2026-12-15T01:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "CBB|401911527|UC Davis Aggies|-150|modelo",
@@ -5352,7 +5501,8 @@
    "cierre_ts": "2026-12-15T01:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910110|Memphis Grizzlies|-105|modelo",
@@ -5399,7 +5549,8 @@
    "cierre_ts": "2026-12-15T00:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892928|Edmonton Oilers|102|modelo",
@@ -5446,7 +5597,8 @@
    "cierre_ts": "2026-12-15T00:20:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "CBB|401920764|Belmont Bruins|-112|modelo",
@@ -5494,7 +5646,8 @@
    "cierre_ts": "2026-12-15T00:20:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910106|Orlando Magic|124|modelo",
@@ -5541,7 +5694,8 @@
    "cierre_ts": "2026-12-14T23:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910104|Toronto Raptors|-121|modelo",
@@ -5588,7 +5742,8 @@
    "cierre_ts": "2026-12-14T23:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "CBB|401926860|Howard Bison|-105|modelo",
@@ -5635,7 +5790,8 @@
    "cierre_ts": "2026-12-14T23:50:36Z",
    "cierre_fuente": "The Odds API histórico (Pinnacle)",
    "cierre_estado": "backfill_oddsapi",
-   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio; relleno 2026-12-22, no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910103|Sacramento Kings|140|modelo",
@@ -5681,7 +5837,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-13T20:55:20.627696-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NFL|401873122|Buffalo Bills|-147|modelo",
@@ -5727,7 +5884,8 @@
    "beat_close": true,
    "cierre_ts": "2026-12-13T19:55:12.162728-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NHL|401892924|Anaheim Ducks|110|modelo+sharp",
@@ -5773,7 +5931,8 @@
    "beat_close": false,
    "cierre_ts": "2026-12-13T18:55:07.078317-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado"
+   "cierre_estado": "capturado",
+   "cierre_linea": null
   },
   {
    "id": "NBA|401910094|New York Knicks|101|modelo",
@@ -5812,11 +5971,12 @@
    "cierre_ts": "2026-12-13T03:18:43.560639-05:00",
    "cierre_fuente": "ESPN pickcenter (DraftKings)",
    "cierre_estado": "backfill_post",
-   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo"
+   "cierre_nota": "cierre tomado del pickcenter post-partido de ESPN (backfill); no fue captura pre-inicio en vivo",
+   "cierre_linea": null
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-28T00:26:07.327410-05:00",
+  "actualizado_et": "2026-12-28T10:25:17.887505-05:00",
   "stake_ref": 100,
   "global": {
    "n": 110,
@@ -5826,9 +5986,9 @@
    "roi_pct": -14.5,
    "brier": 0.2601,
    "clv": {
-    "n_con_cierre": 58,
-    "clv_promedio_pts": -0.75,
-    "beat_close_pct": 37.9
+    "n_con_cierre": 78,
+    "clv_promedio_pts": -0.69,
+    "beat_close_pct": 35.9
    },
    "buckets": {
     "30-40": {
@@ -5917,9 +6077,9 @@
     "roi_pct": -23.9,
     "brier": 0.2666,
     "clv": {
-     "n_con_cierre": 28,
-     "clv_promedio_pts": -0.76,
-     "beat_close_pct": 35.7
+     "n_con_cierre": 47,
+     "clv_promedio_pts": -0.7,
+     "beat_close_pct": 31.9
     },
     "buckets": {
      "30-40": {
@@ -5962,9 +6122,9 @@
     "roi_pct": -6.5,
     "brier": 0.2395,
     "clv": {
-     "n_con_cierre": 0,
-     "clv_promedio_pts": null,
-     "beat_close_pct": null
+     "n_con_cierre": 1,
+     "clv_promedio_pts": 0.67,
+     "beat_close_pct": 100.0
     },
     "buckets": {
      "30-40": {
@@ -6076,6 +6236,53 @@
       "n": 4,
       "prob_predicha_pct": 61.7,
       "acierto_real_pct": 75.0
+     },
+     "70-80": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "80-+": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     }
+    }
+   }
+  },
+  "por_bloque": {
+   "original": {
+    "n": 110,
+    "w": 49,
+    "l": 61,
+    "neto": -1591.17,
+    "roi_pct": -14.5,
+    "brier": 0.2601,
+    "clv": {
+     "n_con_cierre": 78,
+     "clv_promedio_pts": -0.69,
+     "beat_close_pct": 35.9
+    },
+    "buckets": {
+     "30-40": {
+      "n": 0,
+      "prob_predicha_pct": null,
+      "acierto_real_pct": null
+     },
+     "40-50": {
+      "n": 11,
+      "prob_predicha_pct": 46.6,
+      "acierto_real_pct": 45.5
+     },
+     "50-60": {
+      "n": 73,
+      "prob_predicha_pct": 56.2,
+      "acierto_real_pct": 35.6
+     },
+     "60-70": {
+      "n": 26,
+      "prob_predicha_pct": 62.9,
+      "acierto_real_pct": 69.2
      },
      "70-80": {
       "n": 0,
