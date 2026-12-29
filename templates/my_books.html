@@ -37,6 +37,7 @@
   .mb-book-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border:0;background:none;color:var(--txt);font-family:var(--fbody);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
   .mb-logo{height:34px;width:auto;max-width:76px;object-fit:contain;flex:none;border-radius:8px}
   .mb-name{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.25}
+  .mb-row-bal{flex:none;font-family:var(--fmono);font-size:15.5px;font-weight:600;color:var(--mint);white-space:nowrap}
   .mb-book-chev{flex:none;color:var(--mut);font-size:17px;transition:transform .18s ease}
   .mb-book-toggle.open .mb-book-chev{transform:rotate(90deg)}
   .mb-book-body{padding:2px 16px 15px;border-top:1px solid var(--line)}
@@ -113,6 +114,7 @@
     <button type="button" class="mb-book-toggle" data-bookbody="{{ loop.index }}" aria-expanded="false">
       <img class="mb-logo" src="{{ url_for('static', filename='img/books/' ~ (b.name|lower|replace(' ', '')) ~ '.png') }}" alt="{{ b.name }} logo">
       <span class="mb-name">{{ b.name }}</span>
+      <span class="mb-row-bal">{{ b.balance_txt }}</span>
       <span class="mb-book-chev">›</span>
     </button>
     <div class="mb-book-body" id="mbbody-{{ loop.index }}" hidden>
