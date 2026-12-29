@@ -1730,6 +1730,36 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <div><h3>{% if quick_preview %}Quick actions{% else %}Quick Tools{% endif %}</h3><p class="dn-sheet-sub">Track a bet, set an alert or find a price.</p></div>
       <button type="button" class="dn-sheet-x" id="dnQuickX" aria-label="Close">✕</button>
     </div>
+    {% if my_books %}
+    {# «My Books» SOLO pa' la cuenta de Alex (2026-12-28, orden suya):
+       vive DENTRO de la hoja Quick Links, arriba de la lista de
+       enlaces. Balances calculados en app.py desde data/my_books.json
+       + profits liquidados del archivo por casa. Sin my_books (toda
+       otra cuenta) este bloque no existe. #}
+    <div class="dn-mb">
+      <div class="dn-mb-head"><span class="dn-mb-title">My Books</span><span class="dn-mb-total">Total {{ my_books.total_txt }}</span></div>
+      <div class="dn-mb-grid">
+        {% for b in my_books.books %}
+        <div class="dn-mb-card">
+          <div class="dn-mb-name">{{ b.name }}</div>
+          <div class="dn-mb-bal">{{ b.balance_txt }}</div>
+          {% if b.last_txt %}<div class="dn-mb-last">Last: {{ b.last_txt }}</div>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <style>
+      .dn-mb{margin-top:16px}
+      .dn-mb-head{display:flex;justify-content:space-between;align-items:baseline}
+      .dn-mb-title{font-size:17px;font-weight:700;color:#fff}
+      .dn-mb-total{font-size:12px;color:#9BA0AC}
+      .dn-mb-grid{display:flex;gap:10px;margin-top:12px}
+      .dn-mb-card{flex:1;min-width:0;background:#20232D;border:1px solid #2A2E3A;border-radius:12px;padding:12px}
+      .dn-mb-name{font-size:13px;color:#9BA0AC}
+      .dn-mb-bal{font-size:22px;color:#69DC9E;margin-top:4px}
+      .dn-mb-last{font-size:12px;color:#9BA0AC;margin-top:4px;line-height:1.35}
+    </style>
+    {% endif %}
     <div class="dn-qa-list">
       {% if quick_preview %}
       {# Previa SOLO dueño (2026-12-22): acciones rápidas en la forma
