@@ -1,4 +1,4 @@
-{# Carta Platinum BLOQUEADA para miembros sin Platinum — ACTUALIZADO 2026-12-29 ~4:27 PM ET (correccion de Alex): el ticket SI se ve en esta vista, pero BORROSO — la imagen real del comprobante (ya horneada borrosa en img/locked/) con blur CSS fuerte encima, ilegible, e INERTE (sin enlace, sin apertura). Antes, ~4:17-4:18 PM ET (orden de Alex viendo el Dashboard): el cruce, los nombres y los logos de los equipos y el recibo YA NO se pintan en esta vista (filtraban la jugada); el recibo quedo tapado con un panel solido (eso fue lo que Alex corrigio a las 4:27: quiere el ticket visible borroso, no el panel) y la carta bloqueada queda DEL MISMO TAMANO que la desbloqueada con su ticket (correccion de Alex 4:18 PM: nada de reducirla). Antes: Carta Platinum BLOQUEADA y BORROSA para miembros sin Platinum (diseno ordenado por Alex 2026-10-29): la jugada aparece con SU carta (matchup real), pero el pick va borroso y bloqueado. Solo usa la vista sanitizada (_locked_play_view): pick/cuota/stake/edge/writeup/comprobante original NUNCA llegan a este HTML. Alto recortado (2026-11-22, Alex: «está muy larga esa»): paddings/margenes mas finos y la foto borrosa con alto tope 118px + object-fit:cover (es borrosa: recortarla no esconde nada mas) pa' que la carta mida casi igual que una carta normal de la misma lista (medido: 607px -> ~439px vs 437px de la normal). Presentación del ticket (2026-11-24, Alex: «que se vea como en los emails» + «el ticket completo, pero borroso»): la foto difuminada HORNEADA (p.ticket_url, img/locked/...) se presenta COMO EN EL EMAIL de jugadas (card_locked_free): imagen de la carta a ancho completo, height:auto — el ticket ENTERO, sin recorte, en su proporción natural — envuelta en el enlace de desbloqueo, justo tras el bloque borroso del pick; sale el img recortado de 118px/object-fit:cover que vivía dentro de ese bloque. #}
+{# Carta Platinum BLOQUEADA para miembros sin Platinum — ACTUALIZADO 2026-12-29 ~4:35 PM ET (correccion de Alex): el ticket SI se ve en esta vista, pero BORROSO e INERTE (sin enlace, sin apertura) — con UN SOLO difuminado: el HORNEADO en el archivo servido (img/locked/, pixelado+Gaussian de locked_ticket_url_for, la doctrina sellada anti-fuga del 2026-10-15: la foto original JAMAS llega a este HTML). La version de las 4:27 PM le sumaba blur CSS 14px + escala encima del horneado y el ticket quedaba una mancha amarilla sin forma («una cosa amarilla borrosa», Alex): FUERA el blur CSS y la escala — el ticket se muestra tal cual viene horneado, llenando su cuadro borde a borde (object-fit:cover, desde arriba), reconocible como ticket pero ilegible, como la forma aprobada el 2026-11-24. Antes, ~4:17-4:18 PM ET (orden de Alex viendo el Dashboard): el cruce, los nombres y los logos de los equipos y el recibo YA NO se pintan en esta vista (filtraban la jugada); el recibo quedo tapado con un panel solido (eso fue lo que Alex corrigio a las 4:27: quiere el ticket visible borroso, no el panel) y la carta bloqueada queda DEL MISMO TAMANO que la desbloqueada con su ticket (correccion de Alex 4:18 PM: nada de reducirla). Antes: Carta Platinum BLOQUEADA y BORROSA para miembros sin Platinum (diseno ordenado por Alex 2026-10-29): la jugada aparece con SU carta (matchup real), pero el pick va borroso y bloqueado. Solo usa la vista sanitizada (_locked_play_view): pick/cuota/stake/edge/writeup/comprobante original NUNCA llegan a este HTML. Alto recortado (2026-11-22, Alex: «está muy larga esa»): paddings/margenes mas finos y la foto borrosa con alto tope 118px + object-fit:cover (es borrosa: recortarla no esconde nada mas) pa' que la carta mida casi igual que una carta normal de la misma lista (medido: 607px -> ~439px vs 437px de la normal). Presentación del ticket (2026-11-24, Alex: «que se vea como en los emails» + «el ticket completo, pero borroso»): la foto difuminada HORNEADA (p.ticket_url, img/locked/...) se presenta COMO EN EL EMAIL de jugadas (card_locked_free): imagen de la carta a ancho completo, height:auto — el ticket ENTERO, sin recorte, en su proporción natural — envuelta en el enlace de desbloqueo, justo tras el bloque borroso del pick; sale el img recortado de 118px/object-fit:cover que vivía dentro de ese bloque. #}
 <div style="background:linear-gradient(180deg,#1C1F28 0%,#1B1E27 50%,#1A1D25 100%);border:1px solid #2A3348;border-radius:20px;overflow:hidden;margin:0 0 14px;position:relative;">
   <div style="background:transparent;padding:10px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
     <span style="font-size:13px;font-weight:700;letter-spacing:.8px;line-height:1.15;color:#FBBF24;white-space:nowrap;flex:none;">{% if p.nivel == 'VAULT' %}🔒 THE SHARP EDGE PLAY{% elif p.nivel in ('GOLD', 'FREE') %}GOLD{% else %}🔒 THE SHARP EDGE PLAY{% endif %}</span>
@@ -23,21 +23,23 @@
         <div style="height:13px;width:26%;background:#20232D;border-radius:5px;"></div>
       </div>
     </div>
-    {# Recibo VISIBLE pero BORROSO e INERTE (2026-12-29 4:27 PM ET,
-       correccion de Alex: «que se vea el ticket atras, borroso»):
-       vuelve la imagen REAL del ticket (p.ticket_url, que ya viene
-       HORNEADA borrosa de img/locked/) en su zona, con blur CSS
-       fuerte encima (14px + escala 1.1 pa' que el borde del blur no
-       deje ver nada) — se nota que es un ticket pero no se lee ni el
-       equipo, ni la linea, ni el precio. SIN enlace y con
-       pointer-events:none: tocarlo no abre ni muestra nada (orden
-       anterior de Alex sigue firme). La zona conserva los 153px del
-       panel anterior pa' que la carta bloqueada mida lo mismo que
-       la desbloqueada con su ticket. Si no hay ticket_url, queda el
-       panel cubierto de respaldo, de la misma altura. #}
+    {# Recibo VISIBLE pero BORROSO e INERTE (2026-12-29 4:35 PM ET,
+       correccion de Alex sobre la de las 4:27): la imagen del ticket
+       (p.ticket_url, la copia HORNEADA borrosa de img/locked/) se
+       muestra TAL CUAL, sin blur CSS encima — el difuminado es UNO
+       SOLO, el horneado (con el de las 4:27 el ticket quedaba una
+       mancha sin forma). Llena su cuadro borde a borde
+       (object-fit:cover, object-position:top: se ve el ticket desde
+       su tope, sin franja vacia arriba ni a los lados) y se NOTA
+       que es un ticket de verdad, pero no se lee ni el equipo, ni
+       la linea, ni el precio. SIN enlace y con pointer-events:none:
+       tocarlo no abre ni muestra nada (orden anterior de Alex sigue
+       firme). La zona conserva los 153px pa' que la carta bloqueada
+       mida lo mismo que la desbloqueada con su ticket. Si no hay
+       ticket_url, queda el panel cubierto de respaldo, misma altura. #}
     {% if p.ticket_url %}
     <div style="margin-top:8px;height:153px;border-radius:12px;overflow:hidden;position:relative;pointer-events:none;user-select:none;background:#171B26;" aria-hidden="true">
-      <img src="{{ p.ticket_url }}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;filter:blur(14px) saturate(.85);-webkit-filter:blur(14px) saturate(.85);transform:scale(1.12);">
+      <img src="{{ p.ticket_url }}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;object-position:top center;">
       <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,12,18,.72);border:1px solid #2A3348;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:#E8EAF0;letter-spacing:.4px;white-space:nowrap;">🔒 Verified ticket — Platinum only</div>
     </div>
     {% else %}
