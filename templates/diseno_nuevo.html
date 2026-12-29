@@ -121,7 +121,8 @@ fbq('track', 'PageView');
   .dn-yest-u.win{color:var(--win)}
   .dn-yest-u.loss{color:var(--neg)}
   .dn-yest-n{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
-  .dn-yest-play{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .dn-yest-play{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .dn-yest-open{position:absolute;left:14px;bottom:8px;color:var(--mut);display:flex}
   .dn-yest-thumb{position:relative;flex:0 0 auto;width:76px;height:76px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
   .dn-yest-thumb span{font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc)}
   .dn-yest-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--panel2)}
@@ -1707,6 +1708,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <div class="dn-yest-head">
       <h2>Yesterday</h2>
       <span class="dn-yest-cardlbl">{{ ayer.fecha_txt }} card</span>
+      <a class="dn-hot-ledger" href="{{ url_for('records') }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>Full records</a>
     </div>
     {% for b in ayer.barras %}
     <div class="dn-yest-bar">
@@ -1724,6 +1726,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% if j.matchup %}<div class="dn-yest-match">{% if j.opp_abbr %}<span class="dn-yest-mu"><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.abbr[:3] }}</span>{% set _yl = team_logo_url(j.liga, j.abbr) %}{% if _yl %}<img src="{{ _yl }}" alt="{{ j.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span><span class="dn-yest-muvs">vs</span><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.opp_abbr[:3] }}</span>{% set _ylo = team_logo_url(j.liga, j.opp_abbr) %}{% if _ylo %}<img src="{{ _ylo }}" alt="{{ j.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span></span>{% endif %}{{ j.matchup }}</div>{% endif %}
       </div>
       <div class="dn-yest-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
+      <span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>
     </article>
     {% endfor %}
     {% endfor %}
