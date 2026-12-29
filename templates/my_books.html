@@ -20,136 +20,178 @@
   html,body{margin:0;padding:0}
   body{background:var(--bg);color:var(--txt);font-family:var(--fbody);-webkit-font-smoothing:antialiased}
   a{text-decoration:none;color:inherit}
-  .mb-sheet{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
-  .mb-grab{width:44px;height:5px;border-radius:99px;background:rgba(244,247,251,.28);margin:4px auto 14px}
+  .mb-sheet{max-width:640px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom))}
+  .mb-grab{width:44px;height:5px;border-radius:99px;background:rgba(244,247,251,.28);margin:4px auto 16px}
+
+  /* Header */
   .mb-head{display:flex;align-items:flex-start;gap:12px}
-  h1.mb-title{font-family:var(--fdisp);font-size:27px;font-weight:800;margin:0;line-height:1.15;flex:1}
+  h1.mb-title{font-family:var(--fdisp);font-size:25px;font-weight:800;margin:0;line-height:1.15;flex:1}
+  .mb-sub{font-size:12.5px;color:var(--mut);margin:5px 0 0;line-height:1.4}
   .mb-x{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut);border-radius:50%}
-  .mb-total{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-  .mb-total div span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
-  .mb-total div b{font-size:16px;font-weight:700}
-  .mb-grid{display:flex;gap:10px;margin-top:12px}
-  .mb-card{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .mb-card.open{border-color:var(--line2)}
-  .mb-name{font-size:13px;color:var(--mut)}
-  .mb-bal{font-size:22px;color:var(--mint);margin-top:4px}
-  .mb-last{font-size:12px;color:var(--mut);margin-top:4px;line-height:1.35}
-  .mb-tap{font-size:12px;color:var(--mut);margin-top:8px}
-  .mb-tx{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 14px 10px}
-  .mb-tx-group{font-family:var(--fmono);font-size:11px;font-weight:600;letter-spacing:.18em;color:var(--mut);text-transform:uppercase;margin:14px 0 4px}
-  .mb-tx-row{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-  .mb-tx-row:first-of-type{border-top:0}
-  .mb-tx-ic{width:38px;height:38px;flex:none;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut)}
-  .mb-tx-main{flex:1;min-width:0}
-  .mb-tx-title{font-size:15px;font-weight:600;line-height:1.3}
-  .mb-tx-det{font-size:13px;color:var(--mut);line-height:1.35;margin-top:1px}
-  .mb-chip{flex:none;font-family:var(--fmono);font-size:13px;font-weight:600;border-radius:999px;padding:5px 11px;background:rgba(105,220,158,.12);color:var(--mint)}
-  .mb-chip.neg{background:rgba(248,113,113,.10);color:var(--neg)}
-  .mb-tx-empty{font-size:13px;color:var(--mut);padding:10px 0 4px}
-  .mb-sec{display:flex;align-items:center;gap:12px;margin:26px 0 12px}
-  .mb-sec span{font-family:var(--fmono);font-size:11px;font-weight:600;letter-spacing:.22em;color:var(--mut);text-transform:uppercase;white-space:nowrap}
-  .mb-sec i{flex:1;height:1px;background:var(--line)}
-  .mb-stats{display:flex;gap:8px;flex-wrap:wrap}
-  .mb-stat{flex:1;min-width:70px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-  .mb-stat span{display:block;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
-  .mb-stat b{font-size:16px;font-weight:700}
-  .mb-line{font-size:13px;color:var(--mut);margin:10px 0 0;line-height:1.45}
-  .mb-line b{color:var(--txt);font-weight:600}
-  .mb-mov{display:flex;gap:10px;align-items:baseline;padding:9px 2px;border-top:1px solid var(--line)}
+
+  /* Summary strip: 3 aligned cells */
+  .mb-total{display:flex;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 0}
+  .mb-total>div{flex:1;min-width:0;padding:0 14px}
+  .mb-total>div+div{border-left:1px solid var(--line)}
+  .mb-total span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
+  .mb-total b{display:block;font-family:var(--fmono);font-size:16.5px;font-weight:600;margin-top:4px;white-space:nowrap}
+  .mb-total .gold{color:var(--gold)}
+
+  /* Book card */
+  .mb-book{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px}
+  .mb-book-head{display:flex;align-items:flex-start;gap:12px}
+  .mb-book-id{flex:1;min-width:0}
+  .mb-name{font-size:15.5px;font-weight:700;line-height:1.25}
+  .mb-last{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.4}
+  .mb-bal{font-family:var(--fmono);font-size:23px;font-weight:600;color:var(--mint);white-space:nowrap;line-height:1.2;padding-top:1px}
+
+  /* Stats grid */
+  .mb-stats{display:flex;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  .mb-stat{flex:1;min-width:0;padding-right:8px}
+  .mb-stat span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .mb-stat b{display:block;font-family:var(--fmono);font-size:14.5px;font-weight:600;margin-top:3px;white-space:nowrap}
+  .mb-best{display:flex;gap:10px;align-items:baseline;margin-top:12px}
+  .mb-best span{flex:none;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;padding-top:1px}
+  .mb-best b{font-size:13px;font-weight:600;line-height:1.4}
+
+  /* In play */
+  .mb-play{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+  .mb-play-lab{font-size:10.5px;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+  .mb-play-row{display:flex;gap:10px;align-items:baseline;margin-top:7px}
+  .mb-play-pick{flex:1;min-width:0;font-size:13.5px;line-height:1.4}
+  .mb-play-amt{font-family:var(--fmono);font-size:13px;white-space:nowrap}
+  .mb-play-tot{display:flex;justify-content:space-between;gap:10px;margin-top:9px;font-size:12.5px;color:var(--mut)}
+  .mb-play-tot b{font-family:var(--fmono);color:var(--gold);font-weight:600}
+
+  /* Breakdown */
+  .mb-break{margin-top:14px;border-top:1px solid var(--line);padding-top:11px}
+  .mb-break-lab{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+  .mb-mov{display:flex;gap:10px;align-items:baseline;padding:8px 0 0}
   .mb-mov-fecha{font-size:12px;color:var(--mut);white-space:nowrap;min-width:52px}
-  .mb-mov-pick{flex:1;font-size:13.5px;line-height:1.35}
-  .mb-mov-res{font-size:12px;font-weight:700;white-space:nowrap}
-  .mb-mov-profit{font-family:var(--fmono);font-size:13px;white-space:nowrap}
+  .mb-mov-pick{flex:1;min-width:0;font-size:13.5px;line-height:1.35}
+  .mb-mov-res{font-size:11.5px;font-weight:700;white-space:nowrap;letter-spacing:.04em}
+  .mb-mov-profit{font-family:var(--fmono);font-size:13px;white-space:nowrap;min-width:64px;text-align:right}
   .win{color:var(--mint)} .loss{color:var(--neg)}
-  .mb-sub{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line2);margin-top:4px;padding-top:10px;font-size:13px;color:var(--mut)}
-  .mb-sub b{color:var(--txt)}
-  .mb-empty{font-size:13px;color:var(--mut);padding:6px 2px;margin:0}
+  .mb-cuadre{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line2);margin-top:11px;padding-top:10px}
+  .mb-cuadre span{font-size:12.5px;color:var(--mut);line-height:1.45}
+  .mb-cuadre b{font-family:var(--fmono);font-size:15px;font-weight:600;color:var(--mint);white-space:nowrap}
+  .mb-empty{font-size:13px;color:var(--mut);margin:8px 0 2px}
+
+  /* Transactions toggle + panel */
+  .mb-tx-btn{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:11px 0 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--txt);font-family:var(--fbody);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+  .mb-tx-btn span{flex:1;font-size:13.5px;font-weight:600}
+  .mb-tx-btn small{font-size:11px;color:var(--mut);font-weight:400}
+  .mb-tx-chev{flex:none;color:var(--mut);font-size:15px;transition:transform .18s ease}
+  .mb-tx-btn.open .mb-tx-chev{transform:rotate(90deg)}
+  .mb-tx{padding-top:2px}
+  .mb-tx-group{font-family:var(--fmono);font-size:10.5px;font-weight:600;letter-spacing:.18em;color:var(--mut);text-transform:uppercase;margin:14px 0 2px}
+  .mb-tx-row{display:flex;gap:12px;align-items:center;padding:9px 0}
+  .mb-tx-row + .mb-tx-row{border-top:1px solid var(--line)}
+  .mb-tx-ic{width:36px;height:36px;flex:none;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--mut)}
+  .mb-tx-main{flex:1;min-width:0}
+  .mb-tx-title{display:block;font-size:14.5px;font-weight:600;line-height:1.3}
+  .mb-tx-det{display:block;font-size:12.5px;color:var(--mut);line-height:1.35;margin-top:1px}
+  .mb-chip{flex:none;font-family:var(--fmono);font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 10px;background:rgba(105,220,158,.12);color:var(--mint)}
+  .mb-chip.neg{background:rgba(248,113,113,.10);color:var(--neg)}
+  .mb-tx-empty{font-size:13px;color:var(--mut);padding:8px 0 2px;margin:0}
 </style>
 </head>
 <body>
 <div class="mb-sheet">
   <div class="mb-grab"></div>
   <div class="mb-head">
-    <h1 class="mb-title">My Books</h1>
+    <div style="flex:1;min-width:0">
+      <h1 class="mb-title">My Books</h1>
+      <p class="mb-sub">Your money, book by book.</p>
+    </div>
     <a class="mb-x" href="{{ url_for('home') }}" aria-label="Close">✕</a>
   </div>
   {% if my_books %}
   <div class="mb-total">
     <div><span>Total</span><b>{{ my_books.total_txt }}</b></div>
     <div><span>Net · period</span><b>{{ my_books.neto_total_txt }}</b></div>
-    <div><span>At risk today</span><b style="color:var(--gold)">{{ my_books.riesgo_hoy_txt }}</b></div>
-  </div>
-  <div class="mb-grid">
-    {% for b in my_books.books %}
-    <div class="mb-card" data-book="{{ loop.index }}" role="button" tabindex="0" aria-expanded="false">
-      <div class="mb-name">{{ b.name }}</div>
-      <div class="mb-bal">{{ b.balance_txt }}</div>
-      {% if b.last_txt %}<div class="mb-last">Last: {{ b.last_txt }}</div>{% endif %}
-      <div class="mb-tap">Transactions ›</div>
-    </div>
-    {% endfor %}
+    <div><span>At risk today</span><b class="gold">{{ my_books.riesgo_hoy_txt }}</b></div>
   </div>
   {% for b in my_books.books %}
-  <div class="mb-tx" id="mbtx-{{ loop.index }}" hidden>
-    {% if b.tx_grupos %}
-      {% for g in b.tx_grupos %}
-      <div class="mb-tx-group">{{ g.label }}</div>
-        {% for t in g.items %}
-      <div class="mb-tx-row">
-        <span class="mb-tx-ic">{% if t.icono == 'payout' %}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>{% elif t.icono == 'deposit' %}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>{% elif t.icono == 'withdrawal' %}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>{% else %}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg>{% endif %}</span>
-        <span class="mb-tx-main"><span class="mb-tx-title">{{ t.titulo }}</span>{% if t.detalle %}<span class="mb-tx-det" style="display:block">{{ t.detalle }}</span>{% endif %}</span>
-        <span class="mb-chip{% if not t.positivo %} neg{% endif %}">{{ t.monto_txt }}</span>
+  <section class="mb-book">
+    <div class="mb-book-head">
+      <div class="mb-book-id">
+        <div class="mb-name">{{ b.name }}</div>
+        {% if b.last_txt %}<div class="mb-last">Last: {{ b.last_txt }}</div>{% endif %}
+      </div>
+      <div class="mb-bal">{{ b.balance_txt }}</div>
+    </div>
+    <div class="mb-stats">
+      <div class="mb-stat"><span>Record</span><b>{{ b.record_txt }}</b></div>
+      <div class="mb-stat"><span>Net</span><b>{{ b.neto_txt }}</b></div>
+      <div class="mb-stat"><span>Risked</span><b>{{ b.arriesgado_txt }}</b></div>
+      {% if b.roi_txt %}<div class="mb-stat"><span>ROI</span><b>{{ b.roi_txt }}</b></div>{% endif %}
+    </div>
+    {% if b.mejor_txt %}
+    <div class="mb-best"><span>Best play</span><b>{{ b.mejor_txt }}</b></div>
+    {% endif %}
+    {% if b.en_juego %}
+    <div class="mb-play">
+      <div class="mb-play-lab">In play</div>
+      {% for j in b.en_juego %}
+      <div class="mb-play-row"><span class="mb-play-pick">{{ j.pick }}</span><span class="mb-play-amt">{{ j.monto_txt }}</span></div>
+      {% endfor %}
+      {% if b.en_riesgo_txt %}<div class="mb-play-tot"><span>Total at risk</span><b>{{ b.en_riesgo_txt }}</b></div>{% endif %}
+    </div>
+    {% endif %}
+    <div class="mb-break">
+      <div class="mb-break-lab">Breakdown</div>
+      {% if b.movimientos %}
+        {% for m in b.movimientos %}
+      <div class="mb-mov">
+        <span class="mb-mov-fecha">{{ m.fecha_txt }}</span>
+        <span class="mb-mov-pick">{{ m.pick }}</span>
+        <span class="mb-mov-res {% if m.resultado == 'WON' %}win{% else %}loss{% endif %}">{{ m.resultado }}</span>
+        <span class="mb-mov-profit {% if m.profit >= 0 %}win{% else %}loss{% endif %}">{{ m.profit_txt }}</span>
       </div>
         {% endfor %}
-      {% endfor %}
-    {% else %}
+      <div class="mb-cuadre"><span>{{ b.cuadre_txt }}</span><b>{{ b.balance_txt }}</b></div>
+      {% else %}
+      <p class="mb-empty">No settled plays yet.</p>
+      {% endif %}
+    </div>
+    <button type="button" class="mb-tx-btn" data-book="{{ loop.index }}" aria-expanded="false">
+      <span>Transactions</span><small>Tap to open</small><span class="mb-tx-chev">›</span>
+    </button>
+    <div class="mb-tx" id="mbtx-{{ loop.index }}" hidden>
+      {% if b.tx_grupos %}
+        {% for g in b.tx_grupos %}
+      <div class="mb-tx-group">{{ g.label }}</div>
+          {% for t in g.items %}
+      <div class="mb-tx-row">
+        <span class="mb-tx-ic">{% if t.icono == 'payout' %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>{% elif t.icono == 'deposit' %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>{% elif t.icono == 'withdrawal' %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>{% else %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg>{% endif %}</span>
+        <span class="mb-tx-main"><span class="mb-tx-title">{{ t.titulo }}</span>{% if t.detalle %}<span class="mb-tx-det">{{ t.detalle }}</span>{% endif %}</span>
+        <span class="mb-chip{% if not t.positivo %} neg{% endif %}">{{ t.monto_txt }}</span>
+      </div>
+          {% endfor %}
+        {% endfor %}
+      {% else %}
       <p class="mb-tx-empty">No transactions yet.</p>
-    {% endif %}
-  </div>
-  {% endfor %}
-  {% for b in my_books.books %}
-  <div class="mb-sec"><span>{{ b.name }}</span><i></i></div>
-  <div class="mb-stats">
-    <div class="mb-stat"><span>Record</span><b>{{ b.record_txt }}</b></div>
-    <div class="mb-stat"><span>Net</span><b>{{ b.neto_txt }}</b></div>
-    <div class="mb-stat"><span>Risked</span><b>{{ b.arriesgado_txt }}</b></div>
-    {% if b.roi_txt %}<div class="mb-stat"><span>ROI</span><b>{{ b.roi_txt }}</b></div>{% endif %}
-  </div>
-  {% if b.mejor_txt %}<p class="mb-line">Best play: <b>{{ b.mejor_txt }}</b></p>{% endif %}
-  {% if b.en_juego %}<p class="mb-line">In play:{% for j in b.en_juego %} <b>{{ j.pick }}</b> · {{ j.monto_txt }}{% if not loop.last %};{% endif %}{% endfor %}{% if b.en_riesgo_txt %} — <b>{{ b.en_riesgo_txt }}</b> at risk{% endif %}</p>{% endif %}
-  {% if b.movimientos %}
-    {% for m in b.movimientos %}
-  <div class="mb-mov">
-    <span class="mb-mov-fecha">{{ m.fecha_txt }}</span>
-    <span class="mb-mov-pick">{{ m.pick }}</span>
-    <span class="mb-mov-res {% if m.resultado == 'WON' %}win{% else %}loss{% endif %}">{{ m.resultado }}</span>
-    <span class="mb-mov-profit {% if m.profit >= 0 %}win{% else %}loss{% endif %}">{{ m.profit_txt }}</span>
-  </div>
-    {% endfor %}
-  <div class="mb-sub"><span>{{ b.cuadre_txt }}</span><b>{{ b.balance_txt }}</b></div>
-  {% else %}
-  <p class="mb-empty">No settled plays yet.</p>
-  {% endif %}
+      {% endif %}
+    </div>
+  </section>
   {% endfor %}
   {% endif %}
 </div>
 <script>
 (function(){
-  var cards=document.querySelectorAll('.mb-card[data-book]');
-  function closeAll(){
-    document.querySelectorAll('.mb-tx').forEach(function(p){p.hidden=true;});
-    cards.forEach(function(c){c.classList.remove('open');c.setAttribute('aria-expanded','false');});
-  }
-  cards.forEach(function(c){
-    function toggle(){
-      var p=document.getElementById('mbtx-'+c.getAttribute('data-book'));
+  var btns=document.querySelectorAll('.mb-tx-btn[data-book]');
+  btns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var p=document.getElementById('mbtx-'+btn.getAttribute('data-book'));
       if(!p)return;
-      var wasHidden=p.hidden;
-      closeAll();
-      if(wasHidden){p.hidden=false;c.classList.add('open');c.setAttribute('aria-expanded','true');}
-    }
-    c.addEventListener('click',toggle);
-    c.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
+      var open=p.hidden;
+      p.hidden=!open;
+      btn.classList.toggle('open',open);
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      var hint=btn.querySelector('small');
+      if(hint)hint.textContent=open?'Tap to close':'Tap to open';
+    });
   });
 })();
 </script>
