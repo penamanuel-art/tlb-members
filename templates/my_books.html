@@ -162,7 +162,7 @@
       {% if b.tx_grupos %}
         {% for g in b.tx_grupos %}
       <div class="mb-tx-group">{{ g.label }}</div>
-          {% for t in g.items %}
+          {% for t in g['items'] %}
       <div class="mb-tx-row">
         <span class="mb-tx-ic">{% if t.icono == 'payout' %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5.5"/></svg>{% elif t.icono == 'deposit' %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>{% elif t.icono == 'withdrawal' %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>{% else %}<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg>{% endif %}</span>
         <span class="mb-tx-main"><span class="mb-tx-title">{{ t.titulo }}</span>{% if t.detalle %}<span class="mb-tx-det">{{ t.detalle }}</span>{% endif %}</span>
