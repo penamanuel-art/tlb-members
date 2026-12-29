@@ -1891,27 +1891,6 @@ function dnHotClose(){
 </script>
   {% endif %}
 
-  {% if stats.ultimas %}
-  <section class="dn-sec">
-    <div class="dn-sec-head"><h2>Performance</h2><span class="dn-chip">Last {{ stats.ultimas|length }} plays</span></div>
-    <div class="dn-chart">
-      {% set _mx = stats.ultimas|map(attribute='u')|map('abs')|max %}
-      <div class="dn-bars">
-        {% for u in stats.ultimas %}
-        <div class="dn-col {{ 'l' if u.r == 'L' else '' }}"><i style="height:{{ [((u.u|abs) / _mx * 40)|round|int, 5]|max }}px"></i><span>{{ '%+g'|format(u.u) }}</span></div>
-        {% endfor %}
-      </div>
-      <div class="dn-chart-meta">
-        <span>Units, last {{ stats.ultimas|length }} graded plays — every play counts, wins and losses.</span>
-        <span>Window: <b class="{{ 'pos' if stats.ultimas_u > 0 else ('neg' if stats.ultimas_u < 0 else '') }}">{{ '%+g'|format(stats.ultimas_u) }}u</b></span>
-      </div>
-    </div>
-    {# 2026-12-20 (llamada, orden de Alex): FUERA las filas de niveles de
-       Performance (Gold Free plays / Platinum Top tier / Sharp Edge history).
-       La sección queda solo con las barras y la ventana de unidades. #}
-  </section>
-  {% endif %}
-
   {% if stats.ligas %}
   <section class="dn-sec">
     <div class="dn-sec-head"><h2>Record by league</h2><span class="dn-chip">All time</span></div>
