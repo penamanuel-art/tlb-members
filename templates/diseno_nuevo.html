@@ -297,17 +297,21 @@ fbq('track', 'PageView');
   /* Record by league — DISEÑO NUEVO (2026-12-20, orden de Alex en llamada:
      «que le pongan otro diseño más bonito»): cada liga su propia tarjeta en
      rejilla de 2, récord grande, % y dinero debajo, barra redonda menta.
-     Mismos datos reales de stats.ligas; solo cambia la forma. */
-  .dn-leagues2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .dn-lgt{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px 12px}
-  .dn-lgt-top{display:flex;align-items:center;gap:8px}
-  .dn-lgt-ic{width:32px;height:32px;flex:none;border-radius:10px;background:rgba(237,241,247,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px}
-  .dn-lgt-name{font-size:15px;font-weight:700;color:var(--txt)}
-  .dn-lgt-rec{font-family:var(--fdisp);font-size:21px;font-weight:800;color:var(--txt);margin-top:9px}
-  .dn-lgt-sub{display:flex;align-items:center;justify-content:space-between;margin-top:3px;font-size:12.5px;color:var(--mut)}
-  .dn-lgt-pf{font-family:var(--fmono);font-size:13px;font-weight:700}
+     Mismos datos reales de stats.ligas; solo cambia la forma.
+     AFINADO (2026-12-29, orden de Alex: «se ve muy grueso… que se vea todo
+     más fino»): récord en mono 22px/600 (fuera el Unbounded 800), nombre y
+     dinero en peso 500, icono 27px, tarjeta más baja y apretada, barra de
+     4px. Solo el estilo de esta sección; datos y demás secciones intactos. */
+  .dn-leagues2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dn-lgt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px 9px}
+  .dn-lgt-top{display:flex;align-items:center;gap:7px}
+  .dn-lgt-ic{width:27px;height:27px;flex:none;border-radius:8px;background:rgba(237,241,247,.06);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px}
+  .dn-lgt-name{font-size:15px;font-weight:500;color:var(--txt)}
+  .dn-lgt-rec{font-family:var(--fmono);font-size:22px;font-weight:600;color:var(--txt);margin-top:6px}
+  .dn-lgt-sub{display:flex;align-items:center;justify-content:space-between;margin-top:2px;font-size:12.5px;color:var(--mut)}
+  .dn-lgt-pf{font-family:var(--fmono);font-size:13px;font-weight:500}
   .dn-lgt-pf.pos{color:var(--win)} .dn-lgt-pf.neg{color:var(--neg)}
-  .dn-lgt-bar{height:6px;border-radius:99px;background:rgba(237,241,247,.07);margin-top:10px;overflow:hidden}
+  .dn-lgt-bar{height:4px;border-radius:99px;background:rgba(237,241,247,.07);margin-top:8px;overflow:hidden}
   .dn-lgt-bar i{display:block;height:100%;border-radius:99px;background:#1AE099}
 
   /* Accesos rapidos */
