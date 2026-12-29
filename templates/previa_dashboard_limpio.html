@@ -125,6 +125,29 @@ fbq('track', 'PageView');
   .dn-yest-res span{font-family:var(--fmono);font-size:15px;font-weight:600;color:var(--txt)}
   .dn-yest-res span.win{color:var(--win)}
   .dn-yest-res span.loss{color:var(--neg)}
+  /* Tirita de las últimas cinco liquidadas (orden de Alex 2026-12-29):
+     medidas tomadas de la captura de la referencia — primera tarjeta
+     grande (140px de alto, ticket 52x101, pick 19px, resultado 17px)
+     y cuatro chiquitas (89px de alto, ticket 52x52, pick 15px,
+     resultado 14px, hueco de 8px entre tarjetas). */
+  .dn-yest-mini{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;height:89px;margin-bottom:8px;box-sizing:border-box}
+  .dn-yest-mini-thumb{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .dn-yest-mini-thumb span{font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc)}
+  .dn-yest-mini-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--panel2)}
+  .dn-yest-mini-main{flex:1 1 auto;min-width:0}
+  .dn-yest-mini-pick{font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dn-yest-mini-match{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dn-yest-mini-res{flex:0 0 auto;text-align:right}
+  .dn-yest-mini-res b{display:block;font-size:14px;letter-spacing:.05em;color:var(--mut)}
+  .dn-yest-mini-res b.win{color:var(--win)}
+  .dn-yest-mini-res span{font-family:var(--fmono);font-size:14px;font-weight:600;color:var(--txt)}
+  .dn-yest-mini-res span.win{color:var(--win)}
+  .dn-yest-mini-res span.loss{color:var(--neg)}
+  .dn-yest-mini-big{height:140px}
+  .dn-yest-mini-big .dn-yest-mini-thumb{height:101px}
+  .dn-yest-mini-big .dn-yest-mini-pick{font-size:19px;white-space:normal}
+  .dn-yest-mini-big .dn-yest-mini-res b{font-size:17px}
+  .dn-yest-mini-big .dn-yest-mini-res span{font-size:17px}
   .dn-live{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:14px;padding:17px 18px;text-decoration:none}
   .dn-live-ic{color:var(--txt);flex:none;display:flex}
   .dn-live.on .dn-live-ic{color:#FF3B30;animation:dnBlink 1.1s linear infinite}
@@ -1134,7 +1157,21 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </article>
     {% endfor %}
     {% endfor %}
-  </section>
+      {% if ayer.ultimas %}
+    {% for j in ayer.ultimas %}
+    <article class="dn-yest-mini{% if loop.first %} dn-yest-mini-big{% endif %}">
+      <div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</div>
+      <div class="dn-yest-mini-main">
+        <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
+        <div class="dn-yest-mini-pick">{{ j.pick }}</div>
+        {% if j.matchup %}<div class="dn-yest-mini-match">{{ j.matchup }}</div>{% endif %}
+      </div>
+      <div class="dn-yest-mini-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
+      {% if loop.first %}<span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% endif %}
+    </article>
+    {% endfor %}
+    {% endif %}
+</section>
   {% endif %}
 
   <div class="dn-sheet" id="dnQuickSheet" hidden>
