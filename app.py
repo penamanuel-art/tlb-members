@@ -428,6 +428,7 @@ ALEX_MEMBER_EMAIL = "alexpenathasharp@gmail.com"
 MASTERCLASS_PATH = os.path.join(BASE_DIR, "data", "masterclass.json")
 RESULTS_PATH = os.path.join(BASE_DIR, "data", "results.json")
 ARCHIVE_PATH = os.path.join(BASE_DIR, "data", "archive.json")
+MY_BOOKS_PATH = os.path.join(BASE_DIR, "data", "my_books.json")
 MASTERCLASS_ARCHIVO_PATH = os.path.join(BASE_DIR, "data", "masterclass-archivo.json")
 
 
@@ -4743,6 +4744,65 @@ def load_results():
 def load_archive():
     """Archivo de jugadas publicadas por fecha."""
     return load_json_file(ARCHIVE_PATH).get("dias", [])
+
+
+def load_my_books():
+    """Sección «My Books» SOLO pa' la cuenta de miembro de Alex
+    (2026-12-28, orden suya): balance por casa = arranque de
+    data/my_books.json + la suma de profits de las jugadas oficiales
+    liquidadas en el archivo con esa casa y fecha >= la de arranque.
+    «last» = la jugada liquidada más reciente de la casa. Devuelve
+    None si no hay config válida (la plantilla no pinta nada)."""
+    cfg = load_json_file(MY_BOOKS_PATH)
+    books_cfg = cfg.get("books") or []
+    if not books_cfg:
+        return None
+    start_date = str(cfg.get("start_date") or "2026-12-28")
+    libros = []
+    por_nombre = {}
+    for b in books_cfg:
+        nombre = str(b.get("name") or "").strip()
+        if not nombre:
+            continue
+        try:
+            arranque = float(b.get("start") or 0)
+        except (TypeError, ValueError):
+            arranque = 0.0
+        libro = {"name": nombre, "balance": arranque, "last": None}
+        libros.append(libro)
+        por_nombre[nombre.lower()] = libro
+    if not libros:
+        return None
+    dias = [d for d in load_archive()
+            if str(d.get("fecha") or "") >= start_date]
+    for d in sorted(dias, key=lambda x: str(x.get("fecha") or "")):
+        for j in d.get("jugadas") or []:
+            if j.get("resultado") not in ("WON", "LOST"):
+                continue
+            libro = por_nombre.get(
+                str(j.get("casa") or "").strip().lower())
+            if libro is None:
+                continue
+            try:
+                profit = float(j.get("profit"))
+            except (TypeError, ValueError):
+                continue
+            libro["balance"] += profit
+            libro["last"] = {"pick": j.get("pick") or "",
+                             "resultado": j.get("resultado"),
+                             "profit": profit}
+    total = 0.0
+    for libro in libros:
+        total += libro["balance"]
+        libro["balance_txt"] = f"${libro['balance']:,.2f}"
+        ult = libro["last"]
+        if ult:
+            signo = "+" if ult["profit"] >= 0 else "-"
+            libro["last_txt"] = (f"{ult['pick']} · {ult['resultado']} · "
+                                 f"{signo}${abs(ult['profit']):,.2f}")
+        else:
+            libro["last_txt"] = ""
+    return {"total_txt": f"${total:,.2f}", "books": libros}
 
 
 def record_oficial():
@@ -10047,9 +10107,17 @@ def home():
     except Exception:
         board_fresh_txt = ""
         board_fresh_ts = 0
+    # Sección «My Books» dentro de la hoja Quick Links (2026-12-28,
+    # orden de Alex): SOLO su cuenta de miembro — pa' cualquier otra
+    # cuenta no se calcula ni se pasa nada a la plantilla.
+    try:
+        _my_books = load_my_books() if is_alex_member(user) else None
+    except Exception:
+        _my_books = None
     return render_template(
         "diseno_nuevo.html",
         plays=plays,
+        my_books=_my_books,
         card_pendiente=card_pendiente,
         tracked_ids=tracked_ids,
         miembro_platinum=(platinum_unlocked_for(user)
