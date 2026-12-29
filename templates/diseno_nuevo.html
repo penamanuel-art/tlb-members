@@ -4060,5 +4060,22 @@ body .tst-tb-btn{background:#1D2028 !important;border-color:#414553 !important;c
    esta por ir ultima. SOLO la tirita; nada mas del Dashboard. */
 body .tst-strip{background:linear-gradient(120deg,#2A2110,#3A2E14) !important;border-color:#5C4C2B !important}
 </style>
+{% if fondo_edgegoat %}
+<style>
+/* ===== FONDO DEL ANUNCIO DE EDGEGOAT — PREVIA SOLO PA' LA CUENTA
+   DE ALEX (2026-12-29, orden suya: «ponlo solamente para mí, en mi
+   dashboard, saca los colores exactos, a ver cómo se ve»). Colores
+   medidos píxel a píxel de los fotogramas del anuncio (post de
+   Instagram DhOO0zpgLNW): azul marino casi negro #020610 en bordes
+   y parte baja, con resplandor azul petróleo arriba al centro
+   (#0C2538 -> #06273E) que se apaga hacia abajo (#051521). La
+   puerta es el flag fondo_edgegoat de app.py (is_alex_member, su
+   Gmail actual): sin su cuenta esta hoja no existe y el fondo de
+   los miembros queda EXACTAMENTE como está. SOLO el fondo de la
+   página: ni tarjetas, ni textos, ni barras se tocan. */
+html{background:#020610}
+body{background:#020610 radial-gradient(130% 60% at 50% -10%,#0C2538 0%,#06273E 30%,#051521 58%,#020610 100%) !important;background-attachment:fixed !important}
+</style>
+{% endif %}
 </body>
 </html>
