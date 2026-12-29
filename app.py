@@ -4747,17 +4747,42 @@ def load_archive():
 
 
 def load_my_books():
-    """Sección «My Books» SOLO pa' la cuenta de miembro de Alex
+    """Página «My Books» SOLO pa' la cuenta de miembro de Alex
     (2026-12-28, orden suya): balance por casa = arranque de
-    data/my_books.json + la suma de profits de las jugadas oficiales
-    liquidadas en el archivo con esa casa y fecha >= la de arranque.
-    «last» = la jugada liquidada más reciente de la casa. Devuelve
-    None si no hay config válida (la plantilla no pinta nada)."""
+    data/my_books.json + profits de las jugadas oficiales liquidadas
+    en el archivo con esa casa y fecha >= la de arranque + depósitos
+    - retiros manuales (arreglo «movements» de la config, que Alex
+    reporta). Por casa trae además: récord W-L del periodo, neto de
+    jugadas, total arriesgado, ROI, mejor jugada, desglose de
+    movimientos liquidados (el más reciente primero), historial de
+    transacciones agrupado (Today / mes) pa' la vista tappable, y las
+    jugadas de HOY aún sin liquidar («en juego», desde plays.json).
+    Todo sale de datos reales; lo que no tiene fuente no se pinta.
+    Devuelve None si no hay config válida."""
     cfg = load_json_file(MY_BOOKS_PATH)
     books_cfg = cfg.get("books") or []
     if not books_cfg:
         return None
     start_date = str(cfg.get("start_date") or "2026-12-28")
+    hoy = datetime.now(TZ).strftime("%Y-%m-%d")
+
+    def _dinero(v, signo=False):
+        if signo:
+            return ("+" if v >= 0 else "-") + f"${abs(v):,.2f}"
+        return f"${v:,.2f}"
+
+    def _fecha_txt(f):
+        try:
+            return datetime.strptime(str(f), "%Y-%m-%d").strftime("%b %-d")
+        except (ValueError, TypeError):
+            return str(f or "")
+
+    def _mes_txt(f):
+        try:
+            return datetime.strptime(str(f), "%Y-%m-%d").strftime("%B %Y")
+        except (ValueError, TypeError):
+            return str(f or "")
+
     libros = []
     por_nombre = {}
     for b in books_cfg:
@@ -4768,7 +4793,43 @@ def load_my_books():
             arranque = float(b.get("start") or 0)
         except (TypeError, ValueError):
             arranque = 0.0
-        libro = {"name": nombre, "balance": arranque, "last": None}
+        libro = {"name": nombre, "start": arranque, "balance": arranque,
+                 "last": None, "movimientos": [], "transacciones": [],
+                 "w": 0, "l": 0, "neto": 0.0, "arriesgado": 0.0,
+                 "mejor": None, "en_juego": [], "en_riesgo": 0.0,
+                 "depositos": 0.0, "retiros": 0.0}
+        # Movimientos manuales (depósitos/retiros que reporta Alex):
+        # suman o restan del balance y salen en las transacciones.
+        for m in b.get("movements") or []:
+            if not isinstance(m, dict):
+                continue
+            tipo = str(m.get("type") or "").strip().lower()
+            if tipo not in ("deposit", "withdrawal"):
+                continue
+            try:
+                monto = float(m.get("amount") or 0)
+            except (TypeError, ValueError):
+                continue
+            if monto <= 0:
+                continue
+            fecha_m = str(m.get("date") or start_date)
+            if tipo == "deposit":
+                libro["balance"] += monto
+                libro["depositos"] += monto
+                firmado = monto
+            else:
+                libro["balance"] -= monto
+                libro["retiros"] += monto
+                firmado = -monto
+            libro["transacciones"].append({
+                "fecha": fecha_m, "seq": len(libro["transacciones"]),
+                "icono": tipo,
+                "titulo": ("Deposit" if tipo == "deposit"
+                           else "Withdrawal Confirmed"),
+                "detalle": str(m.get("note") or "").strip(),
+                "monto": firmado,
+                "monto_txt": _dinero(firmado, signo=True),
+                "positivo": firmado >= 0})
         libros.append(libro)
         por_nombre[nombre.lower()] = libro
     if not libros:
@@ -4776,6 +4837,7 @@ def load_my_books():
     dias = [d for d in load_archive()
             if str(d.get("fecha") or "") >= start_date]
     for d in sorted(dias, key=lambda x: str(x.get("fecha") or "")):
+        fecha_d = str(d.get("fecha") or "")
         for j in d.get("jugadas") or []:
             if j.get("resultado") not in ("WON", "LOST"):
                 continue
@@ -4787,23 +4849,126 @@ def load_my_books():
                 profit = float(j.get("profit"))
             except (TypeError, ValueError):
                 continue
+            try:
+                stake = float(j.get("stake_monto") or 0)
+            except (TypeError, ValueError):
+                stake = 0.0
             libro["balance"] += profit
-            libro["last"] = {"pick": j.get("pick") or "",
-                             "resultado": j.get("resultado"),
-                             "profit": profit}
+            libro["neto"] += profit
+            libro["arriesgado"] += stake
+            if j.get("resultado") == "WON":
+                libro["w"] += 1
+            else:
+                libro["l"] += 1
+            mov = {"fecha": fecha_d, "fecha_txt": _fecha_txt(fecha_d),
+                   "pick": j.get("pick") or "",
+                   "resultado": j.get("resultado"), "profit": profit,
+                   "profit_txt": _dinero(profit, signo=True)}
+            libro["movimientos"].append(mov)
+            libro["last"] = mov
+            if libro["mejor"] is None or profit > libro["mejor"]["profit"]:
+                libro["mejor"] = mov
+            gano = j.get("resultado") == "WON"
+            libro["transacciones"].append({
+                "fecha": fecha_d, "seq": len(libro["transacciones"]),
+                "icono": "payout" if gano else "loss",
+                "titulo": "Payout" if gano else "Loss",
+                "detalle": j.get("pick") or "",
+                "monto": profit,
+                "monto_txt": _dinero(profit, signo=True),
+                "positivo": profit >= 0})
+    # Jugadas de HOY sin liquidar («en juego»): salen de plays.json y
+    # dejan de contar si ya están liquidadas en el archivo de hoy.
+    try:
+        _liq_hoy = set()
+        for d in load_archive():
+            if str(d.get("fecha") or "") != hoy:
+                continue
+            for j in d.get("jugadas") or []:
+                if j.get("resultado") in ("WON", "LOST"):
+                    _liq_hoy.add(j.get("id") or "")
+                    _liq_hoy.add(j.get("pick") or "")
+        _liq_hoy.discard("")
+        _prog, _plays_hoy = load_data()
+        for p in _plays_hoy:
+            libro = por_nombre.get(
+                str(p.get("casa") or "").strip().lower())
+            if libro is None:
+                continue
+            if (p.get("id") or "") in _liq_hoy or \
+                    (p.get("pick") or "") in _liq_hoy:
+                continue
+            try:
+                monto = float(p.get("stake_monto") or 0)
+            except (TypeError, ValueError):
+                monto = 0.0
+            libro["en_juego"].append(
+                {"pick": p.get("pick") or "", "monto": monto,
+                 "monto_txt": _dinero(monto)})
+            libro["en_riesgo"] += monto
+    except Exception:
+        pass
     total = 0.0
+    neto_total = 0.0
+    riesgo_hoy = 0.0
     for libro in libros:
         total += libro["balance"]
-        libro["balance_txt"] = f"${libro['balance']:,.2f}"
+        neto_total += libro["neto"]
+        riesgo_hoy += libro["en_riesgo"]
+        libro["movimientos"].sort(key=lambda m: m["fecha"], reverse=True)
+        # Transacciones agrupadas: «Today» primero y después por mes,
+        # lo más reciente primero dentro de cada grupo.
+        txs = sorted(libro["transacciones"],
+                     key=lambda t: (t["fecha"], t["seq"]), reverse=True)
+        grupos = []
+        por_grupo = {}
+        for t in txs:
+            clave = "Today" if t["fecha"] == hoy else _mes_txt(t["fecha"])
+            detalle = t["detalle"]
+            if clave != "Today" and t["fecha"]:
+                detalle = (_fecha_txt(t["fecha"])
+                           + (" · " + detalle if detalle else ""))
+            item = dict(t)
+            item["detalle"] = detalle
+            if clave not in por_grupo:
+                por_grupo[clave] = {"label": clave, "items": []}
+                grupos.append(por_grupo[clave])
+            por_grupo[clave]["items"].append(item)
+        libro["tx_grupos"] = grupos
+        libro["balance_txt"] = _dinero(libro["balance"])
+        libro["start_txt"] = _dinero(libro["start"])
+        libro["neto_txt"] = _dinero(libro["neto"], signo=True)
+        libro["arriesgado_txt"] = _dinero(libro["arriesgado"])
+        libro["record_txt"] = f"{libro['w']}-{libro['l']}"
+        if libro["arriesgado"] > 0:
+            _roi = libro["neto"] / libro["arriesgado"] * 100.0
+            libro["roi_txt"] = ("+" if _roi >= 0 else "") + f"{_roi:.1f}%"
+        else:
+            libro["roi_txt"] = ""
         ult = libro["last"]
         if ult:
-            signo = "+" if ult["profit"] >= 0 else "-"
             libro["last_txt"] = (f"{ult['pick']} · {ult['resultado']} · "
-                                 f"{signo}${abs(ult['profit']):,.2f}")
+                                 f"{ult['profit_txt']}")
         else:
             libro["last_txt"] = ""
-    return {"total_txt": f"${total:,.2f}", "books": libros}
-
+        mej = libro["mejor"]
+        libro["mejor_txt"] = (
+            f"{mej['pick']} · {mej['profit_txt']}" if mej else "")
+        libro["en_riesgo_txt"] = (
+            _dinero(libro["en_riesgo"]) if libro["en_riesgo"] > 0 else "")
+        _partes = [f"Start {libro['start_txt']}",
+                   f"Plays {libro['neto_txt']}"]
+        if libro["depositos"] > 0:
+            _partes.append(
+                f"Deposits {_dinero(libro['depositos'], signo=True)}")
+        if libro["retiros"] > 0:
+            _partes.append(
+                f"Withdrawals {_dinero(-libro['retiros'], signo=True)}")
+        libro["cuadre_txt"] = " · ".join(_partes)
+    return {"total_txt": _dinero(total),
+            "neto_total_txt": _dinero(neto_total, signo=True),
+            "riesgo_hoy_txt": _dinero(riesgo_hoy),
+            "books": libros}
 
 def record_oficial():
     """Record oficial en vivo desde el archivo (2026-12-09, orden de
@@ -10107,9 +10272,10 @@ def home():
     except Exception:
         board_fresh_txt = ""
         board_fresh_ts = 0
-    # Sección «My Books» dentro de la hoja Quick Links (2026-12-28,
-    # orden de Alex): SOLO su cuenta de miembro — pa' cualquier otra
-    # cuenta no se calcula ni se pasa nada a la plantilla.
+    # «My Books» (2026-12-28, orden de Alex): la hoja Quick Links
+    # solo pinta el enlace a su página /my-books, y SOLO pa' su
+    # cuenta de miembro — pa' cualquier otra cuenta no se calcula
+    # ni se pasa nada a la plantilla.
     try:
         _my_books = load_my_books() if is_alex_member(user) else None
     except Exception:
@@ -16163,6 +16329,23 @@ def bankroll():
         flash(f"Bankroll saved: ${val:,.2f}.", "ok")
         return redirect(url_for("home"))
     return render_template("bankroll.html", **_ctx())
+
+
+@app.route("/my-books")
+@login_required
+def my_books_page():
+    """Página «My Books» (2026-12-28, orden de Alex): página propia
+    como las demás secciones, enlazada desde la hoja Quick Links del
+    Dashboard. SOLO su cuenta de miembro — cualquier otra cuenta
+    recibe 404, como las previas solo-Alex. Datos: load_my_books()
+    (data/my_books.json + archive.json + plays.json)."""
+    from flask import abort
+    user = current_user()
+    if not is_alex_member(user):
+        abort(404)
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    return render_template("my_books.html", my_books=load_my_books())
 
 
 # Libros del perfil de apuestas (pestaña Preferences, 2026-10-12).
