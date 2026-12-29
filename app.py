@@ -10329,7 +10329,7 @@ def home():
     # Sección «Yesterday» del home (2026-11-16, orden de Alex en llamada:
     # espejo del bloque Yesterday de WGT, con nuestros datos): resultados
     # del día más reciente ANTERIOR a hoy con jugadas liquidadas, desde el
-    # archive oficial, agrupados por nivel (Platinum → Gold → Vault) con
+    # archive oficial, agrupados por nivel (Platinum → Gold) con
     # barra resumen por nivel y la miniatura del ticket de cada jugada.
     # Sin día liquidado no hay sección (ayer=None). Nunca rompe el home:
     # ante cualquier fallo, ayer=None.
@@ -10338,7 +10338,10 @@ def home():
         _hoy_iso2 = datetime.now(TZ).strftime("%Y-%m-%d")
         _MAP_NIVEL_Y = {"ELITE": "ELITE", "PLATINUM": "ELITE",
                         "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "VAULT"}
-        _ORDEN_NIVEL_Y = ["ELITE", "GOLD", "VAULT"]
+        # Solo dos filas (orden de Alex 2026-12-29: «La de
+        # nosotros son solo dos»): PLATINUM y GOLD. El VAULT es el
+        # récord viejo de Sharp Edge, aparte, y no se mezcla aquí.
+        _ORDEN_NIVEL_Y = ["ELITE", "GOLD"]
         # El archive NO viene ordenado por fecha (las liquidaciones se
         # agregan al final): hay que recorrerlo del día más reciente al
         # más viejo, o la sección se queda pegada en el primer día del
@@ -10414,7 +10417,7 @@ def home():
                     "fecha_txt": f"{MONTHS_EN[_fd_y.month - 1][:3]} {_fd_y.day}",
                     "barras": _barras_y,
                 }
-            break
+                break
     except Exception:
         _ayer = None
     stats = _diseno_stats(plays)
@@ -15242,7 +15245,10 @@ def previa_dashboard_limpio():
         _hoy_iso2 = datetime.now(TZ).strftime("%Y-%m-%d")
         _MAP_NIVEL_Y = {"ELITE": "ELITE", "PLATINUM": "ELITE",
                         "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "VAULT"}
-        _ORDEN_NIVEL_Y = ["ELITE", "GOLD", "VAULT"]
+        # Solo dos filas (orden de Alex 2026-12-29: «La de
+        # nosotros son solo dos»): PLATINUM y GOLD. El VAULT es el
+        # récord viejo de Sharp Edge, aparte, y no se mezcla aquí.
+        _ORDEN_NIVEL_Y = ["ELITE", "GOLD"]
         # Igual que en el home: el archive no viene ordenado por
         # fecha; se recorre del día más reciente al más viejo, y las
         # solo_conteo SÍ entran (arreglo 2026-12-29: desde el
@@ -15310,7 +15316,7 @@ def previa_dashboard_limpio():
                     "fecha_txt": f"{MONTHS_EN[_fd_y.month - 1][:3]} {_fd_y.day}",
                     "barras": _barras_y,
                 }
-            break
+                break
     except Exception:
         _ayer = None
     return render_template(
