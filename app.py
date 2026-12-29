@@ -10731,6 +10731,14 @@ def home():
         # de la columna) se sirve SOLO si es_dueno_for(user). Ningún
         # miembro la ve; sin su cuenta el Dashboard queda igual.
         org_preview=es_dueno_for(user),
+        # Previa del FONDO del anuncio de EdgeGoat SOLO pa' la
+        # cuenta de Alex (2026-12-29, orden suya: «ponlo solamente
+        # para mí, en mi dashboard, saca los colores exactos, a ver
+        # cómo se ve»): la hoja de fondo de diseno_nuevo.html se
+        # sirve SOLO si is_alex_member(user) — su Gmail actual, la
+        # puerta que SÍ lo reconoce (es_dueno_for no). Ningún
+        # miembro lo ve; sin su cuenta el fondo queda igual.
+        fondo_edgegoat=is_alex_member(user),
         # Previa de ACCIONES RÁPIDAS SOLO pa' la cuenta de Alex
         # (2026-12-22, orden suya con la foto de la referencia): el
         # botón de arriba del Dashboard dice «Actions» y su hoja trae
