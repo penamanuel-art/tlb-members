@@ -29,21 +29,18 @@
   .mb-sub{font-size:12.5px;color:var(--mut);margin:5px 0 0;line-height:1.4}
   .mb-x{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut);border-radius:50%}
 
-  /* Summary strip: 3 aligned cells */
-  .mb-total{display:flex;margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 0}
-  .mb-total>div{flex:1;min-width:0;padding:0 14px}
-  .mb-total>div+div{border-left:1px solid var(--line)}
-  .mb-total span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em;white-space:nowrap}
-  .mb-total b{display:block;font-family:var(--fmono);font-size:16.5px;font-weight:600;margin-top:4px;white-space:nowrap}
-  .mb-total .gold{color:var(--gold)}
-
-  /* Book card */
-  .mb-book{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 16px 14px}
-  .mb-book-head{display:flex;align-items:flex-start;gap:12px}
-  .mb-book-id{flex:1;min-width:0}
-  .mb-name{font-size:15.5px;font-weight:700;line-height:1.25}
-  .mb-last{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.4}
-  .mb-bal{font-family:var(--fmono);font-size:23px;font-weight:600;color:var(--mint);white-space:nowrap;line-height:1.2;padding-top:1px}
+  /* Book card: collapsed row (logo + name), body hidden until tapped */
+  .mb-book{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mb-book-toggle{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border:0;background:none;color:var(--txt);font-family:var(--fbody);cursor:pointer;-webkit-tap-highlight-color:transparent;text-align:left}
+  .mb-logo{height:34px;width:auto;max-width:76px;object-fit:contain;flex:none;border-radius:8px}
+  .mb-name{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.25}
+  .mb-book-chev{flex:none;color:var(--mut);font-size:17px;transition:transform .18s ease}
+  .mb-book-toggle.open .mb-book-chev{transform:rotate(90deg)}
+  .mb-book-body{padding:2px 16px 15px;border-top:1px solid var(--line)}
+  .mb-balrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px}
+  .mb-balrow span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+  .mb-bal{font-family:var(--fmono);font-size:23px;font-weight:600;color:var(--mint);white-space:nowrap;line-height:1.2}
+  .mb-last{font-size:12px;color:var(--mut);margin-top:5px;line-height:1.4}
 
   /* Stats grid */
   .mb-stats{display:flex;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
@@ -107,20 +104,16 @@
     <a class="mb-x" href="{{ url_for('home') }}" aria-label="Close">✕</a>
   </div>
   {% if my_books %}
-  <div class="mb-total">
-    <div><span>Total</span><b>{{ my_books.total_txt }}</b></div>
-    <div><span>Net · period</span><b>{{ my_books.neto_total_txt }}</b></div>
-    <div><span>At risk today</span><b class="gold">{{ my_books.riesgo_hoy_txt }}</b></div>
-  </div>
   {% for b in my_books.books %}
   <section class="mb-book">
-    <div class="mb-book-head">
-      <div class="mb-book-id">
-        <div class="mb-name">{{ b.name }}</div>
-        {% if b.last_txt %}<div class="mb-last">Last: {{ b.last_txt }}</div>{% endif %}
-      </div>
-      <div class="mb-bal">{{ b.balance_txt }}</div>
-    </div>
+    <button type="button" class="mb-book-toggle" data-bookbody="{{ loop.index }}" aria-expanded="false">
+      <img class="mb-logo" src="{{ url_for('static', filename='img/books/' ~ (b.name|lower|replace(' ', '')) ~ '.png') }}" alt="{{ b.name }} logo">
+      <span class="mb-name">{{ b.name }}</span>
+      <span class="mb-book-chev">›</span>
+    </button>
+    <div class="mb-book-body" id="mbbody-{{ loop.index }}" hidden>
+    <div class="mb-balrow"><span>Balance</span><div class="mb-bal">{{ b.balance_txt }}</div></div>
+    {% if b.last_txt %}<div class="mb-last">Last: {{ b.last_txt }}</div>{% endif %}
     <div class="mb-stats">
       <div class="mb-stat"><span>Record</span><b>{{ b.record_txt }}</b></div>
       <div class="mb-stat"><span>Net</span><b>{{ b.neto_txt }}</b></div>
@@ -174,12 +167,24 @@
       <p class="mb-tx-empty">No transactions yet.</p>
       {% endif %}
     </div>
+    </div>
   </section>
   {% endfor %}
   {% endif %}
 </div>
 <script>
 (function(){
+  var bookBtns=document.querySelectorAll('.mb-book-toggle[data-bookbody]');
+  bookBtns.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var p=document.getElementById('mbbody-'+btn.getAttribute('data-bookbody'));
+      if(!p)return;
+      var open=p.hidden;
+      p.hidden=!open;
+      btn.classList.toggle('open',open);
+      btn.setAttribute('aria-expanded',open?'true':'false');
+    });
+  });
   var btns=document.querySelectorAll('.mb-tx-btn[data-book]');
   btns.forEach(function(btn){
     btn.addEventListener('click',function(){
