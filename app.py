@@ -10355,6 +10355,59 @@ def home():
         # EN VIVO del board (filtro de arriba); Yesterday es el
         # espejo de resultados del día liquidado más reciente
         # (reporte de Alex 2026-12-29: «sin actualizar desde el 17»).
+        # Tirita de las últimas cinco liquidadas (orden de Alex
+        # 2026-12-29, forma medida de la referencia): las 5 jugadas
+        # liquidadas más recientes del programa, de cualquier día,
+        # recorriendo el archive del día más reciente al más viejo
+        # (no viene ordenado por fecha). VAULT fuera (récord viejo
+        # aparte); unidades = profit/100 como en las barras.
+        _ultimas_y = []
+        for _d5 in sorted(load_archive(),
+                          key=lambda d: d.get("fecha") or "",
+                          reverse=True):
+            if len(_ultimas_y) >= 5:
+                break
+            _f5 = _d5.get("fecha") or ""
+            if not _f5 or _f5 >= _hoy_iso2:
+                continue
+            for _j5 in (_d5.get("jugadas") or []):
+                if len(_ultimas_y) >= 5:
+                    break
+                if not (_j5.get("resultado") in ("WON", "LOST")
+                        and not _j5.get("bloqueada") and _j5.get("pick")):
+                    continue
+                _nv5 = _MAP_NIVEL_Y.get((_j5.get("nivel") or "").upper())
+                if not _nv5 or _nv5 == "VAULT":
+                    continue
+                _pr5 = float(_j5.get("profit") or 0)
+                _u5 = round(_pr5 / 100.0, 2)
+                _sep5 = " @ " if " @ " in (_j5.get("marcador") or "") else " vs "
+                _match5 = ""
+                if _j5.get("team_name") and _j5.get("opp_name"):
+                    _match5 = f"{_j5['team_name']}{_sep5}{_j5['opp_name']}"
+                _mk5 = (_j5.get("mercado") or "").lower()
+                if "spread" in _mk5:
+                    _tipo5 = "Spread"
+                elif "moneyline" in _mk5 or _mk5 == "ml":
+                    _tipo5 = "Moneyline"
+                elif "total" in _mk5:
+                    _tipo5 = "Total"
+                else:
+                    _tipo5 = ""
+                _ultimas_y.append({
+                    "nivel": nivel_display(_nv5),
+                    "liga": _j5.get("liga") or "",
+                    "tipo": _tipo5,
+                    "pick": _j5.get("pick") or "",
+                    "matchup": _match5,
+                    "resultado": _j5["resultado"],
+                    "unidades": _u5,
+                    "unidades_txt": (("+" if _u5 >= 0 else "−")
+                                     + f"{abs(_u5):.2f}u"),
+                    "comprobante": _j5.get("comprobante") or "",
+                    "abbr": _j5.get("abbr") or "",
+                    "opp_abbr": _j5.get("opp_abbr") or "",
+                })
         for _d in sorted(load_archive(),
                          key=lambda d: d.get("fecha") or "",
                          reverse=True):
@@ -10416,6 +10469,7 @@ def home():
                     "fecha": _f,
                     "fecha_txt": f"{MONTHS_EN[_fd_y.month - 1][:3]} {_fd_y.day}",
                     "barras": _barras_y,
+                    "ultimas": _ultimas_y,
                 }
                 break
     except Exception:
@@ -15254,6 +15308,59 @@ def previa_dashboard_limpio():
         # solo_conteo SÍ entran (arreglo 2026-12-29: desde el
         # 2026-12-18 toda oficial Carril A se liquida con esa marca
         # y al excluirlas la sección se quedaba pegada en Dic 17).
+        # Tirita de las últimas cinco liquidadas (orden de Alex
+        # 2026-12-29, forma medida de la referencia): las 5 jugadas
+        # liquidadas más recientes del programa, de cualquier día,
+        # recorriendo el archive del día más reciente al más viejo
+        # (no viene ordenado por fecha). VAULT fuera (récord viejo
+        # aparte); unidades = profit/100 como en las barras.
+        _ultimas_y = []
+        for _d5 in sorted(load_archive(),
+                          key=lambda d: d.get("fecha") or "",
+                          reverse=True):
+            if len(_ultimas_y) >= 5:
+                break
+            _f5 = _d5.get("fecha") or ""
+            if not _f5 or _f5 >= _hoy_iso2:
+                continue
+            for _j5 in (_d5.get("jugadas") or []):
+                if len(_ultimas_y) >= 5:
+                    break
+                if not (_j5.get("resultado") in ("WON", "LOST")
+                        and not _j5.get("bloqueada") and _j5.get("pick")):
+                    continue
+                _nv5 = _MAP_NIVEL_Y.get((_j5.get("nivel") or "").upper())
+                if not _nv5 or _nv5 == "VAULT":
+                    continue
+                _pr5 = float(_j5.get("profit") or 0)
+                _u5 = round(_pr5 / 100.0, 2)
+                _sep5 = " @ " if " @ " in (_j5.get("marcador") or "") else " vs "
+                _match5 = ""
+                if _j5.get("team_name") and _j5.get("opp_name"):
+                    _match5 = f"{_j5['team_name']}{_sep5}{_j5['opp_name']}"
+                _mk5 = (_j5.get("mercado") or "").lower()
+                if "spread" in _mk5:
+                    _tipo5 = "Spread"
+                elif "moneyline" in _mk5 or _mk5 == "ml":
+                    _tipo5 = "Moneyline"
+                elif "total" in _mk5:
+                    _tipo5 = "Total"
+                else:
+                    _tipo5 = ""
+                _ultimas_y.append({
+                    "nivel": nivel_display(_nv5),
+                    "liga": _j5.get("liga") or "",
+                    "tipo": _tipo5,
+                    "pick": _j5.get("pick") or "",
+                    "matchup": _match5,
+                    "resultado": _j5["resultado"],
+                    "unidades": _u5,
+                    "unidades_txt": (("+" if _u5 >= 0 else "−")
+                                     + f"{abs(_u5):.2f}u"),
+                    "comprobante": _j5.get("comprobante") or "",
+                    "abbr": _j5.get("abbr") or "",
+                    "opp_abbr": _j5.get("opp_abbr") or "",
+                })
         for _d in sorted(load_archive(),
                          key=lambda d: d.get("fecha") or "",
                          reverse=True):
@@ -15315,6 +15422,7 @@ def previa_dashboard_limpio():
                     "fecha": _f,
                     "fecha_txt": f"{MONTHS_EN[_fd_y.month - 1][:3]} {_fd_y.day}",
                     "barras": _barras_y,
+                    "ultimas": _ultimas_y,
                 }
                 break
     except Exception:
