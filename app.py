@@ -7115,16 +7115,18 @@ def live_panel_payload(platinum):
             })
         if not rows:
             return vacio
-        if not any_started:
-            # Regla de Alex (2026-12-06, con su captura de la
-            # mañana): el bloque «Today Projection» NO sale mientras
-            # TODAS las jugadas sigan programadas — «eso debe salir
-            # solo cuando comienza el primer juego». El payload
-            # vacío mantiene oculta la cáscara en el render y en el
-            # poller JS; en cuanto la primera jugada pasa a «in»
-            # (o ya hay una final), el panel aparece con la card
-            # completa, como siempre.
-            return vacio
+        # 2026-12-29 (reporte de Alex ~2:58 PM ET: «esa cajita
+        # del Today Projection no está ahí»): se RETIRA la regla
+        # del 2026-12-06 que escondía el bloque mientras todas
+        # las jugadas siguieran programadas. Con juegos que
+        # empiezan tarde (hoy Clemson 5:30 PM y Lakers 10:30 PM)
+        # la cajita quedaba invisible toda la tarde y parecía
+        # que «se dejó de hacer». Desde hoy el panel se pinta
+        # desde que la card del día tiene filas: las programadas
+        # salen con su hora, sin proyección (la línea «Projected»
+        # solo aparece cuando ya empezó el primer juego — ver el
+        # headline más abajo), y el panel sigue vivo hasta la
+        # limpieza de la pizarra (2:00 AM), como siempre.
         # Orden de filas (captura de Action de Alex, 2026-12-05):
         # la EN VIVO arriba, las finales en el medio y la
         # programada debajo; dentro de cada grupo manda el orden
@@ -7141,6 +7143,11 @@ def live_panel_payload(platinum):
             # Todas finales: la línea «Today» carga los totales y
             # «Projected» se cae — el panel NO desaparece: se queda
             # entero hasta la limpieza de la pizarra (2:00 AM).
+            headline = ""
+        elif not any_started:
+            # 2026-12-29: card publicada pero ningún juego ha
+            # empezado — no hay proyección que mostrar todavía;
+            # la línea sale en cuanto el primer juego pase a «in».
             headline = ""
         else:
             signo = "+" if total_usd >= 0 else "-"
