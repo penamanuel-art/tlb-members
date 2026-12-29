@@ -111,11 +111,11 @@ fbq('track', 'PageView');
   .dn-yest-n{margin-left:auto;color:var(--mut);font-size:13.5px;white-space:nowrap}
   .dn-yest-play{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
   .dn-yest-open{position:absolute;left:14px;bottom:8px;color:var(--mut);display:flex}
-  .dn-yest-thumb{position:relative;flex:0 0 auto;width:76px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-  .dn-yest-thumb:not(:has(img)){height:76px}
-  .dn-yest-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc)}
+  .dn-yest-thumb{position:relative;flex:0 0 auto;width:76px;height:100px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+  .dn-yest-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc);z-index:2}
   .dn-yest-thumb:has(img) span{display:none}
-  .dn-yest-thumb img{position:static;width:100%;height:auto;display:block;background:var(--panel2)}
+  .dn-yest-thumb img.dn-tbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(7px) brightness(.55);transform:scale(1.3);z-index:0}
+  .dn-yest-thumb img.dn-tfg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
   .dn-yest-main{flex:1 1 auto;min-width:0}
   .dn-yest-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
   .dn-yest-kind{color:var(--mut);font-size:12px;white-space:nowrap}
@@ -132,17 +132,19 @@ fbq('track', 'PageView');
      grande (140px de alto, ticket 52x101, pick 19px, resultado 17px)
      y cuatro chiquitas (89px de alto, ticket 52x52, pick 15px,
      resultado 14px, hueco de 8px entre tarjetas).
-     Ajuste 2026-12-29 (orden de Alex): el cuadrito del ticket se
-     amolda SIEMPRE a la proporción real de la imagen (ancho fijo,
-     alto según la imagen, sin bandas vacías, sin recorte y sin
-     deformar); los altos fijos 76/52/101 solo aplican sin ticket
-     (cuadrito de iniciales). */
+     Ajuste 2026-12-29 (orden de Alex, forma de la referencia en
+     vivo): marco RETRATO FIJO (principal 76x100, tirita 52x68) que
+     la imagen llena borde a borde sin bandas vacías — capa de fondo
+     con la misma imagen en cover borroso y el ticket COMPLETO y
+     nítido encima en contain (sin recortar montos ni equipos, sin
+     deformar). Marco de tamaño fijo siempre: nunca colapsa aunque
+     la imagen tarde en cargar, y las imágenes cargan sin lazy. */
   .dn-yest-mini{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:89px;margin-bottom:8px;box-sizing:border-box}
-  .dn-yest-mini-thumb{position:relative;flex:0 0 auto;width:52px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-  .dn-yest-mini-thumb:not(:has(img)){height:52px}
-  .dn-yest-mini-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc)}
+  .dn-yest-mini-thumb{position:relative;flex:0 0 auto;width:52px;height:68px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+  .dn-yest-mini-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc);z-index:2}
   .dn-yest-mini-thumb:has(img) span{display:none}
-  .dn-yest-mini-thumb img{position:static;width:100%;height:auto;display:block;background:var(--panel2)}
+  .dn-yest-mini-thumb img.dn-tbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(6px) brightness(.55);transform:scale(1.3);z-index:0}
+  .dn-yest-mini-thumb img.dn-tfg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
   .dn-yest-mini-main{flex:1 1 auto;min-width:0}
   .dn-yest-mini-pick{font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dn-yest-mini-match{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -153,7 +155,6 @@ fbq('track', 'PageView');
   .dn-yest-mini-res span.win{color:var(--win)}
   .dn-yest-mini-res span.loss{color:var(--neg)}
   .dn-yest-mini-big{min-height:140px}
-  .dn-yest-mini-big .dn-yest-mini-thumb:not(:has(img)){height:101px}
   .dn-yest-mini-big .dn-yest-mini-pick{font-size:19px;white-space:normal}
   .dn-yest-mini-big .dn-yest-mini-res b{font-size:17px}
   .dn-yest-mini-big .dn-yest-mini-res span{font-size:17px}
@@ -1155,7 +1156,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
     {% for j in b.plays %}
     <article class="dn-yest-play">
-      <div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</div>
+      <div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img class="dn-tbg" src="{{ url_for('static', filename=j.comprobante) }}" alt="" aria-hidden="true" onerror="this.remove()"><img class="dn-tfg" src="{{ url_for('static', filename=j.comprobante) }}" alt="" onerror="this.remove()">{% endif %}</div>
       <div class="dn-yest-main">
         <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
         <div class="dn-yest-pick">{{ j.pick }}</div>
@@ -1169,7 +1170,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% if ayer.ultimas %}
     {% for j in ayer.ultimas %}
     <article class="dn-yest-mini{% if loop.first %} dn-yest-mini-big{% endif %}">
-      <div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</div>
+      <div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img class="dn-tbg" src="{{ url_for('static', filename=j.comprobante) }}" alt="" aria-hidden="true" onerror="this.remove()"><img class="dn-tfg" src="{{ url_for('static', filename=j.comprobante) }}" alt="" onerror="this.remove()">{% endif %}</div>
       <div class="dn-yest-mini-main">
         <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
         <div class="dn-yest-mini-pick">{{ j.pick }}</div>
