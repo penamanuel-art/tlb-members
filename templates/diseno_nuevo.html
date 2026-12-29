@@ -148,9 +148,10 @@ fbq('track', 'PageView');
      y cuatro chiquitas (89px de alto, ticket 52x52, pick 15px,
      resultado 14px, hueco de 8px entre tarjetas). */
   .dn-yest-mini{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;height:89px;margin-bottom:8px;box-sizing:border-box}
-  .dn-yest-mini-thumb{position:relative;flex:0 0 auto;width:52px;height:52px;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-  .dn-yest-mini-thumb span{font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc)}
-  .dn-yest-mini-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--panel2)}
+  .dn-yest-mini-thumb{position:relative;flex:0 0 auto;border-radius:10px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+  .dn-yest-mini-thumb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc)}
+  .dn-yest-mini-thumb img{position:relative;display:block;width:auto;height:auto;max-width:52px;max-height:76px}
+  .dn-yest-mini-thumb:not(:has(img)){width:52px;height:52px}
   .dn-yest-mini-main{flex:1 1 auto;min-width:0}
   .dn-yest-mini-pick{font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dn-yest-mini-match{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -161,7 +162,8 @@ fbq('track', 'PageView');
   .dn-yest-mini-res span.win{color:var(--win)}
   .dn-yest-mini-res span.loss{color:var(--neg)}
   .dn-yest-mini-big{height:140px}
-  .dn-yest-mini-big .dn-yest-mini-thumb{height:101px}
+  .dn-yest-mini-big .dn-yest-mini-thumb img{max-height:132px}
+  .dn-yest-mini-big .dn-yest-mini-thumb:not(:has(img)){height:101px}
   .dn-yest-mini-big .dn-yest-mini-pick{font-size:19px;white-space:normal}
   .dn-yest-mini-big .dn-yest-mini-res b{font-size:17px}
   .dn-yest-mini-big .dn-yest-mini-res span{font-size:17px}
