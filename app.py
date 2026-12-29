@@ -5667,6 +5667,61 @@ def performance_snapshot():
     }
 
 
+_COMP_DIMS_CACHE = {}
+
+
+def _comp_dims(rel):
+    """(ancho, alto) reales en px del comprobante bajo static/.
+
+    Orden de Alex 2026-12-29: el cuadrito del ticket en Yesterday toma
+    el tamaño EXACTO de cada imagen; la plantilla reserva el espacio
+    con estos width/height reales. Devuelve (0, 0) si no se puede
+    leer (la imagen igual se pinta a su tamaño natural al cargar).
+    """
+    rel = (rel or "").strip()
+    if not rel or ".." in rel or rel.startswith(("/", "http")):
+        return (0, 0)
+    try:
+        path = os.path.join(app.static_folder, *rel.split("/"))
+        st = os.stat(path)
+        key = (path, st.st_mtime_ns, st.st_size)
+        if key in _COMP_DIMS_CACHE:
+            return _COMP_DIMS_CACHE[key]
+        dims = (0, 0)
+        with open(path, "rb") as fh:
+            head = fh.read(512 * 1024)
+        if head[:8] == b"\x89PNG\r\n\x1a\n" and len(head) >= 24:
+            dims = (int.from_bytes(head[16:20], "big"),
+                    int.from_bytes(head[20:24], "big"))
+        elif head[:6] in (b"GIF87a", b"GIF89a") and len(head) >= 10:
+            dims = (int.from_bytes(head[6:8], "little"),
+                    int.from_bytes(head[8:10], "little"))
+        elif head[:2] == b"\xff\xd8":
+            i = 2
+            _sof = (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7,
+                    0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF)
+            while i + 9 < len(head):
+                if head[i] != 0xFF:
+                    i += 1
+                    continue
+                m = head[i + 1]
+                if m in _sof:
+                    dims = (int.from_bytes(head[i + 7:i + 9], "big"),
+                            int.from_bytes(head[i + 5:i + 7], "big"))
+                    break
+                if m in (0xD8, 0xD9) or 0xD0 <= m <= 0xD7:
+                    i += 2
+                    continue
+                ln = int.from_bytes(head[i + 2:i + 4], "big")
+                if ln < 2:
+                    break
+                i += 2 + ln
+        _COMP_DIMS_CACHE[key] = dims
+        return dims
+    except Exception:
+        return (0, 0)
+
+
 def resumen_ayer():
     """Récord y profit del día calendario anterior (America/New_York).
     Se muestra en el hero cuando la card de hoy aún no sale. (Pedido Alex 2026-10-02.)"""
@@ -10387,6 +10442,7 @@ def home():
                 if _j.get("team_name") and _j.get("opp_name"):
                     _match = f"{_j['team_name']}{_sep}{_j['opp_name']}"
                 _u = round(_pr / 100.0, 2)
+                _cd_y = _comp_dims(_j.get("comprobante") or "")
                 _g["plays"].append({
                     "nivel": nivel_display(_nv),
                     "liga": _j.get("liga") or "",
@@ -10398,6 +10454,7 @@ def home():
                     "unidades_txt": (("+" if _u >= 0 else "−")
                                      + f"{abs(_u):.2f}u"),
                     "comprobante": _j.get("comprobante") or "",
+                    "comp_w": _cd_y[0], "comp_h": _cd_y[1],
                     "abbr": _j.get("abbr") or "",
                     "opp_abbr": _j.get("opp_abbr") or "",
                 })
@@ -10465,6 +10522,7 @@ def home():
                     _tipo5 = "Total"
                 else:
                     _tipo5 = ""
+                _cd5 = _comp_dims(_j5.get("comprobante") or "")
                 _ultimas_y.append({
                     "nivel": nivel_display(_nv5),
                     "liga": _j5.get("liga") or "",
@@ -10476,6 +10534,7 @@ def home():
                     "unidades_txt": (("+" if _u5 >= 0 else "−")
                                      + f"{abs(_u5):.2f}u"),
                     "comprobante": _j5.get("comprobante") or "",
+                    "comp_w": _cd5[0], "comp_h": _cd5[1],
                     "abbr": _j5.get("abbr") or "",
                     "opp_abbr": _j5.get("opp_abbr") or "",
                 })
@@ -15349,6 +15408,7 @@ def previa_dashboard_limpio():
                 if _j.get("team_name") and _j.get("opp_name"):
                     _match = f"{_j['team_name']}{_sep}{_j['opp_name']}"
                 _u = round(_pr / 100.0, 2)
+                _cd_y = _comp_dims(_j.get("comprobante") or "")
                 _g["plays"].append({
                     "nivel": nivel_display(_nv),
                     "liga": _j.get("liga") or "",
@@ -15360,6 +15420,7 @@ def previa_dashboard_limpio():
                     "unidades_txt": (("+" if _u >= 0 else "−")
                                      + f"{abs(_u):.2f}u"),
                     "comprobante": _j.get("comprobante") or "",
+                    "comp_w": _cd_y[0], "comp_h": _cd_y[1],
                     "abbr": _j.get("abbr") or "",
                     "opp_abbr": _j.get("opp_abbr") or "",
                 })
@@ -15427,6 +15488,7 @@ def previa_dashboard_limpio():
                     _tipo5 = "Total"
                 else:
                     _tipo5 = ""
+                _cd5 = _comp_dims(_j5.get("comprobante") or "")
                 _ultimas_y.append({
                     "nivel": nivel_display(_nv5),
                     "liga": _j5.get("liga") or "",
@@ -15438,6 +15500,7 @@ def previa_dashboard_limpio():
                     "unidades_txt": (("+" if _u5 >= 0 else "−")
                                      + f"{abs(_u5):.2f}u"),
                     "comprobante": _j5.get("comprobante") or "",
+                    "comp_w": _cd5[0], "comp_h": _cd5[1],
                     "abbr": _j5.get("abbr") or "",
                     "opp_abbr": _j5.get("opp_abbr") or "",
                 })
