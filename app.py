@@ -10097,6 +10097,15 @@ def home():
         # agregan al final): hay que recorrerlo del día más reciente al
         # más viejo, o la sección se queda pegada en el primer día del
         # archivo (pasó el 2026-12-04: enseñaba Dic 1 en vez de Dic 3).
+        # OJO (arreglo 2026-12-29): las jugadas solo_conteo SÍ entran
+        # aquí. Desde el 2026-12-18 TODA oficial Carril A se liquida
+        # con esa marca — incluidas las publicadas directo al
+        # Dashboard — y al excluirlas la sección se quedó pegada en
+        # el último día sin la marca (Dic 17) aunque el archivo ya
+        # traía los días nuevos. La marca sigue ocultando la tarjeta
+        # EN VIVO del board (filtro de arriba); Yesterday es el
+        # espejo de resultados del día liquidado más reciente
+        # (reporte de Alex 2026-12-29: «sin actualizar desde el 17»).
         for _d in sorted(load_archive(),
                          key=lambda d: d.get("fecha") or "",
                          reverse=True):
@@ -10105,7 +10114,7 @@ def home():
                 continue
             _grad = [j for j in (_d.get("jugadas") or [])
                      if j.get("resultado") in ("WON", "LOST")
-                     and not j.get("bloqueada") and not j.get("solo_conteo")
+                     and not j.get("bloqueada")
                      and j.get("pick")]
             if not _grad:
                 continue
@@ -14989,7 +14998,10 @@ def previa_dashboard_limpio():
                         "GOLD": "GOLD", "FREE": "GOLD", "VAULT": "VAULT"}
         _ORDEN_NIVEL_Y = ["ELITE", "GOLD", "VAULT"]
         # Igual que en el home: el archive no viene ordenado por
-        # fecha; se recorre del día más reciente al más viejo.
+        # fecha; se recorre del día más reciente al más viejo, y las
+        # solo_conteo SÍ entran (arreglo 2026-12-29: desde el
+        # 2026-12-18 toda oficial Carril A se liquida con esa marca
+        # y al excluirlas la sección se quedaba pegada en Dic 17).
         for _d in sorted(load_archive(),
                          key=lambda d: d.get("fecha") or "",
                          reverse=True):
@@ -14998,7 +15010,7 @@ def previa_dashboard_limpio():
                 continue
             _grad = [j for j in (_d.get("jugadas") or [])
                      if j.get("resultado") in ("WON", "LOST")
-                     and not j.get("bloqueada") and not j.get("solo_conteo")
+                     and not j.get("bloqueada")
                      and j.get("pick")]
             if not _grad:
                 continue
