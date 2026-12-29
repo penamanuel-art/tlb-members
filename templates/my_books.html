@@ -98,6 +98,22 @@
   .mb-chip{flex:none;font-family:var(--fmono);font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 10px;background:rgba(105,220,158,.12);color:var(--mint)}
   .mb-chip.neg{background:rgba(248,113,113,.10);color:var(--neg)}
   .mb-tx-empty{font-size:13px;color:var(--mut);padding:8px 0 2px;margin:0}
+
+  /* Flash messages */
+  .mb-flashes{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .mb-flash{font-size:13.5px;line-height:1.4;padding:11px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--accent);color:var(--txt)}
+  .mb-flash.error{border-color:var(--neg)}
+  .mb-flash.warn{border-color:var(--gold)}
+
+  /* Add book */
+  .mb-add-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:13px 16px;border:1px dashed var(--line2);border-radius:14px;background:none;color:var(--accent);font-family:var(--fbody);font-size:14.5px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mb-add-form{margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .mb-add-lab{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-top:12px}
+  .mb-add-lab:first-child{margin-top:0}
+  .mb-add-in{display:block;width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font-family:var(--fbody);font-size:15px;-webkit-appearance:none;appearance:none}
+  .mb-add-row{display:flex;gap:10px;margin-top:16px}
+  .mb-add-save{flex:1;padding:12px;border:0;border-radius:11px;background:var(--accent);color:#0D0F15;font-family:var(--fbody);font-size:14.5px;font-weight:700;cursor:pointer}
+  .mb-add-cancel{flex:none;padding:12px 18px;border:1px solid var(--line2);border-radius:11px;background:none;color:var(--mut);font-family:var(--fbody);font-size:14.5px;font-weight:600;cursor:pointer}
 </style>
 </head>
 <body>
@@ -117,11 +133,37 @@
     <div class="mb-sum"><span>At risk today</span><b>{{ my_books.riesgo_hoy_txt }}</b></div>
   </div>
   {% endif %}
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+  {% if msgs %}
+  <div class="mb-flashes">
+    {% for cat, m in msgs %}<div class="mb-flash {{ cat }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  <button type="button" class="mb-add-btn" id="mbAddBtn" aria-expanded="false">+ Add book</button>
+  <form class="mb-add-form" id="mbAddForm" method="post" action="{{ url_for('my_books_add') }}" hidden>
+    <label class="mb-add-lab">Book
+      <select class="mb-add-in" name="book_name">
+        <option value="">Pick a book…</option>
+        {% for n in add_options %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="mb-add-lab">Or type the name
+      <input class="mb-add-in" type="text" name="book_name_custom" placeholder="Book name" maxlength="60" autocomplete="off">
+    </label>
+    <label class="mb-add-lab">Starting amount
+      <input class="mb-add-in" type="number" name="start_amount" min="0" step="0.01" value="0" inputmode="decimal">
+    </label>
+    <div class="mb-add-row">
+      <button type="submit" class="mb-add-save">Save book</button>
+      <button type="button" class="mb-add-cancel" id="mbAddCancel">Cancel</button>
+    </div>
+  </form>
   {% if my_books %}
   {% for b in my_books.books %}
   <section class="mb-book">
     <button type="button" class="mb-book-toggle" data-bookbody="{{ loop.index }}" aria-expanded="false">
-      <img class="mb-logo" src="{{ url_for('static', filename='img/books/' ~ (b.name|lower|replace(' ', '')) ~ '.png') }}" alt="{{ b.name }} logo">
+      <img class="mb-logo" src="{{ url_for('static', filename='img/books/' ~ (b.name|lower|replace(' ', '')) ~ '.png') }}" alt="{{ b.name }} logo" onerror="this.style.display='none'">
       <span class="mb-name">{{ b.name }}</span>
       <span class="mb-row-bal">{{ b.balance_txt }}</span>
       <span class="mb-book-chev">›</span>
@@ -189,6 +231,20 @@
 </div>
 <script>
 (function(){
+  var addBtn=document.getElementById('mbAddBtn');
+  var addForm=document.getElementById('mbAddForm');
+  var addCancel=document.getElementById('mbAddCancel');
+  if(addBtn&&addForm){
+    addBtn.addEventListener('click',function(){
+      var open=addForm.hidden;
+      addForm.hidden=!open;
+      addBtn.setAttribute('aria-expanded',open?'true':'false');
+    });
+    if(addCancel)addCancel.addEventListener('click',function(){
+      addForm.hidden=true;
+      addBtn.setAttribute('aria-expanded','false');
+    });
+  }
   var bookBtns=document.querySelectorAll('.mb-book-toggle[data-bookbody]');
   bookBtns.forEach(function(btn){
     btn.addEventListener('click',function(){
