@@ -4746,7 +4746,61 @@ def load_archive():
     return load_json_file(ARCHIVE_PATH).get("dias", [])
 
 
-def load_my_books():
+def _ensure_my_books_added_table(db):
+    """Crea la tabla de casas que el propio Alex agrega desde la
+    página «My Books» (botón «Add book», 2026-12-29). Vive en la base
+    del sitio — el mismo mecanismo con el que el sitio ya guarda los
+    balances por casa (book_balances) y los datos del tracker —
+    porque data/my_books.json está en el repo y un POST en producción
+    no puede escribirlo ni commitearlo."""
+    if db.use_pg:
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS my_books_added (
+                   id SERIAL PRIMARY KEY,
+                   user_id INTEGER NOT NULL REFERENCES users(id),
+                   book_name TEXT NOT NULL,
+                   start_amount DOUBLE PRECISION NOT NULL DEFAULT 0,
+                   created_at TEXT NOT NULL,
+                   UNIQUE(user_id, book_name)
+               )"""
+        )
+    else:
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS my_books_added (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   user_id INTEGER NOT NULL REFERENCES users(id),
+                   book_name TEXT NOT NULL,
+                   start_amount REAL NOT NULL DEFAULT 0,
+                   created_at TEXT NOT NULL,
+                   UNIQUE(user_id, book_name)
+               )"""
+        )
+    db.commit()
+
+
+def _my_books_added_rows(db, user_id):
+    """Casas agregadas por un usuario desde la página «My Books»,
+    en el orden en que las agregó."""
+    _ensure_my_books_added_table(db)
+    rows = db.execute(
+        "SELECT book_name, start_amount FROM my_books_added "
+        "WHERE user_id = ? ORDER BY id",
+        (user_id,),
+    ).fetchall()
+    out = []
+    for r in rows:
+        nombre = str(r["book_name"] or "").strip()
+        if not nombre:
+            continue
+        try:
+            monto = float(r["start_amount"] or 0)
+        except (TypeError, ValueError):
+            monto = 0.0
+        out.append({"name": nombre, "start": monto})
+    return out
+
+
+def load_my_books(db=None, user_id=None):
     """Página «My Books» SOLO pa' la cuenta de miembro de Alex
     (2026-12-28, orden suya): balance por casa = arranque de
     data/my_books.json + profits de las jugadas oficiales liquidadas
@@ -4760,7 +4814,23 @@ def load_my_books():
     Todo sale de datos reales; lo que no tiene fuente no se pinta.
     Devuelve None si no hay config válida."""
     cfg = load_json_file(MY_BOOKS_PATH)
-    books_cfg = cfg.get("books") or []
+    books_cfg = [dict(b) for b in (cfg.get("books") or [])
+                 if isinstance(b, dict)]
+    # Casas que Alex agregó él mismo con el botón «Add book»
+    # (2026-12-29): viven en la base del sitio (my_books_added) y se
+    # combinan con las del archivo base, sin duplicar por nombre —
+    # el cálculo de balance/desglose es el mismo pa' todas.
+    if db is not None and user_id:
+        try:
+            _vistos = {str(b.get("name") or "").strip().lower()
+                       for b in books_cfg}
+            for _extra in _my_books_added_rows(db, user_id):
+                if _extra["name"].lower() not in _vistos:
+                    books_cfg.append({"name": _extra["name"],
+                                      "start": _extra["start"],
+                                      "movements": []})
+        except Exception:
+            pass
     if not books_cfg:
         return None
     start_date = str(cfg.get("start_date") or "2026-12-28")
@@ -16357,7 +16427,80 @@ def my_books_page():
         abort(404)
     db = get_db()
     record_checkin(db, session["user_id"])
-    return render_template("my_books.html", my_books=load_my_books())
+    datos = load_my_books(db, session["user_id"])
+    _actuales = {b["name"].strip().lower()
+                 for b in (datos or {}).get("books") or []}
+    opciones = [n for n in MY_BOOKS_KNOWN
+                if n.strip().lower() not in _actuales]
+    return render_template("my_books.html", my_books=datos,
+                           add_options=opciones)
+
+
+# Casas conocidas pa' el selector del botón «Add book» de My Books:
+# las de BET_BOOKS más las que ya usa el programa y tienen logo en
+# static/img/books/ (el logo se resuelve por nombre en la plantilla).
+MY_BOOKS_KNOWN = ["Novig", "DraftKings", "FanDuel", "Kalshi",
+                  "Hard Rock", "Polymarket", "Fanatics",
+                  "theScore Bet", "Bet365", "BetMGM", "Caesars",
+                  "ESPN BET", "BetRivers", "ProphetX", "Fliff"]
+
+
+@app.route("/my-books/add", methods=["POST"])
+@login_required
+def my_books_add():
+    """Botón «Add book» de la página «My Books» (2026-12-29, orden de
+    Alex: agregar casas él mismo desde la página). SOLO su cuenta de
+    miembro — cualquier otra cuenta recibe 404, igual que la página.
+    La casa se guarda en la base del sitio (tabla my_books_added) y
+    load_my_books() la combina con las del archivo base; un POST en
+    producción no puede escribir data/my_books.json del repo."""
+    user = current_user()
+    if not is_alex_member(user):
+        abort(404)
+    db = get_db()
+    uid = session["user_id"]
+    nombre = (request.form.get("book_name_custom") or "").strip() or \
+        (request.form.get("book_name") or "").strip()
+    nombre = " ".join(nombre.split())[:60]
+    bruto = (request.form.get("start_amount") or "").strip()
+    bruto = bruto.replace("$", "").replace(",", "")
+    try:
+        monto = float(bruto) if bruto else 0.0
+    except ValueError:
+        monto = -1.0
+    if not nombre:
+        flash("Pick a book or type its name first.", "error")
+        return redirect(url_for("my_books_page"))
+    if monto < 0:
+        flash("Starting amount must be a number, 0 or more.", "error")
+        return redirect(url_for("my_books_page"))
+    existentes = set()
+    for b in (load_json_file(MY_BOOKS_PATH).get("books") or []):
+        if isinstance(b, dict):
+            existentes.add(str(b.get("name") or "").strip().lower())
+    try:
+        for r in _my_books_added_rows(db, uid):
+            existentes.add(r["name"].lower())
+    except Exception:
+        pass
+    if nombre.lower() in existentes:
+        flash(f"{nombre} is already on your list.", "error")
+        return redirect(url_for("my_books_page"))
+    try:
+        _ensure_my_books_added_table(db)
+        db.execute(
+            "INSERT INTO my_books_added "
+            "(user_id, book_name, start_amount, created_at) "
+            "VALUES (?, ?, ?, ?)",
+            (uid, nombre, round(monto, 2),
+             datetime.now(TZ).strftime("%Y-%m-%d %H:%M:%S")),
+        )
+        db.commit()
+    except Exception:
+        flash("Could not add that book. Try again.", "error")
+        return redirect(url_for("my_books_page"))
+    flash(f"{nombre} added to My Books.", "ok")
+    return redirect(url_for("my_books_page"))
 
 
 # Libros del perfil de apuestas (pestaña Preferences, 2026-10-12).
