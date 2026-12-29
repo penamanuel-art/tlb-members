@@ -1,4 +1,4 @@
-{# Carta Platinum BLOQUEADA para miembros sin Platinum — ACTUALIZADO 2026-12-29 ~4:17-4:18 PM ET (orden de Alex viendo el Dashboard): el cruce, los nombres y los logos de los equipos y el recibo YA NO se pintan en esta vista (filtraban la jugada); el recibo queda ademas INERTE (sin imagen, sin enlace, sin apertura al tocarlo) y la carta bloqueada queda DEL MISMO TAMANO que la desbloqueada con su ticket (correccion de Alex 4:18 PM: nada de reducirla). Antes: Carta Platinum BLOQUEADA y BORROSA para miembros sin Platinum (diseno ordenado por Alex 2026-10-29): la jugada aparece con SU carta (matchup real), pero el pick va borroso y bloqueado. Solo usa la vista sanitizada (_locked_play_view): pick/cuota/stake/edge/writeup/comprobante original NUNCA llegan a este HTML. Alto recortado (2026-11-22, Alex: «está muy larga esa»): paddings/margenes mas finos y la foto borrosa con alto tope 118px + object-fit:cover (es borrosa: recortarla no esconde nada mas) pa' que la carta mida casi igual que una carta normal de la misma lista (medido: 607px -> ~439px vs 437px de la normal). Presentación del ticket (2026-11-24, Alex: «que se vea como en los emails» + «el ticket completo, pero borroso»): la foto difuminada HORNEADA (p.ticket_url, img/locked/...) se presenta COMO EN EL EMAIL de jugadas (card_locked_free): imagen de la carta a ancho completo, height:auto — el ticket ENTERO, sin recorte, en su proporción natural — envuelta en el enlace de desbloqueo, justo tras el bloque borroso del pick; sale el img recortado de 118px/object-fit:cover que vivía dentro de ese bloque. #}
+{# Carta Platinum BLOQUEADA para miembros sin Platinum — ACTUALIZADO 2026-12-29 ~4:27 PM ET (correccion de Alex): el ticket SI se ve en esta vista, pero BORROSO — la imagen real del comprobante (ya horneada borrosa en img/locked/) con blur CSS fuerte encima, ilegible, e INERTE (sin enlace, sin apertura). Antes, ~4:17-4:18 PM ET (orden de Alex viendo el Dashboard): el cruce, los nombres y los logos de los equipos y el recibo YA NO se pintan en esta vista (filtraban la jugada); el recibo quedo tapado con un panel solido (eso fue lo que Alex corrigio a las 4:27: quiere el ticket visible borroso, no el panel) y la carta bloqueada queda DEL MISMO TAMANO que la desbloqueada con su ticket (correccion de Alex 4:18 PM: nada de reducirla). Antes: Carta Platinum BLOQUEADA y BORROSA para miembros sin Platinum (diseno ordenado por Alex 2026-10-29): la jugada aparece con SU carta (matchup real), pero el pick va borroso y bloqueado. Solo usa la vista sanitizada (_locked_play_view): pick/cuota/stake/edge/writeup/comprobante original NUNCA llegan a este HTML. Alto recortado (2026-11-22, Alex: «está muy larga esa»): paddings/margenes mas finos y la foto borrosa con alto tope 118px + object-fit:cover (es borrosa: recortarla no esconde nada mas) pa' que la carta mida casi igual que una carta normal de la misma lista (medido: 607px -> ~439px vs 437px de la normal). Presentación del ticket (2026-11-24, Alex: «que se vea como en los emails» + «el ticket completo, pero borroso»): la foto difuminada HORNEADA (p.ticket_url, img/locked/...) se presenta COMO EN EL EMAIL de jugadas (card_locked_free): imagen de la carta a ancho completo, height:auto — el ticket ENTERO, sin recorte, en su proporción natural — envuelta en el enlace de desbloqueo, justo tras el bloque borroso del pick; sale el img recortado de 118px/object-fit:cover que vivía dentro de ese bloque. #}
 <div style="background:linear-gradient(180deg,#1C1F28 0%,#1B1E27 50%,#1A1D25 100%);border:1px solid #2A3348;border-radius:20px;overflow:hidden;margin:0 0 14px;position:relative;">
   <div style="background:transparent;padding:10px 8px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
     <span style="font-size:13px;font-weight:700;letter-spacing:.8px;line-height:1.15;color:#FBBF24;white-space:nowrap;flex:none;">{% if p.nivel == 'VAULT' %}🔒 THE SHARP EDGE PLAY{% elif p.nivel in ('GOLD', 'FREE') %}GOLD{% else %}🔒 THE SHARP EDGE PLAY{% endif %}</span>
@@ -23,15 +23,29 @@
         <div style="height:13px;width:26%;background:#20232D;border-radius:5px;"></div>
       </div>
     </div>
-    {# Recibo TAPADO e INERTE (2026-12-29, orden de Alex): la foto
-       difuminada del ticket (p.ticket_url) envuelta en enlace salia
-       de esta vista — fuera la imagen y fuera el enlace. En su lugar
-       va un panel cubierto, compacto y sin ninguna interaccion:
-       tocarlo no abre ni muestra nada. El panel lleva la altura del ticket que ocupaba (153px) pa' que la carta bloqueada mida lo mismo que la desbloqueada con su ticket (correccion de Alex 4:18 PM: mismo tamano, nada de reducirla). #}
+    {# Recibo VISIBLE pero BORROSO e INERTE (2026-12-29 4:27 PM ET,
+       correccion de Alex: «que se vea el ticket atras, borroso»):
+       vuelve la imagen REAL del ticket (p.ticket_url, que ya viene
+       HORNEADA borrosa de img/locked/) en su zona, con blur CSS
+       fuerte encima (14px + escala 1.1 pa' que el borde del blur no
+       deje ver nada) — se nota que es un ticket pero no se lee ni el
+       equipo, ni la linea, ni el precio. SIN enlace y con
+       pointer-events:none: tocarlo no abre ni muestra nada (orden
+       anterior de Alex sigue firme). La zona conserva los 153px del
+       panel anterior pa' que la carta bloqueada mida lo mismo que
+       la desbloqueada con su ticket. Si no hay ticket_url, queda el
+       panel cubierto de respaldo, de la misma altura. #}
+    {% if p.ticket_url %}
+    <div style="margin-top:8px;height:153px;border-radius:12px;overflow:hidden;position:relative;pointer-events:none;user-select:none;background:#171B26;" aria-hidden="true">
+      <img src="{{ p.ticket_url }}" alt="" loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover;filter:blur(14px) saturate(.85);-webkit-filter:blur(14px) saturate(.85);transform:scale(1.12);">
+      <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,12,18,.72);border:1px solid #2A3348;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:#E8EAF0;letter-spacing:.4px;white-space:nowrap;">🔒 Verified ticket — Platinum only</div>
+    </div>
+    {% else %}
     <div style="margin-top:8px;background:#171B26;border:1px dashed #2A3348;border-radius:12px;padding:10px 12px;text-align:center;pointer-events:none;user-select:none;height:153px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;" aria-hidden="true">
       <div style="font-size:18px;line-height:1;">🔒</div>
       <div style="font-size:12px;font-weight:600;color:#9BA0AC;letter-spacing:.4px;margin-top:5px;">Verified ticket — Platinum only</div>
     </div>
+    {% endif %}
     <div style="font-size:20px;font-weight:800;color:#ffffff;line-height:1.25;margin:12px 0 0;">Platinum members see this pick.</div>
     <p style="font-size:13px;color:#FFFFFF;line-height:1.45;margin:6px 0 0;">This play is for Platinum members. Unlock it to see the pick, the price and the verified ticket.</p>
     <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="display:block;text-align:center;text-decoration:none;font-size:15px;font-weight:800;padding:14px;border-radius:12px;margin-top:10px;background:#5EC98C;color:#fff;">Unlock Platinum — $1 your first week, then $15.99/week →</a>
