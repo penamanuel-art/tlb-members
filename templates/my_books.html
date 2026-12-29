@@ -27,6 +27,9 @@
   .mb-head{display:flex;align-items:flex-start;gap:12px}
   h1.mb-title{font-family:var(--fdisp);font-size:25px;font-weight:800;margin:0;line-height:1.15;flex:1}
   .mb-sub{font-size:12.5px;color:var(--mut);margin:5px 0 0;line-height:1.4}
+  .mb-head-total{display:flex;align-items:baseline;gap:9px;margin-top:10px}
+  .mb-head-total span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
+  .mb-head-total b{font-family:var(--fmono);font-size:19px;font-weight:600;color:var(--mint);white-space:nowrap}
   .mb-x{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut);border-radius:50%}
 
   /* Book card: collapsed row (logo + name), body hidden until tapped */
@@ -100,6 +103,7 @@
     <div style="flex:1;min-width:0">
       <h1 class="mb-title">My Books</h1>
       <p class="mb-sub">Your money, book by book.</p>
+      {% if my_books %}<div class="mb-head-total"><span>Total</span><b>{{ my_books.total_txt }}</b></div>{% endif %}
     </div>
     <a class="mb-x" href="{{ url_for('home') }}" aria-label="Close">✕</a>
   </div>
