@@ -27,8 +27,8 @@
        difuminada del ticket (p.ticket_url) envuelta en enlace salia
        de esta vista — fuera la imagen y fuera el enlace. En su lugar
        va un panel cubierto, compacto y sin ninguna interaccion:
-       tocarlo no abre ni muestra nada. #}
-    <div style="margin-top:8px;background:#171B26;border:1px dashed #2A3348;border-radius:12px;padding:10px 12px;text-align:center;pointer-events:none;user-select:none;" aria-hidden="true">
+       tocarlo no abre ni muestra nada. El panel lleva la altura del ticket que ocupaba (153px) pa' que la carta bloqueada mida lo mismo que la desbloqueada con su ticket (correccion de Alex 4:18 PM: mismo tamano, nada de reducirla). #}
+    <div style="margin-top:8px;background:#171B26;border:1px dashed #2A3348;border-radius:12px;padding:10px 12px;text-align:center;pointer-events:none;user-select:none;height:153px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;" aria-hidden="true">
       <div style="font-size:18px;line-height:1;">🔒</div>
       <div style="font-size:12px;font-weight:600;color:#9BA0AC;letter-spacing:.4px;margin-top:5px;">Verified ticket — Platinum only</div>
     </div>
