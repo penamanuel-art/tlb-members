@@ -27,9 +27,12 @@
   .mb-head{display:flex;align-items:flex-start;gap:12px}
   h1.mb-title{font-family:var(--fdisp);font-size:25px;font-weight:800;margin:0;line-height:1.15;flex:1}
   .mb-sub{font-size:12.5px;color:var(--mut);margin:5px 0 0;line-height:1.4}
-  .mb-head-total{display:flex;align-items:baseline;gap:9px;margin-top:10px}
-  .mb-head-total span{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
-  .mb-head-total b{font-family:var(--fmono);font-size:19px;font-weight:600;color:var(--mint);white-space:nowrap}
+  .mb-summary{display:flex;margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+  .mb-sum{flex:1;min-width:0}
+  .mb-sum + .mb-sum{border-left:1px solid var(--line);padding-left:14px}
+  .mb-sum span{display:block;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+  .mb-sum b{display:block;font-family:var(--fmono);font-size:16.5px;font-weight:600;margin-top:4px;white-space:nowrap}
+  .mb-sum:first-child b{color:var(--mint)}
   .mb-x{width:38px;height:38px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--mut);border-radius:50%}
 
   /* Book card: collapsed row (logo + name), body hidden until tapped */
@@ -104,10 +107,16 @@
     <div style="flex:1;min-width:0">
       <h1 class="mb-title">My Books</h1>
       <p class="mb-sub">Your money, book by book.</p>
-      {% if my_books %}<div class="mb-head-total"><span>Total</span><b>{{ my_books.total_txt }}</b></div>{% endif %}
     </div>
     <a class="mb-x" href="{{ url_for('home') }}" aria-label="Close">✕</a>
   </div>
+  {% if my_books %}
+  <div class="mb-summary">
+    <div class="mb-sum"><span>Total</span><b>{{ my_books.total_txt }}</b></div>
+    <div class="mb-sum"><span>Net · period</span><b>{{ my_books.neto_total_txt }}</b></div>
+    <div class="mb-sum"><span>At risk today</span><b>{{ my_books.riesgo_hoy_txt }}</b></div>
+  </div>
+  {% endif %}
   {% if my_books %}
   {% for b in my_books.books %}
   <section class="mb-book">
