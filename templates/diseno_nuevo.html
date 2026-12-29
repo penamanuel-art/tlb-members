@@ -96,6 +96,18 @@ fbq('track', 'PageView');
   .dn-board p{color:var(--mut);font-size:15px;margin:0}
   .dn-fineprint{font-size:15px;color:var(--mut);line-height:1.55;margin:14px 2px 0}
   .dn-fineprint a{color:var(--acc);text-decoration:underline}
+  /* +EV Board results: panel de resultados del board (2026-12-29) */
+  .dn-evres{margin-top:30px}
+  .dn-evres-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .dn-evres-head h2{font-family:var(--fdisp);font-size:20px;font-weight:800;margin:0;color:var(--txt)}
+  .dn-evres-head span{color:var(--mut);font-size:13px}
+  .dn-evres-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px 18px}
+  .dn-evres-card p{color:var(--txt);font-size:15px;line-height:1.55;margin:0}
+  .dn-evres-card .dn-evres-note{color:var(--mut);font-size:13.5px;margin-top:12px;display:flex;gap:8px}
+  .dn-evres-card .dn-evres-note i{flex:0 0 auto;width:17px;height:17px;border-radius:50%;border:1px solid var(--line);color:var(--mut);font-size:11px;font-style:normal;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .dn-evres-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;border-top:1px solid var(--line);padding-top:15px}
+  .dn-evres-go{background:#5EC98C;color:#0B0E13;border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:700;text-decoration:none}
+  .dn-evres-ghost{border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:11px 16px;font-size:14.5px;font-weight:600;text-decoration:none}
   /* Yesterday: resultados de ayer */
   .dn-yest{margin-top:30px}
   .dn-yest-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
@@ -1713,6 +1725,26 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     {% endfor %}
   </section>
   {% endif %}
+
+  {# +EV Board results (2026-12-29, orden de Alex): panel en la misma
+     zona de la referencia — pegado a «Live scores and games» y a
+     «Yesterday». En NUESTRO home la tirita en vivo va al final de la
+     columna (orden del 2026-12-22), así que el panel queda entre
+     Yesterday y la tirita, sin mover ninguna de las dos. ===== #}
+  <section class="dn-evres">
+    <div class="dn-evres-head">
+      <h2>+EV Board results</h2>
+      <span>Model edges, graded win or lose</span>
+    </div>
+    <div class="dn-evres-card">
+      <p>Every price the +EV Board flags is graded win or lose from the final score, one unit each. Members see the graded record and which model groups have proven themselves.</p>
+      <p class="dn-evres-note"><i>i</i><span>These are the board's own graded model edges, not the program's official plays, and not part of its published record.</span></p>
+      <div class="dn-evres-btns">
+        {% if miembro_platinum %}<a class="dn-evres-go" href="{{ url_for('ev_board') }}">See the +EV Board</a>{% else %}<a class="dn-evres-go" href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1">Unlock for $1 →</a>{% endif %}
+        <a class="dn-evres-ghost" href="{{ url_for('ev_board_results') }}">How edges are graded</a>
+      </div>
+    </div>
+  </section>
 
   {# 2026-12-22 ~11:28 AM ET (orden de Alex): la tirita «Live scores
      and games» va AL FINAL de la columna, DESPUÉS de todas las
