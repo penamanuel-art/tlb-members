@@ -1730,42 +1730,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <div><h3>{% if quick_preview %}Quick actions{% else %}Quick Tools{% endif %}</h3><p class="dn-sheet-sub">Track a bet, set an alert or find a price.</p></div>
       <button type="button" class="dn-sheet-x" id="dnQuickX" aria-label="Close">✕</button>
     </div>
-    {% if my_books %}
-    {# «My Books» SOLO pa' la cuenta de Alex (2026-12-28, orden suya):
-       vive DENTRO de la hoja Quick Links, arriba de la lista de
-       enlaces. Balances calculados en app.py desde data/my_books.json
-       + profits liquidados del archivo por casa. Sin my_books (toda
-       otra cuenta) este bloque no existe. #}
-    <div class="dn-mb">
-      <div class="dn-mb-head"><span class="dn-mb-title">My Books</span><span class="dn-mb-total">Total {{ my_books.total_txt }}</span></div>
-      <div class="dn-mb-grid">
-        {% for b in my_books.books %}
-        <div class="dn-mb-card">
-          <div class="dn-mb-name">{{ b.name }}</div>
-          <div class="dn-mb-bal">{{ b.balance_txt }}</div>
-          {% if b.last_txt %}<div class="dn-mb-last">Last: {{ b.last_txt }}</div>{% endif %}
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-    <style>
-      .dn-mb{margin-top:16px}
-      .dn-mb-head{display:flex;justify-content:space-between;align-items:baseline}
-      .dn-mb-title{font-size:17px;font-weight:700;color:#fff}
-      .dn-mb-total{font-size:12px;color:#9BA0AC}
-      .dn-mb-grid{display:flex;gap:10px;margin-top:12px}
-      .dn-mb-card{flex:1;min-width:0;background:#20232D;border:1px solid #2A2E3A;border-radius:12px;padding:12px}
-      .dn-mb-name{font-size:13px;color:#9BA0AC}
-      .dn-mb-bal{font-size:22px;color:#69DC9E;margin-top:4px}
-      .dn-mb-last{font-size:12px;color:#9BA0AC;margin-top:4px;line-height:1.35}
-    </style>
-    {% endif %}
     <div class="dn-qa-list">
       {% if quick_preview %}
       {# Previa SOLO dueño (2026-12-22): acciones rápidas en la forma
          de la referencia, con destinos reales nuestros. «Saved views»
          (2026-12-22) lee los recientes reales del dispositivo
          (localStorage tst_recents, el mismo de la tirita de Tools). #}
+      {% if my_books %}<a class="dn-qa-row" href="{{ url_for('my_books_page') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="dn-qa-tx"><b>My Books</b><span>Your money, book by book</span></span><span class="dn-qa-ch">›</span></a>{% endif %}
       <a class="dn-qa-row" href="{{ url_for('mybets_add') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="dn-qa-tx"><b>Log a bet</b><span>Add it to your tracker</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('tracker_plays') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></svg></span><span class="dn-qa-tx"><b>Scan a bet slip</b><span>Read a slip photo, then confirm it</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('alertas') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg></span><span class="dn-qa-tx"><b>Set an alert</b><span>Get told when a price moves</span></span><span class="dn-qa-ch">›</span></a>
@@ -1775,6 +1746,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <button class="dn-qa-row dn-qa-savedbtn" type="button" id="dnQaSavedBtn" aria-expanded="false"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></span><span class="dn-qa-tx"><b>Saved views</b><span>Tools you opened last</span></span><span class="dn-qa-ch">›</span></button>
       <div class="dn-qa-saved" id="dnQaSavedList" hidden></div>
       {% else %}
+      {% if my_books %}<a class="dn-qa-row" href="{{ url_for('my_books_page') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="dn-qa-tx"><b>My Books</b><span>Your money, book by book</span></span><span class="dn-qa-ch">›</span></a>{% endif %}
       <a class="dn-qa-row" href="{{ url_for('records') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="m3.5 6 1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></span><span class="dn-qa-tx"><b>Full Record</b><span>Every official play, graded win or lose</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('tracker') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></span></span><span class="dn-qa-tx"><b>Log a bet</b><span>Add it to your tracker</span></span><span class="dn-qa-ch">›</span></a>
       <a class="dn-qa-row" href="{{ url_for('tracker') }}"><span class="dn-qa-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5z"/><path d="M13 6v2M13 11v2M13 16v2"/></span></span><span class="dn-qa-tx"><b>Scan a bet slip</b><span>Read a slip photo, then confirm it</span></span><span class="dn-qa-ch">›</span></a>
