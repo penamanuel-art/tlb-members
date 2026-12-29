@@ -6263,6 +6263,182 @@ def load_ev_board():
     return data
 
 
+
+
+# +EV Board Results: el registro calificado sale del escáner en papel
+# (sharp_paper.json en la rama `data-board`, misma vía y caché que el
+# resto de tableros). Cada entrada del papel es un precio que el modelo
+# marcó, guardado al momento a precio real, y calificado WON/LOST contra
+# el marcador final a stake plano ($100 = 1 unidad). La página de
+# resultados agrupa esas entradas y SOLO enseña récord a los grupos que
+# pasan los cinco chequeos; los demás quedan «en prueba», sin récord.
+# Ningún número se estima: lo que la fuente no trae, no sale.
+SHARP_PAPER_URL = (
+    "https://raw.githubusercontent.com/penamanuel-art/tlb-members"
+    "/data-board/data/sharp_paper.json"
+)
+_sharp_paper_cache = {"at": 0.0, "data": {}}
+
+
+def load_sharp_paper():
+    import time
+    now = time.time()
+    if now - _sharp_paper_cache["at"] < 300 and _sharp_paper_cache["data"]:
+        return _sharp_paper_cache["data"]
+    data = {}
+    try:
+        req = urllib.request.Request(SHARP_PAPER_URL,
+                                     headers={"User-Agent": "tlb-members"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.load(r)
+    except Exception:
+        data = _sharp_paper_cache["data"] or {}
+    _sharp_paper_cache["at"] = now
+    _sharp_paper_cache["data"] = data
+    return data
+
+
+def _ev_band_label(precio):
+    """Banda de precio de 10 en 10: la banda cubre |precio| en
+    [inicio, inicio+9] con inicio = 1, 11, 21... (ej. -115 -> '-111 to
+    -120'; +127 -> '+121 to +130')."""
+    a = abs(int(precio))
+    start = ((a - 1) // 10) * 10 + 1
+    end = start + 9
+    if precio < 0:
+        return "-%d to -%d" % (start, end)
+    return "+%d to +%d" % (start, end)
+
+
+def _ev_group_key(j):
+    """Grupo = liga + mercado + lado + banda de precio. El lado sale del
+    precio: negativo = Favorite, positivo = Underdog. Las entradas sin
+    campo `mercado` son moneyline (su id no trae segmento de mercado)."""
+    mercado = (j.get("mercado") or "ml").lower()
+    mercado_lbl = "Spread" if mercado == "spread" else "Moneyline"
+    precio = j.get("precio")
+    if not isinstance(precio, (int, float)) or precio == 0:
+        return None
+    lado = "Favorite" if precio < 0 else "Underdog"
+    return (j.get("liga") or "—", mercado_lbl, lado, _ev_band_label(precio))
+
+
+# Los cinco chequeos de grupo (todos deben pasar, con datos reales):
+#  1. gana en ambas mitades del periodo (profit > 0 en cada mitad,
+#     partidas por fecha de registro, la primera mitad se queda la
+#     entrada extra si el conteo es impar);
+#  2. CLV promedio positivo, calculado SOLO con las entradas que traen
+#     cierre (clv_pts); sin cierres el chequeo no pasa;
+#  3. no depende de una sola noche: ningún día aporta más del 40% del
+#     profit total del grupo;
+#  4. muestra mínima: 20 apuestas liquidadas;
+#  5. ROI positivo (profit / arriesgado, stake plano de la fuente).
+EV_MIN_SAMPLE = 20
+EV_MAX_NIGHT_SHARE = 0.40
+
+
+def ev_results_data():
+    paper = load_sharp_paper() or {}
+    jugadas = [j for j in (paper.get("jugadas") or []) if isinstance(j, dict)]
+    settled = [j for j in jugadas if j.get("estado") == "liquidada"
+               and isinstance(j.get("profit"), (int, float))]
+    pending = [j for j in jugadas if j.get("estado") == "pendiente"]
+
+    groups = {}
+    for j in jugadas:
+        k = _ev_group_key(j)
+        if k is not None:
+            groups.setdefault(k, []).append(j)
+
+    proven = []
+    for (liga, mercado, lado, banda), entries in groups.items():
+        liq = sorted([e for e in entries if e.get("estado") == "liquidada"
+                      and isinstance(e.get("profit"), (int, float))],
+                     key=lambda e: e.get("registrada") or "")
+        n = len(liq)
+        w = sum(1 for e in liq if e.get("resultado") == "WON")
+        l = sum(1 for e in liq if e.get("resultado") == "LOST")
+        profit = sum(e["profit"] for e in liq)
+        risked = sum(e.get("stake_ref") or 100 for e in liq)
+        roi = (profit / risked * 100.0) if risked else 0.0
+        clvs = [e["clv_pts"] for e in liq
+                if isinstance(e.get("clv_pts"), (int, float))]
+        clv_avg = (sum(clvs) / len(clvs)) if clvs else None
+        evs = [e["ev_pct"] for e in liq
+               if isinstance(e.get("ev_pct"), (int, float))]
+        ev_avg = (sum(evs) / len(evs)) if evs else None
+        mid = (n + 1) // 2
+        h1 = sum(e["profit"] for e in liq[:mid])
+        h2 = sum(e["profit"] for e in liq[mid:])
+        by_day = {}
+        for e in liq:
+            day = (e.get("registrada") or "")[:10]
+            by_day[day] = by_day.get(day, 0.0) + e["profit"]
+        checks = {
+            "halves": n > 0 and h1 > 0 and h2 > 0,
+            "clv": clv_avg is not None and clv_avg > 0,
+            "one_night": bool(by_day) and profit > 0
+                         and (max(by_day.values()) / profit
+                              <= EV_MAX_NIGHT_SHARE),
+            "sample": n >= EV_MIN_SAMPLE,
+            "roi": roi > 0,
+        }
+        if all(checks.values()):
+            proven.append({
+                "liga": liga, "mercado": mercado, "lado": lado,
+                "banda": banda, "n": n, "w": w, "l": l,
+                "roi": round(roi, 1),
+                "clv": round(clv_avg, 2) if clv_avg is not None else None,
+                "clv_n": len(clvs),
+                "edge": round(ev_avg, 1) if ev_avg is not None else None,
+            })
+    proven.sort(key=lambda g: -g["roi"])
+
+    def _fmt_price(v):
+        if isinstance(v, (int, float)) and v:
+            return "+%d" % v if v > 0 else "%d" % v
+        return "—"
+
+    open_bets = []
+    for j in sorted(pending, key=lambda e: e.get("registrada") or "",
+                    reverse=True):
+        pick = j.get("pick") or ""
+        if (j.get("mercado") or "").lower() == "spread" \
+                and isinstance(j.get("linea"), (int, float)):
+            pick = "%s %+g" % (pick, j["linea"])
+        open_bets.append({
+            "liga": j.get("liga") or "", "pick": pick,
+            "partido": j.get("partido") or "", "casa": j.get("casa") or "",
+            "price": _fmt_price(j.get("precio")),
+            "edge": j.get("ev_pct"),
+        })
+
+    since_lbl = ""
+    regs = [j.get("registrada") for j in jugadas if j.get("registrada")]
+    if regs:
+        try:
+            _d = datetime.fromisoformat(str(min(regs)))
+            since_lbl = _d.astimezone(TZ).strftime("%b %-d, %Y")
+        except (ValueError, TypeError):
+            since_lbl = ""
+    upd_lbl = ""
+    try:
+        _u = datetime.fromisoformat(str(paper.get("updated_et") or ""))
+        upd_lbl = _u.astimezone(TZ).strftime("%b %-d · %-I:%M %p ET")
+    except (ValueError, TypeError):
+        upd_lbl = ""
+
+    return {
+        "groups_testing": len(groups) - len(proven),
+        "groups_total": len(groups),
+        "open_bets_n": len(pending),
+        "graded_total": len(settled),
+        "proven": proven,
+        "proven_n": len(proven),
+        "open_bets": open_bets[:10],
+        "since_lbl": since_lbl,
+        "updated_lbl": upd_lbl,
+    }
 # Sharp Money board: el JSON vive en la rama `data-board`
 # (igual que el +EV Board: actualizar datos NO redespliega Render).
 SHARP_BOARD_URL = (
@@ -29536,9 +29712,16 @@ def ev_board():
 @app.route("/ev-board/results")
 @login_required
 def ev_board_results():
-    # PROGRAMA VALUE ELIMINADO (2026-11-02, orden de Alex): la página de
-    # resultados VALUE se retira; todo link viejo aterriza en el home.
-    return redirect(url_for("home"))
+    # +EV Board Results (2026-12-29, orden de Alex): la página de
+    # resultados del board vuelve, alimentada SOLO por el registro real
+    # del escáner en papel (ev_results_data / sharp_paper.json en
+    # data-board). Reemplaza la retirada del programa VALUE del
+    # 2026-11-02: aquello era otro registro; este es el papel vivo del
+    # modelo, calificado apuesta por apuesta, sin números inventados.
+    db = get_db()
+    record_checkin(db, session["user_id"])
+    return render_template("ev_results.html", res=ev_results_data(),
+                           es_plat=platinum_unlocked_for(current_user()))
 
 
 @app.route("/sharp")
