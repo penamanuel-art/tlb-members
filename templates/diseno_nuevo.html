@@ -332,11 +332,16 @@ fbq('track', 'PageView');
   .dn-hot-card .dn-hot-sub2{font-size:13px;margin:0 0 12px}
   .dn-hot-card .dn-hot-streakrow{margin:-3px 0 12px}
   .dn-hot-card .dn-hot-streak{padding:4px 9px;font-size:11px}
-  /* Chart de puntitos de Hot (2026-12-30, orden de Alex): un
-     poquitito mas pequeño (8px -> 7px) y un chin mas arriba
-     (margin-top -3px), pa' que no quede tan pegado de los numeros. */
-  .dn-hot-card .dn-hot-dots{gap:4px;margin:-3px 0 14px;min-height:7px}
-  .dn-hot-card .dn-hot-dots span{width:7px;height:7px}
+  .dn-hot-card .dn-hot-dots{gap:4px;margin:0 0 14px;min-height:8px}
+  .dn-hot-card .dn-hot-dots span{width:8px;height:8px}
+  /* SOLO la tarjeta del record de Hot (2026-12-30, orden de Alex):
+     su chart de puntitos un poquitito mas pequeño (8px -> 7px) y un
+     chin mas arriba, y el numero un chin mas abajo (14px -> 18px),
+     pa' que el chart y los numeros se separen. Las demas tarjetas
+     de Hot quedan como estaban. */
+  .dn-hot-card.dn-hot-rec .dn-hot-num{margin-top:18px}
+  .dn-hot-card.dn-hot-rec .dn-hot-dots{margin-top:-3px;min-height:7px}
+  .dn-hot-card.dn-hot-rec .dn-hot-dots span{width:7px;height:7px}
   .dn-hot-card .dn-hot-note{font-size:13px}
   .dn-hot-card .dn-hot-link{font-size:11px}
 
@@ -1462,6 +1467,18 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   {% endif %}
 
 
+  {# Orden del carrusel Hot (2026-12-30, orden de Alex): primero la
+     tarjeta del programa oficial, despues las demas por recencia, y
+     la tarjeta del record total de Platinum (la «45-25») de ULTIMA.
+     Se calcula fuera del {% if %} porque la hoja de detalle
+     (dnHotData) tambien usa este orden. #}
+  {% set _prog = [] %}{% set _mid = [] %}{% set _rec = [] %}
+  {% for c in hot_home %}
+    {% if c.pill == 'PLATINUM SELECTIONS' and 'record · all graded plays' in c.sub %}{% set _ = _rec.append(c) %}
+    {% elif c.pill.startswith('OFFICIAL') %}{% set _ = _prog.append(c) %}
+    {% else %}{% set _ = _mid.append(c) %}{% endif %}
+  {% endfor %}
+  {% set hot_orden = _prog + _mid + _rec %}
   {% if hot_home %}
   <section class="dn-sec">
     <div class="dn-hot-head">
@@ -1471,8 +1488,8 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       </div>
     </div>
     <div class="dn-hot-row" id="dnHotRow">
-      {% for c in hot_home %}
-      <article class="dn-hot-card{% if c.temp == 'cold' %} cold{% endif %}">
+      {% for c in hot_orden %}
+      <article class="dn-hot-card{% if c.temp == 'cold' %} cold{% endif %}{% if c.pill == 'PLATINUM SELECTIONS' and 'record · all graded plays' in c.sub %} dn-hot-rec{% endif %}">
         <div class="dn-hot-top"><span class="dn-hot-pill">{{ c.pill }}</span>{% set _hl = {'CBB': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NCAAF': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/NCAA_logo.svg/250px-NCAA_logo.svg.png', 'NBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/nba.png', 'NFL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png', 'NHL': 'https://a.espncdn.com/i/teamlogos/leagues/500/nhl.png', 'MLB': 'https://a.espncdn.com/i/teamlogos/leagues/500/mlb.png', 'WNBA': 'https://a.espncdn.com/i/teamlogos/leagues/500/wnba.png'}.get((c.tag or '')|upper, '') %}{% if _hl %}<span class="dn-hot-liga"><img class="dn-hot-ligalogo" src="{{ _hl }}" alt="{{ c.tag }}" loading="lazy" onerror="this.remove()"><span class="dn-hot-tag">{{ c.tag }}</span></span>{% else %}<span class="dn-hot-tag">{{ c.tag }}</span>{% endif %}</div>
         <div class="dn-hot-num">{{ c.num }}{% if c.word %} <span class="w">{{ c.word }}</span>{% endif %}{% if c.pct %}<span class="dn-hot-pct">{{ c.pct }}%</span>{% endif %}</div>
         <p class="dn-hot-sub2">{{ c.sub }}</p>
@@ -1944,7 +1961,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
   </div>
 <script>
-var dnHotData = {{ hot_home|tojson }};
+var dnHotData = {{ hot_orden|tojson }};
 function dnHotOpen(i){
   var c = dnHotData[i]; if(!c) return;
   var sh = document.getElementById('dnSheet');
