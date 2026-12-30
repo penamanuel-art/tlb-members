@@ -4153,23 +4153,5 @@ body .tst-tb-btn{background:#1D2028 !important;border-color:#414553 !important;c
    esta por ir ultima. SOLO la tirita; nada mas del Dashboard. */
 body .tst-strip{background:linear-gradient(120deg,#2A2110,#3A2E14) !important;border-color:#5C4C2B !important}
 </style>
-<style>
-/* Boton flotante de la flechita pa' arriba (back-to-top,
-   2026-12-30): aparece al bajar la pagina y al tocarlo sube
-   suave al principio. SOLO este boton; nada mas se toca. */
-#dnTopBtn{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:95;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(32,35,45,.92);color:var(--acc);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;-webkit-tap-highlight-color:transparent;padding:0}
-#dnTopBtn.on{opacity:1;pointer-events:auto;transform:translateY(0)}
-</style>
-<button type="button" id="dnTopBtn" aria-label="Back to top"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
-<script>
-(function(){
-  var b=document.getElementById('dnTopBtn'); if(!b) return;
-  function upd(){ if(window.scrollY>600){ b.classList.add('on'); } else { b.classList.remove('on'); } }
-  window.addEventListener('scroll', upd, {passive:true});
-  window.addEventListener('resize', upd);
-  upd();
-  b.addEventListener('click', function(){ window.scrollTo({top:0, behavior:'smooth'}); });
-})();
-</script>
 </body>
 </html>
