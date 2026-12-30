@@ -9957,10 +9957,18 @@ def home():
     _card_publicada = card_publicada_hoy()
     card_pendiente = not _card_publicada or not plays
     if card_pendiente:
-        # Solo el administrador ve la card pendiente (2026-10-03, orden de Alex:
-        # su cuenta personal de miembro es un miembro normal más y solo ve
-        # jugadas publicadas; él opera desde el dashboard de admin).
-        pending = load_pending_plays() if is_admin_for(user) else []
+        # La card pendiente (sin tickets) la ven SOLO el administrador y
+        # la cuenta personal de miembro de Alex (is_alex_member) —
+        # orden de Alex 2026-12-30 ~11:35 AM ET: «Reversa eso pa'
+        # atrás. Pónmela que yo las pueda ver visible para mí. Las
+        # tarjetas. Y que a los miembros les llegue cuando yo te envíe
+        # los tickets.» Esto REEMPLAZA la regla del 2026-10-03 (solo
+        # admin): desde el análisis las oficiales van a
+        # data/plays-pending.json y Alex las ve en SU Dashboard de
+        # miembro al momento; los demás miembros no ven NADA hasta
+        # que los tickets lleguen y la card se publique en plays.json.
+        pending = (load_pending_plays()
+                   if is_admin_for(user) or is_alex_member(user) else [])
         if pending:
             plays = pending
             card_pendiente = False
@@ -19812,9 +19820,10 @@ def _track_ajax_payload(db, play, already=False):
 def track(play_id):
     play = next((p for p in load_plays() if p.get("id") == play_id), None)
     _cu = current_user()
-    if play is None and is_admin_for(_cu):
-        # Solo el admin puede ver la card pendiente (sin tickets)
-        # desde su dashboard (2026-10-03, orden de Alex).
+    if play is None and (is_admin_for(_cu) or is_alex_member(_cu)):
+        # La card pendiente (sin tickets) solo la trackea el admin o
+        # la cuenta personal de miembro de Alex (2026-12-30: la card
+        # pendiente es visible pa' él en su Dashboard; ver home()).
         play = next((p for p in load_pending_plays() if p.get("id") == play_id), None)
     _is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     if not play:
