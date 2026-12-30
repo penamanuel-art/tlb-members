@@ -1480,6 +1480,14 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   upd();
 })();
 </script>
+  {# ARREGLO 2026-12-30: el {% if hot_home %} se cierra AQUÍ, donde
+     termina la sección Hot. Su {% endif %} había quedado al final de
+     toda la zona (tras la hoja Quick, desde el commit 98fef870 del
+     2026-11-16 que movió Yesterday debajo de Hot) y Tonight's Board,
+     Yesterday con su tirita, +EV Board results, Live scores y la hoja
+     Quick solo salían cuando Hot tenía tarjetas. El 2026-12-30 Hot
+     amaneció vacío y la zona entera desapareció del Dashboard. #}
+  {% endif %}
 
   {# ===== TONIGHT'S BOARD (2026-12-11, orden de Alex: «en el homepage
      pon lo que está en el homepage como ellos»; 2026-12-11 ~12:18 ET,
@@ -1941,7 +1949,6 @@ function dnHotClose(){
   document.body.style.overflow = '';
 }
 </script>
-  {% endif %}
 
   {% if stats.ligas %}
   <section class="dn-sec">
