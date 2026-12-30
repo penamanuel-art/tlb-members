@@ -55,8 +55,25 @@
     <div class="lk-btnrow" style="display:flex;gap:6px;margin-top:10px;">
       <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;text-decoration:none;overflow:hidden;">↗ Place at Novig</a>
       <button type="button" aria-label="Share" style="flex:0 0 48px;min-width:0;padding:10px 4px;text-align:center;font-size:13px;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;cursor:pointer;" onclick="(function(){var u=window.location.origin+'/home';if(navigator.share){navigator.share({title:'The Sharp Team',url:u}).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(u);}})()">↗</button>
-      <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;text-decoration:none;overflow:hidden;">🎫 Receipt</a>
+      {# Recibo en carta bloqueada (2026-12-29 ~9:47 PM ET, orden de Alex tras verlo en su telefono): tocar Receipt YA NO navega a desbloquear Platinum; abre una ventanita con el mensaje exacto «Only members can see this receipt.» y no manda a ninguna pagina. La ventanita (lkReceiptMsg) se crea una sola vez en el body; se cierra tocando fuera o en Close. #}
+      <button type="button" aria-label="Receipt" style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;overflow:hidden;cursor:pointer;" onclick="lkReceiptMsg()">🎫 Receipt</button>
       <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="flex:1.15 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;text-decoration:none;overflow:hidden;">+ Track</a>
     </div>
   </div>
+    <script>
+    function lkReceiptMsg(){
+      var m=document.getElementById('lk-receipt-modal');
+      if(!m){
+        m=document.createElement('div');
+        m.id='lk-receipt-modal';
+        m.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(6,8,12,.72);display:none;align-items:center;justify-content:center;padding:24px;');
+        m.innerHTML='<div style="background:linear-gradient(180deg,#1C1F28,#1A1D25);border:1px solid #2A3348;border-radius:16px;padding:20px 18px;max-width:300px;width:100%;text-align:center;box-sizing:border-box;">'
+          +'<div style="font-size:15px;font-weight:600;color:#fff;line-height:1.45;">Only members can see this receipt.</div>'
+          +'<button type="button" style="margin-top:14px;width:100%;font-size:14px;font-weight:600;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;cursor:pointer;">Close</button></div>';
+        m.addEventListener('click',function(e){ if(e.target!==m && e.target.tagName!=='BUTTON'){ return; } m.style.display='none'; });
+        document.body.appendChild(m);
+      }
+      m.style.display='flex';
+    }
+    </script>
 </div>
