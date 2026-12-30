@@ -5230,8 +5230,15 @@ def hot_home_cards():
                     continue
                 if j.get("bloqueada"):
                     continue
-                if j.get("solo_conteo"):
-                    continue
+                # OJO (arreglo 2026-12-30): las solo_conteo SÍ entran,
+                # igual que en Yesterday (arreglo 2026-12-29) y en
+                # Record by league: desde el 2026-12-18 TODA oficial
+                # Carril A se liquida con esa marca, y al excluirlas
+                # esta secuencia quedó congelada en el 2026-12-17 —
+                # el 2026-12-30 los ámbitos cumplieron los 14 días de
+                # vencimiento y Hot amaneció vacío, y como la zona del
+                # home iba dentro del {% if hot_home %} de la
+                # plantilla, Yesterday y su tirita cayeron con él.
                 niv = (j.get("nivel") or "").upper()
                 if niv in ("ELITE", "PLATINUM"):
                     lvl = "Platinum"
