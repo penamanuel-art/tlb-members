@@ -1781,20 +1781,51 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   (function(){
     var btn = document.getElementById('dnChanPush');
     if(!btn) return;
+    var busy = false;
+    function paint(st){
+      if(st === 'granted'){ btn.textContent = 'Alerts on ✓ · Tap to turn off'; }
+      else if(st === 'denied'){ btn.textContent = 'Alerts blocked — check Settings'; }
+      else if(st === 'unsupported'){ btn.textContent = 'Alerts not supported here'; }
+      else { btn.textContent = 'Turn on alerts'; }
+    }
+    function refresh(){
+      if(!window.TLB_push || !TLB_push.status){ paint(''); return Promise.resolve(); }
+      return Promise.resolve(TLB_push.status()).then(paint).catch(function(){});
+    }
     btn.addEventListener('click', function(){
-      var start = document.getElementById('dnafStart');
-      if(start){ start.click(); return; }
-      if(window.TLB_push){ TLB_push.enable(); }
-    });
-    window.addEventListener('load', function(){
-      try{
-        if(window.TLB_push && TLB_push.status){
-          Promise.resolve(TLB_push.status()).then(function(st){
-            if(st === 'granted'){ btn.textContent = 'Alerts on ✓'; }
-          }).catch(function(){});
+      if(busy) return;
+      if(!window.TLB_push){ paint('unsupported'); return; }
+      busy = true;
+      Promise.resolve(TLB_push.status()).then(function(st){
+        if(st === 'granted'){
+          /* Prendidas: tocar APAGA de verdad (unsubscribe local +
+             POST /push/unsubscribe) y la etiqueta sale del estado real;
+             si falla, el botón lo dice — nada de éxito falso. */
+          return Promise.resolve(TLB_push.disable()).then(function(r){
+            busy = false;
+            if(r === 'error'){ btn.textContent = 'Could not turn off — tap to retry'; return; }
+            refresh();
+          });
         }
-      }catch(e){}
+        /* Apagadas: el flujo de siempre (guía de instalación si aplica,
+           o enable directo); al final la etiqueta se repinta del estado
+           real y un error se enseña, no se esconde. */
+        var start = document.getElementById('dnafStart');
+        if(start){
+          start.click();
+          setTimeout(function(){ busy = false; refresh(); }, 1200);
+          setTimeout(refresh, 4000);
+          return;
+        }
+        return Promise.resolve(TLB_push.enable()).then(function(r){
+          busy = false;
+          if(r === 'error'){ btn.textContent = 'Something went wrong — tap to retry'; return; }
+          if(r === 'denied'){ paint('denied'); return; }
+          refresh();
+        });
+      }).catch(function(){ busy = false; btn.textContent = 'Something went wrong — tap to retry'; });
     });
+    window.addEventListener('load', function(){ refresh(); });
   })();
   </script>
 
