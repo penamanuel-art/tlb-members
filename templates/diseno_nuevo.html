@@ -125,15 +125,15 @@ fbq('track', 'PageView');
   .dn-yest-open{position:absolute;left:14px;bottom:8px;color:var(--mut);display:flex}
   /* Cuadrito del ticket (orden de Alex 2026-12-30, con su foto:
      «en una sale muy pegado, en otra despegado, y en una no aparece»):
-     UNA SOLA caja fija de 76x56 en TODAS las tarjetas de la seccion
+     UNA SOLA caja fija de 92x56 en TODAS las tarjetas de la seccion
      (principales y tirita), la imagen entera y sin deformar adentro
      (object-fit:contain, centrada), el placeholder de iniciales en
      la misma caja, y «View ticket» debajo de la caja en la columna
-     izquierda con el mismo aire (7px) en todas — nunca montado
+     izquierda con el mismo aire (14px) en todas — nunca montado
      sobre la imagen. El aire entre la caja, el texto y el monto es
      un solo valor en toda la seccion: gap 20px. Esto sustituye la
      vuelta del 2026-12-29 de «cada marco al tamaño de su ticket». */
-  .dn-yest-thumb{flex:0 0 auto;width:76px;height:56px;border-radius:10px;overflow:hidden;line-height:0;background:var(--panel2)}
+  .dn-yest-thumb{flex:0 0 auto;width:92px;height:56px;border-radius:10px;overflow:hidden;line-height:0;background:var(--panel2)}
   .dn-yest-thumb span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc);box-sizing:border-box}
   .dn-yest-thumb:has(img) span{display:none}
   .dn-yest-thumb img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:var(--panel2)}
@@ -164,7 +164,7 @@ fbq('track', 'PageView');
      con los width/height reales que pasa app.py. Nada de marco
      fijo ni bandas: el cuadrito termina donde termina el ticket. */
   .dn-yest-mini{position:relative;display:flex;gap:20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:89px;margin-bottom:8px;box-sizing:border-box}
-  .dn-yest-mini-thumb{flex:0 0 auto;width:76px;height:56px;border-radius:10px;overflow:hidden;line-height:0;background:var(--panel2)}
+  .dn-yest-mini-thumb{flex:0 0 auto;width:92px;height:56px;border-radius:10px;overflow:hidden;line-height:0;background:var(--panel2)}
   .dn-yest-mini-thumb span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc);box-sizing:border-box}
   .dn-yest-mini-thumb:has(img) span{display:none}
   .dn-yest-mini-thumb img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:var(--panel2)}
@@ -194,9 +194,9 @@ fbq('track', 'PageView');
   .dn-yest-viewtkt{display:inline-block;margin-top:3px;padding:0;background:none;border:none;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--mut);cursor:pointer}
   /* «View ticket» al ladito de la flechita, DEBAJO de la caja del
      ticket dentro de la columna izquierda (2026-12-30): misma
-     posicion y mismo aire (margin-top 7px) en todas las tarjetas. */
+     posicion y mismo aire (margin-top 14px) en todas las tarjetas. */
   .dn-yest-left{display:flex;flex-direction:column;flex:0 0 auto}
-  .dn-yest-foot{position:static;display:flex;align-items:center;gap:6px;margin-top:7px}
+  .dn-yest-foot{position:static;display:flex;align-items:center;gap:6px;margin-top:14px}
   .dn-yest-foot .dn-yest-open{position:static}
   .dn-yest-foot .dn-yest-viewtkt{margin-top:0}
   .dn-yest-tktmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
