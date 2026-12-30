@@ -177,6 +177,26 @@ fbq('track', 'PageView');
   .dn-yest-mini-big .dn-yest-mini-pick{font-size:19px;white-space:normal}
   .dn-yest-mini-big .dn-yest-mini-res b{font-size:17px}
   .dn-yest-mini-big .dn-yest-mini-res span{font-size:17px}
+  /* Yesterday (2026-12-30, orden de Alex): la jugada se llama
+     SHARP EDGE (Platinum es la membresia) y TODAS sus etiquetas
+     en la seccion Yesterday — barra resumen, tarjetas principales
+     y tirita mini — van DORADAS como la etiqueta Owner de la
+     referencia (texto #FEC42D sobre fondo #373328, borde #5C4C2B).
+     Las etiquetas GOLD no se tocan. */
+  .dn-yest .dn-yest-pill.plat{border-color:#5C4C2B;background:#373328;color:#FEC42D}
+  /* «View ticket» finito (2026-12-30, orden de Alex): abre el ticket
+     FULL en modal, mismo patron que el modal de la tarjeta del miembro
+     (tstc-modal). No publica ni comparte nada. */
+  .dn-yest-viewtkt{display:inline-block;margin-top:3px;padding:0;background:none;border:none;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--mut);cursor:pointer}
+  /* «View ticket» al ladito de la flechita (2026-12-30, orden de Alex):
+     va en la esquina inferior izquierda de la tarjetita, en la misma
+     linea de la flecha ↗ — no debajo del matchup. */
+  .dn-yest-foot{position:absolute;left:14px;bottom:8px;display:flex;align-items:center;gap:6px}
+  .dn-yest-foot .dn-yest-open{position:static}
+  .dn-yest-foot .dn-yest-viewtkt{margin-top:0}
+  .dn-yest-tktmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+  .dn-yest-tktmodal img{max-width:100%;max-height:92vh;border-radius:12px;display:block}
+  .dn-yest-tktx{position:absolute;top:-6px;right:-6px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.10);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:2}
   .dn-live{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:14px;padding:17px 18px;text-decoration:none}
   .dn-live-ic{color:var(--txt);flex:none;display:flex}
   .dn-live.on .dn-live-ic{color:#F87171;animation:dnBlink 1.1s linear infinite}
@@ -312,8 +332,11 @@ fbq('track', 'PageView');
   .dn-hot-card .dn-hot-sub2{font-size:13px;margin:0 0 12px}
   .dn-hot-card .dn-hot-streakrow{margin:-3px 0 12px}
   .dn-hot-card .dn-hot-streak{padding:4px 9px;font-size:11px}
-  .dn-hot-card .dn-hot-dots{gap:4px;margin:0 0 14px;min-height:8px}
-  .dn-hot-card .dn-hot-dots span{width:8px;height:8px}
+  /* Chart de puntitos de Hot (2026-12-30, orden de Alex): un
+     poquitito mas pequeño (8px -> 7px) y un chin mas arriba
+     (margin-top -3px), pa' que no quede tan pegado de los numeros. */
+  .dn-hot-card .dn-hot-dots{gap:4px;margin:-3px 0 14px;min-height:7px}
+  .dn-hot-card .dn-hot-dots span{width:7px;height:7px}
   .dn-hot-card .dn-hot-note{font-size:13px}
   .dn-hot-card .dn-hot-link{font-size:11px}
 
@@ -711,7 +734,12 @@ body .dn-hot-head .dn-hot-ledger{padding:12px 18px;font-size:16px;border-radius:
 body .dn-hot-row{align-items:stretch}
 body .dn-hot-card{flex:0 0 calc(89% - 14px);min-width:0;height:100%;border-radius:20px;border-left:5px solid #69DC9E;background:#20232D;padding:14px 20px;min-height:196px}
 body .dn-hot-card.cold{border-left-color:#F87171}
-body .dn-hot-card .dn-hot-pill{border-radius:10px;padding:7px 13px;font-size:13px}
+/* Ajuste 2026-12-30 (Alex, llamada de voz): la pastilla «PLATINUM
+   SELECTIONS» arriba de la primera tarjeta Hot se veia muy grande y
+   ancha (13px, 163px = 52% de la tarjeta) — UN POQUITO mas pequeña:
+   13px -> 12px y padding 7px 13px -> 6px 11px. Solo la pastilla dentro
+   de .dn-hot-card; la de la hoja de detalle (#dnSheetPill) no se toca. */
+body .dn-hot-card .dn-hot-pill{border-radius:10px;padding:6px 11px;font-size:12px}
 body .dn-hot-card .dn-hot-tag{font-size:15px}
 body .dn-hot-card .dn-hot-num{font-size:56px;margin:9px 0 3px}
 body .dn-hot-card .dn-hot-num .w{font-size:26px}
@@ -1749,13 +1777,14 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   {% if ayer %}
   <section class="dn-yest">
     <div class="dn-yest-head">
-      <h2>Yesterday</h2>
+      <h2>Recent plays</h2>
       <span class="dn-yest-cardlbl">{{ ayer.fecha_txt }} card</span>
       <a class="dn-hot-ledger" href="{{ url_for('records') }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>Full records</a>
     </div>
     {% for b in ayer.barras %}
+    {% set _bi = loop.index %}
     <div class="dn-yest-bar">
-      <span class="dn-yest-pill">{{ b.nivel }}</span>
+      <span class="dn-yest-pill{% if b.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if b.nivel == 'PLATINUM' else b.nivel }}</span>
       <span class="dn-yest-wl">{{ b.w }}-{{ b.l }}</span>
       <span class="dn-yest-u {% if b.unidades >= 0 %}win{% else %}loss{% endif %}">{{ b.unidades_txt }}</span>
       <span class="dn-yest-n">{{ b.n }} graded</span>
@@ -1764,13 +1793,14 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <article class="dn-yest-play">
       <div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>
       <div class="dn-yest-main">
-        <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
+        <div class="dn-yest-meta"><span class="dn-yest-pill{% if j.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if j.nivel == 'PLATINUM' else j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
         <div class="dn-yest-pick">{{ j.pick }}</div>
-        {% if j.matchup %}<div class="dn-yest-match">{% if j.opp_abbr %}<span class="dn-yest-mu"><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.abbr[:3] }}</span>{% set _yl = team_logo_url(j.liga, j.abbr) %}{% if _yl %}<img src="{{ _yl }}" alt="{{ j.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span><span class="dn-yest-muvs">vs</span><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.opp_abbr[:3] }}</span>{% set _ylo = team_logo_url(j.liga, j.opp_abbr) %}{% if _ylo %}<img src="{{ _ylo }}" alt="{{ j.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span></span>{% endif %}{{ j.matchup }}</div>{% endif %}
+        {% if j.matchup %}<div class="dn-yest-match">{{ j.matchup }}</div>{% endif %}
       </div>
       <div class="dn-yest-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
-      <span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>
+      <div class="dn-yest-foot"><span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tktm-{{ _bi }}-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}</div>
     </article>
+    {% if j.comprobante %}<div id="dn-yest-tktm-{{ _bi }}-{{ loop.index }}" class="dn-yest-tktmodal" onclick="if(event.target===this)this.style.display='none'"><div style="position:relative;max-width:100%;"><button type="button" class="dn-yest-tktx" aria-label="Close" onclick="document.getElementById('dn-yest-tktm-{{ _bi }}-{{ loop.index }}').style.display='none'">&times;</button><img src="{{ url_for('static', filename=j.comprobante) }}" alt="Ticket" loading="lazy"></div></div>{% endif %}
     {% endfor %}
     {% endfor %}
       {% if ayer.ultimas %}
@@ -1778,13 +1808,14 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <article class="dn-yest-mini{% if loop.first %} dn-yest-mini-big{% endif %}">
       <div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>
       <div class="dn-yest-mini-main">
-        <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
+        <div class="dn-yest-meta"><span class="dn-yest-pill{% if j.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if j.nivel == 'PLATINUM' else j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
         <div class="dn-yest-mini-pick">{{ j.pick }}</div>
         {% if j.matchup %}<div class="dn-yest-mini-match">{{ j.matchup }}</div>{% endif %}
       </div>
       <div class="dn-yest-mini-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
-      {% if loop.first %}<span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% endif %}
+      {% if loop.first or j.comprobante %}<div class="dn-yest-foot">{% if loop.first %}<span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% endif %}{% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}</div>{% endif %}
     </article>
+    {% if j.comprobante %}<div id="dn-yest-tkt-{{ loop.index }}" class="dn-yest-tktmodal" onclick="if(event.target===this)this.style.display='none'"><div style="position:relative;max-width:100%;"><button type="button" class="dn-yest-tktx" aria-label="Close" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='none'">&times;</button><img src="{{ url_for('static', filename=j.comprobante) }}" alt="Ticket" loading="lazy"></div></div>{% endif %}
     {% endfor %}
     {% endif %}
 </section>
