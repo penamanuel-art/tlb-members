@@ -9974,6 +9974,19 @@ def home():
             card_pendiente = False
         else:
             plays = []  # las de ayer no se muestran: la card de hoy aún no sale
+    if is_admin_for(user) or is_alex_member(user):
+        # Orden de Alex 2026-12-30: su card pendiente se le ve SIEMPRE
+        # en su Dashboard — también cuando ya se publicó una parte con
+        # tickets (la rama de arriba deja de mirar el pending en cuanto
+        # hay card publicada): las oficiales que aún no salen pa'
+        # miembros se le suman a SU vista, dedupe por id. Los miembros
+        # nunca entran a este merge: pa' ellos la pendiente no existe.
+        try:
+            _ids_pub = {p.get("id") for p in plays}
+            plays = plays + [p for p in load_pending_plays()
+                             if p.get("id") not in _ids_pub]
+        except Exception:
+            pass
     plays = personalizar_plays(plays, user)
     # Paywall (2026-10-24, orden de Alex; ajuste mismo día: las gratis
     # siguen igual y visibles — SOLO el trial se corta): el trial no
