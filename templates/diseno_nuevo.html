@@ -177,6 +177,18 @@ fbq('track', 'PageView');
   .dn-yest-mini-big .dn-yest-mini-pick{font-size:19px;white-space:normal}
   .dn-yest-mini-big .dn-yest-mini-res b{font-size:17px}
   .dn-yest-mini-big .dn-yest-mini-res span{font-size:17px}
+  /* Tirita Yesterday (2026-12-30, orden de Alex): la etiqueta PLATINUM
+     va DORADA como la etiqueta Owner de la referencia (texto #FEC42D
+     sobre fondo #373328, borde #5C4C2B); la palabra NO cambia.
+     Solo en las tarjetitas de la tirita. */
+  .dn-yest-mini .dn-yest-pill.plat{border-color:#5C4C2B;background:#373328;color:#FEC42D}
+  /* «View ticket» finito (2026-12-30, orden de Alex): abre el ticket
+     FULL en modal, mismo patron que el modal de la tarjeta del miembro
+     (tstc-modal). No publica ni comparte nada. */
+  .dn-yest-viewtkt{display:inline-block;margin-top:3px;padding:0;background:none;border:none;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--mut);cursor:pointer}
+  .dn-yest-tktmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+  .dn-yest-tktmodal img{max-width:100%;max-height:92vh;border-radius:12px;display:block}
+  .dn-yest-tktx{position:absolute;top:-6px;right:-6px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.10);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:2}
   .dn-live{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;gap:14px;padding:17px 18px;text-decoration:none}
   .dn-live-ic{color:var(--txt);flex:none;display:flex}
   .dn-live.on .dn-live-ic{color:#F87171;animation:dnBlink 1.1s linear infinite}
@@ -1778,13 +1790,15 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <article class="dn-yest-mini{% if loop.first %} dn-yest-mini-big{% endif %}">
       <div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>
       <div class="dn-yest-mini-main">
-        <div class="dn-yest-meta"><span class="dn-yest-pill">{{ j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
+        <div class="dn-yest-meta"><span class="dn-yest-pill{% if j.nivel == 'PLATINUM' %} plat{% endif %}">{{ j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
         <div class="dn-yest-mini-pick">{{ j.pick }}</div>
         {% if j.matchup %}<div class="dn-yest-mini-match">{{ j.matchup }}</div>{% endif %}
+        {% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}
       </div>
       <div class="dn-yest-mini-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
       {% if loop.first %}<span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% endif %}
     </article>
+    {% if j.comprobante %}<div id="dn-yest-tkt-{{ loop.index }}" class="dn-yest-tktmodal" onclick="if(event.target===this)this.style.display='none'"><div style="position:relative;max-width:100%;"><button type="button" class="dn-yest-tktx" aria-label="Close" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='none'">&times;</button><img src="{{ url_for('static', filename=j.comprobante) }}" alt="Ticket" loading="lazy"></div></div>{% endif %}
     {% endfor %}
     {% endif %}
 </section>
