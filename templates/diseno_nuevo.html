@@ -177,11 +177,13 @@ fbq('track', 'PageView');
   .dn-yest-mini-big .dn-yest-mini-pick{font-size:19px;white-space:normal}
   .dn-yest-mini-big .dn-yest-mini-res b{font-size:17px}
   .dn-yest-mini-big .dn-yest-mini-res span{font-size:17px}
-  /* Tirita Yesterday (2026-12-30, orden de Alex): la etiqueta PLATINUM
-     va DORADA como la etiqueta Owner de la referencia (texto #FEC42D
-     sobre fondo #373328, borde #5C4C2B); la palabra NO cambia.
-     Solo en las tarjetitas de la tirita. */
-  .dn-yest-mini .dn-yest-pill.plat{border-color:#5C4C2B;background:#373328;color:#FEC42D}
+  /* Yesterday (2026-12-30, orden de Alex): la jugada se llama
+     SHARP EDGE (Platinum es la membresia) y TODAS sus etiquetas
+     en la seccion Yesterday — barra resumen, tarjetas principales
+     y tirita mini — van DORADAS como la etiqueta Owner de la
+     referencia (texto #FEC42D sobre fondo #373328, borde #5C4C2B).
+     Las etiquetas GOLD no se tocan. */
+  .dn-yest .dn-yest-pill.plat{border-color:#5C4C2B;background:#373328;color:#FEC42D}
   /* «View ticket» finito (2026-12-30, orden de Alex): abre el ticket
      FULL en modal, mismo patron que el modal de la tarjeta del miembro
      (tstc-modal). No publica ni comparte nada. */
@@ -1772,7 +1774,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
     {% for b in ayer.barras %}
     <div class="dn-yest-bar">
-      <span class="dn-yest-pill">{{ 'SHARP EDGE' if b.nivel == 'PLATINUM' else b.nivel }}</span>
+      <span class="dn-yest-pill{% if b.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if b.nivel == 'PLATINUM' else b.nivel }}</span>
       <span class="dn-yest-wl">{{ b.w }}-{{ b.l }}</span>
       <span class="dn-yest-u {% if b.unidades >= 0 %}win{% else %}loss{% endif %}">{{ b.unidades_txt }}</span>
       <span class="dn-yest-n">{{ b.n }} graded</span>
@@ -1781,7 +1783,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <article class="dn-yest-play">
       <div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>
       <div class="dn-yest-main">
-        <div class="dn-yest-meta"><span class="dn-yest-pill">{{ 'SHARP EDGE' if j.nivel == 'PLATINUM' else j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
+        <div class="dn-yest-meta"><span class="dn-yest-pill{% if j.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if j.nivel == 'PLATINUM' else j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
         <div class="dn-yest-pick">{{ j.pick }}</div>
         {% if j.matchup %}<div class="dn-yest-match">{% if j.opp_abbr %}<span class="dn-yest-mu"><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.abbr[:3] }}</span>{% set _yl = team_logo_url(j.liga, j.abbr) %}{% if _yl %}<img src="{{ _yl }}" alt="{{ j.abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span><span class="dn-yest-muvs">vs</span><span class="dn-yest-mulogo"><span class="dn-yest-mui">{{ j.opp_abbr[:3] }}</span>{% set _ylo = team_logo_url(j.liga, j.opp_abbr) %}{% if _ylo %}<img src="{{ _ylo }}" alt="{{ j.opp_abbr }}" loading="lazy" onerror="this.remove()">{% endif %}</span></span>{% endif %}{{ j.matchup }}</div>{% endif %}
       </div>
