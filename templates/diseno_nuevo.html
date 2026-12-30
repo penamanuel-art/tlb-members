@@ -121,18 +121,22 @@ fbq('track', 'PageView');
   .dn-yest-u.win{color:var(--win)}
   .dn-yest-u.loss{color:var(--neg)}
   .dn-yest-n{margin-left:auto;color:var(--mut);font-size:13px;white-space:nowrap}
-  .dn-yest-play{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .dn-yest-play{position:relative;display:flex;gap:20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
   .dn-yest-open{position:absolute;left:14px;bottom:8px;color:var(--mut);display:flex}
-  /* Cuadrito del ticket (orden de Alex 2026-12-29, tercera vuelta):
-     el marco NO tiene alto propio — toma el tamaño EXACTO de cada
-     ticket: ancho fijo y el alto sale de la proporción real de la
-     imagen (los width/height reales que pasa app.py reservan el
-     espacio antes de cargar: sin colapso y sin bandas vacías).
-     Sin ticket, la cajita de iniciales conserva su tamaño. */
-  .dn-yest-thumb{flex:0 0 auto;width:76px;border-radius:10px;overflow:hidden;line-height:0}
-  .dn-yest-thumb span{display:flex;align-items:center;justify-content:center;height:100px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc)}
+  /* Cuadrito del ticket (orden de Alex 2026-12-30, con su foto:
+     «en una sale muy pegado, en otra despegado, y en una no aparece»):
+     UNA SOLA caja fija de 76x56 en TODAS las tarjetas de la seccion
+     (principales y tirita), la imagen entera y sin deformar adentro
+     (object-fit:contain, centrada), el placeholder de iniciales en
+     la misma caja, y «View ticket» debajo de la caja en la columna
+     izquierda con el mismo aire (7px) en todas — nunca montado
+     sobre la imagen. El aire entre la caja, el texto y el monto es
+     un solo valor en toda la seccion: gap 20px. Esto sustituye la
+     vuelta del 2026-12-29 de «cada marco al tamaño de su ticket». */
+  .dn-yest-thumb{flex:0 0 auto;width:76px;height:56px;border-radius:10px;overflow:hidden;line-height:0;background:var(--panel2)}
+  .dn-yest-thumb span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--fdisp);font-size:15px;font-weight:800;color:var(--acc);box-sizing:border-box}
   .dn-yest-thumb:has(img) span{display:none}
-  .dn-yest-thumb img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+  .dn-yest-thumb img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:var(--panel2)}
   .dn-yest-main{flex:1 1 auto;min-width:0}
   .dn-yest-meta{display:flex;align-items:center;gap:8px;margin-bottom:5px}
   .dn-yest-kind{color:var(--mut);font-size:13px;white-space:nowrap}
@@ -159,11 +163,11 @@ fbq('track', 'PageView');
      (52px) y alto según la proporción real de ese ticket, reservado
      con los width/height reales que pasa app.py. Nada de marco
      fijo ni bandas: el cuadrito termina donde termina el ticket. */
-  .dn-yest-mini{position:relative;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:89px;margin-bottom:8px;box-sizing:border-box}
-  .dn-yest-mini-thumb{flex:0 0 auto;width:52px;border-radius:10px;overflow:hidden;line-height:0}
-  .dn-yest-mini-thumb span{display:flex;align-items:center;justify-content:center;height:68px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc)}
+  .dn-yest-mini{position:relative;display:flex;gap:20px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 14px;min-height:89px;margin-bottom:8px;box-sizing:border-box}
+  .dn-yest-mini-thumb{flex:0 0 auto;width:76px;height:56px;border-radius:10px;overflow:hidden;line-height:0;background:var(--panel2)}
+  .dn-yest-mini-thumb span{display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-family:var(--fdisp);font-size:11px;font-weight:800;color:var(--acc);box-sizing:border-box}
   .dn-yest-mini-thumb:has(img) span{display:none}
-  .dn-yest-mini-thumb img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+  .dn-yest-mini-thumb img{display:block;width:100%;height:100%;object-fit:contain;border:1px solid var(--line);border-radius:10px;box-sizing:border-box;background:var(--panel2)}
   .dn-yest-mini-main{flex:1 1 auto;min-width:0}
   .dn-yest-mini-pick{font-size:15px;font-weight:700;color:var(--txt);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dn-yest-mini-match{font-size:13px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -188,10 +192,11 @@ fbq('track', 'PageView');
      FULL en modal, mismo patron que el modal de la tarjeta del miembro
      (tstc-modal). No publica ni comparte nada. */
   .dn-yest-viewtkt{display:inline-block;margin-top:3px;padding:0;background:none;border:none;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--mut);cursor:pointer}
-  /* «View ticket» al ladito de la flechita (2026-12-30, orden de Alex):
-     va en la esquina inferior izquierda de la tarjetita, en la misma
-     linea de la flecha ↗ — no debajo del matchup. */
-  .dn-yest-foot{position:absolute;left:14px;bottom:8px;display:flex;align-items:center;gap:6px}
+  /* «View ticket» al ladito de la flechita, DEBAJO de la caja del
+     ticket dentro de la columna izquierda (2026-12-30): misma
+     posicion y mismo aire (margin-top 7px) en todas las tarjetas. */
+  .dn-yest-left{display:flex;flex-direction:column;flex:0 0 auto}
+  .dn-yest-foot{position:static;display:flex;align-items:center;gap:6px;margin-top:7px}
   .dn-yest-foot .dn-yest-open{position:static}
   .dn-yest-foot .dn-yest-viewtkt{margin-top:0}
   .dn-yest-tktmodal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
@@ -1812,14 +1817,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     </div>
     {% for j in b.plays %}
     <article class="dn-yest-play">
-      <div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>
+      <div class="dn-yest-left"><div class="dn-yest-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>      <div class="dn-yest-foot"><span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tktm-{{ _bi }}-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}</div></div>
       <div class="dn-yest-main">
         <div class="dn-yest-meta"><span class="dn-yest-pill{% if j.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if j.nivel == 'PLATINUM' else j.nivel }}</span><span class="dn-yest-kind">{{ j.liga }}</span></div>
         <div class="dn-yest-pick">{{ j.pick }}</div>
         {% if j.matchup %}<div class="dn-yest-match">{{ j.matchup }}</div>{% endif %}
       </div>
       <div class="dn-yest-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
-      <div class="dn-yest-foot"><span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tktm-{{ _bi }}-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}</div>
     </article>
     {% if j.comprobante %}<div id="dn-yest-tktm-{{ _bi }}-{{ loop.index }}" class="dn-yest-tktmodal" onclick="if(event.target===this)this.style.display='none'"><div style="position:relative;max-width:100%;"><button type="button" class="dn-yest-tktx" aria-label="Close" onclick="document.getElementById('dn-yest-tktm-{{ _bi }}-{{ loop.index }}').style.display='none'">&times;</button><img src="{{ url_for('static', filename=j.comprobante) }}" alt="Ticket" loading="lazy"></div></div>{% endif %}
     {% endfor %}
@@ -1827,14 +1831,13 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       {% if ayer.ultimas %}
     {% for j in ayer.ultimas %}
     <article class="dn-yest-mini{% if loop.first %} dn-yest-mini-big{% endif %}">
-      <div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>
+      <div class="dn-yest-left"><div class="dn-yest-mini-thumb"><span>{{ j.abbr }}</span>{% if j.comprobante %}<img src="{{ url_for('static', filename=j.comprobante) }}"{% if j.comp_w and j.comp_h %} width="{{ j.comp_w }}" height="{{ j.comp_h }}"{% endif %} alt="" onerror="this.remove()">{% endif %}</div>      {% if loop.first or j.comprobante %}<div class="dn-yest-foot">{% if loop.first %}<span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% endif %}{% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}</div>{% endif %}</div>
       <div class="dn-yest-mini-main">
         <div class="dn-yest-meta"><span class="dn-yest-pill{% if j.nivel == 'PLATINUM' %} plat{% endif %}">{{ 'SHARP EDGE' if j.nivel == 'PLATINUM' else j.nivel }}</span><span class="dn-yest-kind">{% if j.tipo %}{{ j.tipo }} · {% endif %}{{ j.liga }}</span></div>
         <div class="dn-yest-mini-pick">{{ j.pick }}</div>
         {% if j.matchup %}<div class="dn-yest-mini-match">{{ j.matchup }}</div>{% endif %}
       </div>
       <div class="dn-yest-mini-res"><b class="{% if j.resultado == 'WON' %}win{% endif %}">{{ j.resultado }}</b><span class="{% if j.unidades >= 0 %}win{% else %}loss{% endif %}">{{ j.unidades_txt }}</span></div>
-      {% if loop.first or j.comprobante %}<div class="dn-yest-foot">{% if loop.first %}<span class="dn-yest-open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg></span>{% endif %}{% if j.comprobante %}<button type="button" class="dn-yest-viewtkt" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='flex'">View ticket</button>{% endif %}</div>{% endif %}
     </article>
     {% if j.comprobante %}<div id="dn-yest-tkt-{{ loop.index }}" class="dn-yest-tktmodal" onclick="if(event.target===this)this.style.display='none'"><div style="position:relative;max-width:100%;"><button type="button" class="dn-yest-tktx" aria-label="Close" onclick="document.getElementById('dn-yest-tkt-{{ loop.index }}').style.display='none'">&times;</button><img src="{{ url_for('static', filename=j.comprobante) }}" alt="Ticket" loading="lazy"></div></div>{% endif %}
     {% endfor %}
