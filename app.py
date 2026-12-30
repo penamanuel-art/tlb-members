@@ -5339,12 +5339,17 @@ def hot_home_cards():
             # Ámbito claro en la pastilla (Alex se confundió con una
             # «GOLD PLAYS» que era solo Gold NBA): con liga, la
             # pastilla nombra nivel Y liga; sin liga, como siempre.
+            # Nombre de la jugada (2026-12-30, orden de Alex): la
+            # jugada se llama «Sharp Edge»; Platinum es la MEMBRESÍA
+            # que la trae, no el nombre de la jugada — la pastilla de
+            # ese ámbito dice SHARP EDGE (solo el texto visible; la
+            # clave interna «Platinum» y la lógica no cambian).
             if tag != "ALL SPORTS":
-                base = {"Platinum": "PLATINUM", "Gold": "GOLD",
+                base = {"Platinum": "SHARP EDGE", "Gold": "GOLD",
                         "Vault": "SHARP EDGE",
                         "Program": "OFFICIAL"}[nombre]
                 return f"{base} {tag}"
-            return {"Platinum": "PLATINUM SELECTIONS",
+            return {"Platinum": "SHARP EDGE",
                     "Gold": "GOLD PLAYS", "Vault": "SHARP EDGE PLAYS",
                     "Program": "OFFICIAL PLAYS"}[nombre]
 
