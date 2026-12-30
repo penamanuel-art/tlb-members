@@ -55,24 +55,33 @@
     <div class="lk-btnrow" style="display:flex;gap:6px;margin-top:10px;">
       <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;text-decoration:none;overflow:hidden;">↗ Place at Novig</a>
       <button type="button" aria-label="Share" style="flex:0 0 48px;min-width:0;padding:10px 4px;text-align:center;font-size:13px;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;cursor:pointer;" onclick="(function(){var u=window.location.origin+'/home';if(navigator.share){navigator.share({title:'The Sharp Team',url:u}).catch(function(){});}else{navigator.clipboard&&navigator.clipboard.writeText(u);}})()">↗</button>
-      {# Recibo en carta bloqueada (2026-12-29 ~9:47 PM ET, orden de Alex tras verlo en su telefono): tocar Receipt YA NO navega a desbloquear Platinum; abre una ventanita con el mensaje exacto «Only members can see this receipt.» y no manda a ninguna pagina. La ventanita (lkReceiptMsg) se crea una sola vez en el body; se cierra tocando fuera o en Close. #}
-      <button type="button" aria-label="Receipt" style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;overflow:hidden;cursor:pointer;" onclick="lkReceiptMsg()">🎫 Receipt</button>
+      {# Recibo en carta bloqueada (2026-12-29 ~9:51 PM ET, spec REVISADA de Alex, reemplaza la ventanita de solo texto de las 9:47): tocar Receipt EXPANDE el recibo como al miembro y como en el email (ticket entero, proporcion natural) pero con la copia HORNEADA borrosa de img/locked/ — la foto original JAMAS llega a este HTML — y encima de la imagen va la leyenda exacta «Only members can see this receipt». Sin navegacion a desbloquear; se cierra con la × o tocando fuera, igual que el modal del miembro (tstc-modal). #}
+      <button type="button" aria-label="Receipt" data-ticket="{{ p.ticket_url or '' }}" style="flex:1 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;overflow:hidden;cursor:pointer;" onclick="lkReceiptOpen(this)">🎫 Receipt</button>
       <a href="{{ url_for('desbloquear_platinum') }}" data-tst-unlock="1" style="flex:1.15 1 0;min-width:0;text-align:center;font-size:13px;font-weight:400;white-space:nowrap;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;text-decoration:none;overflow:hidden;">+ Track</a>
     </div>
   </div>
     <script>
-    function lkReceiptMsg(){
+    function lkReceiptOpen(btn){
+      var url=btn.getAttribute('data-ticket')||'';
       var m=document.getElementById('lk-receipt-modal');
       if(!m){
         m=document.createElement('div');
         m.id='lk-receipt-modal';
-        m.setAttribute('style','position:fixed;inset:0;z-index:9999;background:rgba(6,8,12,.72);display:none;align-items:center;justify-content:center;padding:24px;');
-        m.innerHTML='<div style="background:linear-gradient(180deg,#1C1F28,#1A1D25);border:1px solid #2A3348;border-radius:16px;padding:20px 18px;max-width:300px;width:100%;text-align:center;box-sizing:border-box;">'
-          +'<div style="font-size:15px;font-weight:600;color:#fff;line-height:1.45;">Only members can see this receipt.</div>'
-          +'<button type="button" style="margin-top:14px;width:100%;font-size:14px;font-weight:600;color:#fff;background:transparent;border:1px solid #414553;border-radius:12px;padding:10px 4px;cursor:pointer;">Close</button></div>';
-        m.addEventListener('click',function(e){ if(e.target!==m && e.target.tagName!=='BUTTON'){ return; } m.style.display='none'; });
+        m.setAttribute('style','position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;');
+        m.innerHTML='<div style="background:#1D2029;border-radius:24px;max-width:440px;width:100%;max-height:92vh;overflow-y:auto;padding:20px;position:relative;box-sizing:border-box;">'
+          +'<button type="button" aria-label="Close" style="position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#fff;font-size:20px;cursor:pointer;z-index:2;">&times;</button>'
+          +'<div id="lk-receipt-imgwrap" style="position:relative;border-radius:16px;overflow:hidden;">'
+          +'<img id="lk-receipt-img" alt="" style="width:100%;display:block;">'
+          +'<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,12,18,.78);border:1px solid #2A3348;border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600;color:#E8EAF0;letter-spacing:.3px;white-space:nowrap;">Only members can see this receipt</div>'
+          +'</div>'
+          +'<div id="lk-receipt-noticket" style="display:none;font-size:15px;font-weight:600;color:#fff;line-height:1.45;text-align:center;padding:12px 0;">Only members can see this receipt</div>'
+          +'</div>';
+        m.addEventListener('click',function(e){ if(e.target===m || e.target.getAttribute('aria-label')==='Close'){ m.style.display='none'; } });
         document.body.appendChild(m);
       }
+      var wrap=m.querySelector('#lk-receipt-imgwrap'), img=m.querySelector('#lk-receipt-img'), nt=m.querySelector('#lk-receipt-noticket');
+      if(url){ img.src=url; wrap.style.display='block'; nt.style.display='none'; }
+      else { wrap.style.display='none'; nt.style.display='block'; }
       m.style.display='flex';
     }
     </script>
