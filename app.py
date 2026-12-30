@@ -31666,6 +31666,37 @@ def admin_api_push_subscribers():
     })
 
 
+@app.route("/admin/api/push-subscription-reset", methods=["POST"])
+def admin_api_push_subscription_reset():
+    """Borra las suscripciones push de UN usuario y devuelve las filas
+    borradas COMPLETAS en la respuesta (respaldo: el llamador guarda la
+    respuesta antes de dar el borrado por hecho). Reparación 2026-12-30:
+    forzar el re-registro limpio de Alex (user 6) — su única fila era de
+    una instalación ya borrada, las pushes «salían» (sent=1) sin llegar,
+    y ningún toque en su app creaba fila nueva.
+    Auth: sesión admin O X-Admin-Key (_admin_api_autorizado).
+    Body JSON: {"user_id": N}. SOLO toca push_subscriptions de ese user.
+    """
+    if not _admin_api_autorizado():
+        return jsonify({"error": "admin only"}), 403
+    data = request.get_json(silent=True) or {}
+    try:
+        uid = int(data.get("user_id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "user_id required"}), 400
+    db = get_db()
+    rows = db.execute(
+        "SELECT id, member_id, endpoint, p256dh, auth, created_at"
+        " FROM push_subscriptions WHERE member_id = ?", (uid,)
+    ).fetchall()
+    backup = [dict(r) for r in rows]
+    db.execute(
+        "DELETE FROM push_subscriptions WHERE member_id = ?", (uid,))
+    db.commit()
+    return jsonify({"ok": True, "user_id": uid,
+                    "deleted": len(backup), "rows": backup})
+
+
 @app.route("/api/alerts-contact", methods=["GET", "POST"])
 @login_required
 def api_alerts_contact():
