@@ -723,7 +723,12 @@ body .dn-hot-head .dn-hot-ledger{padding:12px 18px;font-size:16px;border-radius:
 body .dn-hot-row{align-items:stretch}
 body .dn-hot-card{flex:0 0 calc(89% - 14px);min-width:0;height:100%;border-radius:20px;border-left:5px solid #69DC9E;background:#20232D;padding:14px 20px;min-height:196px}
 body .dn-hot-card.cold{border-left-color:#F87171}
-body .dn-hot-card .dn-hot-pill{border-radius:10px;padding:7px 13px;font-size:13px}
+/* Ajuste 2026-12-30 (Alex, llamada de voz): la pastilla «PLATINUM
+   SELECTIONS» arriba de la primera tarjeta Hot se veia muy grande y
+   ancha (13px, 163px = 52% de la tarjeta) — UN POQUITO mas pequeña:
+   13px -> 12px y padding 7px 13px -> 6px 11px. Solo la pastilla dentro
+   de .dn-hot-card; la de la hoja de detalle (#dnSheetPill) no se toca. */
+body .dn-hot-card .dn-hot-pill{border-radius:10px;padding:6px 11px;font-size:12px}
 body .dn-hot-card .dn-hot-tag{font-size:15px}
 body .dn-hot-card .dn-hot-num{font-size:56px;margin:9px 0 3px}
 body .dn-hot-card .dn-hot-num .w{font-size:26px}
