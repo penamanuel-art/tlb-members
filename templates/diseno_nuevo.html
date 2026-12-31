@@ -1350,8 +1350,8 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .nh-status-main{flex:1;min-width:0}
   .nh-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
   .nh-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
-  .nh-status-p.oneline{font-size:11.5px;white-space:nowrap;letter-spacing:-.02em;flex:0 0 calc(100% + 12px);margin:0 -6px}
-  .nh-pill{display:inline-block;border-radius:999px;padding:1px 5px;font-weight:700;font-size:11.5px;line-height:1.35;white-space:nowrap}
+  .nh-status-p.oneline{font-size:14px;white-space:nowrap;letter-spacing:-.06em;word-spacing:-1px;flex:0 0 calc(100% - 38px);margin:0 -16px 0 54px}
+  .nh-pill{display:inline-block;border-radius:999px;padding:1px 2px;font-weight:700;font-size:14px;line-height:1.35;white-space:nowrap}
   .nh-pill-se{background:rgba(105,220,158,.16);color:#69DC9E}
   .nh-pill-gold{background:rgba(254,196,45,.14);color:#FEC42D}
   .nh-pill-free{background:rgba(255,255,255,.08);color:#C9CEDA}
@@ -1392,7 +1392,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% endif %}
       </div>
       {% if plays %}
-      <p class="nh-status-p oneline">{% if _np %}Sharp Edge: <span class="nh-pill nh-pill-se">{{ _np }} play{{ 's' if _np != 1 else '' }}</span>{% endif %}{% if _ng %}{% if _np %} {% endif %}Gold: <span class="nh-pill nh-pill-gold">{{ _ng }} play{{ 's' if _ng != 1 else '' }}</span>{% endif %}{% if _nf %}{% if _np or _ng %} {% endif %}Free: <span class="nh-pill nh-pill-free">{{ _nf }} play{{ 's' if _nf != 1 else '' }}</span>{% endif %} · On the board right now.</p>
+      <p class="nh-status-p oneline">{% if _np %}Sharp Edge: <span class="nh-pill nh-pill-se">{{ _np }} play{{ 's' if _np != 1 else '' }}</span>{% endif %}{% if _ng %}{% if _np %}&#8202;{% endif %}Gold: <span class="nh-pill nh-pill-gold">{{ _ng }} play{{ 's' if _ng != 1 else '' }}</span>{% endif %}{% if _nf %}{% if _np or _ng %}&#8202;{% endif %}Free: <span class="nh-pill nh-pill-free">{{ _nf }} play{{ 's' if _nf != 1 else '' }}</span>{% endif %}&#8202;·&#8202;On the board right now.</p>
       {% endif %}
     </div>
   </section>
