@@ -1244,6 +1244,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     {% if _ns.n == 0 %}<p class="dn-notif-empty">No results yet — graded plays will show up here.</p>{% endif %}
   </div>
 
+  {% if not header_nuevo %}
   <section class="dn-hello">
     {# PREVIA: el saludo (H1) se retiró de esta fila — vive SOLO dentro
        de la tarjeta limpia del board, como en la foto de referencia;
@@ -1251,6 +1252,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        instalación se ancla antes de .dn-hello). #}
     <button class="dn-quickbtn" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> {% if quick_preview %}Actions{% else %}Quick Links{% endif %}</button>
   </section>
+  {% endif %}
 
 
   <!-- Burbuja de bienvenida al tour (2026-11-20, orden de Alex):
@@ -1308,6 +1310,90 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        calculados en vivo de `plays`. Sus 12 reglas CSS .pdl-*
        exclusivas volvieron a los valores de esa época en su
        bloque de estilos; el resto del Dashboard no se tocó. ===== #}
+  {% if header_nuevo %}
+  {# ===== ENCABEZADO NUEVO (2026-12-31, orden de Alex con su foto:
+       la forma de la referencia — fecha en pastilla dorada, saludo,
+       «Today's board» con «board» en degradado verde, fila de
+       botones Quick Links + Watch how it works, chips de ligas y
+       caja de estado con los conteos en pastillas y el punto LIVE —
+       con NUESTRO fondo y en la MISMA caja de siempre: el bloque
+       ocupa exactamente el espacio del bloque viejo (la fila
+       .dn-hello + la tarjeta .pdl-board), mismo ancho (368px a
+       402px) y mismo alto total (medido en réplica con el CSS
+       real del sitio: 331.7px contra 332.5px del bloque viejo).
+       SOLO lo ve Alex (header_nuevo en app.py: es_dueno_for o
+       is_alex_member); los miembros siguen con el bloque de abajo,
+       sin cambios. El «94% CONFIDENCE» de la foto NO va: era un
+       número inventado del diseño. El LIVE sale solo si hay un
+       juego en vivo de verdad (live_panel.any_live). Las píldoras
+       de navegación de la foto son de escritorio: en teléfono la
+       navegación sigue en el menú hamburguesa, como siempre. ===== #}
+  <style>
+  body .nh-board{margin-top:0}
+  .nh-toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .nh-date span{display:inline-block;border:1px solid rgba(244,194,69,.45);background:rgba(244,194,69,.07);color:#F4C245;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:700;letter-spacing:.13em;white-space:nowrap}
+  .nh-live{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;color:#1AE099;font-size:11.5px;font-weight:700;letter-spacing:.12em}
+  .nh-live-dot{width:7px;height:7px;border-radius:50%;background:#1AE099;box-shadow:0 0 8px rgba(26,224,153,.9)}
+  .nh-greet{margin-top:12px;font-size:16.5px;font-weight:500;color:#F2F5FB}
+  .nh-title{font-family:'Unbounded',sans-serif;font-size:33px;font-weight:800;line-height:1.12;color:#fff;margin:9px 0 0;white-space:nowrap}
+  .nh-title span{background:linear-gradient(92deg,#69DC9E 5%,#1AE099 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .nh-btns{display:flex;gap:9px;margin-top:18px}
+  .nh-board .nh-quick{border-radius:999px;padding:11px 15px}
+  .nh-chev{font-size:10px;color:#69DC9E;margin-left:1px}
+  .nh-watch{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid rgba(244,194,69,.55);border-radius:999px;color:#F2F5FB;font-size:14.5px;font-weight:600;text-decoration:none;background:rgba(244,194,69,.05);white-space:nowrap}
+  .nh-watch-ic{display:flex;flex:none;color:#F4C245}
+  .nh-leagues{display:flex;gap:7px;margin-top:16px}
+  .nh-leagues a{border:1px solid #2A3348;background:rgba(255,255,255,.03);color:#C9CEDA;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+  .nh-status{display:flex;gap:14px;align-items:center;margin-top:19px;border:1px solid rgba(26,224,153,.30);background:rgba(13,17,23,.38);border-radius:20px;padding:20px 16px}
+  .nh-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#5EC98C;display:flex;align-items:center;justify-content:center}
+  .nh-check.off{background:#14161D;border:1px solid #414553}
+  .nh-status-main{flex:1;min-width:0}
+  .nh-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
+  .nh-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
+  .nh-pill{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:700;font-size:13.5px;line-height:1.35;white-space:nowrap}
+  .nh-pill-se{background:rgba(105,220,158,.16);color:#69DC9E}
+  .nh-pill-gold{background:rgba(254,196,45,.14);color:#FEC42D}
+  .nh-pill-free{background:rgba(255,255,255,.08);color:#C9CEDA}
+  body .nh-board{padding-bottom:24px}
+  </style>
+  <section class="pdl-board nh-board" id="dnBoard">
+    <div class="nh-toprow">
+      <div class="nh-date"><span>{{ fecha|upper }} · ET</span></div>
+      {% if plays and live_panel and live_panel.any_live %}<span class="nh-live"><span class="nh-live-dot"></span>LIVE</span>{% endif %}
+    </div>
+    <div class="nh-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
+    <h1 class="nh-title">Today's <span>board</span></h1>
+    <div class="nh-btns">
+      <button class="dn-quickbtn nh-quick" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> {% if quick_preview %}Actions{% else %}Quick Links{% endif %} <span class="nh-chev">&#9662;</span></button>
+      <a class="nh-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="nh-watch-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+    </div>
+    <div class="nh-leagues">
+      <a href="{{ url_for('game_center') }}">NFL</a>
+      <a href="{{ url_for('game_center') }}">NBA</a>
+      <a href="{{ url_for('game_center') }}">NCAAB</a>
+      <a href="{{ url_for('game_center') }}">NHL</a>
+    </div>
+    <div class="nh-status">
+      {% if plays %}
+      <span class="nh-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0D0F15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+      {% else %}
+      <span class="nh-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4C245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+      {% endif %}
+      <div class="nh-status-main">
+        {% if plays %}
+        {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+        {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
+        {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
+        <div class="nh-status-t">Today's board is posted</div>
+        <p class="nh-status-p">{% if _np %}Sharp Edge: <span class="nh-pill nh-pill-se">{{ _np }} play{{ 's' if _np != 1 else '' }}</span>{% endif %}{% if _ng %}{% if _np %} {% endif %}Gold: <span class="nh-pill nh-pill-gold">{{ _ng }} play{{ 's' if _ng != 1 else '' }}</span>{% endif %}{% if _nf %}{% if _np or _ng %} {% endif %}Free: <span class="nh-pill nh-pill-free">{{ _nf }} play{{ 's' if _nf != 1 else '' }}</span>{% endif %} · On the board right now.</p>
+        {% else %}
+        <div class="nh-status-t">Not posted yet</div>
+        <p class="nh-status-p">{{ estado.sub }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% else %}
   <section class="pdl-board" id="dnBoard">
     <div class="pdl-date">{{ fecha|upper }} · ET</div>
     <div class="pdl-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
@@ -1337,6 +1423,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       </div>
     </div>
   </section>
+  {% endif %}
 
   <div class="pdl-plays-head" id="dnYourPlays">
     <h2>Your plays</h2>
