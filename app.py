@@ -10779,6 +10779,12 @@ def home():
         # puerta cubre su correo de dueño Y su Gmail actual de
         # miembro (is_alex_member). Ningún miembro la ve.
         gs_preview=(es_dueno_for(user) or is_alex_member(user)),
+        # Encabezado nuevo del Dashboard (2026-12-31, diseño de la
+        # foto que mandó Alex, con nuestro fondo): SOLO pa' sus
+        # cuentas (dueño + su Gmail de miembro) — la misma puerta
+        # de la tirita «Get started» de arriba. Los miembros ven
+        # el encabezado de siempre, sin cambios.
+        header_nuevo=(es_dueno_for(user) or is_alex_member(user)),
         # Mejor precio entre casas pa' las jugadas de hoy (The Odds
         # API; lo publica el generador en best_prices.json): SOLO
         # previa del dueno — la tarjeta enseña «Best: -105 at
