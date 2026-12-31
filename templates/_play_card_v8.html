@@ -304,7 +304,7 @@
    pa' que el contenido no se vea a traves. El ticket es el ultimo
    elemento DENTRO del scroll y la barra ocupa su propio espacio en la
    columna flex: el ticket NUNCA queda tapado por la barra. */
-.v5sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px 16px 16px;box-sizing:border-box}
+.v5sheet-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top)) 16px 16px;box-sizing:border-box}/* Tope de la hoja con zona segura (2026-12-30, foto de Alex: el titulo de la ficha salia cortado bajo la isla dinamica): la hoja es fixed inset:0 con viewport-fit=cover y el scroll empezaba a 12px del borde fisico, sin env(safe-area-inset-top) — el mismo patron que el header del Dashboard (diseno_nuevo .tst-m-head) y la barra inferior de esta misma hoja (.v5sheet-foot ya llevaba safe-area-inset-bottom). */
 .v5sheet-foot{flex:none;background:#20232D;border-top:1px solid rgba(255,255,255,.08);padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}
 .v5foot-note{font-size:13px;color:#9BA0AC;line-height:1.5;margin:0}
 .v5sheet-foot .v5actions{background:transparent;padding:8px 0 0;margin-top:0;position:static}
