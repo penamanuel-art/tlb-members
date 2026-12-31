@@ -12518,6 +12518,7 @@ def activar_cuenta(token):
 # /api/clicks-feed y avisa a Alex por Telegram al instante.
 TRACKED_LINKS = {
     "dashboard": "/home",  # 2026-12-09 (orden de Alex ~3:43 PM ET): botón naranja «Go to your Dashboard» del email de jugadas — cada toque de persona real pita igual que el link, pa' saber que entraron desde el email.
+    "tracker": "/tracker",  # 2026-12-31 (orden de Alex ~4:21 PM ET): botón «Open your tracker» del email de resultados — entra por la misma ruta rastreada y aterriza DIRECTO en el tracker personal de cada miembro.
     "ig": "/registro",  # 2026-11-22 (orden de Alex): este link va en la campaña de tráfico — cada clic avisa por Telegram (ping intacto) y aterriza DIRECTO en el registro. Sustituye el aterrizaje en portada del 2026-11-10, que era contra la landing VIEJA; el registro de hoy es el nuevo (puerta gratis).
 }
 
