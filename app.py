@@ -1856,6 +1856,214 @@ def _turnstile_ok() -> bool:
         return False
 
 
+
+# ---------------------------------------------------------------
+# ENCABEZADO Y PIE ÚNICOS de los emails de miembros (orden de
+# Alex 2026-12-31: TODOS los emails llevan el MISMO encabezado
+# — la imagen única de email_header.py: el banner THE SHARP
+# TEAM + la tirita con los números vivos — y el MISMO pie, el
+# del email de jugadas. El cuerpo de cada email va CLARO y lo
+# convierte el cliente según el modo del teléfono; el
+# encabezado-imagen se queda negro en los dos modos.)
+# ---------------------------------------------------------------
+_EMAIL_HEADER_IMG_VER = "v7-tight"
+_EMAIL_HEADER_CACHE = {}
+
+
+def _email_header_segs():
+    # Segmentos de la tirita del encabezado, con LA MISMA
+    # lógica de tirita_header.segmentos (la pieza compartida
+    # de los emails de jugadas/resultados): lo más caliente
+    # real primero (Platinum manda), «PLATINUM PLAYS»
+    # siempre, el % career si es >= 50 y «EVERY BET TRACKED».
+    # [] si no hay jugadas liquidadas.
+    from datetime import date as _date
+    dias = sorted(load_archive(), key=lambda d: d.get("fecha") or "")
+    plays = [(d.get("fecha") or "", j) for d in dias
+             for j in d.get("jugadas", []) or []
+             if j.get("resultado") in ("WON", "LOST")]
+    if not plays:
+        return []
+    seq_todo = [j["resultado"] for _, j in plays]
+    pct = round(100.0 * sum(1 for r in seq_todo if r == "WON")
+                / len(seq_todo))
+    ultima = plays[-1][0]
+    grupos = []
+    for nv, etiqueta in (("ELITE", "PLATINUM"), ("GOLD", "GOLD"),
+                         ("VAULT", "SHARP EDGE")):
+        seq = [j["resultado"] for _, j in plays
+               if (j.get("nivel") or "").upper() == nv]
+        if seq:
+            grupos.append((0 if nv == "ELITE" else 2, etiqueta, seq))
+    grupos.append((1, "", seq_todo))
+    try:
+        d_ult = _date.fromisoformat(ultima[:10])
+    except Exception:
+        d_ult = None
+    ligas = {}
+    for fecha, j in plays:
+        lg = (j.get("liga") or "").upper().strip()
+        if lg:
+            ligas.setdefault(lg, []).append((fecha, j["resultado"]))
+    for lg, items in ligas.items():
+        if d_ult is not None:
+            try:
+                if (d_ult - _date.fromisoformat(
+                        items[-1][0][:10])).days > 14:
+                    continue
+            except Exception:
+                continue
+        grupos.append((3, lg, [r for _, r in items]))
+    candidatos = []
+    for prio, etiqueta, seq in grupos:
+        racha = 0
+        for r in reversed(seq):
+            if r == "WON":
+                racha += 1
+            else:
+                break
+        if racha >= 3:
+            nombre = (etiqueta + " ") if etiqueta else ""
+            candidatos.append((prio, 0, -1.0, -racha,
+                               f"{nombre}{racha} STRAIGHT WINS"))
+        for n, minimo in ((5, 4), (7, 5), (10, 7)):
+            if len(seq) >= n:
+                w = sum(1 for r in seq[-n:] if r == "WON")
+                if w >= minimo:
+                    nombre = (etiqueta + " ") if etiqueta else ""
+                    candidatos.append(
+                        (prio, 1, -(w / float(n)), -n,
+                         f"{nombre}{w}-{n - w} IN THE LAST {n}"))
+    hot = ""
+    if candidatos:
+        plat = [c for c in candidatos if c[0] == 0]
+        pool = plat if plat else candidatos
+        pool.sort(key=lambda c: (-c[1], c[2], c[3], c[0]))
+        hot = pool[0][4]
+    segs = []
+    if hot:
+        segs.append(hot)
+    if not hot.startswith("PLATINUM"):
+        segs.append("PLATINUM PLAYS")
+    if pct >= 50:
+        segs.append(f"{pct}% CAREER WIN RATE")
+    segs.append("EVERY BET TRACKED")
+    return segs
+
+
+def _email_header_block(tabla=True):
+    # El encabezado único listo pa' pegar en la plantilla:
+    # la IMAGEN (logo + tirita + su línea finita, todo
+    # horneado) con su respiro de 14px — fila de tabla
+    # (tabla=True, la forma de email_header.header_rows) o
+    # bloque div (tabla=False, la de header_stack). La imagen
+    # la generan y suben los envíos de jugadas/resultados
+    # (email_header.py); aquí se verifica que la URL de ESTOS
+    # números responda 200 y si no, sale el cuadrito pintado
+    # de respaldo, igual que allá. Cache en memoria.
+    try:
+        segs = _email_header_segs()
+    except Exception:
+        segs = []
+    texto = " · ".join(segs)
+    if texto in _EMAIL_HEADER_CACHE:
+        pieza = _EMAIL_HEADER_CACHE[texto]
+    else:
+        pieza = None
+        try:
+            key = hashlib.md5(
+                f"{_EMAIL_HEADER_IMG_VER}|{texto}".encode("utf-8")
+            ).hexdigest()[:12]
+            url = ("https://www.thesharpteam.bet/static/img/"
+                   f"email-header-{key}.png")
+            req = urllib.request.Request(
+                url, headers={"User-Agent": "Mozilla/5.0 (TheSharpTeam)"})
+            with urllib.request.urlopen(req, timeout=6) as r:
+                if r.status == 200 and "image" in (
+                        r.headers.get("Content-Type") or ""):
+                    pieza = (f'<img src="{url}" alt="The Sharp Team" '
+                             'width="100%" style="display:block;'
+                             'width:100%;height:auto;border:0;">')
+        except Exception:
+            pieza = None
+        if pieza is None:
+            filas = (
+                '  <tr>\n'
+                '    <td align="center" bgcolor="#0C0D12" '
+                'class="st-bg-hdr" style="padding:0;line-height:0;'
+                'background-color:#0C0D12 !important;">'
+                '<img src="https://www.thesharpteam.bet/static/img/'
+                'sharp-team-header.jpg" alt="The Sharp Team" '
+                'width="600" style="display:block;width:100%;'
+                'max-width:600px;height:auto;border:0;"></td>\n'
+                '  </tr>\n')
+            if segs:
+                filas += (
+                    '  <tr>\n'
+                    '    <td align="center" bgcolor="#0C0D12" '
+                    'class="st-bg-hdr" '
+                    'style="padding:10px 18px 12px 18px;'
+                    'background-color:#0C0D12 !important;'
+                    'font-family:-apple-system,Helvetica Neue,'
+                    'Helvetica,Arial,sans-serif;">'
+                    '<div class="st-strip-txt" '
+                    'style="font-size:10.8px;line-height:19px;'
+                    'font-weight:800;letter-spacing:1.2px;'
+                    'color:#D8BA76 !important;">'
+                    + " &middot; ".join(segs)
+                    + '</div></td>\n  </tr>\n')
+            pieza = (
+                '<table role="presentation" width="100%" '
+                'cellpadding="0" cellspacing="0" border="0" '
+                'bgcolor="#0C0D12" class="st-bg-hdr" '
+                'style="width:100%;background-color:#0C0D12 '
+                '!important;border:1px solid #D8BA76;'
+                'border-radius:12px;">\n'
+                + filas + '</table>')
+        _EMAIL_HEADER_CACHE[texto] = pieza
+    if tabla:
+        return ('  <tr>\n'
+                '    <td style="padding:14px 14px 0 14px;">'
+                + pieza
+                + '</td>\n  </tr>\n')
+    return ('<div style="padding:14px 14px 0 14px;">'
+            + pieza + '</div>')
+
+
+# EL PIE ÚNICO: copia exacta del pie del email de jugadas
+# (build_render de enviar-email-jugadas.py — el de la foto
+# que Alex mandó el 2026-12-31: logo 220px, fila social,
+# dirección 800 Park Avenue, línea de recepción, 21+, la
+# línea azul de ayuda con support@ y la pastilla
+# Unsubscribe).
+EMAIL_FOOTER_HTML = (
+    '<div style="background:#FFFFFF;padding:26px 20px;'
+    'text-align:center;font-family:-apple-system,'
+    'Helvetica Neue,Helvetica,Arial,sans-serif;">\n'
+    '  <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:220px;max-width:220px;height:auto;border:0;margin:0 auto;">\n'
+    '    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;"><tr><td style="padding:0 6px;"><a href="https://www.instagram.com/the_sharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td><td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td><td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td><td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td></tr></table>\n'
+    '  <div style="font-size:15.7px;color:#666666;line-height:24.3px;margin-top:16px;">The Sharp Team &middot; 800 Park Avenue, Suite 2025, New York, NY<br>\n'
+    '  You are receiving this email because you created an account with The Sharp Team.<br>\n'
+    '  Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.<br>\n'
+    '  <span style="color:#1D4ED8;">If you need help or any information, just reply to this email — a real person on our team will take care of your request.</span><br>\n'
+    '  <a href="mailto:support@thesharpteam.bet" style="color:#1D4ED8;">support@thesharpteam.bet</a><br><br>\n'
+    '  No longer interested in receiving our picks?<br>\n'
+    '  <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background:#EFEAE0;color:#555555;font-size:16.4px;text-decoration:none;padding:10px 26px;border-radius:20px;margin-top:6px;">Unsubscribe</a></div>\n'
+    '</div>')
+
+EMAIL_FOOTER_TEXT = (
+    "The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY\n"
+    "You are receiving this email because you created an account "
+    "with The Sharp Team.\n"
+    "Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.\n"
+    "If you need help or any information, just reply to this "
+    "email — a real person on our team will take care of your "
+    "request.\n"
+    "support@thesharpteam.bet\n"
+    "No longer interested in receiving our picks?\n"
+    "Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}")
+
+
 _ACTIVATION_FOOTER = """<tr><td style="background:#ffffff;border-top:1px solid #e2e8f0;border-radius:0 0 16px 16px;padding:22px 24px 20px;text-align:center;">
 <img src="https://www.thesharpteam.bet/static/img/sharp-team-logo.png" width="76" alt="The Sharp Team" style="display:block;margin:0 auto 8px;">
 <div style="font-size:11.5px;font-weight:800;color:#0f172a;letter-spacing:1.5px;">THE SHARP TEAM</div>
@@ -1965,12 +2173,7 @@ ACTIVATION_HTML = """<!DOCTYPE html>
 
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" class="card" style="width:100%;max-width:640px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:18px;overflow:hidden;">
 
-  <!-- HEADER BANNER -->
-  <tr>
-    <td style="padding:0;line-height:0;">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;">
-    </td>
-  </tr>
+__EMAIL_HEADER__
 
   <!-- CONTACTS LINE: de encabezado (orden de Alex 2026-12-04) -->
   <tr>
@@ -2012,29 +2215,10 @@ ACTIVATION_HTML = """<!DOCTYPE html>
     </td>
   </tr>
 
-  <!-- FOOTER -->
+  <!-- FOOTER ÚNICO (orden de Alex 2026-12-31) -->
   <tr>
-    <td class="foot" style="padding:26px 24px 32px 24px;background-color:#F2EFE9;border-top:1.1px solid #E0DACE;font-family:Arial,Helvetica,sans-serif;" align="center">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:242px;max-width:242px;height:auto;border:0;margin:0 auto;">
-
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;">
-        <tr>
-          <td style="padding:0 6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-        </tr>
-      </table>
-
-      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:16px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:6px;">You are receiving this email because this address was used to sign up for The Sharp Team.</div>
-      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:13.8px;line-height:19px;font-weight:700;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:15px;font-weight:800;white-space:nowrap;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div>
-      <div class="qline" style="font-size:13.8px;line-height:19.8px;font-weight:700;color:#14181F;margin-top:18px;">No longer interested in receiving our picks?</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:13.8px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
-    </td>
+    <td style="padding:0;">__EMAIL_FOOTER__</td>
   </tr>
-
 </table>
 
 </td>
@@ -2048,6 +2232,8 @@ def _activation_moderno_html(nombre, titulo, cuerpo, boton, link):
     """HTML del correo de activación/recordatorio: rellena la plantilla
     MODERNO del workflow nuevo (2026-11-06)."""
     return (ACTIVATION_HTML.replace("__NOMBRE__", nombre)
+            .replace("__EMAIL_HEADER__", _email_header_block())
+            .replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML)
             .replace("__TITULO__", titulo)
             .replace("__CUERPO__", cuerpo)
             .replace("__BOTON__", boton)
@@ -2098,7 +2284,7 @@ def send_activation_email(nombre: str, email: str, token: str, lang: str = "en")
              "can't log in and nothing is unlocked. If you didn't "
              "create this account, ignore this email — without "
              "confirmation the account will never be activated.\n\n"
-             "The Sharp Team")
+             "The Sharp Team\n\n" + EMAIL_FOOTER_TEXT)
     if _email_es_entrada_1(email):
         # Cohorte nueva (2026-11-21, modelo puerta gratis): al
         # confirmar se abre su Dashboard con las Gold gratis, y
@@ -2127,7 +2313,7 @@ def send_activation_email(nombre: str, email: str, token: str, lang: str = "en")
                  "then $15.99/week. If you didn't create this "
                  "account, ignore this email — without confirmation "
                  "the account will never be activated.\n\n"
-                 "The Sharp Team")
+                 "The Sharp Team\n\n" + EMAIL_FOOTER_TEXT)
     html = _activation_moderno_html(nombre, titulo, cuerpo, boton, link)
 
     def _send():
@@ -2164,7 +2350,7 @@ def send_activation_reminder_email(nombre: str, email: str, token: str, lang: st
              f"inactive. Open your dashboard here:\n{link}\n\n"
              "Your Sharp Free plays go live when you confirm. If you "
              "didn't create this account, ignore this email.\n\n"
-             "The Sharp Team")
+             "The Sharp Team\n\n" + EMAIL_FOOTER_TEXT)
     if _email_es_entrada_1(email):
         # Cohorte nueva (2026-11-21, modelo puerta gratis): la misma
         # verdad del correo de activación — al confirmar se abre su
@@ -2186,7 +2372,7 @@ def send_activation_reminder_email(nombre: str, email: str, token: str, lang: st
                  "whenever you're ready — $1 for your first week, "
                  "then $15.99/week. If you didn't create this "
                  "account, ignore this email.\n\n"
-                 "The Sharp Team")
+                 "The Sharp Team\n\n" + EMAIL_FOOTER_TEXT)
     html = _activation_moderno_html(nombre, titulo, cuerpo, boton, link)
     return _dispatch_email(email, subject, texto, html,
                            activation_token=token)
@@ -2395,9 +2581,13 @@ Never miss a play — add plays@thesharpteam.bet to your contacts so our emails 
 Stay sharp. Stay disciplined. Play the long game.
 THE SHARP TEAM — Data-Driven Sports Betting Picks
 
-If you have any questions or need anything at all, please text us at (862) 307-0404 — put us to the test. We're here to help you.
-
-Bet responsibly — 21+ — Gambling problem? Call 1-800-GAMBLER (1-800-426-2537): free and confidential help, 24/7.
+The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY
+You are receiving this email because you created an account with The Sharp Team.
+Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.
+If you need help or any information, just reply to this email — a real person on our team will take care of your request.
+support@thesharpteam.bet
+No longer interested in receiving our picks?
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
 # Modo claro/oscuro segun el modo del telefono (meta color-scheme
@@ -2448,12 +2638,7 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
 
 <table role="presentation" width="640" cellpadding="0" cellspacing="0" border="0" class="card" style="width:100%;max-width:640px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:18px;overflow:hidden;">
 
-  <!-- HEADER BANNER -->
-  <tr>
-    <td style="padding:0;line-height:0;">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="640" style="display:block;width:100%;max-width:640px;height:auto;border:0;">
-    </td>
-  </tr>
+__EMAIL_HEADER__
 
   <!-- CONTACTS LINE -->
   <tr>
@@ -2617,29 +2802,10 @@ WELCOME_BACK_HTML = """<!DOCTYPE html>
     </td>
   </tr>
 
-  <!-- FOOTER -->
+  <!-- FOOTER ÚNICO (orden de Alex 2026-12-31) -->
   <tr>
-    <td class="foot" style="padding:26px 24px 32px 24px;background-color:#F2EFE9;border-top:1.1px solid #E0DACE;font-family:Arial,Helvetica,sans-serif;" align="center">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:242px;max-width:242px;height:auto;border:0;margin:0 auto;">
-
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;">
-        <tr>
-          <td style="padding:0 6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img class="xlt" src="https://www.thesharpteam.bet/static/img/icons/social-x-black.png" alt="X" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"><img class="xdk" src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:24px;height:24px;border:0;"></a></td>
-        </tr>
-      </table>
-
-      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:16px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:6px;">You are receiving this email because you created an account with The Sharp Team.</div>
-      <div class="foottxt" style="font-size:12.8px;line-height:18.2px;color:#4F4C46;margin-top:8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:13.8px;line-height:19px;font-weight:700;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:15px;font-weight:800;white-space:nowrap;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div>
-      <div class="qline" style="font-size:13.8px;line-height:19.8px;font-weight:700;color:#14181F;margin-top:18px;">No longer interested in receiving our picks?</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:13.8px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
-    </td>
+    <td style="padding:0;">__EMAIL_FOOTER__</td>
   </tr>
-
 </table>
 
 </td>
@@ -2670,7 +2836,9 @@ def send_welcome_back_email(nombre: str, email: str, back_token: str = None):
 
     subject = WELCOME_BACK_SUBJECT
     text = WELCOME_BACK_TEXT.replace("__NOMBRE__", nombre)
-    html = WELCOME_BACK_HTML.replace("__NOMBRE__", nombre)
+    html = (WELCOME_BACK_HTML.replace("__NOMBRE__", nombre)
+            .replace("__EMAIL_HEADER__", _email_header_block())
+            .replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML))
 
     def _send():
         try:
@@ -2739,10 +2907,12 @@ Just reply to this email and we'll take care of you.
 Stay sharp. Stay disciplined. Play the long game.
 THE SHARP TEAM
 Data-Driven Sports Betting Picks
-The Sharp Team - Wallington, NJ
-You are receiving this email because you created an account with
-The Sharp Team.
-
+The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY
+You are receiving this email because you created an account with The Sharp Team.
+Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.
+If you need help or any information, just reply to this email — a real person on our team will take care of your request.
+support@thesharpteam.bet
+No longer interested in receiving our picks?
 Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
@@ -2751,29 +2921,25 @@ WELCOME_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
 <title>Welcome to The Sharp Team</title>
 </head>
-<body style="margin:0;padding:0;background-color:#0B0E13;-webkit-text-size-adjust:100%;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0B0E13;">
+<body style="margin:0;padding:0;background-color:#E8EAEE;-webkit-text-size-adjust:100%;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#E8EAEE;">
 <tr>
 <td align="center" style="padding:28px 12px 36px 12px;">
 
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#10141D;border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1px solid #E2E5EC;border-radius:16px;overflow:hidden;">
 
-  <!-- HEADER BANNER -->
-  <tr>
-    <td style="padding:0;line-height:0;">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
-    </td>
-  </tr>
+__EMAIL_HEADER__
 
   <!-- TITLE BLOCK -->
   <tr>
     <td style="padding:30px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:23px;line-height:29.5px;font-weight:700;color:#ffffff;letter-spacing:.3px;">Welcome to The Sharp Team</div>
-      <div style="font-size:14px;line-height:24px;color:#e8eaf2;margin-top:18px;">Hi __NOMBRE__,</div>
-      <div style="font-size:14px;line-height:24px;color:#c3c9e0;margin-top:8px;">Your account is ready. Everything lives in your member Dashboard &mdash; your plays, your tracker and your tools, all in one place.</div>
+      <div style="font-size:23px;line-height:29.5px;font-weight:700;color:#14181F;letter-spacing:.3px;">Welcome to The Sharp Team</div>
+      <div style="font-size:14px;line-height:24px;color:#333333;margin-top:18px;">Hi __NOMBRE__,</div>
+      <div style="font-size:14px;line-height:24px;color:#3D4454;margin-top:8px;">Your account is ready. Everything lives in your member Dashboard &mdash; your plays, your tracker and your tools, all in one place.</div>
     </td>
   </tr>
 
@@ -2793,10 +2959,10 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- YOUR SIGN-IN -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>YOUR SIGN-IN</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>YOUR SIGN-IN</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;"><span style="color:#ffffff;font-weight:700;">Sign in:</span> <a href="https://www.thesharpteam.bet/login" style="color:#e8c766;text-decoration:underline;">thesharpteam.bet/login</a> &mdash; with the email address you registered with and the password you just created.<br><br><span style="color:#ffffff;font-weight:700;">Forgot your password?</span> Request a reset from the sign-in page and we&rsquo;ll email you a link to create a new one.</td>
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#3D4454;"><span style="color:#14181F;font-weight:700;">Sign in:</span> <a href="https://www.thesharpteam.bet/login" style="color:#B8912E;text-decoration:underline;">thesharpteam.bet/login</a> &mdash; with the email address you registered with and the password you just created.<br><br><span style="color:#14181F;font-weight:700;">Forgot your password?</span> Request a reset from the sign-in page and we&rsquo;ll email you a link to create a new one.</td>
         </tr>
       </table>
     </td>
@@ -2805,37 +2971,37 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- HOW IT WORKS -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>HOW IT WORKS</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>HOW IT WORKS</div>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#e8c766;">1.</td>
-                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;">We post the day's card on your Dashboard before game time &mdash; weekdays 2:00 PM ET, weekends 11:00 AM ET.</td>
+                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#B8912E;">1.</td>
+                <td style="font-size:13.5px;line-height:20px;color:#3D4454;">We post the day's card on your Dashboard before game time &mdash; weekdays 2:00 PM ET, weekends 11:00 AM ET.</td>
               </tr>
             </table>
           </td>
         </tr>
         <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#e8c766;">2.</td>
-                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;">Every play carries its original bet ticket &mdash; the real ticket, never a screenshot of odds.</td>
+                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#B8912E;">2.</td>
+                <td style="font-size:13.5px;line-height:20px;color:#3D4454;">Every play carries its original bet ticket &mdash; the real ticket, never a screenshot of odds.</td>
               </tr>
             </table>
           </td>
         </tr>
         <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#e8c766;">3.</td>
-                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;">Track the plays in My Bets and follow the results as they settle.</td>
+                <td valign="top" width="26" style="font-size:13.5px;line-height:20px;font-weight:700;color:#B8912E;">3.</td>
+                <td style="font-size:13.5px;line-height:20px;color:#3D4454;">Track the plays in My Bets and follow the results as they settle.</td>
               </tr>
             </table>
           </td>
@@ -2847,16 +3013,16 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- INSIDE YOUR DASHBOARD -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>INSIDE YOUR DASHBOARD</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>INSIDE YOUR DASHBOARD</div>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#9733;</td>
-                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
-                  <span style="color:#ffffff;font-weight:700;">The Daily Card</span> &mdash; Gold plays plus the &#9733; Elite play, each with its original bet ticket, posted before game time.
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#B8912E;">&#9733;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#3D4454;">
+                  <span style="color:#14181F;font-weight:700;">The Daily Card</span> &mdash; Gold plays plus the &#9733; Elite play, each with its original bet ticket, posted before game time.
                 </td>
               </tr>
             </table>
@@ -2864,12 +3030,12 @@ WELCOME_HTML = """<!DOCTYPE html>
         </tr>
         <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#10003;</td>
-                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
-                  <span style="color:#ffffff;font-weight:700;">My Bets</span> &mdash; your personal tracker: log your bets in one tap and follow your own record.
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#B8912E;">&#10003;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#3D4454;">
+                  <span style="color:#14181F;font-weight:700;">My Bets</span> &mdash; your personal tracker: log your bets in one tap and follow your own record.
                 </td>
               </tr>
             </table>
@@ -2877,12 +3043,12 @@ WELCOME_HTML = """<!DOCTYPE html>
         </tr>
         <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#9874;</td>
-                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
-                  <span style="color:#ffffff;font-weight:700;">Tools</span> &mdash; Game Center, line moves and price comparison in one place.
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#B8912E;">&#9874;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#3D4454;">
+                  <span style="color:#14181F;font-weight:700;">Tools</span> &mdash; Game Center, line moves and price comparison in one place.
                 </td>
               </tr>
             </table>
@@ -2890,12 +3056,12 @@ WELCOME_HTML = """<!DOCTYPE html>
         </tr>
         <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;">
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#e8c766;">&#8599;</td>
-                <td style="font-size:11.5px;line-height:16px;color:#c3c9e0;">
-                  <span style="color:#ffffff;font-weight:700;">+EV Board</span> &mdash; the day's best prices across books, Platinum only.
+                <td valign="top" width="24" style="font-size:12.5px;line-height:16px;color:#B8912E;">&#8599;</td>
+                <td style="font-size:11.5px;line-height:16px;color:#3D4454;">
+                  <span style="color:#14181F;font-weight:700;">+EV Board</span> &mdash; the day's best prices across books, Platinum only.
                 </td>
               </tr>
             </table>
@@ -2908,15 +3074,15 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- THE LEVELS -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>THE LEVELS</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>THE LEVELS</div>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;"><span style="color:#ffffff;font-weight:700;">FREE</span> &mdash; free forever: the free plays, every day, on your Dashboard.</td>
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#3D4454;"><span style="color:#14181F;font-weight:700;">FREE</span> &mdash; free forever: the free plays, every day, on your Dashboard.</td>
         </tr>
         <tr><td style="height:14px;line-height:14px;font-size:0;">&nbsp;</td></tr>
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;"><span style="color:#e8c766;font-weight:700;">PLATINUM</span> &mdash; everything: Gold plays + the &#9733; Elite play, the +EV Board and the full toolbox.</td>
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#3D4454;"><span style="color:#B8912E;font-weight:700;">PLATINUM</span> &mdash; everything: Gold plays + the &#9733; Elite play, the +EV Board and the full toolbox.</td>
         </tr>
       </table>
     </td>
@@ -2925,25 +3091,25 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- YOUR PLAN -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#12161F;border:1px solid rgba(232,199,102,.40);border-radius:16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F7F8FA;border:1px solid rgba(184,145,46,.45);border-radius:16px;">
         <tr>
           <td style="padding:18px 20px 4px 20px;">
-            <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>YOUR PLAN</div>
+            <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>YOUR PLAN</div>
           </td>
         </tr>
         <tr>
           <td style="padding:4px 20px 18px 20px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
               <tr>
-                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;padding:7px 0;">First week</td>
-                <td align="right" style="font-size:13.5px;line-height:20px;color:#ffffff;font-weight:700;padding:7px 0;">$1.00</td>
+                <td style="font-size:13.5px;line-height:20px;color:#3D4454;padding:7px 0;">First week</td>
+                <td align="right" style="font-size:13.5px;line-height:20px;color:#14181F;font-weight:700;padding:7px 0;">$1.00</td>
               </tr>
               <tr>
-                <td style="font-size:13.5px;line-height:20px;color:#c3c9e0;padding:7px 0;border-top:1px solid rgba(255,255,255,.10);">Then</td>
-                <td align="right" style="font-size:13.5px;line-height:20px;color:#ffffff;font-weight:700;padding:7px 0;border-top:1px solid rgba(255,255,255,.10);">$15.99/week</td>
+                <td style="font-size:13.5px;line-height:20px;color:#3D4454;padding:7px 0;border-top:1px solid #C3CAD3;">Then</td>
+                <td align="right" style="font-size:13.5px;line-height:20px;color:#14181F;font-weight:700;padding:7px 0;border-top:1px solid #C3CAD3;">$15.99/week</td>
               </tr>
               <tr>
-                <td colspan="2" style="font-size:12.5px;line-height:18px;color:#8b93a9;padding:9px 0 0 0;border-top:1px solid rgba(255,255,255,.10);">Cancel anytime.</td>
+                <td colspan="2" style="font-size:12.5px;line-height:18px;color:#6B7280;padding:9px 0 0 0;border-top:1px solid #C3CAD3;">Cancel anytime.</td>
               </tr>
             </table>
           </td>
@@ -2955,10 +3121,10 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- OFFICIAL STAKES -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>OFFICIAL STAKES</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>OFFICIAL STAKES</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;">Platinum plays are $100 (1 unit). Gold and Free plays are $60. Your tracker runs the same card with your own bankroll.</td>
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#3D4454;">Platinum plays are $100 (1 unit). Gold and Free plays are $60. Your tracker runs the same card with your own bankroll.</td>
         </tr>
       </table>
     </td>
@@ -2967,10 +3133,10 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- NEVER MISS A CARD -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>NEVER MISS A CARD</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>NEVER MISS A CARD</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;">Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard.<div style="font-size:13.5px;line-height:20px;color:#e8c766;font-weight:700;margin-top:12px;">One quick favor: add us to your contacts so your plays reach you every day and never land in spam.</div></td>
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#3D4454;">Turn on Dashboard notifications after you log in, and join the Telegram channels from your Dashboard.<div style="font-size:13.5px;line-height:20px;color:#B8912E;font-weight:700;margin-top:12px;">One quick favor: add us to your contacts so your plays reach you every day and never land in spam.</div></td>
         </tr>
       </table>
     </td>
@@ -2979,10 +3145,10 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- QUESTIONS -->
   <tr>
     <td style="padding:26px 24px 4px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#e8c766;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>QUESTIONS?</div>
+      <div style="font-size:10.5px;line-height:14px;font-weight:700;color:#B8912E;letter-spacing:2.2px;"><span style="display:inline-block;width:14px;height:3px;background-color:#2EE6A8;border-radius:2px;vertical-align:middle;margin-right:9px;font-size:0;line-height:0;">&nbsp;</span>QUESTIONS?</div>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:16px;">
         <tr>
-          <td style="background-color:#12161F;border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#c3c9e0;">Just reply to this email and we'll take care of you.</td>
+          <td style="background-color:#F7F8FA;border:1px solid #E5E7EB;border-radius:16px;padding:16px 18px;font-size:13.5px;line-height:20px;color:#3D4454;">Just reply to this email and we'll take care of you.</td>
         </tr>
       </table>
     </td>
@@ -2991,32 +3157,16 @@ WELCOME_HTML = """<!DOCTYPE html>
   <!-- SIGNING -->
   <tr>
     <td style="padding:26px 24px 30px 24px;font-family:Arial,Helvetica,sans-serif;">
-      <div style="font-size:13.5px;line-height:20px;color:#e8eaf2;">Stay sharp. Stay disciplined. Play the long game.</div>
-      <div style="font-size:12.5px;line-height:17px;color:#e8c766;font-weight:700;letter-spacing:1.2px;margin-top:14px;">THE SHARP TEAM</div>
-      <div style="font-size:11.5px;line-height:15px;color:#8b93a9;margin-top:2px;">Data-Driven Sports Betting Picks</div>
+      <div style="font-size:13.5px;line-height:20px;color:#333333;">Stay sharp. Stay disciplined. Play the long game.</div>
+      <div style="font-size:12.5px;line-height:17px;color:#B8912E;font-weight:700;letter-spacing:1.2px;margin-top:14px;">THE SHARP TEAM</div>
+      <div style="font-size:11.5px;line-height:15px;color:#6B7280;margin-top:2px;">Data-Driven Sports Betting Picks</div>
     </td>
   </tr>
 
-  <!-- FOOTER -->
+  <!-- FOOTER ÚNICO (orden de Alex 2026-12-31) -->
   <tr>
-    <td style="padding:26px 24px 32px 24px;border-top:1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:220px;max-width:220px;height:auto;border:0;margin:0 auto;">
-
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 6px auto;">
-        <tr>
-          <td style="padding:0 6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
-          <td style="padding:0 6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:22px;height:22px;border:0;"></a></td>
-        </tr>
-      </table>
-
-      <div style="font-size:10.5px;line-height:15px;color:#8b93a9;margin-top:16px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div style="font-size:10.5px;line-height:15px;color:#8b93a9;margin-top:6px;">You are receiving this email because you created an account with The Sharp Team.</div>
-      <div style="font-size:10.5px;line-height:15px;margin-top:8px;"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#8b93a9;text-decoration:underline;">Unsubscribe</a></div>
-    </td>
+    <td style="padding:0;">__EMAIL_FOOTER__</td>
   </tr>
-
 </table>
 
 </td>
@@ -3112,6 +3262,7 @@ def send_welcome_email(nombre: str, email: str, activation_token: str = None, su
     text = WELCOME_TEXT.replace("__NOMBRE__", nombre).replace("__PAY_URL__", STRIPE_PLATINUM_URL)
     _ws = _welcome_stats()
     html = (WELCOME_HTML.replace("__NOMBRE__", nombre).replace("__PAY_URL__", STRIPE_PLATINUM_URL)
+            .replace("__EMAIL_HEADER__", _email_header_block()).replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML)
             .replace("__TOTAL_RECORD__", _ws["total_record"]).replace("__TOTAL_UNITS__", _ws["total_units"]).replace("__TOTAL_RATE__", _ws["total_rate"])
             .replace("__LAST_WEEK_RECORD__", _ws["week_record"]).replace("__LAST_WEEK_UNITS__", _ws["week_units"]).replace("__LAST_WEEK_RATE__", _ws["week_rate"]))
 
@@ -3836,9 +3987,13 @@ It takes about a minute. Your plays and history stay right where you left them.
 Stay sharp. Stay disciplined. Play the long game.
 THE SHARP TEAM \u2014 Data-Driven Sports Betting Picks
 
-If you have any questions or need anything at all, please text us at (862) 307-0404 \u2014 put us to the test. We're here to help you.
-
-Bet responsibly \u2014 21+ \u2014 Gambling problem? Call 1-800-GAMBLER (1-800-426-2537): free and confidential help, 24/7.
+The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY
+You are receiving this email because you created an account with The Sharp Team.
+Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.
+If you need help or any information, just reply to this email — a real person on our team will take care of your request.
+support@thesharpteam.bet
+No longer interested in receiving our picks?
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
 DUNNING_HTML = """<!DOCTYPE html>
@@ -3856,12 +4011,7 @@ DUNNING_HTML = """<!DOCTYPE html>
 
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#FFFFFF;border:1.1px solid #E5E7EB;border-radius:17.6px;overflow:hidden;">
 
-  <!-- HEADER BANNER -->
-  <tr>
-    <td style="padding:0;line-height:0;">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0;">
-    </td>
-  </tr>
+__EMAIL_HEADER__
 
   <!-- TITLE BLOCK -->
   <tr>
@@ -3932,28 +4082,10 @@ __CARD_ROW__              <tr>
     </td>
   </tr>
 
-  <!-- FOOTER -->
+  <!-- FOOTER ÚNICO (orden de Alex 2026-12-31) -->
   <tr>
-    <td style="padding:28.6px 26.4px 35.2px 26.4px;background-color:#10141D;border-top:1.1px solid rgba(255,255,255,.10);font-family:Arial,Helvetica,sans-serif;" align="center">
-      <img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:242px;max-width:242px;height:auto;border:0;margin:0 auto;">
-
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:22px auto 6.6px auto;">
-        <tr>
-          <td style="padding:0 6.6px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-          <td style="padding:0 6.6px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:24.2px;height:24.2px;border:0;"></a></td>
-        </tr>
-      </table>
-
-      <div style="font-size:11.6px;line-height:16.5px;color:#6B7280;margin-top:17.6px;">The Sharp Team &middot; Wallington, NJ</div>
-      <div style="font-size:11.6px;line-height:16.5px;color:#6B7280;margin-top:6.6px;">You are receiving this email because you created an account with The Sharp Team.</div>
-      <div style="font-size:11.6px;line-height:16.5px;color:#6B7280;margin-top:8.8px;">Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.</div>
-      <div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div>
-      <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
-    </td>
+    <td style="padding:0;">__EMAIL_FOOTER__</td>
   </tr>
-
 </table>
 
 </td>
@@ -3991,10 +4123,16 @@ REJOIN PLATINUM
 Your Platinum is already ON \u2014 free for your first month, starting today. Every play, every tool: it\u2019s all open on your Dashboard.
 https://buy.stripe.com/5kQdRbfFmgHideubEQefC07
 
-If you have any questions or need anything at all, please text us at (862) 307-0404 \u2014 put us to the test. We're here to help you.
-
 Stay sharp. Stay disciplined. Play the long game.
 THE SHARP TEAM \u2014 Data-Driven Sports Betting Picks
+
+The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY
+You are receiving this email because you created an account with The Sharp Team.
+Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.
+If you need help or any information, just reply to this email — a real person on our team will take care of your request.
+support@thesharpteam.bet
+No longer interested in receiving our picks?
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
 CANCELLATION_HTML = """<!DOCTYPE html>
@@ -4006,7 +4144,7 @@ CANCELLATION_HTML = """<!DOCTYPE html>
 <title>Your Platinum Membership Has Been Cancelled — The Sharp Team</title>
 </head>
 <body style="margin:0;padding:0;background-color:#eef1f6;-webkit-text-size-adjust:100%;">
-<div style="margin:0;padding:23.8px 11.9px;background:#eef1f6;font-family:Arial,Helvetica,sans-serif;color:#10141f;"><div style="max-width:554.4px;margin:0 auto;background:#ffffff;border:1.1px solid #dfe3ea;border-radius:15.8px;overflow:hidden;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="560" style="display:block;width:100%;height:auto;"><div style="padding:25.7px 29.7px 27.7px;"><div style="text-align:center;margin:2px 0 9.9px;"><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">YOUR</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">PLATINUM</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">SUBSCRIPTION</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">HAS BEEN</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">CANCELLED</div></div><p style="font-size:13.4px;color:#5b6472;text-align:center;line-height:1.5;margin:0 0 17.8px;">Your Platinum membership cancellation has been successfully processed.</p><div style="height:1.1px;background:#e3e6ec;margin:0 0 19.8px;"></div><p style="font-size:14.3px;margin:0 0 11.9px;">Hi __NOMBRE__,</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 11.9px;">We've received and processed your request to cancel your Platinum membership.</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 19.8px;">Your Platinum access has now ended, and you will not be charged again.</p><div style="background:#edf0f5;border-radius:11.9px;padding:17.8px 19.8px;margin:0 0 21.8px;"><p style="font-size:15.2px;font-weight:700;margin:0 0 11.9px;">Membership Summary</p><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Membership</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Platinum</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Status</td><td align="right" style="padding:5px 0;"><span style="background:#d9f2e3;color:#0c7a3d;font-size:11.6px;font-weight:700;border-radius:989px;padding:4px 10.9px;">Cancelled</span></td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Platinum Access</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Ended</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Future Charges</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">$0.00</td></tr></table></div><p style="font-size:16.9px;font-weight:700;margin:0 0 9.9px;">Changed your mind?</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 17.8px;">We'd love to have you stay. You can reactivate your Platinum membership anytime.</p><div style="background:#0d1526;border-radius:11.9px;padding:23.8px 19.8px;text-align:center;margin:0 0 19.8px;"><p style="font-size:18.7px;font-weight:800;color:#ffffff;margin:0 0 5.9px;">Your next winning opportunity awaits.</p><p style="font-size:12.4px;color:#a7b0c2;margin:0 0 15.8px;">Come back whenever you're ready.</p><a href="https://www.thesharpteam.bet/cuenta" style="display:inline-block;background:#d9a92c;color:#10141f;font-size:13.4px;font-weight:800;letter-spacing:0.4px;text-decoration:none;padding:12.9px 29.7px;border-radius:7.9px;">REACTIVATE MEMBERSHIP</a></div><p style="font-size:13.4px;line-height:1.55;color:#39415a;margin:0 0 15.8px;">Thank you for being part of The Sharp Team. We appreciate your support and wish you the best.</p><p style="font-size:15.2px;font-weight:700;margin:0 0 5.9px;">The Sharp Team</p><p style="font-size:11.6px;color:#5b6472;margin:0;">Gamble smart. Stay disciplined. Play the long game.</p><div style="height:1.1px;background:#e3e6ec;margin:19.8px 0 15.8px;"></div><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0 0 5.9px;">21+. Play responsibly. If you or someone you know has a gambling problem, call or text 1-800-GAMBLER.</p><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0;">The Sharp Team provides information and entertainment only and is not a sportsbook. Past results do not guarantee future performance.</p></div><div style="background:#10141D;padding:25.7px 23.8px 31.7px;text-align:center;font-family:Arial,Helvetica,sans-serif;"><img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="220" style="display:block;width:217.8px;max-width:217.8px;height:auto;border:0;margin:0 auto;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:19.8px auto 5.9px auto;"><tr><td style="padding:0 5.9px;"><a href="https://www.instagram.com/thesharp_team" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/instagram.png" alt="Instagram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.facebook.com/thesharpteam" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/facebook.png" alt="Facebook" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/telegram.png" alt="Telegram" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td><td style="padding:0 5.9px;"><a href="https://www.thesharpteam.bet/home" style="text-decoration:none;"><img src="https://www.thesharpteam.bet/static/img/icons/social-x-white.png" alt="X" width="22" height="22" style="display:block;width:21.8px;height:21.8px;border:0;"></a></td></tr></table><div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:15.8px;">The Sharp Team &middot; Wallington, NJ</div><div style="font-size:10.5px;line-height:14.9px;color:#8b93a9;margin-top:5.9px;">You are receiving this email because you created an account with The Sharp Team.</div><div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;">No longer interested in receiving our picks?</div><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table></div></div><p style="text-align:center;font-size:10.7px;color:#8a93a5;margin:13.9px 0 0;">&copy; 2026 The Sharp Team. All rights reserved.</p></div>
+<div style="margin:0;padding:23.8px 11.9px;background:#eef1f6;font-family:Arial,Helvetica,sans-serif;color:#10141f;"><div style="max-width:554.4px;margin:0 auto;background:#ffffff;border:1.1px solid #dfe3ea;border-radius:15.8px;overflow:hidden;">__EMAIL_HEADER__<div style="padding:25.7px 29.7px 27.7px;"><div style="text-align:center;margin:2px 0 9.9px;"><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">YOUR</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">PLATINUM</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#B07D3C;white-space:nowrap;">SUBSCRIPTION</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">HAS BEEN</div><div style="font-size:32px;line-height:1.05;font-weight:800;color:#111111;white-space:nowrap;">CANCELLED</div></div><p style="font-size:13.4px;color:#5b6472;text-align:center;line-height:1.5;margin:0 0 17.8px;">Your Platinum membership cancellation has been successfully processed.</p><div style="height:1.1px;background:#e3e6ec;margin:0 0 19.8px;"></div><p style="font-size:14.3px;margin:0 0 11.9px;">Hi __NOMBRE__,</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 11.9px;">We've received and processed your request to cancel your Platinum membership.</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 19.8px;">Your Platinum access has now ended, and you will not be charged again.</p><div style="background:#edf0f5;border-radius:11.9px;padding:17.8px 19.8px;margin:0 0 21.8px;"><p style="font-size:15.2px;font-weight:700;margin:0 0 11.9px;">Membership Summary</p><table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Membership</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Platinum</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Status</td><td align="right" style="padding:5px 0;"><span style="background:#d9f2e3;color:#0c7a3d;font-size:11.6px;font-weight:700;border-radius:989px;padding:4px 10.9px;">Cancelled</span></td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Platinum Access</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">Ended</td></tr><tr><td style="font-size:13.4px;color:#5b6472;padding:5px 0;">Future Charges</td><td align="right" style="font-size:13.4px;font-weight:700;padding:5px 0;">$0.00</td></tr></table></div><p style="font-size:16.9px;font-weight:700;margin:0 0 9.9px;">Changed your mind?</p><p style="font-size:14.3px;line-height:1.55;margin:0 0 17.8px;">We'd love to have you stay. You can reactivate your Platinum membership anytime.</p><div style="background:#0d1526;border-radius:11.9px;padding:23.8px 19.8px;text-align:center;margin:0 0 19.8px;"><p style="font-size:18.7px;font-weight:800;color:#ffffff;margin:0 0 5.9px;">Your next winning opportunity awaits.</p><p style="font-size:12.4px;color:#a7b0c2;margin:0 0 15.8px;">Come back whenever you're ready.</p><a href="https://www.thesharpteam.bet/cuenta" style="display:inline-block;background:#d9a92c;color:#10141f;font-size:13.4px;font-weight:800;letter-spacing:0.4px;text-decoration:none;padding:12.9px 29.7px;border-radius:7.9px;">REACTIVATE MEMBERSHIP</a></div><p style="font-size:13.4px;line-height:1.55;color:#39415a;margin:0 0 15.8px;">Thank you for being part of The Sharp Team. We appreciate your support and wish you the best.</p><p style="font-size:15.2px;font-weight:700;margin:0 0 5.9px;">The Sharp Team</p><p style="font-size:11.6px;color:#5b6472;margin:0;">Gamble smart. Stay disciplined. Play the long game.</p><div style="height:1.1px;background:#e3e6ec;margin:19.8px 0 15.8px;"></div><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0 0 5.9px;">21+. Play responsibly. If you or someone you know has a gambling problem, call or text 1-800-GAMBLER.</p><p style="text-align:center;font-size:10.2px;color:#8a93a5;line-height:1.55;margin:0;">The Sharp Team provides information and entertainment only and is not a sportsbook. Past results do not guarantee future performance.</p></div>__EMAIL_FOOTER__</div></div>
 </body>
 </html>
 """
@@ -4042,7 +4180,9 @@ def send_cancellation_email(nombre: str, email: str,
 
     subject = CANCELLATION_SUBJECT
     text = CANCELLATION_TEXT.replace("__NOMBRE__", nombre)
-    html = CANCELLATION_HTML.replace("__NOMBRE__", nombre)
+    html = (CANCELLATION_HTML.replace("__NOMBRE__", nombre)
+            .replace("__EMAIL_HEADER__", _email_header_block(tabla=False))
+            .replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML))
 
     def _send():
         try:
@@ -4119,6 +4259,8 @@ def send_payment_failed_email(nombre: str, email: str, pay_url: str,
         card_row = ""
         card_line = ""
     html = (DUNNING_HTML
+            .replace("__EMAIL_HEADER__", _email_header_block())
+            .replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML)
             .replace("__AMOUNT_DUE__", amount_txt)
             .replace("__CARD_ROW__", card_row)
             .replace("__PAY_URL__", pay_url))
@@ -4153,7 +4295,7 @@ MONTHLY_HTML = """<!DOCTYPE html>
 <body style="margin:0;padding:0;background:#ffffff;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your {mes} statement &mdash; every play graded, every dollar accounted.&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
 <div style="font-family:Arial,sans-serif;max-width:506px;margin:0 auto;background:#ffffff;">
-<img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" alt="The Sharp Team" width="460" style="width:100%;height:auto;display:block;border:0;">
+__EMAIL_HEADER__
 <div style="background:#ffffff;padding:15.4px 0 13.2px;text-align:center;">
 <p style="margin:0;font-size:10.9px;font-weight:800;letter-spacing:5.5px;color:#2e4053;">THE SHARP TEAM</p>
 </div>
@@ -4205,15 +4347,7 @@ __PLAYS_ROWS__
 <div style="text-align:center;padding:19.8px 22px 0;">
 <a href="https://www.thesharpteam.bet/records" style="display:inline-block;background:#22c55e;color:#111111;font-size:11.8px;font-weight:800;padding:12.1px 30.8px;border-radius:1098.9px;text-decoration:none;">View full record &rarr;</a>
 </div>
-<div style="text-align:center;padding:22px 22px 15.4px;">
-<img src="https://www.thesharpteam.bet/static/img/sharp-team-logo.png" alt="The Sharp Team" width="110" style="width:121px;height:auto;display:block;margin:0 auto;border:0;">
-<p style="margin:11px 0 0;color:#111111;font-size:10.1px;font-weight:800;letter-spacing:3.3px;">THE SHARP TEAM</p>
-<p style="margin:8.8px 0 0;color:#9ca3af;font-size:9.2px;">Wallington, NJ</p>
-<p style="margin:4.4px 0 0;color:#9ca3af;font-size:9.2px;"><a href="tel:+12393768798" style="color:#9ca3af;text-decoration:none;">(239) 376-8798</a></p>
-<p style="margin:13.2px 0 0;color:#9ca3af;font-size:8.4px;">21+. Play responsibly. If you or someone you know has a gambling problem, call or text <a href="tel:18004262537" style="color:#9ca3af;text-decoration:underline;">1-800-GAMBLER</a>.</p>
-<div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><p style="margin:18px 0 0;color:#14181F;font-size:12.5px;font-weight:700;">No longer interested in receiving our picks?</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center"><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a></td></tr></table>
-<p style="margin:6.6px 0 0;color:#9ca3af;font-size:8.4px;">&copy; 2026 The Sharp Team</p>
-</div>
+__EMAIL_FOOTER__
 </div>
 </body>
 </html>
@@ -4230,10 +4364,13 @@ Sharp Free: __GOLD__
 
 View your full record: https://www.thesharpteam.bet/records
 
-If you have any questions or need anything at all, please text us at (862) 307-0404 \u2014 put us to the test. We're here to help you.
-
-21+. Play responsibly. If you or someone you know has a gambling problem, call or text 1-800-GAMBLER.
-(c) 2026 The Sharp Team
+The Sharp Team · 800 Park Avenue, Suite 2025, New York, NY
+You are receiving this email because you created an account with The Sharp Team.
+Bet responsibly, 21+. Gambling problem? Call 1-800-GAMBLER.
+If you need help or any information, just reply to this email — a real person on our team will take care of your request.
+support@thesharpteam.bet
+No longer interested in receiving our picks?
+Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}
 """
 
 
@@ -4312,6 +4449,8 @@ def build_monthly_html(nombre: str, ym: str, st: dict) -> str:
         '<p style="font-size:11.8px;color:#6b7280;">No graded plays this month.</p>'
     )
     html = (MONTHLY_HTML
+            .replace("__EMAIL_HEADER__", _email_header_block(tabla=False))
+            .replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML)
             .replace("{mes}", mes)
             .replace("__NOMBRE__", nombre or "there")
             .replace("__RECORD__", st["record"])
@@ -17257,23 +17396,12 @@ def send_cancellation_confirmed_email(nombre, email, fecha_fin_txt=None):
     nombre = (nombre or "").strip()
     primero = nombre.split()[0] if nombre else ""
     saludo = f"Hi {primero}," if primero else "Hi,"
-    # Fechas: completa ("November 2, 2026") y corta ("Nov 2, 2026").
-    fecha_full = fecha_corta = None
-    if fecha_fin_txt:
-        try:
-            from datetime import datetime as _dt
-            _d = _dt.strptime(fecha_fin_txt, "%B %d, %Y")
-            fecha_full = _d.strftime("%B %-d, %Y")
-            fecha_corta = _d.strftime("%b %-d, %Y")
-        except Exception:
-            fecha_full = fecha_fin_txt
-            fecha_corta = fecha_fin_txt
-    if fecha_full:
-        hasta_txt = fecha_full
-        acceso_caja = fecha_corta
-    else:
-        hasta_txt = "the end of your current period"
-        acceso_caja = "End of current period"
+    # SIN FECHA (orden expresa de Alex 2026-12-31: la
+    # fecha de fin «que llegue en blanco»): la forma fija
+    # es la genérica aunque quien llama pase la fecha
+    # del periodo — el email nunca lleva fecha escrita.
+    hasta_txt = "the end of your current period"
+    acceso_caja = "End of current period"
     _unsub = "{{{RESEND_UNSUBSCRIBE_URL}}}"
     subject = "Your Platinum Cancellation Is Confirmed"
     text = (f"{saludo}\n\n"
@@ -17292,65 +17420,53 @@ def send_cancellation_confirmed_email(nombre, email, fecha_fin_txt=None):
             "Thank you for being part of The Sharp Team. We'd love "
             "your feedback on how we can improve.\n"
             "Need help? Reply to this email anytime.\n\n"
-            "The Sharp Team · Wallington, NJ\n"
-            "Instagram: https://www.instagram.com/the_sharp_team/\n"
-            "Telegram: https://t.me/thesharpteam\n"
-            "Facebook: https://www.facebook.com/profile.php?id=61595131043413\n\n"
-            f"21+ Play responsibly. Unsubscribe: {_unsub} · "
-            "Privacy policy: https://www.thesharpteam.bet/privacy\n"
-            "If you or someone you know has a gambling problem, call "
-            "or text 1-800-GAMBLER.\n"
-            "The Sharp Team provides information and entertainment only "
-            "and is not a sportsbook. Past results do not guarantee "
-            "future performance.\n")
+            + EMAIL_FOOTER_TEXT + "\n")
     from datetime import datetime as _dtn
     anio = _dtn.now(TZ).year
     html = (
-        '<div style="margin:0;padding:24px 12px;background:#0d1117;'
-        'font-family:Arial,Helvetica,sans-serif;color:#f1f5f9;">'
-        '<div style="max-width:560px;margin:0 auto;background:#14161d;'
-        'border:1px solid #262c36;border-radius:16px;overflow:hidden;">'
-        '<img src="https://www.thesharpteam.bet/static/img/sharp-team-header.jpg" '
-        'alt="The Sharp Team" width="560" '
-        'style="display:block;width:100%;height:auto;">'
+        '<div style="margin:0;padding:24px 12px;background:#E8EAEE;'
+        'font-family:Arial,Helvetica,sans-serif;color:#14181F;">'
+        '<div style="max-width:560px;margin:0 auto;background:#FFFFFF;'
+        'border:1px solid #E2E5EC;border-radius:16px;overflow:hidden;">'
+        '__EMAIL_HEADER__'
         '<div style="padding:26px 30px 28px;">'
         '<div style="width:54px;height:54px;border:3px solid #1f9d66;'
         'border-radius:50%;color:#11cb87;font-size:22.2px;line-height:54px;'
         'text-align:center;margin:2px auto 12px;">&#10003;</div>'
-        '<p style="font-size:20.7px;font-weight:800;color:#f1f5f9;'
+        '<p style="font-size:20.7px;font-weight:800;color:#14181F;'
         'text-align:center;margin:0 0 8px;">Cancellation confirmed</p>'
-        '<p style="font-size:11.5px;color:#94a3b8;text-align:center;'
+        '<p style="font-size:11.5px;color:#6B7280;text-align:center;'
         'line-height:1.5;margin:0 0 18px;">Your Platinum membership '
         'cancellation has been processed.</p>'
-        '<div style="height:1px;background:#262c36;margin:0 0 20px;"></div>'
+        '<div style="height:1px;background:#C3CAD3;margin:0 0 20px;"></div>'
         f'<p style="font-size:12.2px;margin:0 0 12px;">{saludo}</p>'
         '<p style="font-size:12.2px;line-height:1.55;margin:0 0 20px;">'
         "We've processed your request. You'll keep full access to "
         f'every Platinum benefit until <b>{hasta_txt}</b>. After that, '
         "your plan ends and you won't be charged again.</p>"
-        '<div style="background:#1d2029;border:1px solid #262c36;'
+        '<div style="background:#F7F8FA;border:1px solid #E5E7EB;'
         'border-radius:12px;padding:18px 20px;margin:0 0 22px;">'
         '<p style="font-size:13px;font-weight:700;letter-spacing:1.6px;'
-        'color:#e8c766;margin:0 0 12px;">MEMBERSHIP SUMMARY</p>'
+        'color:#B8912E;margin:0 0 12px;">MEMBERSHIP SUMMARY</p>'
         '<table width="100%" cellpadding="0" cellspacing="0">'
-        '<tr><td style="font-size:11.5px;color:#94a3b8;padding:5px 0;">'
+        '<tr><td style="font-size:11.5px;color:#6B7280;padding:5px 0;">'
         'Plan</td><td align="right" style="font-size:11.5px;'
-        'font-weight:700;color:#f1f5f9;padding:5px 0;">Platinum</td></tr>'
-        '<tr><td style="font-size:11.5px;color:#94a3b8;padding:5px 0;">'
+        'font-weight:700;color:#14181F;padding:5px 0;">Platinum</td></tr>'
+        '<tr><td style="font-size:11.5px;color:#6B7280;padding:5px 0;">'
         'Status</td><td align="right" style="padding:5px 0;">'
-        '<span style="background:#0d3320;color:#11cb87;font-size:9.9px;'
+        '<span style="background:#D9F2E3;color:#0C7A3D;font-size:9.9px;'
         'font-weight:700;border-radius:999px;padding:4px 11px;">'
         'Cancellation scheduled</span></td></tr>'
-        '<tr><td style="font-size:11.5px;color:#94a3b8;padding:5px 0;">'
+        '<tr><td style="font-size:11.5px;color:#6B7280;padding:5px 0;">'
         'Access until</td><td align="right" style="font-size:11.5px;'
-        f'font-weight:700;color:#f1f5f9;padding:5px 0;">{acceso_caja}</td></tr>'
-        '<tr><td style="font-size:11.5px;color:#94a3b8;padding:5px 0;">'
+        f'font-weight:700;color:#14181F;padding:5px 0;">{acceso_caja}</td></tr>'
+        '<tr><td style="font-size:11.5px;color:#6B7280;padding:5px 0;">'
         'Future charges</td><td align="right" style="font-size:11.5px;'
-        'font-weight:700;color:#f1f5f9;padding:5px 0;">$0.00</td></tr>'
+        'font-weight:700;color:#14181F;padding:5px 0;">$0.00</td></tr>'
         '</table></div>'
-        '<p style="font-size:14.5px;font-weight:700;color:#f1f5f9;'
+        '<p style="font-size:14.5px;font-weight:700;color:#14181F;'
         'text-align:center;margin:0 0 10px;">Changed your mind?</p>'
-        '<p style="font-size:12.2px;line-height:1.55;color:#94a3b8;'
+        '<p style="font-size:12.2px;line-height:1.55;color:#6B7280;'
         'text-align:center;margin:0 0 18px;">Reactivate anytime before '
         'your access ends and pick up right where you left off.</p>'
         '<div style="text-align:center;margin:0 0 22px;">'
@@ -17359,51 +17475,20 @@ def send_cancellation_confirmed_email(nombre, email, fecha_fin_txt=None):
         'font-size:11.5px;font-weight:800;letter-spacing:0.4px;'
         'text-decoration:none;padding:13px 30px;border-radius:8px;">'
         'Reactivate membership</a></div>'
-        '<div style="height:1px;background:#262c36;margin:0 0 16px;"></div>'
-        '<p style="font-size:11.5px;line-height:1.55;color:#94a3b8;'
+        '<div style="height:1px;background:#C3CAD3;margin:0 0 16px;"></div>'
+        '<p style="font-size:11.5px;line-height:1.55;color:#6B7280;'
         'text-align:center;margin:0 0 6px;">Thank you for being part of '
         "The Sharp Team. We'd love your feedback on how we can improve.</p>"
-        '<p style="font-size:11.5px;line-height:1.55;color:#94a3b8;'
+        '<p style="font-size:11.5px;line-height:1.55;color:#6B7280;'
         'text-align:center;margin:0 0 16px;">Need help? Reply to this '
         'email anytime.</p>'
-        '<p style="text-align:center;font-size:9.5px;color:#8a93a5;'
-        'line-height:1.6;margin:0 0 12px;">The Sharp Team &middot; Wallington, NJ</p>'
-        '<div style="text-align:center;margin:0 0 12px;">'
-        '<a href="https://www.instagram.com/the_sharp_team/" '
-        'style="text-decoration:none;"><img '
-        'src="https://www.thesharpteam.bet/static/img/icons/instagram.png" '
-        'width="30" height="30" alt="Instagram" '
-        'style="border:0;margin:0 7px;"></a>'
-        '<a href="https://t.me/thesharpteam" '
-        'style="text-decoration:none;"><img '
-        'src="https://www.thesharpteam.bet/static/img/icons/telegram.png" '
-        'width="30" height="30" alt="Telegram" '
-        'style="border:0;margin:0 7px;"></a>'
-        '<a href="https://www.facebook.com/profile.php?id=61595131043413" '
-        'style="text-decoration:none;"><img '
-        'src="https://www.thesharpteam.bet/static/img/icons/facebook.png" '
-        'width="30" height="30" alt="Facebook" '
-        'style="border:0;margin:0 7px;"></a>'
         '</div>'
-        '<p style="text-align:center;font-size:8.8px;color:#8a93a5;'
-        'line-height:1.55;margin:0 0 6px;">21+ Play responsibly. '
-        '&middot; <a href="https://www.thesharpteam.bet/privacy" '
-        'style="color:#8a93a5;">Privacy policy</a></p>'
-        '<div style="font-size:17px;line-height:24px;font-weight:800;color:#2563eb;text-align:center;margin:18px 0 6px 0;">If you have any questions or need anything at all, please text us at <span style="font-size:24px;">(862) 307-0404</span> &#8212; put us to the test. We&#8217;re here to help you.</div><div style="font-size:12.5px;line-height:18px;font-weight:700;color:#E8EAF0;margin-top:18px;text-align:center;">No longer interested in receiving our picks?</div>'
-        '<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:9px auto 0 auto;"><tr><td align="center">'
-        f'<a href="{_unsub}" style="display:inline-block;background-color:#D1D5DB;border-radius:999px;padding:8px 22px;font-family:Arial,Helvetica,sans-serif;font-size:12.5px;font-weight:700;color:#14181F;text-decoration:none;letter-spacing:.3px;white-space:nowrap;">Unsubscribe</a>'
-        '</td></tr></table>'
-        '<p style="text-align:center;font-size:8.8px;color:#8a93a5;'
-        'line-height:1.55;margin:0 0 6px;">If you or someone you know '
-        'has a gambling problem, call or text 1-800-GAMBLER.</p>'
-        '<p style="text-align:center;font-size:8.8px;color:#8a93a5;'
-        'line-height:1.55;margin:0;">The Sharp Team provides information '
-        'and entertainment only and is not a sportsbook. Past results do '
-        'not guarantee future performance.</p>'
-        '</div></div>'
-        f'<p style="text-align:center;font-size:9.2px;color:#8a93a5;'
-        f'margin:14px 0 0;">&copy; {anio} The Sharp Team. All rights '
-        'reserved.</p></div>')
+        '__EMAIL_FOOTER__'
+        '</div></div>')
+
+    html = (html.replace("__EMAIL_HEADER__",
+                         _email_header_block(tabla=False))
+            .replace("__EMAIL_FOOTER__", EMAIL_FOOTER_HTML))
 
     def _send():
         try:
