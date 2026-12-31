@@ -1329,7 +1329,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
        de navegación de la foto son de escritorio: en teléfono la
        navegación sigue en el menú hamburguesa, como siempre. ===== #}
   <style>
-  body .nh-board{margin-top:0}
+  body .nh-board{margin-top:var(--ds-gap)}
   .nh-toprow{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .nh-date span{display:inline-block;border:1px solid rgba(244,194,69,.45);background:rgba(244,194,69,.07);color:#F4C245;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:700;letter-spacing:.13em;white-space:nowrap}
   .nh-live{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;color:#1AE099;font-size:11.5px;font-weight:700;letter-spacing:.12em}
@@ -1340,7 +1340,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .nh-btns{display:flex;gap:9px;margin-top:18px}
   .nh-board .nh-quick{border-radius:999px;padding:11px 15px}
   .nh-chev{font-size:10px;color:#69DC9E;margin-left:1px}
-  .nh-watch{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid rgba(244,194,69,.55);border-radius:999px;color:#F2F5FB;font-size:14.5px;font-weight:600;text-decoration:none;background:rgba(244,194,69,.05);white-space:nowrap}
+  .nh-watch{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(244,194,69,.55);border-radius:999px;color:#F2F5FB;font-size:13.5px;font-weight:600;text-decoration:none;background:rgba(244,194,69,.05);white-space:nowrap}
   .nh-watch-ic{display:flex;flex:none;color:#F4C245}
   .nh-leagues{display:flex;gap:7px;margin-top:16px}
   .nh-leagues a{border:1px solid #2A3348;background:rgba(255,255,255,.03);color:#C9CEDA;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}
@@ -1350,7 +1350,8 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .nh-status-main{flex:1;min-width:0}
   .nh-status-t{font-family:'Unbounded',sans-serif;font-size:18.5px;font-weight:700;color:#fff;line-height:1.25}
   .nh-status-p{margin:5px 0 0;font-size:14.5px;line-height:1.5;color:#9AA1AE}
-  .nh-pill{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:700;font-size:13.5px;line-height:1.35;white-space:nowrap}
+  .nh-status-p.oneline{font-size:9px;white-space:nowrap;letter-spacing:-.01em}
+  .nh-pill{display:inline-block;border-radius:999px;padding:1px 5px;font-weight:700;font-size:9px;line-height:1.35;white-space:nowrap}
   .nh-pill-se{background:rgba(105,220,158,.16);color:#69DC9E}
   .nh-pill-gold{background:rgba(254,196,45,.14);color:#FEC42D}
   .nh-pill-free{background:rgba(255,255,255,.08);color:#C9CEDA}
@@ -1365,7 +1366,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <h1 class="nh-title">Today's <span>board</span></h1>
     <div class="nh-btns">
       <button class="dn-quickbtn nh-quick" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> {% if quick_preview %}Actions{% else %}Quick Links{% endif %} <span class="nh-chev">&#9662;</span></button>
-      <a class="nh-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="nh-watch-ic"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+      <a class="nh-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="nh-watch-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
     </div>
     <div class="nh-leagues">
       <a href="{{ url_for('game_center') }}">NFL</a>
@@ -1385,7 +1386,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
         {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
         {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
         <div class="nh-status-t">Today's board is posted</div>
-        <p class="nh-status-p">{% if _np %}Sharp Edge: <span class="nh-pill nh-pill-se">{{ _np }} play{{ 's' if _np != 1 else '' }}</span>{% endif %}{% if _ng %}{% if _np %} {% endif %}Gold: <span class="nh-pill nh-pill-gold">{{ _ng }} play{{ 's' if _ng != 1 else '' }}</span>{% endif %}{% if _nf %}{% if _np or _ng %} {% endif %}Free: <span class="nh-pill nh-pill-free">{{ _nf }} play{{ 's' if _nf != 1 else '' }}</span>{% endif %} · On the board right now.</p>
+        <p class="nh-status-p oneline">{% if _np %}Sharp Edge: <span class="nh-pill nh-pill-se">{{ _np }} play{{ 's' if _np != 1 else '' }}</span>{% endif %}{% if _ng %}{% if _np %} {% endif %}Gold: <span class="nh-pill nh-pill-gold">{{ _ng }} play{{ 's' if _ng != 1 else '' }}</span>{% endif %}{% if _nf %}{% if _np or _ng %} {% endif %}Free: <span class="nh-pill nh-pill-free">{{ _nf }} play{{ 's' if _nf != 1 else '' }}</span>{% endif %} · On the board right now.</p>
         {% else %}
         <div class="nh-status-t">Not posted yet</div>
         <p class="nh-status-p">{{ estado.sub }}</p>
