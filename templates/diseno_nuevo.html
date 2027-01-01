@@ -1244,15 +1244,21 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     {% if _ns.n == 0 %}<p class="dn-notif-empty">No results yet — graded plays will show up here.</p>{% endif %}
   </div>
 
-  {% if not header_nuevo %}
   <section class="dn-hello">
-    {# PREVIA: el saludo (H1) se retiró de esta fila — vive SOLO dentro
-       de la tarjeta limpia del board, como en la foto de referencia;
-       la fila conserva su botón Quick Links y su clase (la guía de
-       instalación se ancla antes de .dn-hello). #}
+    {# El saludo (H1) se retiró de esta fila — vive SOLO dentro de la
+       tarjeta limpia del board, como en la foto de referencia; la fila
+       conserva su botón Quick Links y su clase (la guía de instalación
+       se ancla antes de .dn-hello). Desde el 2026-12-31 la fila sale
+       TAMBIÉN con el encabezado nuevo (orden de Alex ~7:01 PM ET:
+       «Saca Quick Links de dentro de esa tarjetita y ponlo arriba,
+       abajo del menú, donde estaba anteriormente»): el botón vuelve a
+       esta fila, arriba de la tarjeta, en su forma de siempre
+       (.dn-quickbtn pelado, sin la clase .nh-quick de la tarjeta), y
+       la tarjeta se queda solo con «Watch how it works». El id
+       dnQuickBtn sigue único en la página: la copia de dentro de la
+       tarjeta se eliminó. #}
     <button class="dn-quickbtn" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> {% if quick_preview %}Actions{% else %}Quick Links{% endif %}</button>
   </section>
-  {% endif %}
 
 
   <!-- Burbuja de bienvenida al tour (2026-11-20, orden de Alex):
@@ -1366,7 +1372,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <div class="nh-greet">{{ saludo }}{% if dn_nombre %}, {{ dn_nombre }}{% endif %}</div>
     <h1 class="nh-title">Today's <span>board</span></h1>
     <div class="nh-btns">
-      <button class="dn-quickbtn nh-quick" type="button" id="dnQuickBtn" aria-haspopup="true"><span style="font-size:16px;line-height:1">+</span> {% if quick_preview %}Actions{% else %}Quick Links{% endif %} <span class="nh-chev">&#9662;</span></button>
       <a class="nh-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="nh-watch-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
     </div>
     <div class="nh-leagues">
