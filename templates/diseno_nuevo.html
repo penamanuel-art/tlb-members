@@ -1381,7 +1381,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <a href="{{ url_for('game_center') }}" data-lg="NBA">NBA</a>
       <a href="{{ url_for('game_center') }}" data-lg="CBB">NCAAB</a>
       <a href="{{ url_for('game_center') }}" data-lg="NHL">NHL</a>
-      <a href="{{ url_for('game_center') }}" data-lg="MLB">MLB</a>
+      <a href="{{ url_for('game_center') }}" data-lg="MLB" style="display:none">MLB</a>
     </div>
     <script>
     // Cajita de liga EN VIVO (2026-12-31, SEGUNDA correccion de Alex
@@ -1443,6 +1443,31 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
             pintar(vivas);
           })
           .catch(function(){ pintar({}); });
+      }
+      revisar();
+      setInterval(revisar, 60000);
+    })();
+    </script>
+    <script>
+    // Cajita MLB: oculta mientras la liga no este en uso (correccion
+    // de Alex 2027-01-01: la fila va en UNA sola linea a su ancho de
+    // siempre; con seis cajitas la NCAAF se cortaba). La MLB queda en
+    // el codigo, escondida, y se muestra SOLA cuando el tablero del
+    // Game Center trae juegos de MLB hoy (la liga vuelve a estar en
+    // uso); se revisa al cargar y cada 60s, fail-closed: sin tablero
+    // o con error, sigue oculta. No toca la logica de cubierta en
+    // vivo de las demas cajitas.
+    (function(){
+      var chip = document.querySelector('.nh-leagues a[data-lg="MLB"]');
+      if(!chip) return;
+      function revisar(){
+        fetch('{{ url_for('api_data_gamecenter') }}', {headers:{'Accept':'application/json'}})
+          .then(function(r){ return r.ok ? r.json() : null; })
+          .then(function(d){
+            var hay = !!(d && d.games && d.games.some(function(g){ return g && g.league === 'MLB'; }));
+            chip.style.display = hay ? '' : 'none';
+          })
+          .catch(function(){ chip.style.display = 'none'; });
       }
       revisar();
       setInterval(revisar, 60000);
