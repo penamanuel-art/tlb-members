@@ -1384,65 +1384,114 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <a href="{{ url_for('game_center') }}" data-lg="MLB" style="display:none">MLB</a>
     </div>
     <script>
-    // Cajita de liga EN VIVO (2026-12-31, SEGUNDA correccion de Alex
-    // ~8:08 PM ET, que reemplaza la deteccion de b216a06: NO basta
-    // que la liga tenga cualquier juego en vivo en el tablero — la
-    // NHL se cubria por juegos ajenos y Alex lo senalo dos veces).
-    // La cajita de una liga se cubre y late SOLO mientras esta en
-    // vivo el juego de una de NUESTRAS jugadas oficiales publicadas
-    // de hoy (la Sharp Edge y la Gold de la card del dia: la lista
-    // `plays` que la propia pagina ya trae y que la caja de estado
-    // de este encabezado cuenta). El en vivo se cruza con el tablero
-    // del Game Center (/api/data/gamecenter, campo live=true)
-    // emparejando el juego por AMBOS equipos de la jugada
-    // (team_name + opp_name contra home + away del tablero, como el
-    // matcher de splits: ambos equipos y la misma liga, nunca uno
-    // solo); la cajita que se cubre es la de la liga de ESA jugada.
-    // La cubierta y el latido son los de b216a06: la cajita ENTERA
-    // se cubre con el fondo y el borde de la tirita «Watch how it
-    // works» de esta misma tarjeta (medidos en vivo: fondo
-    // rgba(244,194,69,.05), borde rgba(244,194,69,.55), texto
-    // #F2F5FB) y late suave como un corazon (nh-latido: doble latido
-    // gentil en un ciclo de 1.9s). Se revisa al cargar y cada 60s:
-    // al terminar el juego de la jugada la cajita vuelve sola a su
-    // forma normal. Fail-closed: sin jugadas, sin tablero, sin
-    // cruce o con error de red, NINGUNA cajita sale cubierta jamas.
+    // Cajitas de liga = LOS JUEGOS DEL DIA (orden NUEVA de Alex,
+    // 2027-01-01 ~12:30 PM ET, que reemplaza la parte «solo en vivo»
+    // de la regla de 127ff01): la cajita de una liga se cubre y late
+    // si esa liga tiene una de NUESTRAS jugadas oficiales PUBLICADAS
+    // de hoy (la Sharp Edge y la Gold de la card del dia: la misma
+    // lista `plays` que la propia pagina ya trae), desde que se
+    // publica hasta que su juego TERMINA — ya no hace falta que el
+    // juego este en vivo (la NBA de la noche se cubre desde el
+    // mediodia igual que la NCAAF que ya empezo). Ligas SIN oficial
+    // de hoy: siempre normales, aunque tengan juegos en vivo (la
+    // regla que Alex defendio dos veces queda intacta).
+    // Como se decide, por jugada, cruzando con el tablero del Game
+    // Center (/api/data/gamecenter) por AMBOS equipos + la liga:
+    //  - juego en el tablero con live=true: cubierta;
+    //  - juego en el tablero aun sin empezar (el commence del feed
+    //    sigue en el futuro): cubierta, es juego del dia;
+    //  - juego en el tablero ya empezado y NO vivo (el feed ya no
+    //    lo marca en vivo: termino): vuelve a normal;
+    //  - el juego NO aparece en el tablero, o el tablero no
+    //    responde: fail-closed a normal, EXCEPTO si la jugada sigue
+    //    programada pa' hoy — la hora ET de la propia jugada
+    //    (game_time_et / hora) aun no llega — en cuyo caso se cubre
+    //    con ese horario; hora pasada, ilegible o ausente: normal.
+    // Sin jugadas de hoy: ninguna cajita se cubre jamas. La cubierta
+    // y el latido son los de siempre: la cajita ENTERA con el fondo
+    // y el borde de la tirita «Watch how it works» (medidos en vivo:
+    // fondo rgba(244,194,69,.05), borde rgba(244,194,69,.55), texto
+    // #F2F5FB) y el latido nh-latido (doble latido gentil en 1.9s).
+    // Se revisa al cargar y cada 60s: al terminar el juego de la
+    // jugada, la cajita vuelve sola a su forma normal.
     (function(){
       var chips = document.querySelectorAll('.nh-leagues a[data-lg]');
       if(!chips.length) return;
       var NUESTRAS = [
         {% for _p in plays|default([], true)|selectattr('nivel','in',['ELITE','PLATINUM','VAULT','GOLD'])|list %}
-        {"liga": {{ (_p.liga|default('', true))|tojson }}, "a": {{ (_p.team_name|default('', true))|tojson }}, "b": {{ (_p.opp_name|default('', true))|tojson }}}{{ ',' if not loop.last }}
+        {"liga": {{ (_p.liga|default('', true))|tojson }}, "a": {{ (_p.team_name|default('', true))|tojson }}, "b": {{ (_p.opp_name|default('', true))|tojson }}, "hora": {{ ((_p.game_time_et|default('', true)) or (_p.hora|default('', true)))|tojson }}}{{ ',' if not loop.last }}
         {% endfor %}
       ];
       function norm(s){
         return (s || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
       }
-      function pintar(vivas){
+      function horaMin(h){
+        var m = /(\d{1,2}):(\d{2})\s*([AP]M)/i.exec(h || '');
+        if(!m) return null;
+        var hh = parseInt(m[1], 10) % 12;
+        if(/pm/i.test(m[3])) hh += 12;
+        return hh * 60 + parseInt(m[2], 10);
+      }
+      function ahoraMinET(){
+        try {
+          var partes = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hour12: false}).formatToParts(new Date());
+          var hh = null, mm = null;
+          partes.forEach(function(x){
+            if(x.type === 'hour') hh = parseInt(x.value, 10);
+            if(x.type === 'minute') mm = parseInt(x.value, 10);
+          });
+          if(hh === null || mm === null || isNaN(hh) || isNaN(mm)) return null;
+          return (hh % 24) * 60 + mm;
+        } catch(e){ return null; }
+      }
+      function sigueProgramada(p){
+        var hm = horaMin(p.hora), am = ahoraMinET();
+        if(hm === null || am === null) return false;
+        return hm > am;
+      }
+      function pintar(activas){
         chips.forEach(function(a){
-          a.classList.toggle('live', !!vivas[a.getAttribute('data-lg')]);
+          a.classList.toggle('live', !!activas[a.getAttribute('data-lg')]);
         });
+      }
+      function buscarJuego(games, p, pa, pb){
+        if(!games) return null;
+        for(var i = 0; i < games.length; i++){
+          var g = games[i];
+          if(!g || !g.home || !g.away) continue;
+          if(g.league && g.league !== p.liga) continue;
+          var gh = norm(g.home), ga = norm(g.away);
+          if((gh === pa && ga === pb) || (gh === pb && ga === pa)) return g;
+        }
+        return null;
+      }
+      function activa(p, games){
+        var pa = norm(p.a), pb = norm(p.b);
+        if(!p.liga || !pa || !pb) return false;
+        var g = buscarJuego(games, p, pa, pb);
+        if(g){
+          if(g.live === true) return true;
+          var t = Date.parse(g.commence || '');
+          if(!isNaN(t)) return t > Date.now();
+          return sigueProgramada(p);
+        }
+        return sigueProgramada(p);
       }
       function revisar(){
         if(!NUESTRAS.length){ pintar({}); return; }
         fetch('{{ url_for('api_data_gamecenter') }}', {headers:{'Accept':'application/json'}})
           .then(function(r){ return r.ok ? r.json() : null; })
           .then(function(d){
-            if(!d || !d.games){ pintar({}); return; }
-            var vivas = {};
-            NUESTRAS.forEach(function(p){
-              var pa = norm(p.a), pb = norm(p.b);
-              if(!p.liga || !pa || !pb) return;
-              d.games.forEach(function(g){
-                if(!g || g.live !== true || !g.home || !g.away) return;
-                if(g.league && g.league !== p.liga) return;
-                var gh = norm(g.home), ga = norm(g.away);
-                if((gh === pa && ga === pb) || (gh === pb && ga === pa)) vivas[p.liga] = true;
-              });
-            });
-            pintar(vivas);
+            var games = (d && d.games) ? d.games : null;
+            var activas = {};
+            NUESTRAS.forEach(function(p){ if(activa(p, games)) activas[p.liga] = true; });
+            pintar(activas);
           })
-          .catch(function(){ pintar({}); });
+          .catch(function(){
+            var activas = {};
+            NUESTRAS.forEach(function(p){ if(activa(p, null)) activas[p.liga] = true; });
+            pintar(activas);
+          });
       }
       revisar();
       setInterval(revisar, 60000);
