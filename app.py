@@ -12536,6 +12536,10 @@ _BOT_UA_PATTERNS = (
     # del email sin que la persona haga clic; no deben pitar.
     "proofpoint", "mimecast", "barracuda", "safelinks", "urldefense",
     "trendmicro", "symantec", "messagelabs", "fireeye", "cisco-ironport",
+    # Automatización de verificación (2027-01-01): los renders de
+    # control con Chromium headless (Playwright) NO son entradas de
+    # miembros — no registran visita ni disparan la alerta de entrada.
+    "headlesschrome",
 )
 _CLICK_NOTIFY_COOLDOWN_SEC = 600
 _last_click_notify = {}
@@ -12621,6 +12625,42 @@ def _notify_click_telegram(slug):
                 f"{_hora_et()} | SUPRIMIDA via=click miembro={_nombre_click} motivo=duplicado-misma-entrada")
             print(f"[click-notify] duplicado de la misma entrada ({slug}): no suena otra vez", flush=True)
             return False
+        # Ventana de entrada real TAMBIÉN en la vía click (ARREGLO
+        # 2027-01-01): esta vía NO consultaba la ventana persistente
+        # de 30 min de entry_activity y la alerta de entrada sonaba
+        # aunque el miembro ya estuviera dentro del Dashboard. Ahora
+        # manda la misma regla que _notify_login_telegram: suena solo
+        # el regreso tras >=30 min sin actividad, y la actividad se
+        # anota igual que allí. FAIL-CLOSED: si la lectura de
+        # entry_activity falla, NO suena y el fallo queda en el log
+        # de la alerta. (Solo la alerta de entrada del Dashboard;
+        # los demás links conservan su aviso por toque.)
+        if _uid_click:
+            try:
+                _now_click = time.time()
+                _db_click = get_db()
+                _db_click.execute(
+                    "CREATE TABLE IF NOT EXISTS entry_activity "
+                    "(user_id INTEGER PRIMARY KEY, last_seen REAL)")
+                _row_click = _db_click.execute(
+                    "SELECT last_seen FROM entry_activity WHERE user_id = ?",
+                    (_uid_click,)).fetchone()
+                _prev_click = _row_click[0] if _row_click else None
+                _db_click.execute(
+                    "INSERT INTO entry_activity (user_id, last_seen) VALUES (?, ?) "
+                    "ON CONFLICT(user_id) DO UPDATE SET last_seen = excluded.last_seen",
+                    (_uid_click, _now_click))
+                _db_click.commit()
+            except Exception as _e_click:
+                _log_alerta_entrada(
+                    f"{_hora_et()} | SUPRIMIDA via=click miembro={_nombre_click} motivo=fail-closed-error-ventana error={type(_e_click).__name__}: {_e_click}")
+                print(f"[click-notify] ventana de entrada no verificable ({slug}): no suena", flush=True)
+                return False
+            if _prev_click is not None and (_now_click - _prev_click) < 1800:
+                _log_alerta_entrada(
+                    f"{_hora_et()} | SUPRIMIDA via=click miembro={_nombre_click} motivo=misma-sesion-menos-30min")
+                print(f"[click-notify] misma sesion <30min ({slug}): no suena otra vez", flush=True)
+                return False
         # LA MISMA notificacion de entrada al Dashboard (orden de Alex
         # 2026-12-09 ~3:52 PM ET: «ya teniamos una push notification
         # para cuando un miembro entra al dashboard, es la misma
@@ -12757,7 +12797,9 @@ def _notify_login_telegram(user, via="home"):
     # la app con la sesion viva ya NO suenan como entradas falsas —
     # Alex reporto que sonaba «sin yo entrar». La actividad se anota
     # en CADA disparo que llega aqui (tabla entry_activity), suene o
-    # no; fail-soft total: si algo falla, la alerta sigue su curso.
+    # no. Desde el ARREGLO 2027-01-01 es FAIL-CLOSED: si la lectura
+    # de la ventana falla, la alerta NO suena y el fallo queda en el
+    # log (antes era fail-soft y sonaba igual, sin verificar).
     try:
         _db_act = get_db()
         _db_act.execute(
@@ -12776,8 +12818,14 @@ def _notify_login_telegram(user, via="home"):
             _log_alerta_entrada(
                 f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=misma-sesion-menos-30min")
             return False
-    except Exception:
-        pass
+    except Exception as _e_vent:
+        # FAIL-CLOSED (ARREGLO 2027-01-01): si la ventana de entrada
+        # no se puede leer, la alerta NO suena y el fallo queda en el
+        # log de la alerta. Sin mute extra: las entradas reales tras
+        # 30+ min de inactividad siguen sonando, una vez cada una.
+        _log_alerta_entrada(
+            f"{_hora_et()} | SUPRIMIDA via={via} miembro={nombre} ({email}) motivo=fail-closed-error-ventana error={type(_e_vent).__name__}: {_e_vent}")
+        return False
     # 2026-10-26 (orden de Alex, diseño 2): solo "Miembro {nombre} entró
     # al Dashboard" — sin email, sin nivel (Free/Platinum) y sin hora.
     # 2026-12-15 (orden de Alex): el muñequito 👤 SUBE al título (donde
@@ -23074,24 +23122,58 @@ def admin_api_entradas_hoy():
         except (ValueError, TypeError):
             return False
 
-    rows = db.execute(
-        "SELECT u.nombre AS nombre, u.email AS email,"
+    filas = db.execute(
+        "SELECT u.id AS uid, u.nombre AS nombre, u.email AS email,"
         " u.platinum_unlocked AS pu, u.platinum_trial_ends AS pte,"
-        " MIN(a.created_at) AS primera, COUNT(*) AS n"
+        " a.created_at AS ts"
         " FROM member_activity a JOIN users u ON u.id = a.user_id"
         " WHERE a.created_at >= ? AND COALESCE(u.is_admin, 0) = 0"
         " AND u.email IS NOT NULL AND u.email != ''"
         " AND u.email NOT LIKE ? AND u.cancel_requested_at IS NULL"
-        " GROUP BY a.user_id, u.nombre, u.email, u.platinum_unlocked, u.platinum_trial_ends"
-        " ORDER BY primera ASC",
+        " ORDER BY a.user_id ASC, a.created_at ASC",
         (corte, "%@value.local"),
     ).fetchall()
+
+    def _ts_epoch(ts):
+        try:
+            d = datetime.fromisoformat(str(ts).replace("Z", "+00:00"))
+            if d.tzinfo is None:
+                d = d.replace(tzinfo=timezone.utc)
+            return d.timestamp()
+        except Exception:
+            return None
+
+    # ARREGLO 2027-01-01 (orden de Alex): «entradas» cuenta SESIONES,
+    # no filas crudas de member_activity: UNA entrada por miembro por
+    # ventana de 30 min (el login + la carga de /home de una misma
+    # visita son UNA entrada; las recargas dentro de la ventana no
+    # suman). Antes una sola entrada real ya contaba 2 y tras cada
+    # redespliegue contaba más.
+    por_usuario = {}
+    for f in filas:
+        u = por_usuario.get(f["uid"])
+        if u is None:
+            u = por_usuario[f["uid"]] = {
+                "nombre": f["nombre"], "email": f["email"],
+                "pu": f["pu"], "pte": f["pte"],
+                "primera": f["ts"], "entradas": 0, "_ult": None,
+            }
+        ep = _ts_epoch(f["ts"])
+        if ep is None:
+            if u["entradas"] == 0:
+                u["entradas"] = 1
+            continue
+        if u["_ult"] is None or (ep - u["_ult"]) >= 1800:
+            u["entradas"] += 1
+        if u["_ult"] is None or ep > u["_ult"]:
+            u["_ult"] = ep
+    miembros_hoy = sorted(por_usuario.values(), key=lambda m: str(m["primera"]))
     return jsonify([
-        {"nombre": r["nombre"] or "Miembro", "email": r["email"],
-         "vip": es_vip(r["pu"], r["pte"]),
-         "primera_entrada": fmt_hora(r["primera"]),
-         "entradas": r["n"]}
-        for r in rows
+        {"nombre": m["nombre"] or "Miembro", "email": m["email"],
+         "vip": es_vip(m["pu"], m["pte"]),
+         "primera_entrada": fmt_hora(m["primera"]),
+         "entradas": m["entradas"]}
+        for m in miembros_hoy
     ])
 
 
@@ -27751,15 +27833,50 @@ def _registrar_actividad(user_id, kind):
 
 
 def _registrar_visita(user):
-    """Visita al Dashboard con freno de 30 min por miembro (cuenta sesiones)."""
+    """Visita al Dashboard con freno de 30 min por miembro (cuenta sesiones).
+
+    ARREGLO 2027-01-01 (orden de Alex: las entradas se repetían): el
+    freno vivía SOLO en el dict en memoria _ultima_visita y cada
+    redespliegue de Render lo borraba — tras un reinicio, la misma
+    sesión volvía a contar como entrada nueva aunque hubieran pasado
+    5 minutos. Ahora la decisión la manda la BASE (tabla
+    visit_activity: último-visit por miembro, persistente entre
+    reinicios); el dict queda solo como caché rápida. Mismo umbral
+    de 30 min; si la base falla, decide el dict, como antes. Los UA
+    de automatización (renders de verificación) no registran."""
     try:
         if not user:
+            return
+        try:
+            _ua_vis = request.headers.get("User-Agent", "") or ""
+        except Exception:
+            _ua_vis = ""
+        if _is_bot_ua(_ua_vis):
             return
         import time as _tm
         uid = user["id"]
         ahora = _tm.time()
         if ahora - _ultima_visita.get(uid, 0) < 1800:
             return
+        try:
+            _db_vis = get_db()
+            _db_vis.execute(
+                "CREATE TABLE IF NOT EXISTS visit_activity "
+                "(user_id INTEGER PRIMARY KEY, last_seen REAL)")
+            _row_vis = _db_vis.execute(
+                "SELECT last_seen FROM visit_activity WHERE user_id = ?",
+                (uid,)).fetchone()
+            _prev_vis = _row_vis[0] if _row_vis else None
+            if _prev_vis is not None and (ahora - _prev_vis) < 1800:
+                _ultima_visita[uid] = _prev_vis
+                return
+            _db_vis.execute(
+                "INSERT INTO visit_activity (user_id, last_seen) VALUES (?, ?) "
+                "ON CONFLICT(user_id) DO UPDATE SET last_seen = excluded.last_seen",
+                (uid, ahora))
+            _db_vis.commit()
+        except Exception:
+            pass
         _ultima_visita[uid] = ahora
         _registrar_actividad(uid, "visit")
     except Exception:
@@ -28104,14 +28221,28 @@ def _push_admin_alex(titulo, cuerpo, url="/admin"):
         })
         db = get_db()
         subs = db.execute(
-            "SELECT ps.id, ps.endpoint, ps.p256dh, ps.auth FROM push_subscriptions ps"
+            "SELECT ps.id, ps.member_id, ps.endpoint, ps.p256dh, ps.auth FROM push_subscriptions ps"
             " JOIN users u ON u.id = ps.member_id"
-            " WHERE u.is_admin = 1 OR lower(u.email) IN (?, ?, ?, ?)",
+            " WHERE u.is_admin = 1 OR lower(u.email) IN (?, ?, ?, ?)"
+            " ORDER BY ps.member_id ASC, ps.created_at DESC, ps.id DESC",
             _EMAILS_ALEX_PUSH,
         ).fetchall()
         enviados = 0
         _endpoints_vistos = set()
+        _cuentas_vistas = set()
         for s in subs:
+            # ARREGLO 2027-01-01 (orden de Alex: «que suene una sola
+            # vez por entrada — si entran diez veces que suene diez
+            # veces, pero por entrada una sola vez, no tres ni dos»):
+            # la deduplicación es POR DISPARO y por cuenta: de cada
+            # cuenta de Alex se usa SOLO su suscripción MÁS RECIENTE
+            # (las viejas quedan en la base, no se borran, pero no
+            # reciben el aviso), pa' que un aviso = un solo pitido en
+            # su teléfono. Sin mute global ni cooldown extra: cada
+            # entrada real sigue sonando, una vez cada una.
+            if s["member_id"] in _cuentas_vistas:
+                continue
+            _cuentas_vistas.add(s["member_id"])
             if s["endpoint"] in _endpoints_vistos:
                 continue
             _endpoints_vistos.add(s["endpoint"])
