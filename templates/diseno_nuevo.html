@@ -1343,7 +1343,9 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .nh-watch{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(244,194,69,.55);border-radius:999px;color:#F2F5FB;font-size:13.5px;font-weight:600;text-decoration:none;background:rgba(244,194,69,.05);white-space:nowrap}
   .nh-watch-ic{display:flex;flex:none;color:#F4C245}
   .nh-leagues{display:flex;gap:7px;margin-top:16px}
-  .nh-leagues a{border:1px solid #2A3348;background:rgba(255,255,255,.03);color:#C9CEDA;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-decoration:none}
+  .nh-leagues a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #2A3348;background:rgba(255,255,255,.03);color:#C9CEDA;border-radius:8px;padding:7px 0;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-decoration:none;white-space:nowrap}
+  .nh-dot{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#2A3348}
+  .nh-dot.on{background:#FEC42D}
   .nh-status{display:flex;flex-wrap:wrap;row-gap:10px;gap:14px;align-items:center;margin-top:19px;border:1px solid rgba(26,224,153,.30);background:rgba(13,17,23,.38);border-radius:20px;padding:20px 16px}
   .nh-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#5EC98C;display:flex;align-items:center;justify-content:center}
   .nh-check.off{background:#14161D;border:1px solid #414553}
@@ -1368,11 +1370,42 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       <a class="nh-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="nh-watch-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
     </div>
     <div class="nh-leagues">
-      <a href="{{ url_for('game_center') }}">NFL</a>
-      <a href="{{ url_for('game_center') }}">NBA</a>
-      <a href="{{ url_for('game_center') }}">NCAAB</a>
-      <a href="{{ url_for('game_center') }}">NHL</a>
+      <a href="{{ url_for('game_center') }}"><span class="nh-dot" data-lg="NFL"></span>NFL</a>
+      <a href="{{ url_for('game_center') }}"><span class="nh-dot" data-lg="NBA"></span>NBA</a>
+      <a href="{{ url_for('game_center') }}"><span class="nh-dot" data-lg="CBB"></span>NCAAB</a>
+      <a href="{{ url_for('game_center') }}"><span class="nh-dot" data-lg="NHL"></span>NHL</a>
+      <a href="{{ url_for('game_center') }}"><span class="nh-dot" data-lg="MLB"></span>MLB</a>
     </div>
+    <script>
+    // Circulito dorado por liga (2026-12-31, orden de Alex): SOLIDO,
+    // fijo, sin parpadeo ni animacion. Se enciende SOLO si esa liga
+    // tiene juegos HOY (dia ET en curso) en el mismo tablero que
+    // alimenta el Game Center (/api/data/gamecenter, gamecenter.json
+    // de data-board). El tablero trae la liga como CBB (la cajita dice
+    // NCAAB) y la hora de inicio en UTC (commence): se compara la
+    // fecha ET de cada juego contra hoy ET. Sin dato, sin juegos o
+    // con error de red, NINGUN circulito sale dorado (fail-closed).
+    // El punto apagado es #2A3348 (el mismo borde de las cajitas) y
+    // el encendido #FEC42D (el dorado de las pastillas Sharp Edge).
+    (function(){
+      var dots = document.querySelectorAll('.nh-leagues .nh-dot');
+      if(!dots.length) return;
+      var fmt = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+      fetch('{{ url_for('api_data_gamecenter') }}', {headers:{'Accept':'application/json'}})
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(d){
+          if(!d || !d.games || !d.games.length) return;
+          var hoy = fmt.format(new Date());
+          var con = {};
+          d.games.forEach(function(g){
+            if(!g || !g.league || !g.commence) return;
+            if(fmt.format(new Date(g.commence)) === hoy) con[g.league] = true;
+          });
+          dots.forEach(function(el){ if(con[el.getAttribute('data-lg')]) el.classList.add('on'); });
+        })
+        .catch(function(){});
+    })();
+    </script>
     <div class="nh-status">
       {% if plays %}
       <span class="nh-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0D0F15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
