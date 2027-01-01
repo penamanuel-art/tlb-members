@@ -1,14 +1,14 @@
 {
- "updated_et": "2027-01-01T14:26:10.292979-05:00",
+ "updated_et": "2027-01-01T15:55:08.539248-05:00",
  "stake_ref": 100,
  "meta_jugadas": 300,
  "resumen": {
   "recomendadas": {
    "w": 87,
-   "l": 89,
-   "n": 176,
-   "neto": -796.52,
-   "roi_pct": -4.5
+   "l": 92,
+   "n": 179,
+   "neto": -1096.52,
+   "roi_pct": -6.1
   },
   "no_recomendadas": {
    "w": 0,
@@ -19,17 +19,17 @@
   },
   "total": {
    "w": 87,
-   "l": 89,
-   "n": 176,
-   "neto": -796.52,
-   "roi_pct": -4.5
+   "l": 92,
+   "n": 179,
+   "neto": -1096.52,
+   "roi_pct": -6.1
   },
-  "pendientes": 18
+  "pendientes": 15
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 176,
+  "recomendadas_liquidadas": 179,
   "meta": 300,
-  "faltan": 124
+  "faltan": 121
  },
  "jugadas": [
   {
@@ -393,7 +393,17 @@
      -123
     ],
     "precio_alerta": -123
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_linea": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": null,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": null
   },
   {
    "id": "NBA|401910238|Milwaukee Bucks|spread:13.5|-111|modelo",
@@ -759,16 +769,24 @@
     "precio_alerta": -115
    },
    "nota_precio": "Al precio vivo la ventaja subió a +14.8 pts (modelo lejos del mercado): revisar antes de apostar.",
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_linea": null,
-   "cierre_implicita_novig": null,
-   "entrada_implicita_novig": null,
+   "cierre_precio": -108,
+   "cierre_precio_otro": -112,
+   "cierre_linea": 18.5,
+   "cierre_implicita_novig": 49.57,
+   "entrada_implicita_novig": 51.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": null
+   "cierre_ts": "2027-01-01T15:54:57.651265-05:00",
+   "cierre_fuente": "ESPN pickcenter (DraftKings)",
+   "cierre_estado": "capturado",
+   "cierre_nota": "la línea de cierre (+18.5) se movió de la tomada (+17.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_candidata": {
+    "precio_pick": -108,
+    "precio_otro": -112,
+    "linea_pick": 18.5,
+    "casa": "DraftKings",
+    "ts": "2027-01-01T15:54:57.651265-05:00"
+   }
   },
   {
    "id": "NHL|401893042|Nashville Predators|ml|120|modelo",
@@ -852,11 +870,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35153457",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Iowa Hawkeyes 21-34 Notre Dame Fighting Irish",
+   "profit": -100.0,
+   "liquidada": "2027-01-01T15:54:56.149453-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2027-01-01T11:57:06.452501-05:00",
@@ -865,17 +883,18 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": null,
-   "cierre_precio_otro": null,
-   "cierre_linea": null,
-   "cierre_implicita_novig": null,
+   "cierre_precio": -101,
+   "cierre_precio_otro": -109,
+   "cierre_linea": 10.5,
+   "cierre_implicita_novig": 49.07,
    "entrada_implicita_novig": 51.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": null,
-   "cierre_fuente": null,
-   "cierre_estado": "sin_captura",
-   "cierre_nota": "el partido empezó sin lectura pre-inicio en la ventana de captura"
+   "cierre_ts": "2027-01-01T16:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+10.5) se movió de la tomada (+11.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NCAAF|401874320|Iowa|spread:10|-105|modelo",
@@ -906,11 +925,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35153457",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Iowa Hawkeyes 21-34 Notre Dame Fighting Irish",
+   "profit": -100.0,
+   "liquidada": "2027-01-01T15:54:49.918188-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-31T00:26:17.406050-05:00",
@@ -919,17 +938,18 @@
     ],
     "precio_alerta": -105
    },
-   "cierre_precio": -115,
-   "cierre_precio_otro": -105,
-   "cierre_linea": 11.5,
-   "cierre_implicita_novig": 51.08,
+   "cierre_precio": -101,
+   "cierre_precio_otro": -109,
+   "cierre_linea": 10.5,
+   "cierre_implicita_novig": 49.07,
    "entrada_implicita_novig": 48.9,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": "2027-01-01T11:55:09.330328-05:00",
-   "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado",
-   "cierre_nota": "la línea de cierre (+11.5) se movió de la tomada (+10): precios de cierre capturados, sin CLV comparable"
+   "cierre_ts": "2027-01-01T16:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (+10.5) se movió de la tomada (+10): precios de cierre capturados, sin CLV comparable",
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NCAAF|401874320|Iowa|spread:10.5|-115|modelo",
@@ -960,11 +980,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35153457",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "LOST",
+   "marcador": "Iowa Hawkeyes 21-34 Notre Dame Fighting Irish",
+   "profit": -100.0,
+   "liquidada": "2027-01-01T15:54:50.526300-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-31T10:30:18.532000-05:00",
@@ -973,17 +993,18 @@
     ],
     "precio_alerta": -115
    },
-   "cierre_precio": -115,
-   "cierre_precio_otro": -105,
-   "cierre_linea": 11.5,
-   "cierre_implicita_novig": 51.08,
+   "cierre_precio": -101,
+   "cierre_precio_otro": -109,
+   "cierre_linea": 10.5,
+   "cierre_implicita_novig": 49.07,
    "entrada_implicita_novig": 51.1,
-   "clv_pts": null,
-   "beat_close": null,
-   "cierre_ts": "2027-01-01T11:55:09.330328-05:00",
-   "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado",
-   "cierre_nota": "la línea de cierre (+11.5) se movió de la tomada (+10.5): precios de cierre capturados, sin CLV comparable"
+   "clv_pts": -2.03,
+   "beat_close": false,
+   "cierre_ts": "2027-01-01T16:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo",
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NBA|401910234|New York Knicks|spread:1.5|-117|modelo",
@@ -10187,19 +10208,19 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2027-01-01T14:26:10.305641-05:00",
+  "actualizado_et": "2027-01-01T15:55:08.540587-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 176,
+   "n": 179,
    "w": 87,
-   "l": 89,
-   "neto": -796.52,
-   "roi_pct": -4.5,
-   "brier": 0.2523,
+   "l": 92,
+   "neto": -1096.52,
+   "roi_pct": -6.1,
+   "brier": 0.2541,
    "clv": {
-    "n_con_cierre": 114,
-    "clv_promedio_pts": -0.65,
-    "beat_close_pct": 39.5
+    "n_con_cierre": 115,
+    "clv_promedio_pts": -0.66,
+    "beat_close_pct": 39.1
    },
    "buckets": {
     "30-40": {
@@ -10213,14 +10234,14 @@
      "acierto_real_pct": 41.2
     },
     "50-60": {
-     "n": 103,
+     "n": 105,
      "prob_predicha_pct": 56.4,
-     "acierto_real_pct": 42.7
+     "acierto_real_pct": 41.9
     },
     "60-70": {
-     "n": 56,
+     "n": 57,
      "prob_predicha_pct": 62.7,
-     "acierto_real_pct": 64.3
+     "acierto_real_pct": 63.2
     },
     "70-80": {
      "n": 0,
@@ -10326,16 +10347,16 @@
     }
    },
    "NCAAF": {
-    "n": 15,
+    "n": 18,
     "w": 10,
-    "l": 5,
-    "neto": 409.56,
-    "roi_pct": 27.3,
-    "brier": 0.2113,
+    "l": 8,
+    "neto": 109.56,
+    "roi_pct": 6.1,
+    "brier": 0.2357,
     "clv": {
-     "n_con_cierre": 8,
-     "clv_promedio_pts": -0.12,
-     "beat_close_pct": 62.5
+     "n_con_cierre": 9,
+     "clv_promedio_pts": -0.33,
+     "beat_close_pct": 55.6
     },
     "buckets": {
      "30-40": {
@@ -10349,14 +10370,14 @@
       "acierto_real_pct": 0.0
      },
      "50-60": {
-      "n": 5,
-      "prob_predicha_pct": 58.1,
-      "acierto_real_pct": 60.0
+      "n": 7,
+      "prob_predicha_pct": 58.3,
+      "acierto_real_pct": 42.9
      },
      "60-70": {
-      "n": 9,
+      "n": 10,
       "prob_predicha_pct": 61.9,
-      "acierto_real_pct": 77.8
+      "acierto_real_pct": 70.0
      },
      "70-80": {
       "n": 0,
@@ -10463,16 +10484,16 @@
   },
   "por_bloque": {
    "arreglo-clv-2026-12-28": {
-    "n": 60,
+    "n": 63,
     "w": 35,
-    "l": 25,
-    "neto": 841.12,
-    "roi_pct": 14.0,
-    "brier": 0.2419,
+    "l": 28,
+    "neto": 541.12,
+    "roi_pct": 8.6,
+    "brier": 0.2474,
     "clv": {
-     "n_con_cierre": 33,
-     "clv_promedio_pts": -0.18,
-     "beat_close_pct": 51.5
+     "n_con_cierre": 34,
+     "clv_promedio_pts": -0.23,
+     "beat_close_pct": 50.0
     },
     "buckets": {
      "30-40": {
@@ -10486,14 +10507,14 @@
       "acierto_real_pct": 40.0
      },
      "50-60": {
-      "n": 28,
-      "prob_predicha_pct": 57.1,
-      "acierto_real_pct": 60.7
+      "n": 30,
+      "prob_predicha_pct": 57.2,
+      "acierto_real_pct": 56.7
      },
      "60-70": {
-      "n": 27,
+      "n": 28,
       "prob_predicha_pct": 62.5,
-      "acierto_real_pct": 59.3
+      "acierto_real_pct": 57.1
      },
      "70-80": {
       "n": 0,
@@ -10553,7 +10574,7 @@
     }
    }
   },
-  "pendientes": 18,
+  "pendientes": 15,
   "muestra_chica": false
  }
 }
