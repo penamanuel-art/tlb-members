@@ -1,14 +1,14 @@
 {
- "updated_et": "2026-12-31T21:26:22.973131-05:00",
+ "updated_et": "2026-12-31T22:55:11.922089-05:00",
  "stake_ref": 100,
  "meta_jugadas": 500,
  "resumen": {
   "recomendadas": {
-   "w": 85,
+   "w": 86,
    "l": 87,
-   "n": 172,
-   "neto": -751.05,
-   "roi_pct": -4.4
+   "n": 173,
+   "neto": -664.09,
+   "roi_pct": -3.8
   },
   "no_recomendadas": {
    "w": 0,
@@ -18,18 +18,18 @@
    "roi_pct": null
   },
   "total": {
-   "w": 85,
+   "w": 86,
    "l": 87,
-   "n": 172,
-   "neto": -751.05,
-   "roi_pct": -4.4
+   "n": 173,
+   "neto": -664.09,
+   "roi_pct": -3.8
   },
-  "pendientes": 8
+  "pendientes": 7
  },
  "progreso_200": {
-  "recomendadas_liquidadas": 172,
+  "recomendadas_liquidadas": 173,
   "meta": 500,
-  "faltan": 328
+  "faltan": 327
  },
  "jugadas": [
   {
@@ -73,7 +73,17 @@
      -110
     ],
     "precio_alerta": -110
-   }
+   },
+   "cierre_precio": null,
+   "cierre_precio_otro": null,
+   "cierre_linea": null,
+   "cierre_implicita_novig": null,
+   "entrada_implicita_novig": null,
+   "clv_pts": null,
+   "beat_close": null,
+   "cierre_ts": null,
+   "cierre_fuente": null,
+   "cierre_estado": null
   },
   {
    "id": "NCAAF|401874342|BYU|spread:17.5|-115|modelo",
@@ -372,11 +382,11 @@
    "razon": null,
    "link": "https://sportsbook.draftkings.com/event/35262255",
    "stake_ref": 100,
-   "estado": "pendiente",
-   "resultado": null,
-   "marcador": null,
-   "profit": null,
-   "liquidada": null,
+   "estado": "liquidada",
+   "resultado": "WON",
+   "marcador": "Oklahoma City Thunder 114-109 Miami Heat",
+   "profit": 86.96,
+   "liquidada": "2026-12-31T22:54:51.108483-05:00",
    "verificacion_precio": {
     "fuente": "ESPN pickcenter",
     "verificado": "2026-12-30T19:57:31.319364-05:00",
@@ -386,17 +396,18 @@
     "precio_alerta": -115
    },
    "nota_precio": "Al precio vivo la ventaja subió a +13.9 pts (modelo lejos del mercado): revisar antes de apostar.",
-   "cierre_precio": -106,
-   "cierre_precio_otro": -114,
+   "cierre_precio": -105,
+   "cierre_precio_otro": -105,
    "cierre_linea": -2.5,
-   "cierre_implicita_novig": 49.13,
+   "cierre_implicita_novig": 50.0,
    "entrada_implicita_novig": 51.1,
    "clv_pts": null,
    "beat_close": null,
-   "cierre_ts": "2026-12-31T19:55:05.253909-05:00",
-   "cierre_fuente": "ESPN pickcenter (DraftKings)",
-   "cierre_estado": "capturado",
-   "cierre_nota": "la línea de cierre (-2.5) se movió de la tomada (-1.5): precios de cierre capturados, sin CLV comparable"
+   "cierre_ts": "2027-01-01T00:50:36Z",
+   "cierre_fuente": "The Odds API histórico (Pinnacle)",
+   "cierre_estado": "backfill_oddsapi",
+   "cierre_nota": "cierre de Pinnacle en el snapshot histórico de The Odds API 5 min antes del inicio (backfill); no fue captura pre-inicio en vivo; la línea de cierre (-2.5) se movió de la tomada (-1.5): precios de cierre capturados, sin CLV comparable",
+   "cierre_oddsapi_intentos": 1
   },
   {
    "id": "NCAAF|401874431|Missouri|ml|-148|modelo",
@@ -9435,15 +9446,15 @@
   }
  ],
  "clv_calibracion": {
-  "actualizado_et": "2026-12-31T21:26:22.976276-05:00",
+  "actualizado_et": "2026-12-31T22:55:11.927563-05:00",
   "stake_ref": 100,
   "global": {
-   "n": 172,
-   "w": 85,
+   "n": 173,
+   "w": 86,
    "l": 87,
-   "neto": -751.05,
-   "roi_pct": -4.4,
-   "brier": 0.2522,
+   "neto": -664.09,
+   "roi_pct": -3.8,
+   "brier": 0.2515,
    "clv": {
     "n_con_cierre": 112,
     "clv_promedio_pts": -0.66,
@@ -9466,9 +9477,9 @@
      "acierto_real_pct": 42.7
     },
     "60-70": {
-     "n": 52,
+     "n": 53,
      "prob_predicha_pct": 62.7,
-     "acierto_real_pct": 65.4
+     "acierto_real_pct": 66.0
     },
     "70-80": {
      "n": 0,
@@ -9529,12 +9540,12 @@
     }
    },
    "NBA": {
-    "n": 120,
-    "w": 57,
+    "n": 121,
+    "w": 58,
     "l": 63,
-    "neto": -1054.84,
-    "roi_pct": -8.8,
-    "brier": 0.2561,
+    "neto": -967.88,
+    "roi_pct": -8.0,
+    "brier": 0.255,
     "clv": {
      "n_con_cierre": 67,
      "clv_promedio_pts": -0.47,
@@ -9557,9 +9568,9 @@
       "acierto_real_pct": 42.7
      },
      "60-70": {
-      "n": 33,
-      "prob_predicha_pct": 62.6,
-      "acierto_real_pct": 63.6
+      "n": 34,
+      "prob_predicha_pct": 62.7,
+      "acierto_real_pct": 64.7
      },
      "70-80": {
       "n": 0,
@@ -9711,12 +9722,12 @@
   },
   "por_bloque": {
    "arreglo-clv-2026-12-28": {
-    "n": 56,
-    "w": 33,
+    "n": 57,
+    "w": 34,
     "l": 23,
-    "neto": 886.59,
-    "roi_pct": 15.8,
-    "brier": 0.2407,
+    "neto": 973.55,
+    "roi_pct": 17.1,
+    "brier": 0.2386,
     "clv": {
      "n_con_cierre": 31,
      "clv_promedio_pts": -0.2,
@@ -9739,9 +9750,9 @@
       "acierto_real_pct": 60.7
      },
      "60-70": {
-      "n": 23,
-      "prob_predicha_pct": 62.4,
-      "acierto_real_pct": 60.9
+      "n": 24,
+      "prob_predicha_pct": 62.5,
+      "acierto_real_pct": 62.5
      },
      "70-80": {
       "n": 0,
@@ -9801,7 +9812,7 @@
     }
    }
   },
-  "pendientes": 8,
+  "pendientes": 7,
   "muestra_chica": false
  }
 }
