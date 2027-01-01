@@ -1353,7 +1353,7 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
   .nh-leagues a.live{background:rgba(244,194,69,.05);border-color:rgba(244,194,69,.55);color:#F2F5FB;animation:nh-latido 1.9s ease-in-out infinite}
   @keyframes nh-latido{0%,100%{transform:scale(1)}12%{transform:scale(1.04)}24%{transform:scale(1)}36%{transform:scale(1.028)}52%{transform:scale(1)}}
   @media (prefers-reduced-motion:reduce){.nh-leagues a.live{animation:none}}
-  .nh-status{display:flex;flex-wrap:wrap;row-gap:10px;gap:14px;align-items:center;margin-top:19px;border:1px solid rgba(26,224,153,.30);background:rgba(13,17,23,.38);border-radius:20px;padding:20px 16px}
+  .nh-status{display:flex;flex-wrap:wrap;row-gap:10px;gap:14px;align-items:center;margin-top:14px;border:1px solid rgba(26,224,153,.30);background:rgba(13,17,23,.38);border-radius:20px;padding:20px 16px}
   .nh-check{flex:0 0 auto;width:40px;height:40px;border-radius:11px;background:#5EC98C;display:flex;align-items:center;justify-content:center}
   .nh-check.off{background:#14161D;border:1px solid #414553}
   .nh-status-main{flex:1;min-width:0}
@@ -1374,6 +1374,25 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
     <h1 class="nh-title">Today's <span>board</span></h1>
     <div class="nh-btns">
       <a class="nh-watch" href="#dn-how" onclick="if(window.tstStartTour){window.tstStartTour();return false;}"><span class="nh-watch-ic"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8L16 12z" fill="currentColor" stroke="none"/></svg></span>Watch how it works</a>
+    </div>
+    <div class="nh-status">
+      {% if plays %}
+      <span class="nh-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0D0F15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
+      {% else %}
+      <span class="nh-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4C245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
+      {% endif %}
+      <div class="nh-status-main">
+        {% if plays %}
+        {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
+        {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
+        {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
+        <div class="nh-status-t">Today's board is posted</div>
+        <p class="nh-status-p">{% if _np %}Sharp Edge: {{ _np }} play{{ 's' if _np != 1 else '' }}{% endif %}{% if _ng %}{% if _np %} {% endif %}Gold: {{ _ng }} play{{ 's' if _ng != 1 else '' }}{% endif %}{% if _nf %}{% if _np or _ng %} {% endif %}Free: {{ _nf }} play{{ 's' if _nf != 1 else '' }}{% endif %} · On the board right now.</p>
+        {% else %}
+        <div class="nh-status-t">Not posted yet</div>
+        <p class="nh-status-p">{{ estado.sub }}</p>
+        {% endif %}
+      </div>
     </div>
     <div class="nh-leagues">
       <a href="{{ url_for('game_center') }}" data-lg="NFL">NFL</a>
@@ -1522,25 +1541,6 @@ body .dn-hot-card:has(.dn-hot-streakrow) .dn-hot-dots{margin-bottom:5px}
       setInterval(revisar, 60000);
     })();
     </script>
-    <div class="nh-status">
-      {% if plays %}
-      <span class="nh-check"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0D0F15" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>
-      {% else %}
-      <span class="nh-check off"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4C245" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg></span>
-      {% endif %}
-      <div class="nh-status-main">
-        {% if plays %}
-        {% set _np = plays|selectattr('nivel','in',['ELITE','PLATINUM'])|list|length %}
-        {% set _ng = plays|selectattr('nivel','equalto','GOLD')|list|length %}
-        {% set _nf = plays|selectattr('nivel','equalto','FREE')|list|length %}
-        <div class="nh-status-t">Today's board is posted</div>
-        <p class="nh-status-p">{% if _np %}Sharp Edge: {{ _np }} play{{ 's' if _np != 1 else '' }}{% endif %}{% if _ng %}{% if _np %} {% endif %}Gold: {{ _ng }} play{{ 's' if _ng != 1 else '' }}{% endif %}{% if _nf %}{% if _np or _ng %} {% endif %}Free: {{ _nf }} play{{ 's' if _nf != 1 else '' }}{% endif %} · On the board right now.</p>
-        {% else %}
-        <div class="nh-status-t">Not posted yet</div>
-        <p class="nh-status-p">{{ estado.sub }}</p>
-        {% endif %}
-      </div>
-    </div>
   </section>
   {% else %}
   <section class="pdl-board" id="dnBoard">
